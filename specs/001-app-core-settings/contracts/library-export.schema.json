@@ -1,0 +1,278 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:metime:library-export:v1",
+  "title": "MeTime Library Export",
+  "description": "A complete, human-readable export of a MeTime library (FR-020). Format version 1. Readers MUST ignore unknown properties so newer exports stay readable.",
+  "type": "object",
+  "required": [
+    "format",
+    "formatVersion",
+    "exportedAt",
+    "app",
+    "items",
+    "playlists",
+    "engagementEvents",
+    "settings"
+  ],
+  "properties": {
+    "format": {
+      "const": "metime-library-export"
+    },
+    "formatVersion": {
+      "const": 1
+    },
+    "exportedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC, ISO 8601"
+    },
+    "app": {
+      "type": "object",
+      "required": [
+        "version",
+        "platform",
+        "schemaVersion"
+      ],
+      "properties": {
+        "version": {
+          "type": "string",
+          "description": "App version, e.g. 1.0.0 (42)"
+        },
+        "platform": {
+          "enum": [
+            "ios",
+            "android"
+          ]
+        },
+        "schemaVersion": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Library database schema version the export was made from"
+        }
+      }
+    },
+    "salvage": {
+      "type": "boolean",
+      "default": false,
+      "description": "True when the export was made from an unreadable or unmigrated library and may be incomplete (FR-010)"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/item"
+      }
+    },
+    "playlists": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/playlist"
+      }
+    },
+    "engagementEvents": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/engagementEvent"
+      }
+    },
+    "settings": {
+      "type": "object",
+      "description": "Setting key \u2192 JSON value, exactly as stored (see data-model.md, settings registry). Unknown keys are kept.",
+      "additionalProperties": true
+    }
+  },
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "item": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "source",
+        "title",
+        "state",
+        "progressSeconds",
+        "availability",
+        "savedAt",
+        "createdAt",
+        "updatedAt",
+        "metadata",
+        "notes"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "kind": {
+          "type": "string",
+          "description": "video | podcast_episode | article | link | local_media (other values from newer versions are allowed)"
+        },
+        "source": {
+          "type": "string"
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "thumbnailUrl": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "durationSeconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "state": {
+          "type": "string",
+          "description": "unplayed | in_progress | finished"
+        },
+        "progressSeconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "availability": {
+          "type": "string",
+          "description": "available | unavailable"
+        },
+        "savedAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "createdAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "updatedAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "metadata": {
+          "type": "object",
+          "description": "Source-specific details",
+          "additionalProperties": true
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/note"
+          }
+        }
+      },
+      "description": "A saved item. Local-folder items (kind local_media) carry no file name, location or platform reference (Constitution III)."
+    },
+    "note": {
+      "type": "object",
+      "required": [
+        "id",
+        "body",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "createdAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "updatedAt": {
+          "$ref": "#/$defs/timestamp"
+        }
+      }
+    },
+    "playlist": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "sortIndex",
+        "createdAt",
+        "updatedAt",
+        "itemIds"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "sortIndex": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "updatedAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "itemIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/uuid"
+          },
+          "uniqueItems": true,
+          "description": "Items in playlist order"
+        }
+      }
+    },
+    "engagementEvent": {
+      "type": "object",
+      "required": [
+        "id",
+        "itemId",
+        "type",
+        "occurredAt",
+        "isEstimated"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "itemId": {
+          "$ref": "#/$defs/uuid"
+        },
+        "type": {
+          "type": "string",
+          "description": "saved | opened | finished | time_spent"
+        },
+        "occurredAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "durationSeconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "isEstimated": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}
