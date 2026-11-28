@@ -3,13 +3,26 @@ package app.metime.android
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.material3.Text
+import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import app.metime.android.shell.MeTimeRoot
+import app.metime.android.theme.MeTimeTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
+        val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
-        setContent { Text("MeTime") }
+        val app = application as MeTimeApplication
+        // Keep the splash screen up until startup finishes or a repair starts showing progress.
+        splash.setKeepOnScreenCondition {
+            val session = app.session.value
+            session.startup.value == null && session.progress.value == null
+        }
+        enableEdgeToEdge()
+        setContent {
+            MeTimeTheme {
+                MeTimeRoot(app)
+            }
+        }
     }
 }

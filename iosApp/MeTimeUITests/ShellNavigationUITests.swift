@@ -1,0 +1,56 @@
+import XCTest
+
+/// T037: first launch, one-tap navigation and last-area restore (User Story 1).
+final class ShellNavigationUITests: XCTestCase {
+    override func setUp() {
+        continueAfterFailure = false
+    }
+
+    @MainActor
+    func testFirstLaunchShowsLibraryWithNoAlert() {
+        let app = AppLauncher.launch(freshInstall: true)
+        XCTAssertTrue(AppLauncher.element("empty_library", in: app).waitForExistence(timeout: 10))
+        XCTAssertEqual(app.alerts.count, 0, "no prompt, sign-in or permission request on first launch")
+    }
+
+    @MainActor
+    func testEveryAreaOpensInOneTapFromAnyOther() {
+        let app = AppLauncher.launch(freshInstall: true)
+        XCTAssertTrue(AppLauncher.element("empty_library", in: app).waitForExistence(timeout: 10))
+        for from in AppLauncher.areas {
+            for destination in AppLauncher.areas where destination != from {
+                AppLauncher.open(from, in: app)
+                XCTAssertTrue(AppLauncher.element("empty_\(from.lowercased())", in: app).waitForExistence(timeout: 3))
+                AppLauncher.open(destination, in: app)
+                let target = AppLauncher.element("empty_\(destination.lowercased())", in: app)
+                XCTAssertTrue(target.waitForExistence(timeout: 3))
+            }
+        }
+    }
+
+    @MainActor
+    func testRelaunchRestoresLastArea() {
+        let app = AppLauncher.launch(freshInstall: true)
+        XCTAssertTrue(AppLauncher.element("empty_library", in: app).waitForExistence(timeout: 10))
+        AppLauncher.open("Playlists", in: app)
+        XCTAssertTrue(AppLauncher.element("empty_playlists", in: app).waitForExistence(timeout: 3))
+        XCUIDevice.shared.press(.home)
+        app.terminate()
+
+        let relaunched = AppLauncher.launch()
+        XCTAssertTrue(AppLauncher.element("empty_playlists", in: relaunched).waitForExistence(timeout: 10))
+    }
+
+    @MainActor
+    func testLeavingForMoreThanADayOpensLibrary() {
+        let app = AppLauncher.launch(freshInstall: true)
+        XCTAssertTrue(AppLauncher.element("empty_library", in: app).waitForExistence(timeout: 10))
+        AppLauncher.open("Insights", in: app)
+        XCTAssertTrue(AppLauncher.element("empty_insights", in: app).waitForExistence(timeout: 3))
+        XCUIDevice.shared.press(.home)
+        app.terminate()
+
+        let later = AppLauncher.launch(clockOffsetHours: 25)
+        XCTAssertTrue(AppLauncher.element("empty_library", in: later).waitForExistence(timeout: 10))
+    }
+}

@@ -26,7 +26,7 @@ complexity:
     ignoreAnnotated: ["Composable"]
 style:
   MagicNumber:
-    excludes: ["**/test/**", "**/commonTest/**", "**/jvmTest/**", "**/androidTest/**", "**/theme/**"]
+    excludes: ["**/test/**", "**/commonTest/**", "**/jvmTest/**", "**/androidTest/**", "**/theme/**", "**/src/debug/**"]
   UnusedPrivateMember:
     ignoreAnnotated: ["Preview"]
   ReturnCount:

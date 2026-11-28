@@ -1,0 +1,50 @@
+import XCTest
+
+/// T039: each startup state shows the right, honest message (FR-010, Constitution XI).
+final class StartupMessagesUITests: XCTestCase {
+    override func setUp() {
+        continueAfterFailure = false
+    }
+
+    @MainActor
+    func testLowStorageBannerDoesNotBlock() {
+        let app = AppLauncher.launch(freshInstall: true, simulateStartup: "low-storage")
+        XCTAssertTrue(AppLauncher.element("banner_low_storage", in: app).waitForExistence(timeout: 10))
+        AppLauncher.open("Settings", in: app)
+        XCTAssertTrue(AppLauncher.element("empty_settings", in: app).waitForExistence(timeout: 3))
+    }
+
+    @MainActor
+    func testMigrationFailedExplainsDataIsSafe() {
+        let app = AppLauncher.launch(freshInstall: true, simulateStartup: "migration-failed")
+        XCTAssertTrue(app.staticTexts["Your library couldn’t be updated"].waitForExistence(timeout: 10))
+        let body = app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Your saved items are safe'"))
+        XCTAssertTrue(body.firstMatch.exists)
+    }
+
+    @MainActor
+    func testRepairProgressIsShownWhileRepairing() {
+        let app = AppLauncher.launch(freshInstall: true, simulateStartup: "repairing")
+        XCTAssertTrue(app.staticTexts["Repairing your library…"].waitForExistence(timeout: 10))
+    }
+
+    @MainActor
+    func testRecoveredMessageShowsCounts() {
+        let app = AppLauncher.launch(freshInstall: true, simulateStartup: "recovered")
+        let alert = app.alerts["We repaired your library"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 10))
+        let message = alert.staticTexts.containing(NSPredicate(format: "label CONTAINS '120 items'")).firstMatch
+        XCTAssertTrue(message.exists)
+        XCTAssertTrue(message.label.contains("3 playlists"))
+        XCTAssertTrue(message.label.contains("45 notes"))
+        XCTAssertTrue(message.label.contains("7 couldn’t be recovered"))
+        alert.buttons["OK"].tap()
+        XCTAssertTrue(AppLauncher.element("empty_library", in: app).waitForExistence(timeout: 3))
+    }
+
+    @MainActor
+    func testNothingRecoveredSaysLibraryStartedFresh() {
+        let app = AppLauncher.launch(freshInstall: true, simulateStartup: "recovered-empty")
+        XCTAssertTrue(app.alerts["We started a fresh library"].waitForExistence(timeout: 10))
+    }
+}

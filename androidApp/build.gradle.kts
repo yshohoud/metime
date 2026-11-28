@@ -58,6 +58,7 @@ android {
 
 dependencies {
     implementation(project(":shared"))
+    implementation(libs.kotlinx.serialization.json)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.material3)
     implementation(libs.compose.material3.navigation.suite)
@@ -75,4 +76,35 @@ dependencies {
     androidTestImplementation(libs.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.core)
+}
+
+/**
+ * Debug builds bundle the 10,000-item sample library for the debug menu and performance checks
+ * (T034, T051). Release builds never include it (Constitution X; T105 checks).
+ */
+abstract class SampleLibraryAssetsTask : DefaultTask() {
+    @get:InputFile
+    abstract val sample: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun copy() {
+        val out = outputDir.get().asFile.apply { mkdirs() }
+        sample.get().asFile.copyTo(File(out, "sample-library-10k.db"), overwrite = true)
+    }
+}
+
+val sampleLibraryAssets =
+    tasks.register<SampleLibraryAssetsTask>("sampleLibraryAssets") {
+        dependsOn(":shared:generateSampleLibrary")
+        sample.set(rootProject.layout.projectDirectory.file("shared/build/fixtures/sample-library-10k.db"))
+    }
+
+androidComponents {
+    onVariants(selector().withBuildType("debug")) { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(sampleLibraryAssets, SampleLibraryAssetsTask::outputDir)
+    }
 }

@@ -1,4 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">MeTime</string>
+
+    <!-- Main areas (FR-003) -->
+    <string name="area_library">Library</string>
+    <string name="area_playlists">Playlists</string>
+    <string name="area_insights">Insights</string>
+    <string name="area_settings">Settings</string>
+
+    <!-- Empty states (FR-005). Playlists and Insights point to saving content until their features ship. -->
+    <string name="empty_library_headline">Your me time starts here</string>
+    <string name="empty_library_body">Save videos, podcasts and articles for later by sharing them to MeTime from any app.</string>
+    <string name="empty_library_next">In another app, tap Share, then choose MeTime.</string>
+    <string name="empty_playlists_headline">Playlists for every mood</string>
+    <string name="empty_playlists_body">Group what you\'ve saved into playlists, like Sunday morning or Long reads.</string>
+    <string name="empty_playlists_next">Start by saving something you\'d like to enjoy later.</string>
+    <string name="empty_insights_headline">See how you spend your me time</string>
+    <string name="empty_insights_body">As you enjoy what you\'ve saved, MeTime will show which topics, formats and apps you love most. It all stays on your device.</string>
+    <string name="empty_insights_next">Start by saving something you\'d like to enjoy later.</string>
+
+    <!-- Startup messages (FR-010, Constitution XI) -->
+    <string name="low_storage_banner">Your device is almost out of storage. Saving new items may fail until you free up some space.</string>
+    <string name="dismiss">Dismiss</string>
+    <string name="ok">OK</string>
+    <string name="repairing_title">Repairing your library…</string>
+    <string name="repairing_body">Your library was damaged. MeTime is recovering everything it can. This takes no more than 30 seconds.</string>
+    <string name="migration_failed_title">Your library couldn\'t be updated</string>
+    <string name="migration_failed_body">MeTime couldn\'t update your library to work with this version. Your saved items are safe and haven\'t been changed. A future update can try again.</string>
+    <string name="recovered_title">We repaired your library</string>
+    <string name="recovered_body">Your library was damaged, so MeTime repaired it. Recovered: %1$s, %2$s and %3$s. Some items may be missing. A copy of the damaged library was kept.</string>
+    <string name="recovered_skipped">%1$d couldn\'t be recovered.</string>
+    <string name="recovered_empty_title">We started a fresh library</string>
+    <string name="recovered_empty_body">Your library was damaged and couldn\'t be repaired, so MeTime started a new, empty one. A copy of the damaged library was kept.</string>
+    <plurals name="count_items">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <plurals name="count_playlists">
+        <item quantity="one">%d playlist</item>
+        <item quantity="other">%d playlists</item>
+    </plurals>
+    <plurals name="count_notes">
+        <item quantity="one">%d note</item>
+        <item quantity="other">%d notes</item>
+    </plurals>
 </resources>

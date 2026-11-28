@@ -7,9 +7,24 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		1F8E1C9F5FEC4E9D9A14B85B /* LaunchUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA2547AC42D9B7253BD0B7F9 /* LaunchUITests.swift */; };
+		15766369D084D143005BEFD6 /* ShellNavigationUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9346B4B95DDEC226FD38BB7C /* ShellNavigationUITests.swift */; };
+		16FA49B4D570DEF8345E9A22 /* EmptyStateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A626AD2F972ED0EFC6B24A90 /* EmptyStateView.swift */; };
+		17CCA17CD791D042AE60BAF6 /* DebugMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = B27DCFD686FBDA41ABC241F6 /* DebugMenu.swift */; };
+		229A8FA8D032AEB95F2BE6AB /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = F69B1297AD5FFD4320F3BEDF /* Localizable.xcstrings */; };
+		22FBFE7A7D09F12ED0955EA0 /* StartupMessages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D6B28A98F2DBB86DE9B3024 /* StartupMessages.swift */; };
+		29D93C5FEEE3182C60C938EE /* StartupMessagesUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03A875029DB0E6477B2D82C5 /* StartupMessagesUITests.swift */; };
 		3BA6E493F4AB32EEE7DA7F34 /* MeTimeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E54ED52D5119C13156E9443 /* MeTimeTests.swift */; };
+		3BCA687E478E9788EB65B3FB /* PlaylistsEmptyState.swift in Sources */ = {isa = PBXBuildFile; fileRef = A23A093D5616DD36FD3B2CDA /* PlaylistsEmptyState.swift */; };
 		52940294DE1111CC500B3D65 /* MeTimeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD5FE24E114211D95BBD2FE1 /* MeTimeApp.swift */; };
+		65518C79EC2C64D4546B70C3 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCA233564955BA8BE8E93CA7 /* RootView.swift */; };
+		7C3B2782917FC3C0D03DAD1A /* InsightsEmptyState.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3AC47D45EFCD9CCE6D0B9EC /* InsightsEmptyState.swift */; };
+		7D633434FD85C4D8278B3EE4 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03F30C92542E21FECAA87F32 /* SettingsView.swift */; };
+		8787A575343507A169B31767 /* BuildOverrides.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A5ECF7532DDB633BBB85648 /* BuildOverrides.swift */; };
+		966AB43C46478199E693B2A2 /* AppLauncher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11F75C596BF1CB6E7E36BF2A /* AppLauncher.swift */; };
+		9FCDF6FB02EE05AB64533485 /* ShellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09574C18112E8240BD0F8837 /* ShellView.swift */; };
+		B2406F19A4A3AC8AEFB3B66B /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B15F96640803EF8BC8BD81E /* AppModel.swift */; };
+		BA5CE111683E7DC4BA52206C /* LibraryEmptyState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6587C49EA2AED0DF4651C888 /* LibraryEmptyState.swift */; };
+		D3B8D18B2A54D9CECA362562 /* DebugOverrides.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B11847D247F8D11C9803622 /* DebugOverrides.swift */; };
 		DE98B1693CB2889F727455C0 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 927ACF4D072A31D204ED3AAD /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
@@ -32,23 +47,57 @@
 
 /* Begin PBXFileReference section */
 		0202B6B11ACE188F3301FA5A /* MeTime.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MeTime.entitlements; sourceTree = "<group>"; };
+		03A875029DB0E6477B2D82C5 /* StartupMessagesUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartupMessagesUITests.swift; sourceTree = "<group>"; };
+		03F30C92542E21FECAA87F32 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		09574C18112E8240BD0F8837 /* ShellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellView.swift; sourceTree = "<group>"; };
+		11F75C596BF1CB6E7E36BF2A /* AppLauncher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLauncher.swift; sourceTree = "<group>"; };
+		1B15F96640803EF8BC8BD81E /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		47715AD806B8EFF5DF0BC0D2 /* MeTimeUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MeTimeUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		5B11847D247F8D11C9803622 /* DebugOverrides.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugOverrides.swift; sourceTree = "<group>"; };
+		5D6B28A98F2DBB86DE9B3024 /* StartupMessages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartupMessages.swift; sourceTree = "<group>"; };
+		6587C49EA2AED0DF4651C888 /* LibraryEmptyState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryEmptyState.swift; sourceTree = "<group>"; };
+		6A5ECF7532DDB633BBB85648 /* BuildOverrides.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuildOverrides.swift; sourceTree = "<group>"; };
 		6BD9F24830B3F9332B7427D5 /* MeTime.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MeTime.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		6E54ED52D5119C13156E9443 /* MeTimeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeTimeTests.swift; sourceTree = "<group>"; };
 		82BF01410DCB6CBCE40875E0 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		927ACF4D072A31D204ED3AAD /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		9346B4B95DDEC226FD38BB7C /* ShellNavigationUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellNavigationUITests.swift; sourceTree = "<group>"; };
+		A23A093D5616DD36FD3B2CDA /* PlaylistsEmptyState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistsEmptyState.swift; sourceTree = "<group>"; };
+		A3AC47D45EFCD9CCE6D0B9EC /* InsightsEmptyState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsightsEmptyState.swift; sourceTree = "<group>"; };
+		A626AD2F972ED0EFC6B24A90 /* EmptyStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmptyStateView.swift; sourceTree = "<group>"; };
+		B27DCFD686FBDA41ABC241F6 /* DebugMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugMenu.swift; sourceTree = "<group>"; };
 		CD5FE24E114211D95BBD2FE1 /* MeTimeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeTimeApp.swift; sourceTree = "<group>"; };
+		DCA233564955BA8BE8E93CA7 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		DDC00F8792BD678B5853448B /* MeTimeTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MeTimeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		FA2547AC42D9B7253BD0B7F9 /* LaunchUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchUITests.swift; sourceTree = "<group>"; };
+		F69B1297AD5FFD4320F3BEDF /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
 		0C4D2DCF79FB0D7E915CBB65 /* MeTimeUITests */ = {
 			isa = PBXGroup;
 			children = (
-				FA2547AC42D9B7253BD0B7F9 /* LaunchUITests.swift */,
+				11F75C596BF1CB6E7E36BF2A /* AppLauncher.swift */,
+				9346B4B95DDEC226FD38BB7C /* ShellNavigationUITests.swift */,
+				03A875029DB0E6477B2D82C5 /* StartupMessagesUITests.swift */,
 			);
 			path = MeTimeUITests;
+			sourceTree = "<group>";
+		};
+		0D91B50E5CC1B34F08380AFF /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				03F30C92542E21FECAA87F32 /* SettingsView.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		1882C7D044464C0E5E96D279 /* Debug */ = {
+			isa = PBXGroup;
+			children = (
+				B27DCFD686FBDA41ABC241F6 /* DebugMenu.swift */,
+				5B11847D247F8D11C9803622 /* DebugOverrides.swift */,
+			);
+			path = Debug;
 			sourceTree = "<group>";
 		};
 		285441C7EADA905F466CF1E4 /* MeTimeTests */ = {
@@ -59,15 +108,50 @@
 			path = MeTimeTests;
 			sourceTree = "<group>";
 		};
+		36E45B699B9A8F273066EC20 /* Library */ = {
+			isa = PBXGroup;
+			children = (
+				6587C49EA2AED0DF4651C888 /* LibraryEmptyState.swift */,
+			);
+			path = Library;
+			sourceTree = "<group>";
+		};
 		4626FEEF7ACFB3D6525AC582 /* MeTime */ = {
 			isa = PBXGroup;
 			children = (
 				82BF01410DCB6CBCE40875E0 /* Info.plist */,
 				0202B6B11ACE188F3301FA5A /* MeTime.entitlements */,
 				CD5FE24E114211D95BBD2FE1 /* MeTimeApp.swift */,
+				1882C7D044464C0E5E96D279 /* Debug */,
+				7F48607629D18AA17E084EA7 /* Insights */,
+				36E45B699B9A8F273066EC20 /* Library */,
+				A6EBE0F8C329FE7243B18999 /* Playlists */,
 				F029249EEF53C112CF004146 /* Resources */,
+				0D91B50E5CC1B34F08380AFF /* Settings */,
+				5F279D8CA10F8011CC872FE7 /* Shell */,
 			);
 			path = MeTime;
+			sourceTree = "<group>";
+		};
+		5F279D8CA10F8011CC872FE7 /* Shell */ = {
+			isa = PBXGroup;
+			children = (
+				1B15F96640803EF8BC8BD81E /* AppModel.swift */,
+				6A5ECF7532DDB633BBB85648 /* BuildOverrides.swift */,
+				A626AD2F972ED0EFC6B24A90 /* EmptyStateView.swift */,
+				DCA233564955BA8BE8E93CA7 /* RootView.swift */,
+				09574C18112E8240BD0F8837 /* ShellView.swift */,
+				5D6B28A98F2DBB86DE9B3024 /* StartupMessages.swift */,
+			);
+			path = Shell;
+			sourceTree = "<group>";
+		};
+		7F48607629D18AA17E084EA7 /* Insights */ = {
+			isa = PBXGroup;
+			children = (
+				A3AC47D45EFCD9CCE6D0B9EC /* InsightsEmptyState.swift */,
+			);
+			path = Insights;
 			sourceTree = "<group>";
 		};
 		8775315788DE351CE72DCA42 = {
@@ -90,10 +174,19 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+		A6EBE0F8C329FE7243B18999 /* Playlists */ = {
+			isa = PBXGroup;
+			children = (
+				A23A093D5616DD36FD3B2CDA /* PlaylistsEmptyState.swift */,
+			);
+			path = Playlists;
+			sourceTree = "<group>";
+		};
 		F029249EEF53C112CF004146 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
 				927ACF4D072A31D204ED3AAD /* Assets.xcassets */,
+				F69B1297AD5FFD4320F3BEDF /* Localizable.xcstrings */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -107,6 +200,7 @@
 			buildPhases = (
 				04D16109E17590D9AFCF5A8A /* Build shared Kotlin core */,
 				1A0BFC094749B2BC41F6F8E5 /* Sources */,
+				9C0DEACB37F10DE1C9BED6AC /* Bundle sample library (Debug only) */,
 				49EFBD31A1113468B6B386A9 /* Resources */,
 			);
 			buildRules = (
@@ -197,6 +291,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				DE98B1693CB2889F727455C0 /* Assets.xcassets in Resources */,
+				229A8FA8D032AEB95F2BE6AB /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -222,6 +317,25 @@
 			shellPath = /bin/sh;
 			shellScript = "cd \"$SRCROOT/..\"\n./gradlew :shared:embedAndSignAppleFrameworkForXcode\n";
 		};
+		9C0DEACB37F10DE1C9BED6AC /* Bundle sample library (Debug only) */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Bundle sample library (Debug only)";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# The 10,000-item sample library is for the debug menu only; release builds never include it.\nif [ \"$CONFIGURATION\" = \"Debug\" ]; then\n  cd \"$SRCROOT/..\"\n  ./gradlew :shared:generateSampleLibrary -q\n  cp shared/build/fixtures/sample-library-10k.db \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/\"\nfi\n";
+		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -229,7 +343,19 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B2406F19A4A3AC8AEFB3B66B /* AppModel.swift in Sources */,
+				8787A575343507A169B31767 /* BuildOverrides.swift in Sources */,
+				17CCA17CD791D042AE60BAF6 /* DebugMenu.swift in Sources */,
+				D3B8D18B2A54D9CECA362562 /* DebugOverrides.swift in Sources */,
+				16FA49B4D570DEF8345E9A22 /* EmptyStateView.swift in Sources */,
+				7C3B2782917FC3C0D03DAD1A /* InsightsEmptyState.swift in Sources */,
+				BA5CE111683E7DC4BA52206C /* LibraryEmptyState.swift in Sources */,
 				52940294DE1111CC500B3D65 /* MeTimeApp.swift in Sources */,
+				3BCA687E478E9788EB65B3FB /* PlaylistsEmptyState.swift in Sources */,
+				65518C79EC2C64D4546B70C3 /* RootView.swift in Sources */,
+				7D633434FD85C4D8278B3EE4 /* SettingsView.swift in Sources */,
+				9FCDF6FB02EE05AB64533485 /* ShellView.swift in Sources */,
+				22FBFE7A7D09F12ED0955EA0 /* StartupMessages.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -237,7 +363,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				1F8E1C9F5FEC4E9D9A14B85B /* LaunchUITests.swift in Sources */,
+				966AB43C46478199E693B2A2 /* AppLauncher.swift in Sources */,
+				15766369D084D143005BEFD6 /* ShellNavigationUITests.swift in Sources */,
+				29D93C5FEEE3182C60C938EE /* StartupMessagesUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -390,6 +518,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-framework",
@@ -398,6 +527,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.shohoud.metime;
 				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
@@ -500,6 +630,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-framework",
@@ -508,6 +639,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.shohoud.metime;
 				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;

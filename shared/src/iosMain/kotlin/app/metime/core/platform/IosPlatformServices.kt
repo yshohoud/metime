@@ -14,25 +14,18 @@ import platform.Foundation.NSFileSystemFreeSize
 import platform.Foundation.NSNumber
 import platform.Foundation.NSSearchPathForDirectoriesInDomains
 import platform.Foundation.NSUserDomainMask
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Clock as KotlinClock
 
 /**
- * iOS adapters for the shared core (T032). Storage lives in the App Group container so future
- * extensions (Share Extension, widgets) share the library. Falls back to Application Support when
- * the App Group isn't available (for example in unit-test hosts).
+ * Where MeTime keeps its data on iOS (T032): the App Group container, so future extensions (Share
+ * Extension, widgets) share the library. Falls back to Application Support when the App Group
+ * isn't available, for example in unsigned simulator builds.
  */
 @OptIn(ExperimentalForeignApi::class)
-fun iosPlatformServices(
-    appGroupId: String,
-    version: String,
-    build: String,
-    diagnostics: DiagnosticsBridge = NoDiagnostics,
-    clock: Clock = Clock { KotlinClock.System.now() },
-    imagePixels: ImagePixelSource = ImagePixelSource { _, _ -> null },
-): PlatformServices {
-    val manager = NSFileManager.defaultManager
+fun iosStorageRoot(appGroupId: String): String {
     val container =
-        manager.containerURLForSecurityApplicationGroupIdentifier(appGroupId)?.path
+        NSFileManager.defaultManager.containerURLForSecurityApplicationGroupIdentifier(appGroupId)?.path
             ?: (
                 NSSearchPathForDirectoriesInDomains(
                     NSApplicationSupportDirectory,
@@ -40,11 +33,22 @@ fun iosPlatformServices(
                     true,
                 ).first() as String
             )
-    val root = container.toPath() / "metime"
-    return iosPlatformServicesAt(root, version, build, diagnostics, clock, imagePixels)
+    return (container.toPath() / "metime").toString()
 }
 
-/** Same as [iosPlatformServices] with an explicit storage root (used by tests). */
+/** The system clock shifted by [offsetMillis] (0 in release builds; the debug menu can move it). */
+fun offsetSystemClock(offsetMillis: Long): Clock = Clock { KotlinClock.System.now() + offsetMillis.milliseconds }
+
+/** iOS adapters for the shared core, rooted at [root] (see [iosStorageRoot]). */
+fun iosPlatformServices(
+    root: String,
+    version: String,
+    build: String,
+    clock: Clock,
+    diagnostics: DiagnosticsBridge,
+): PlatformServices = iosPlatformServicesAt(root.toPath(), version, build, diagnostics, clock)
+
+/** Same as [iosPlatformServices] with an okio path (used by tests). */
 fun iosPlatformServicesAt(
     root: Path,
     version: String,

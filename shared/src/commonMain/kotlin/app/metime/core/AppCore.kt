@@ -4,6 +4,7 @@ import app.metime.core.library.DefaultLibrarySchema
 import app.metime.core.library.LibraryConnection
 import app.metime.core.library.LibraryOpener
 import app.metime.core.library.LibrarySchema
+import app.metime.core.navigation.NavigationStateStore
 import app.metime.core.platform.PlatformServices
 import app.metime.core.settings.SettingsRepository
 import kotlinx.coroutines.Dispatchers
@@ -29,6 +30,7 @@ class AppCore(
     private var state: StartupState? = null
     private var library: LibraryConnection? = null
     private var settingsRepository: SettingsRepository? = null
+    private var navigationStore: NavigationStateStore? = null
 
     /** Steps run before the library opens, in order. Later features register theirs here. */
     internal val startupSteps: MutableList<StartupStep> = mutableListOf()
@@ -39,6 +41,13 @@ class AppCore(
     /** Available once [start] returned a state with an open library (not [StartupState.MigrationFailed]). */
     val settings: SettingsRepository
         get() = checkNotNull(settingsRepository) { "The library isn't open; call start() first" }
+
+    /** Available once the library is open, like [settings]. */
+    val navigation: NavigationStateStore
+        get() = checkNotNull(navigationStore) { "The library isn't open; call start() first" }
+
+    /** True once [start] opened the library (false after [StartupState.MigrationFailed]). */
+    val isLibraryOpen: Boolean get() = library != null
 
     internal val connection: LibraryConnection
         get() = checkNotNull(library) { "The library isn't open; call start() first" }
@@ -71,13 +80,16 @@ class AppCore(
 
     private fun attach(connection: LibraryConnection) {
         library = connection
-        settingsRepository = SettingsRepository(connection.database, platform.clock)
+        val settings = SettingsRepository(connection.database, platform.clock)
+        settingsRepository = settings
+        navigationStore = NavigationStateStore(settings, platform.clock)
     }
 
     override fun close() {
         library?.close()
         library = null
         settingsRepository = null
+        navigationStore = null
         state = null
     }
 

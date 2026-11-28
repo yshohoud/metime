@@ -130,30 +130,40 @@ all four areas, force-quit and reopen (quickstart.md scenarios 1–2).
 
 ### Tests for User Story 1 (write first, must fail) ⚠️
 
-- [ ] T035 [P] [US1] Write `coreTest/navigation/NavigationStateStoreTest.kt`: no saved area → `LIBRARY`; left 23 h 59 min ago → that area; left 24 h or more ago → `LIBRARY`; `recordArea` and `recordBackgrounded` both persist `nav.last_area` with the current time, so an area chosen two days ago but left an hour ago is restored (data-model.md settings registry, `setting.key`, `setting.value`)
-- [ ] T036 [P] [US1] Write Android UI tests in `androidApp/src/androidTest/kotlin/app/metime/android/shell/ShellNavigationTest.kt`: first launch shows the Library with no dialog; each of the four areas opens in one tap from any other; restart restores the last area; with the debug clock moved forward 25 h the Library opens
-- [ ] T037 [P] [US1] Write iOS UI tests in `iosApp/MeTimeUITests/ShellNavigationUITests.swift` covering the same cases as T036, using launch arguments for a clean install and the debug clock override
-- [ ] T038 [P] [US1] Write Android UI tests in `androidApp/src/androidTest/kotlin/app/metime/android/shell/StartupMessagesTest.kt` for each `StartupState`, driven by the debug "simulate startup state" switch: the low-storage banner is non-blocking; the migration-failed message shows the right text and actions; the repair progress screen appears while `startupProgress` is non-null; the library-recovered message shows recovered and skipped counts and "Export what can be read", and the fresh-start wording when `nothingRecovered`
-- [ ] T039 [P] [US1] Write iOS UI tests in `iosApp/MeTimeUITests/StartupMessagesUITests.swift` covering the same cases as T038
+- [X] T035 [P] [US1] Write `coreTest/navigation/NavigationStateStoreTest.kt`: no saved area → `LIBRARY`; left 23 h 59 min ago → that area; left 24 h or more ago → `LIBRARY`; `recordArea` and `recordBackgrounded` both persist `nav.last_area` with the current time, so an area chosen two days ago but left an hour ago is restored (data-model.md settings registry, `setting.key`, `setting.value`)
+- [X] T036 [P] [US1] Write Android UI tests in `androidApp/src/androidTest/kotlin/app/metime/android/shell/ShellNavigationTest.kt`: first launch shows the Library with no dialog; each of the four areas opens in one tap from any other; restart restores the last area; with the debug clock moved forward 25 h the Library opens
+- [X] T037 [P] [US1] Write iOS UI tests in `iosApp/MeTimeUITests/ShellNavigationUITests.swift` covering the same cases as T036, using launch arguments for a clean install and the debug clock override
+- [X] T038 [P] [US1] Write Android UI tests in `androidApp/src/androidTest/kotlin/app/metime/android/shell/StartupMessagesTest.kt` for each `StartupState`, driven by the debug "simulate startup state" switch: the low-storage banner is non-blocking; the migration-failed message shows the right text and actions; the repair progress screen appears while `startupProgress` is non-null; the library-recovered message shows recovered and skipped counts and "Export what can be read", and the fresh-start wording when `nothingRecovered`
+- [X] T039 [P] [US1] Write iOS UI tests in `iosApp/MeTimeUITests/StartupMessagesUITests.swift` covering the same cases as T038
 
 ### Implementation for User Story 1
 
-- [ ] T040 [US1] Implement `Area` and `NavigationStateStore` (`initialArea`, `recordArea`, `recordBackgrounded`) in `core/navigation/NavigationStateStore.kt` and expose it on `AppCore` (contracts/shared-core-api.md, Navigation)
-- [ ] T041 [P] [US1] Implement Android startup in `androidApp/src/main/kotlin/app/metime/android/MeTimeApplication.kt` and `MainActivity.kt`: create `AppCore`, call `start()` off the main thread, show a splash-to-content transition, then the shell
-- [ ] T042 [US1] Implement the Android shell in `androidApp/src/main/kotlin/app/metime/android/shell/MeTimeShell.kt` with `NavigationSuiteScaffold` (bar / rail / drawer by window size), initial area from `NavigationStateStore`, `recordArea` on each change, and `recordBackgrounded` when the process lifecycle reaches `ON_STOP`
-- [ ] T043 [P] [US1] Implement Android empty states in `androidApp/src/main/kotlin/app/metime/android/library/LibraryEmptyState.kt`, `playlists/PlaylistsEmptyState.kt` and `insights/InsightsEmptyState.kt` with headline, explanation and next step (FR-005). Strings in `androidApp/src/main/res/values/strings.xml`
-- [ ] T044 [P] [US1] Implement the Android Settings area root in `androidApp/src/main/kotlin/app/metime/android/settings/SettingsScreen.kt` as a titled, empty list that US3 fills in
-- [ ] T045 [US1] Implement Android startup messages in `androidApp/src/main/kotlin/app/metime/android/shell/StartupMessages.kt`: low-storage banner, repair progress screen bound to `AppCore.startupProgress`, migration-failed screen, and the library-recovered message with counts from the `RecoveryReport` (and fresh-start wording when nothing was recovered) shown over the recovered library. Export buttons are wired in US4 (T100)
-- [ ] T046 [P] [US1] Implement iOS startup in `iosApp/MeTime/MeTimeApp.swift` and `iosApp/MeTime/Shell/AppModel.swift`: create `AppCore` with the Swift-side adapters, `await start()`, publish `StartupState` to SwiftUI
-- [ ] T047 [US1] Implement the iOS shell in `iosApp/MeTime/Shell/ShellView.swift` with `TabView` using `.sidebarAdaptable` (tab bar on iPhone, sidebar on iPad), initial area from `NavigationStateStore`, `recordArea` on change, and `recordBackgrounded` when `scenePhase` becomes `.background`
-- [ ] T048 [P] [US1] Implement iOS empty states in `iosApp/MeTime/Library/LibraryEmptyState.swift`, `iosApp/MeTime/Playlists/PlaylistsEmptyState.swift` and `iosApp/MeTime/Insights/InsightsEmptyState.swift`, with strings in `iosApp/MeTime/Resources/Localizable.xcstrings`
-- [ ] T049 [P] [US1] Implement the iOS Settings area root in `iosApp/MeTime/Settings/SettingsView.swift` as a titled, empty `Form` that US3 fills in
-- [ ] T050 [US1] Implement iOS startup messages in `iosApp/MeTime/Shell/StartupMessages.swift` (same states and progress screen as T045)
-- [ ] T051 [P] [US1] Implement the Android debug menu in `androidApp/src/debug/kotlin/app/metime/android/debug/DebugMenu.kt` (clock override, simulate startup state, load sample library (copies `sample-library-10k.db` from `androidApp/src/debug/assets/`, filled from the T034 fixture by a Gradle copy task), corrupt library (damage a page range), destroy library (overwrite the header), simulate migration failure, stop erase halfway), excluded from release by the source set
-- [ ] T052 [P] [US1] Implement the iOS debug menu and launch-argument handling in `iosApp/MeTime/Debug/DebugMenu.swift`, wrapped in `#if DEBUG`, with the same switches as T051. The sample database is copied into the app bundle by a build phase that runs only for the Debug configuration
+- [X] T040 [US1] Implement `Area` and `NavigationStateStore` (`initialArea`, `recordArea`, `recordBackgrounded`) in `core/navigation/NavigationStateStore.kt` and expose it on `AppCore` (contracts/shared-core-api.md, Navigation)
+- [X] T041 [P] [US1] Implement Android startup in `androidApp/src/main/kotlin/app/metime/android/MeTimeApplication.kt` and `MainActivity.kt`: create `AppCore`, call `start()` off the main thread, show a splash-to-content transition, then the shell
+- [X] T042 [US1] Implement the Android shell in `androidApp/src/main/kotlin/app/metime/android/shell/MeTimeShell.kt` with `NavigationSuiteScaffold` (bar / rail / drawer by window size), initial area from `NavigationStateStore`, `recordArea` on each change, and `recordBackgrounded` when the process lifecycle reaches `ON_STOP`
+- [X] T043 [P] [US1] Implement Android empty states in `androidApp/src/main/kotlin/app/metime/android/library/LibraryEmptyState.kt`, `playlists/PlaylistsEmptyState.kt` and `insights/InsightsEmptyState.kt` with headline, explanation and next step (FR-005). Strings in `androidApp/src/main/res/values/strings.xml`
+- [X] T044 [P] [US1] Implement the Android Settings area root in `androidApp/src/main/kotlin/app/metime/android/settings/SettingsScreen.kt` as a titled, empty list that US3 fills in
+- [X] T045 [US1] Implement Android startup messages in `androidApp/src/main/kotlin/app/metime/android/shell/StartupMessages.kt`: low-storage banner, repair progress screen bound to `AppCore.startupProgress`, migration-failed screen, and the library-recovered message with counts from the `RecoveryReport` (and fresh-start wording when nothing was recovered) shown over the recovered library. Export buttons are wired in US4 (T100)
+- [X] T046 [P] [US1] Implement iOS startup in `iosApp/MeTime/MeTimeApp.swift` and `iosApp/MeTime/Shell/AppModel.swift`: create `AppCore` with the Swift-side adapters, `await start()`, publish `StartupState` to SwiftUI
+- [X] T047 [US1] Implement the iOS shell in `iosApp/MeTime/Shell/ShellView.swift` with `TabView` using `.sidebarAdaptable` (tab bar on iPhone, sidebar on iPad), initial area from `NavigationStateStore`, `recordArea` on change, and `recordBackgrounded` when `scenePhase` becomes `.background`
+- [X] T048 [P] [US1] Implement iOS empty states in `iosApp/MeTime/Library/LibraryEmptyState.swift`, `iosApp/MeTime/Playlists/PlaylistsEmptyState.swift` and `iosApp/MeTime/Insights/InsightsEmptyState.swift`, with strings in `iosApp/MeTime/Resources/Localizable.xcstrings`
+- [X] T049 [P] [US1] Implement the iOS Settings area root in `iosApp/MeTime/Settings/SettingsView.swift` as a titled, empty `Form` that US3 fills in
+- [X] T050 [US1] Implement iOS startup messages in `iosApp/MeTime/Shell/StartupMessages.swift` (same states and progress screen as T045)
+- [X] T051 [P] [US1] Implement the Android debug menu in `androidApp/src/debug/kotlin/app/metime/android/debug/DebugMenu.kt` (clock override, simulate startup state, load sample library (copies `sample-library-10k.db` from `androidApp/src/debug/assets/`, filled from the T034 fixture by a Gradle copy task), corrupt library (damage a page range), destroy library (overwrite the header), simulate migration failure, stop erase halfway), excluded from release by the source set
+- [X] T052 [P] [US1] Implement the iOS debug menu and launch-argument handling in `iosApp/MeTime/Debug/DebugMenu.swift`, wrapped in `#if DEBUG`, with the same switches as T051. The sample database is copied into the app bundle by a build phase that runs only for the Debug configuration
 
 **Checkpoint**: US1 tests (T035–T039) pass on both platforms. The app is a working, navigable
 shell: the MVP.
+
+**Implementation notes (US1)**: debug overrides reach the app through a `BuildVariantHooks` object
+with separate debug and release source sets on Android, and `#if DEBUG` `DebugOverrides` on iOS, so
+release builds carry no test controls. Both debug menus can move the clock, simulate every startup
+state, load the sample library, and damage or destroy the library. Android can also force the real
+migration-failure path with a failing schema. iOS simulates that state instead: a Kotlin exception
+can't be thrown from a Swift `LibrarySchema`, and the real path is covered by `MigrationSafetyTest`
+on the iOS simulator. "Stop erase halfway" is added with Erase in US4 (T097). The iOS project is
+generated from `iosApp/project.yml` with XcodeGen. Startup actions such as "Export what can be read"
+are added by US4 (T100).
 
 ---
 

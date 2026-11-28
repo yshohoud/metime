@@ -9,8 +9,9 @@ opt_in_rules:
   - force_unwrapping
   - implicitly_unwrapped_optional
 line_length:
-  warning: 120
+  warning: 140
   error: 160
+  ignores_comments: true
 custom_rules:
   # Constitution XI: never swallow errors.
   no_empty_catch:
