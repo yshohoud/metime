@@ -1,0 +1,46 @@
+-- data-model.md, content_item. Enumerated columns are plain TEXT with no CHECK, so values
+-- written by a newer app version survive (they are mapped to Unknown in the domain).
+CREATE TABLE content_item (
+    id TEXT NOT NULL PRIMARY KEY,
+    kind TEXT NOT NULL,
+    source TEXT NOT NULL,
+    url TEXT,
+    local_ref TEXT,
+    title TEXT NOT NULL CHECK (length(title) BETWEEN 1 AND 500),
+    thumbnail_url TEXT,
+    duration_seconds INTEGER CHECK (duration_seconds IS NULL OR duration_seconds >= 0),
+    state TEXT NOT NULL DEFAULT 'unplayed',
+    progress_seconds INTEGER NOT NULL DEFAULT 0 CHECK (progress_seconds >= 0),
+    availability TEXT NOT NULL DEFAULT 'available',
+    enrichment_status TEXT NOT NULL DEFAULT 'pending',
+    metadata TEXT NOT NULL DEFAULT '{}',
+    saved_at INTEGER NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    CHECK (url IS NOT NULL OR local_ref IS NOT NULL)
+);
+
+CREATE INDEX content_item_saved_at ON content_item (saved_at DESC);
+CREATE INDEX content_item_kind ON content_item (kind);
+CREATE INDEX content_item_source ON content_item (source);
+CREATE INDEX content_item_state ON content_item (state);
+CREATE UNIQUE INDEX content_item_url_unique ON content_item (url) WHERE url IS NOT NULL;
+CREATE UNIQUE INDEX content_item_local_ref_unique ON content_item (local_ref) WHERE local_ref IS NOT NULL;
+
+insert:
+INSERT INTO content_item (
+    id, kind, source, url, local_ref, title, thumbnail_url, duration_seconds, state,
+    progress_seconds, availability, enrichment_status, metadata, saved_at, created_at, updated_at
+) VALUES ?;
+
+selectById:
+SELECT * FROM content_item WHERE id = ?;
+
+listBySavedAt:
+SELECT * FROM content_item ORDER BY saved_at DESC LIMIT :limit OFFSET :offset;
+
+count:
+SELECT count(*) FROM content_item;
+
+deleteById:
+DELETE FROM content_item WHERE id = ?;

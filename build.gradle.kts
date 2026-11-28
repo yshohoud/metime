@@ -23,4 +23,8 @@ detekt {
 
 subprojects {
     apply(plugin = "org.jlleitschuh.gradle.ktlint")
+    // Generated code (SQLDelight, BuildConfig) is not ours to format.
+    tasks.withType<org.jlleitschuh.gradle.ktlint.tasks.BaseKtLintCheckTask>().configureEach {
+        exclude { it.file.absolutePath.contains("/build/") }
+    }
 }

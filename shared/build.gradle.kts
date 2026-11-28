@@ -74,3 +74,31 @@ sqldelight {
         }
     }
 }
+
+// Fixture databases (T034). The v1 fixture is committed; the 10,000-item sample library is
+// generated on demand for debug builds and performance checks, and never shipped in releases.
+val jvmTestCompilation = kotlin.jvm().compilations.getByName("test")
+
+fun registerFixtureTask(
+    name: String,
+    kind: String,
+    output: Provider<RegularFile>,
+) = tasks.register<JavaExec>(name) {
+    group = "metime"
+    dependsOn(jvmTestCompilation.compileTaskProvider)
+    classpath(jvmTestCompilation.output.allOutputs, jvmTestCompilation.runtimeDependencyFiles)
+    mainClass.set("app.metime.core.fixtures.FixtureMain")
+    outputs.file(output)
+    argumentProviders.add(CommandLineArgumentProvider { listOf(kind, output.get().asFile.absolutePath) })
+}
+
+registerFixtureTask(
+    "generateFixtures",
+    "v1",
+    provider { layout.projectDirectory.file("src/commonTest/resources/fixtures/library-v1.db") },
+)
+registerFixtureTask(
+    "generateSampleLibrary",
+    "sample",
+    layout.buildDirectory.file("fixtures/sample-library-10k.db"),
+)

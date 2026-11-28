@@ -1,0 +1,19 @@
+-- data-model.md, note.
+CREATE TABLE note (
+    id TEXT NOT NULL PRIMARY KEY,
+    item_id TEXT NOT NULL REFERENCES content_item (id) ON DELETE CASCADE,
+    body TEXT NOT NULL CHECK (length(body) BETWEEN 1 AND 20000),
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+
+CREATE INDEX note_item_created ON note (item_id, created_at);
+
+insert:
+INSERT INTO note (id, item_id, body, created_at, updated_at) VALUES ?;
+
+listByItem:
+SELECT * FROM note WHERE item_id = ? ORDER BY created_at;
+
+count:
+SELECT count(*) FROM note;

@@ -1,0 +1,35 @@
+-- data-model.md, playlist and playlist_entry.
+CREATE TABLE playlist (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL CHECK (length(trim(name)) BETWEEN 1 AND 100),
+    sort_index INTEGER NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+
+CREATE TABLE playlist_entry (
+    playlist_id TEXT NOT NULL REFERENCES playlist (id) ON DELETE CASCADE,
+    item_id TEXT NOT NULL REFERENCES content_item (id) ON DELETE CASCADE,
+    position INTEGER NOT NULL CHECK (position >= 0),
+    added_at INTEGER NOT NULL,
+    PRIMARY KEY (playlist_id, item_id),
+    UNIQUE (playlist_id, position)
+);
+
+insertPlaylist:
+INSERT INTO playlist (id, name, sort_index, created_at, updated_at) VALUES ?;
+
+insertEntry:
+INSERT INTO playlist_entry (playlist_id, item_id, position, added_at) VALUES ?;
+
+listPlaylists:
+SELECT * FROM playlist ORDER BY sort_index;
+
+listEntries:
+SELECT * FROM playlist_entry WHERE playlist_id = ? ORDER BY position;
+
+countPlaylists:
+SELECT count(*) FROM playlist;
+
+countEntries:
+SELECT count(*) FROM playlist_entry;

@@ -1,0 +1,77 @@
+package app.metime.core.platform
+
+import android.content.Context
+import android.os.StatFs
+import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.db.SupportSQLiteOpenHelper
+import app.cash.sqldelight.db.SqlDriver
+import app.cash.sqldelight.driver.android.AndroidSqliteDriver
+import okio.FileSystem
+import okio.Path
+import okio.Path.Companion.toOkioPath
+import kotlin.time.Clock as KotlinClock
+
+/** Android adapters for the shared core (T031). */
+fun androidPlatformServices(
+    context: Context,
+    version: String,
+    build: String,
+    clock: Clock = Clock { KotlinClock.System.now() },
+    diagnostics: DiagnosticsBridge = NoDiagnostics,
+): PlatformServices {
+    val root = context.filesDir.toOkioPath() / "metime"
+    return PlatformServices(
+        fileSystem = FileSystem.SYSTEM,
+        locations = AppStorageLocations(root),
+        clock = clock,
+        freeSpace = FreeSpace { path -> StatFs(nearestExisting(path).toString()).availableBytes },
+        appInfo =
+            object : AppInfo {
+                override val version = version
+                override val build = build
+                override val platform = Platform.ANDROID
+            },
+        databaseDrivers = AndroidDatabaseDriverFactory(context.applicationContext),
+        imagePixels = ImagePixelSource { _, _ -> null },
+        diagnostics = diagnostics,
+    )
+}
+
+private fun nearestExisting(path: Path): Path {
+    var current = path
+    while (!FileSystem.SYSTEM.exists(current)) current = current.parent ?: return current
+    return current
+}
+
+class AndroidDatabaseDriverFactory(
+    private val context: Context,
+) : DatabaseDriverFactory {
+    override fun open(db: Path): SqlDriver =
+        AndroidSqliteDriver(
+            schema = NoOpSchema,
+            context = context,
+            name = db.toString(),
+            callback = KeepCorruptFilesCallback(),
+        )
+}
+
+/**
+ * The core runs creation and migration itself, and a damaged database must never be deleted
+ * (FR-010). Android's default corruption handler deletes the file, so this callback replaces it.
+ */
+private class KeepCorruptFilesCallback : SupportSQLiteOpenHelper.Callback(1) {
+    override fun onConfigure(db: SupportSQLiteDatabase) {
+        db.enableWriteAheadLogging()
+        db.setForeignKeyConstraintsEnabled(true)
+    }
+
+    override fun onCreate(db: SupportSQLiteDatabase) = Unit
+
+    override fun onUpgrade(
+        db: SupportSQLiteDatabase,
+        oldVersion: Int,
+        newVersion: Int,
+    ) = Unit
+
+    override fun onCorruption(db: SupportSQLiteDatabase) = Unit
+}

@@ -20,9 +20,17 @@ naming:
     active: true
 complexity:
   LongParameterList:
+    # Composition roots and platform adapters take their dependencies explicitly (no DI framework).
+    functionThreshold: 8
+    constructorThreshold: 10
     ignoreAnnotated: ["Composable"]
 style:
   MagicNumber:
     excludes: ["**/test/**", "**/commonTest/**", "**/jvmTest/**", "**/androidTest/**", "**/theme/**"]
   UnusedPrivateMember:
     ignoreAnnotated: ["Preview"]
+  ReturnCount:
+    max: 4
+    excludeGuardClauses: true
+  UseCheckOrError:
+    excludes: ["**/commonTest/**", "**/jvmTest/**", "**/iosTest/**", "**/androidTest/**"]
