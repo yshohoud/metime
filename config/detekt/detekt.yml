@@ -1,0 +1,28 @@
+# Builds on detekt's default rules (buildUponDefaultConfig = true).
+# Constitution XI: errors are never swallowed. These are errors, not warnings.
+exceptions:
+  active: true
+  SwallowedException:
+    active: true
+  TooGenericExceptionCaught:
+    active: true
+  TooGenericExceptionThrown:
+    active: true
+empty-blocks:
+  EmptyCatchBlock:
+    active: true
+    allowedExceptionNameRegex: "^$"
+naming:
+  FunctionNaming:
+    # Compose functions are PascalCase.
+    ignoreAnnotated: ["Composable"]
+  MatchingDeclarationName:
+    active: true
+complexity:
+  LongParameterList:
+    ignoreAnnotated: ["Composable"]
+style:
+  MagicNumber:
+    excludes: ["**/test/**", "**/commonTest/**", "**/jvmTest/**", "**/androidTest/**", "**/theme/**"]
+  UnusedPrivateMember:
+    ignoreAnnotated: ["Preview"]

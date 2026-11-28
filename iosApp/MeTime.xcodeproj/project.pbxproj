@@ -1,0 +1,557 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1F8E1C9F5FEC4E9D9A14B85B /* LaunchUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA2547AC42D9B7253BD0B7F9 /* LaunchUITests.swift */; };
+		3BA6E493F4AB32EEE7DA7F34 /* MeTimeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E54ED52D5119C13156E9443 /* MeTimeTests.swift */; };
+		52940294DE1111CC500B3D65 /* MeTimeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD5FE24E114211D95BBD2FE1 /* MeTimeApp.swift */; };
+		DE98B1693CB2889F727455C0 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 927ACF4D072A31D204ED3AAD /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		72D72923C60ABA208E58FC98 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = FFFEED0CC03363C9E23F7312 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3311D838E1CC765525DE92DA;
+			remoteInfo = MeTime;
+		};
+		D14FD34DB596655226C3F50E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = FFFEED0CC03363C9E23F7312 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3311D838E1CC765525DE92DA;
+			remoteInfo = MeTime;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		0202B6B11ACE188F3301FA5A /* MeTime.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MeTime.entitlements; sourceTree = "<group>"; };
+		47715AD806B8EFF5DF0BC0D2 /* MeTimeUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MeTimeUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		6BD9F24830B3F9332B7427D5 /* MeTime.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MeTime.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6E54ED52D5119C13156E9443 /* MeTimeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeTimeTests.swift; sourceTree = "<group>"; };
+		82BF01410DCB6CBCE40875E0 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		927ACF4D072A31D204ED3AAD /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		CD5FE24E114211D95BBD2FE1 /* MeTimeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeTimeApp.swift; sourceTree = "<group>"; };
+		DDC00F8792BD678B5853448B /* MeTimeTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MeTimeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		FA2547AC42D9B7253BD0B7F9 /* LaunchUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchUITests.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		0C4D2DCF79FB0D7E915CBB65 /* MeTimeUITests */ = {
+			isa = PBXGroup;
+			children = (
+				FA2547AC42D9B7253BD0B7F9 /* LaunchUITests.swift */,
+			);
+			path = MeTimeUITests;
+			sourceTree = "<group>";
+		};
+		285441C7EADA905F466CF1E4 /* MeTimeTests */ = {
+			isa = PBXGroup;
+			children = (
+				6E54ED52D5119C13156E9443 /* MeTimeTests.swift */,
+			);
+			path = MeTimeTests;
+			sourceTree = "<group>";
+		};
+		4626FEEF7ACFB3D6525AC582 /* MeTime */ = {
+			isa = PBXGroup;
+			children = (
+				82BF01410DCB6CBCE40875E0 /* Info.plist */,
+				0202B6B11ACE188F3301FA5A /* MeTime.entitlements */,
+				CD5FE24E114211D95BBD2FE1 /* MeTimeApp.swift */,
+				F029249EEF53C112CF004146 /* Resources */,
+			);
+			path = MeTime;
+			sourceTree = "<group>";
+		};
+		8775315788DE351CE72DCA42 = {
+			isa = PBXGroup;
+			children = (
+				4626FEEF7ACFB3D6525AC582 /* MeTime */,
+				285441C7EADA905F466CF1E4 /* MeTimeTests */,
+				0C4D2DCF79FB0D7E915CBB65 /* MeTimeUITests */,
+				A5945118E2D1707E7CE924C7 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A5945118E2D1707E7CE924C7 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				6BD9F24830B3F9332B7427D5 /* MeTime.app */,
+				DDC00F8792BD678B5853448B /* MeTimeTests.xctest */,
+				47715AD806B8EFF5DF0BC0D2 /* MeTimeUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		F029249EEF53C112CF004146 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				927ACF4D072A31D204ED3AAD /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		3311D838E1CC765525DE92DA /* MeTime */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3F46F9EB4F058F04653BA4B6 /* Build configuration list for PBXNativeTarget "MeTime" */;
+			buildPhases = (
+				04D16109E17590D9AFCF5A8A /* Build shared Kotlin core */,
+				1A0BFC094749B2BC41F6F8E5 /* Sources */,
+				49EFBD31A1113468B6B386A9 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MeTime;
+			packageProductDependencies = (
+			);
+			productName = MeTime;
+			productReference = 6BD9F24830B3F9332B7427D5 /* MeTime.app */;
+			productType = "com.apple.product-type.application";
+		};
+		44AA6D37585ABF0045EB4845 /* MeTimeUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D194EC7D312D2E8C9CFC52A6 /* Build configuration list for PBXNativeTarget "MeTimeUITests" */;
+			buildPhases = (
+				1E5C742FE7E98D7D0D678F24 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				D8F92E7D99B5D29956EE6204 /* PBXTargetDependency */,
+			);
+			name = MeTimeUITests;
+			packageProductDependencies = (
+			);
+			productName = MeTimeUITests;
+			productReference = 47715AD806B8EFF5DF0BC0D2 /* MeTimeUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		47FA3568947AE8EDD2CD027C /* MeTimeTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D707FF6A63CDD4B19A0641FF /* Build configuration list for PBXNativeTarget "MeTimeTests" */;
+			buildPhases = (
+				67EBC55DCE75AE3E9F0B66E6 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				3A3861B36B53EA5C21BCE71F /* PBXTargetDependency */,
+			);
+			name = MeTimeTests;
+			packageProductDependencies = (
+			);
+			productName = MeTimeTests;
+			productReference = DDC00F8792BD678B5853448B /* MeTimeTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		FFFEED0CC03363C9E23F7312 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					44AA6D37585ABF0045EB4845 = {
+						TestTargetID = 3311D838E1CC765525DE92DA;
+					};
+				};
+			};
+			buildConfigurationList = DE4242B554D3E39AFAB3156C /* Build configuration list for PBXProject "MeTime" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 8775315788DE351CE72DCA42;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A5945118E2D1707E7CE924C7 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				3311D838E1CC765525DE92DA /* MeTime */,
+				47FA3568947AE8EDD2CD027C /* MeTimeTests */,
+				44AA6D37585ABF0045EB4845 /* MeTimeUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		49EFBD31A1113468B6B386A9 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DE98B1693CB2889F727455C0 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		04D16109E17590D9AFCF5A8A /* Build shared Kotlin core */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Build shared Kotlin core";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "cd \"$SRCROOT/..\"\n./gradlew :shared:embedAndSignAppleFrameworkForXcode\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		1A0BFC094749B2BC41F6F8E5 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				52940294DE1111CC500B3D65 /* MeTimeApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1E5C742FE7E98D7D0D678F24 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1F8E1C9F5FEC4E9D9A14B85B /* LaunchUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		67EBC55DCE75AE3E9F0B66E6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3BA6E493F4AB32EEE7DA7F34 /* MeTimeTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		3A3861B36B53EA5C21BCE71F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 3311D838E1CC765525DE92DA /* MeTime */;
+			targetProxy = 72D72923C60ABA208E58FC98 /* PBXContainerItemProxy */;
+		};
+		D8F92E7D99B5D29956EE6204 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 3311D838E1CC765525DE92DA /* MeTime */;
+			targetProxy = D14FD34DB596655226C3F50E /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		1E1C0B2BF42B10C54E01DEB8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.shohoud.metime.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = MeTime;
+			};
+			name = Debug;
+		};
+		7E8B18363921604066B4ED23 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.shohoud.metime.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MeTime.app/MeTime";
+			};
+			name = Debug;
+		};
+		9F91806E399E39305D5D905C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.shohoud.metime.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MeTime.app/MeTime";
+			};
+			name = Release;
+		};
+		B0E4D1A4CAAEFA954B3B7FE6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		C59CA5FDDC7B14DE9BAA4049 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = MeTime/MeTime.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				FRAMEWORK_SEARCH_PATHS = "$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = MeTime/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-framework",
+					MeTimeCore,
+					"-lsqlite3",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.shohoud.metime;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		D1246A5B6C97A1DB181593A2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.shohoud.metime.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = MeTime;
+			};
+			name = Release;
+		};
+		FD53FDB7B9CE497C6EF3513B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		FFF319C4C4C2D01A849CB611 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = MeTime/MeTime.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				FRAMEWORK_SEARCH_PATHS = "$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = MeTime/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-framework",
+					MeTimeCore,
+					"-lsqlite3",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.shohoud.metime;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		3F46F9EB4F058F04653BA4B6 /* Build configuration list for PBXNativeTarget "MeTime" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FFF319C4C4C2D01A849CB611 /* Debug */,
+				C59CA5FDDC7B14DE9BAA4049 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D194EC7D312D2E8C9CFC52A6 /* Build configuration list for PBXNativeTarget "MeTimeUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1E1C0B2BF42B10C54E01DEB8 /* Debug */,
+				D1246A5B6C97A1DB181593A2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D707FF6A63CDD4B19A0641FF /* Build configuration list for PBXNativeTarget "MeTimeTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7E8B18363921604066B4ED23 /* Debug */,
+				9F91806E399E39305D5D905C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		DE4242B554D3E39AFAB3156C /* Build configuration list for PBXProject "MeTime" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FD53FDB7B9CE497C6EF3513B /* Debug */,
+				B0E4D1A4CAAEFA954B3B7FE6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = FFFEED0CC03363C9E23F7312 /* Project object */;
+}

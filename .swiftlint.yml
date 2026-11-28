@@ -1,0 +1,25 @@
+included:
+  - iosApp/MeTime
+  - iosApp/MeTimeTests
+  - iosApp/MeTimeUITests
+excluded:
+  - iosApp/MeTime.xcodeproj
+opt_in_rules:
+  - empty_count
+  - force_unwrapping
+  - implicitly_unwrapped_optional
+line_length:
+  warning: 120
+  error: 160
+custom_rules:
+  # Constitution XI: never swallow errors.
+  no_empty_catch:
+    name: "Empty catch"
+    regex: 'catch\s*(\{\s*\}|[^{]*\{\s*\})'
+    message: "Handle the error or let it propagate; empty catch blocks are forbidden (Constitution XI)."
+    severity: error
+  no_discarded_try_optional:
+    name: "Discarded try?"
+    regex: '^\s*(_\s*=\s*)?try\?\s'
+    message: "Don't discard a throwing call's failure with try?; handle it or rethrow (Constitution XI)."
+    severity: error
