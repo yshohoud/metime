@@ -69,24 +69,8 @@ fun MeTimeShell(
         }
     }
 
-    val window = LocalWindowInfo.current.containerSize
-    val density = LocalDensity.current
-    val layout =
-        with(density) {
-            navigationTypeFor(
-                window.width
-                    .toDp()
-                    .value
-                    .toInt(),
-                window.height
-                    .toDp()
-                    .value
-                    .toInt(),
-            )
-        }
-
     NavigationSuiteScaffold(
-        layoutType = layout,
+        layoutType = currentNavigationType(),
         navigationSuiteItems = {
             Area.entries.forEach { item ->
                 val spec = item.spec()
@@ -116,6 +100,23 @@ fun MeTimeShell(
 
     if (showRecovered && startup is StartupState.LibraryRecovered) {
         LibraryRecoveredDialog(startup.report, onDismiss = { showRecovered = false })
+    }
+}
+
+@Composable
+private fun currentNavigationType(): NavigationSuiteType {
+    val window = LocalWindowInfo.current.containerSize
+    return with(LocalDensity.current) {
+        navigationTypeFor(
+            window.width
+                .toDp()
+                .value
+                .toInt(),
+            window.height
+                .toDp()
+                .value
+                .toInt(),
+        )
     }
 }
 

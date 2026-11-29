@@ -119,3 +119,10 @@ val generateTokens =
     }
 
 project(":androidApp").tasks.matching { it.name == "preBuild" }.configureEach { dependsOn(generateTokens) }
+
+// The token generator writes into source folders, so tasks that read sources run after it.
+tasks.named("detekt") { dependsOn(generateTokens) }
+subprojects {
+    tasks.withType<org.jlleitschuh.gradle.ktlint.tasks.BaseKtLintCheckTask>().configureEach { dependsOn(generateTokens) }
+    tasks.withType<org.jlleitschuh.gradle.ktlint.tasks.KtLintFormatTask>().configureEach { dependsOn(generateTokens) }
+}

@@ -97,23 +97,28 @@ fun EmptyState(
                     textAlign = TextAlign.Center,
                 )
             }
-            Entering(3) {
-                Surface(
-                    shape = RoundedCornerShape(Tokens.Radius.l),
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                ) {
-                    Text(
-                        nextStep,
-                        style = MaterialTheme.typography.titleMedium,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(horizontal = Tokens.Spacing.l, vertical = Tokens.Spacing.s),
-                    )
-                }
-            }
+            NextStep(nextStep)
         }
     }
 }
+
+/** The next step, in a tonal capsule (container and on-container meet AA). Enters last. */
+@Composable
+private fun NextStep(text: String) =
+    Entering(NEXT_STEP_ORDER) {
+        Surface(
+            shape = RoundedCornerShape(Tokens.Radius.l),
+            color = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        ) {
+            Text(
+                text,
+                style = MaterialTheme.typography.titleMedium,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = Tokens.Spacing.l, vertical = Tokens.Spacing.s),
+            )
+        }
+    }
 
 @Composable
 private fun Entering(
@@ -125,5 +130,6 @@ private fun Entering(
     AnimatedVisibility(visibleState = state, enter = entrance(index, reduceMotion)) { content() }
 }
 
+private const val NEXT_STEP_ORDER = 3
 private const val BACKDROP_ALPHA = 0.55f
 private const val BACKDROP_FADE = 0.35f
