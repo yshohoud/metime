@@ -70,6 +70,7 @@ class NoNetworkTrafficTest {
         for (tag in listOf("row_storage", "row_version", "row_support")) {
             compose.onNode(hasScrollAction()).performScrollToNode(hasTestTag(tag))
         }
+        compose.onNode(hasScrollAction()).performScrollToNode(hasTestTag("row_licenses"))
         compose.onNodeWithTag("row_licenses").performClick()
         compose.waitForIdle()
         // Give anything asynchronous time to try.

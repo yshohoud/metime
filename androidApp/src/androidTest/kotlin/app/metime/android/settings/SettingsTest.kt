@@ -130,6 +130,8 @@ class SettingsTest {
             scrollTo(tag)
             compose.onNodeWithTag(tag).assertIsDisplayed()
         }
+        // Bring the row into view first: on smaller screens it can sit behind the navigation bar.
+        scrollTo("row_licenses")
         compose.onNodeWithTag("row_licenses").performClick()
         compose.waitUntil(
             TIMEOUT_MS,
