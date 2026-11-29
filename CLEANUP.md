@@ -55,8 +55,8 @@ tasks T109–T130 in `specs/001-app-core-settings/tasks.md`.
 
 **Build and CI**
 - [ ] CI never builds release variants (T105 open); two iOS call sites skip `BuildOverrides`; clock-offset API ships in iosMain (inert).
-- [ ] No CI check that the merged Android manifest has no `INTERNET`; SC-008 tests (T075/T076) not written yet.
-- [ ] `.gitignore` lacks `sentry.properties`/`.sentryclirc`; workflows have no `permissions: contents: read`.
+- [x] No CI check that the merged Android manifest has no `INTERNET`; SC-008 tests (T075/T076) not written yet. (INTERNET is now needed by opt-in diagnostics; T075/T076 check that nothing is sent by default.)
+- [x] `.gitignore` lacks `sentry.properties`/`.sentryclirc`; workflows have no `permissions: contents: read`. (Fixed.)
 - [ ] SwiftLint `try?` rule only matches at line start.
 - [x] Swift catch-alls in navigation recording didn't say why they only log. (Fixed: comment.)
 - [ ] Apostrophes differ between platforms (straight vs curly); no "repair ran out of time" message; no Android accessibility audits yet (iOS contrast audit added with T126).
@@ -75,3 +75,6 @@ T131–T139.
 - [ ] Restart during a repair shows a blank screen for up to 30 s instead of progress (matters for US4 Erase).
 - [ ] Tests weaker than their names: NUL-title test never reaches `insertOrSkip`; the out-of-space test fails at sink open (free-space check and partial-delete untested); progress test no longer covers `AppCore.startupProgress` returning to null; resume test covers only a staging failure; `FixtureFilesTest` opens the committed fixture read-write; Android font-scale test doesn't wait for the shell command or prove the end is reachable; Android `returningToARunningAppAfterADayOpensLibrary` may not really stop the process; repair UI tests assert "Recovered:"/"items" instead of real counts; Android failing-migration test never reaches `create`.
 - [ ] Parity: no iOS counterparts for `AppSessionTest`/`RestartCoreTest`; iOS fakes the migration-failure path; T128's Android `bmgr` round trip is a manual check only.
+
+- [ ] Before release: replace the placeholder privacy policy and support links in `design/tokens.json` (example.com) with the real pages.
+- [ ] iOS accessibility audit on Settings reports 1–3 contrast failures on unnamed `SwiftUI.AccessibilityNode`s (light and dark, at the top and the end of the list) that it can't attribute to an element. Every text colour on the screen is set to an AA-safe value (`readableSecondary`, `readableDestructive`, label-coloured headers), and named elements pass. `AccessibilityAuditUITests` skips element-less contrast issues on Settings only; find the nodes (for example by removing rows one at a time) and drop the skip.

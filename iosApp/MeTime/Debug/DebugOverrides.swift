@@ -12,6 +12,7 @@ enum DebugOverrides {
         static let simulateStartup = "metime-simulate-startup"
         static let loadSample = "metime-load-sample"
         static let damageLibrary = "metime-damage-library"
+        static let recordNetwork = "metime-record-network"
     }
 
     static let simulations = [
@@ -36,6 +37,7 @@ enum DebugOverrides {
     static func beforeCoreStarts(storageRoot: String) {
         guard !didPrepare else { return }
         didPrepare = true
+        if defaults.bool(forKey: Key.recordNetwork) { NetworkRecorder.install() }
         let root = URL(fileURLWithPath: storageRoot)
         let library = root.appendingPathComponent("library.db")
         do {

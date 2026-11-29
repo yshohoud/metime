@@ -10,9 +10,12 @@ MeTime is a save-for-later app for iOS/iPadOS and Android. The governing rules a
 | `shared/` | Kotlin Multiplatform core (domain, library database, settings, export, erase). Package `app.metime.core`. |
 | `androidApp/` | Android app, Jetpack Compose + Material 3. Package `app.metime.android`. |
 | `iosApp/` | iOS/iPadOS app, SwiftUI. `project.yml` is the source of truth for `MeTime.xcodeproj`. |
-| `design/` | Shared brand tokens and illustrations. |
+| `design/` | Design tokens (`tokens.json`) and illustration SVGs, generated into both apps. |
+| `scripts/` | Token/illustration generators, Sentry fetch, licence list, release and secret checks. |
 | `docs/` | Architecture notes, review invariants, roadmap (`docs/roadmap.md`), design reviews. |
 | `specs/` | Spec Kit feature specs, plans and tasks. |
+
+Architecture and how-tos (adding a setting, a migration, anything that sends data): `docs/architecture.md`.
 
 ## Commands
 
@@ -22,10 +25,15 @@ MeTime is a save-for-later app for iOS/iPadOS and Android. The governing rules a
 ./gradlew detekt ktlintCheck              # Kotlin static analysis (ktlintFormat to fix style)
 ./gradlew :androidApp:assembleDebug       # Android build
 ./gradlew :androidApp:connectedDebugAndroidTest   # Android UI tests (needs an emulator)
+./gradlew :androidApp:verifyRoborazziDebug        # Android screenshot tests (recordRoborazziDebug to update)
+./gradlew :benchmark:connectedBenchmarkAndroidTest  # Android startup benchmark (real device for real numbers)
+./gradlew generateTokens                  # after editing design/tokens.json
+python3 scripts/convert-illustrations.py  # after editing design/illustrations/*.svg
 (cd iosApp && xcodegen)                   # regenerate the Xcode project after editing project.yml
 xcodebuild -project iosApp/MeTime.xcodeproj -scheme MeTime \
   -destination 'platform=iOS Simulator,name=iPhone 17' test
 swiftlint --strict                        # Swift static analysis
+SNAPSHOT_TESTING_RECORD=all xcodebuild ... -only-testing:MeTimeTests/SnapshotTests   # re-record iOS snapshots (iPhone 17)
 ```
 
 Tools: JDK 21, Android SDK (compile SDK 37.2), Xcode 26+, `brew install gradle swiftlint xcodegen`.
@@ -41,6 +49,11 @@ Tools: JDK 21, Android SDK (compile SDK 37.2), Xcode 26+, `brew install gradle s
 - No catch-all error swallowing (Constitution XI). Catch specific exceptions only.
 - Never log titles, URLs, file paths, notes or account IDs (Constitution X).
 - Secrets (Sentry DSNs) come from CI secrets or local, untracked config. Never commit them.
-- Each release that changes the database schema adds a fixture database to
-  `shared/src/commonTest/resources/fixtures/` (see T102).
+- Each release that changes the database schema MUST add a fixture database to
+  `shared/src/commonTest/resources/fixtures/` (`./gradlew :shared:generateFixtures`);
+  `MigrationFixturesTest` migrates every fixture and checks every row survives (T102).
+- Nothing leaves the device without an opt-in setting and disclosure (Constitution III); the
+  no-network tests guard the defaults. See `docs/store-privacy.md`.
+- The iOS build fetches the Sentry xcframework with `scripts/fetch-sentry.sh` (checksum-verified,
+  not committed). The Sentry DSN comes from `SENTRY_DSN_ANDROID` / `iosApp/Config/Secrets.xcconfig`.
 - Interim app identifiers: `com.shohoud.metime`, App Group `group.com.shohoud.metime`.

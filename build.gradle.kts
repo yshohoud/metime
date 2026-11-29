@@ -3,12 +3,15 @@ plugins {
     alias(libs.plugins.kotlin.serialization) apply false
     alias(libs.plugins.kotlin.compose) apply false
     alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.android.test) apply false
     alias(libs.plugins.android.kmp.library) apply false
     alias(libs.plugins.sqldelight) apply false
     alias(libs.plugins.skie) apply false
     alias(libs.plugins.detekt)
     alias(libs.plugins.ktlint) apply false
     alias(libs.plugins.roborazzi) apply false
+    alias(libs.plugins.aboutlibraries.android) apply false
+    alias(libs.plugins.aboutlibraries) apply false
 }
 
 detekt {
@@ -74,6 +77,12 @@ abstract class GenerateTokensTask : DefaultTask() {
             numbers(group).forEach { (k, v) -> kt.appendLine("        val $k = $v.dp") }
             kt.appendLine("    }")
         }
+        @Suppress("UNCHECKED_CAST")
+        val links = (json.getValue("links") as Map<String, Any>).filterKeys { !it.startsWith("_") }.mapValues { it.value as String }
+        kt.appendLine()
+        kt.appendLine("    object Links {")
+        links.forEach { (k, v) -> kt.appendLine("        const val ${k.camelToUpper()} = \"$v\"") }
+        kt.appendLine("    }")
         kt.appendLine()
         kt.appendLine("    object Motion {")
         numbers("motion").forEach { (k, v) -> kt.appendLine("        const val ${k.camelToUpper()}_MS = $v") }
@@ -100,6 +109,10 @@ abstract class GenerateTokensTask : DefaultTask() {
             numbers(group).forEach { (k, v) -> sw.appendLine("        static let $k: CGFloat = $v") }
             sw.appendLine("    }")
         }
+        sw.appendLine()
+        sw.appendLine("    enum Links {")
+        links.forEach { (k, v) -> sw.appendLine("        static let $k = \"$v\"") }
+        sw.appendLine("    }")
         sw.appendLine()
         sw.appendLine("    enum Motion {")
         numbers("motion").forEach { (k, v) -> sw.appendLine("        static let $k: Double = ${v / 1000.0}") }

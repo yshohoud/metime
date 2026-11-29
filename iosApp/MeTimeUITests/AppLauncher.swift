@@ -10,7 +10,8 @@ enum AppLauncher {
         clockOffsetHours: Int = 0,
         simulateStartup: String? = nil,
         loadSample: Bool = false,
-        damageLibrary: String? = nil
+        damageLibrary: String? = nil,
+        recordNetwork: Bool = false
     ) -> XCUIApplication {
         let app = XCUIApplication()
         // Pin language and locale so text and number formatting match the assertions.
@@ -21,20 +22,67 @@ enum AppLauncher {
         if let simulateStartup { arguments += ["-metime-simulate-startup", simulateStartup] }
         if loadSample { arguments += ["-metime-load-sample", "YES"] }
         if let damageLibrary { arguments += ["-metime-damage-library", damageLibrary] }
+        if recordNetwork { arguments += ["-metime-record-network", "YES"] }
         app.launchArguments = arguments
         app.launch()
         return app
     }
 
-    /// Taps a main area in the tab bar (iPhone) or the sidebar/top tab bar (iPad).
+    /// Taps a main area in the tab bar (iPhone) or the sidebar (iPad).
     @MainActor
     static func open(_ area: String, in app: XCUIApplication) {
         let tab = app.tabBars.buttons[area]
+        let sidebarRow = app.collectionViews.cells.containing(.staticText, identifier: area).firstMatch
         if tab.exists {
             tab.tap()
+        } else if sidebarRow.exists {
+            sidebarRow.tap()
         } else {
             app.buttons[area].firstMatch.tap()
         }
+    }
+
+    /// Opens the debug menu from Settings, scrolling down to its entry at the end of the list.
+    @MainActor
+    @discardableResult
+    static func openDebugMenu(in app: XCUIApplication) -> Bool {
+        // The row's visible label: the identifier resolves to a container that a tap doesn't open.
+        let row = app.staticTexts["Debug menu (debug builds only)"]
+        var swipes = 0
+        while !(row.exists && row.isHittable) && swipes < 6 {
+            app.swipeUp()
+            swipes += 1
+        }
+        guard row.waitForExistence(timeout: 2) else { return false }
+        // A tap while the list is still coasting from a swipe is ignored: tap until the menu opens.
+        for _ in 0..<3 {
+            row.tap()
+            if app.navigationBars["Debug menu"].waitForExistence(timeout: 2) { return true }
+        }
+        return false
+    }
+
+    /// True when [element] sits under the floating tab bar, where content is overlaid by the bar's
+    /// glass by design and a contrast measurement says nothing about the app's colours.
+    @MainActor
+    static func isUnderTabBar(_ element: XCUIElement?, in app: XCUIApplication) -> Bool {
+        let bar = app.tabBars.firstMatch
+        guard let element, bar.exists else { return false }
+        // The glass's soft edge starts well above the bar itself.
+        return element.frame.maxY > bar.frame.minY - 64
+    }
+
+    /// Waits until the main navigation (tab bar on iPhone, sidebar on iPad) is on screen.
+    @MainActor
+    static func waitForShell(in app: XCUIApplication, timeout: TimeInterval = 10) -> Bool {
+        let tab = app.tabBars.buttons["Settings"]
+        let row = app.collectionViews.cells.containing(.staticText, identifier: "Settings").firstMatch
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            if tab.exists || row.exists { return true }
+            _ = tab.waitForExistence(timeout: 0.5)
+        }
+        return false
     }
 
     @MainActor

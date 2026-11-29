@@ -31,6 +31,9 @@ class SettingsRepository internal constructor(
 
     val current: StateFlow<Settings> = state.asStateFlow()
 
+    /** Told about every change right after it's saved (the core wires diagnostics to it). */
+    internal var onChanged: ((Settings) -> Unit)? = null
+
     /** Enabling requires the time the user confirmed the disclosure (FR-016). */
     @Throws(Exception::class)
     suspend fun setCrashReports(
@@ -55,6 +58,7 @@ class SettingsRepository internal constructor(
             val update = settingsJson.encodeToJsonElement(ConsentValue.serializer(), value).jsonObject
             writeRaw(key, mergeJson(storedRaw(key), update, consentFields))
             state.value = load()
+            onChanged?.invoke(state.value)
         }
     }
 

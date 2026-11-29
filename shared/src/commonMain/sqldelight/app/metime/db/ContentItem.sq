@@ -44,3 +44,7 @@ SELECT count(*) FROM content_item;
 
 deleteById:
 DELETE FROM content_item WHERE id = ?;
+
+-- Export (T095): one page at a time, in a stable order.
+exportPage:
+SELECT * FROM content_item WHERE id > :after ORDER BY id LIMIT :limit;

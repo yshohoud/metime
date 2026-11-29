@@ -12,9 +12,7 @@ final class DebugMenuUITests: XCTestCase {
         XCTAssertTrue(AppLauncher.element("empty_library", in: app).waitForExistence(timeout: 10))
         AppLauncher.open("Settings", in: app)
         XCTAssertTrue(AppLauncher.element("empty_settings", in: app).waitForExistence(timeout: 5))
-        let entry = app.buttons["debug_menu_entry"]
-        XCTAssertTrue(entry.waitForExistence(timeout: 5))
-        entry.tap()
+        XCTAssertTrue(AppLauncher.openDebugMenu(in: app))
         let load = app.buttons["Load sample library (10,000 items)"]
         XCTAssertTrue(load.waitForExistence(timeout: 5))
         var swipes = 0
@@ -40,9 +38,7 @@ final class DebugMenuUITests: XCTestCase {
         XCTAssertTrue(AppLauncher.element("empty_library", in: app).waitForExistence(timeout: 10), "library first")
         AppLauncher.open("Settings", in: app)
         XCTAssertTrue(AppLauncher.element("empty_settings", in: app).waitForExistence(timeout: 5), "settings")
-        let entry = app.buttons["debug_menu_entry"]
-        XCTAssertTrue(entry.waitForExistence(timeout: 5), "debug entry")
-        entry.tap()
+        XCTAssertTrue(AppLauncher.openDebugMenu(in: app), "debug entry")
         let repairing = app.buttons["repairing"]
         XCTAssertTrue(repairing.waitForExistence(timeout: 5), "repairing option")
         repairing.tap()

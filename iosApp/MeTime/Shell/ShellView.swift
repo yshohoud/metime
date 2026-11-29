@@ -9,6 +9,7 @@ struct ShellView: View {
     @State private var showLowStorage: Bool
     @State private var recovered: StartupNotice?
     @State private var returns = ReturnTracker()
+    @State private var salvaging: ExportKind?
 
     init(initialArea: Area, notice: StartupNotice?) {
         _area = State(initialValue: initialArea)
@@ -31,10 +32,13 @@ struct ShellView: View {
                 InsightsEmptyState().lowStorageBanner($showLowStorage)
             }
             Tab(String(localized: "Settings"), systemImage: "gearshape", value: Area.settings) {
-                SettingsView().lowStorageBanner($showLowStorage)
+                // Inside its navigation stack, so the banner doesn't cover the title.
+                SettingsView(lowStorage: $showLowStorage)
             }
         }
         .tabViewStyle(.sidebarAdaptable)
+        // iPad opens with the sidebar showing, in both orientations (FR-015).
+        .defaultAdaptableTabBarPlacement(.sidebar)
         .onChange(of: area) { _, newArea in model.recordArea(newArea) }
         .onChange(of: scenePhase) { _, phase in
             let isReturn = returns.phaseChanged(to: phase)
@@ -46,11 +50,14 @@ struct ShellView: View {
                 if area == onScreen { area = next }
             }
         }
-        .recoveredAlert($recovered)
+        .recoveredAlert($recovered) { salvaging = .salvage }
+        .sheet(item: $salvaging) { kind in
+            ExportSheet(kind: kind) { salvaging = nil }
+        }
     }
 }
 
-private extension View {
+extension View {
     /// The low-storage banner, placed on each tab's own content so it pushes that content down
     /// instead of covering it (a `safeAreaInset` on the `TabView` doesn't reach its tabs).
     func lowStorageBanner(_ isShown: Binding<Bool>) -> some View {

@@ -6,6 +6,10 @@ options:
     iOS: "26.0"
   developmentLanguage: en
   createIntermediateGroups: true
+packages:
+  SnapshotTesting:
+    url: https://github.com/pointfreeco/swift-snapshot-testing
+    exactVersion: 1.19.7
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -18,6 +22,14 @@ targets:
   MeTime:
     type: application
     platform: iOS
+    # The Sentry DSN comes from the untracked Config/Secrets.xcconfig (CI writes it from a secret).
+    configFiles:
+      Debug: Config/MeTime.xcconfig
+      Release: Config/MeTime.xcconfig
+    dependencies:
+      # Official Sentry static xcframework, fetched and checksum-verified by scripts/fetch-sentry.sh.
+      - framework: Vendor/Sentry.xcframework
+        embed: false
     sources:
       - path: MeTime
     entitlements:
@@ -44,6 +56,7 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         MeTimeAppGroup: group.com.shohoud.metime
+        MeTimeSentryDSN: $(SENTRY_DSN)
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleDevelopmentRegion: en
@@ -53,7 +66,7 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: NO
         FRAMEWORK_SEARCH_PATHS: "$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
-        OTHER_LDFLAGS: ["$(inherited)", "-framework", "MeTimeCore", "-lsqlite3"]
+        OTHER_LDFLAGS: ["$(inherited)", "-framework", "MeTimeCore", "-lsqlite3", "-lc++", "-lz"]
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         SWIFT_EMIT_LOC_STRINGS: YES
@@ -63,8 +76,18 @@ targets:
         basedOnDependencyAnalysis: false
         script: |
           cd "$SRCROOT/.."
+          ./scripts/fetch-sentry.sh
           ./gradlew generateTokens :shared:embedAndSignAppleFrameworkForXcode
     postCompileScripts:
+      - name: Bundle open-source licences
+        basedOnDependencyAnalysis: false
+        script: |
+          cd "$SRCROOT/.."
+          ./gradlew :shared:exportLibraryDefinitions -q
+          python3 scripts/ios-licenses.py \
+            shared/build/generated/aboutLibraries/aboutlibraries.json \
+            iosApp/Vendor \
+            "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/licenses.json"
       - name: Bundle sample library (Debug only)
         basedOnDependencyAnalysis: false
         script: |
@@ -77,9 +100,14 @@ targets:
   MeTimeTests:
     type: bundle.unit-test
     platform: iOS
-    sources: [MeTimeTests]
+    sources:
+      - path: MeTimeTests
+        # Snapshot references are read from disk by path, not bundled.
+        excludes: ["__Snapshots__/**"]
     dependencies:
       - target: MeTime
+      - package: SnapshotTesting
+        product: SnapshotTesting
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES

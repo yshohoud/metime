@@ -5,6 +5,7 @@ import app.metime.core.platform.AppStorageLocations
 import app.metime.core.platform.Clock
 import app.metime.core.platform.DatabaseDriverFactory
 import app.metime.core.platform.DiagnosticsBridge
+import app.metime.core.platform.DiagnosticsConfig
 import app.metime.core.platform.FreeSpace
 import app.metime.core.platform.ImagePixelSource
 import app.metime.core.platform.Platform
@@ -64,20 +65,19 @@ class FakeImagePixels(
 /** Records every call so tests can prove nothing starts without consent (FR-024, SC-008). */
 class FakeDiagnosticsBridge : DiagnosticsBridge {
     val calls = mutableListOf<String>()
+    var lastConfig: DiagnosticsConfig? = null
 
     /** The core has no network code; any SDK start counts as a potential network attempt. */
     val networkAttempts: Int get() = calls.count { it.startsWith("start") }
 
-    override fun startCrashReports() {
-        calls += "startCrashReports"
+    override fun start(config: DiagnosticsConfig) {
+        lastConfig = config
+        calls += "start(crash=${config.crashReports}, usage=${config.usageDiagnostics})"
     }
 
-    override fun startUsageDiagnostics() {
-        calls += "startUsageDiagnostics"
-    }
-
-    override fun stopAll() {
-        calls += "stopAll"
+    override fun stop() {
+        lastConfig = null
+        calls += "stop"
     }
 }
 

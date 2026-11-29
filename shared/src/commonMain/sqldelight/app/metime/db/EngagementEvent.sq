@@ -23,3 +23,7 @@ SELECT * FROM engagement_event WHERE item_id = ? ORDER BY occurred_at;
 
 count:
 SELECT count(*) FROM engagement_event;
+
+-- Export (T095): one page at a time, in a stable order.
+exportPage:
+SELECT * FROM engagement_event WHERE id > :after ORDER BY id LIMIT :limit;

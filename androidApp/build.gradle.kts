@@ -2,6 +2,8 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.roborazzi)
+    // Open-source licences, generated from the dependency graph at build time (T081).
+    alias(libs.plugins.aboutlibraries.android)
 }
 
 kotlin {
@@ -33,6 +35,15 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Sentry DSN (T078): from the SENTRY_DSN_ANDROID CI secret or an untracked
+        // ~/.gradle/gradle.properties entry, never from the repository (Constitution X). Empty means
+        // no diagnostics SDK at all.
+        val sentryDsn =
+            providers
+                .environmentVariable("SENTRY_DSN_ANDROID")
+                .orElse(providers.gradleProperty("metime.sentryDsn.android"))
+                .getOrElse("")
+        buildConfigField("String", "SENTRY_DSN", "\"$sentryDsn\"")
     }
 
     buildTypes {
@@ -40,6 +51,18 @@ android {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
+        // Release code, measured by the startup benchmark (T103). Never shipped: it adds a setup
+        // screen that loads the sample library, and is signed with the debug key.
+        create("benchmark") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+        }
+    }
+
+    sourceSets {
+        // The benchmark build uses the release hooks (no debug menu) plus its own setup screen.
+        getByName("benchmark").kotlin.srcDir("src/release/kotlin")
     }
 
     buildFeatures {
@@ -71,6 +94,8 @@ dependencies {
     implementation(libs.lifecycle.process)
     implementation(libs.core.splashscreen)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.sentry.android.core)
+    implementation(libs.aboutlibraries.compose.m3)
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
     testImplementation(platform(libs.compose.bom))
@@ -84,6 +109,7 @@ dependencies {
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.compose.ui.test.junit4)
     androidTestImplementation(libs.compose.ui.test.junit4.accessibility)
+    androidTestImplementation(libs.espresso.intents)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.core)
@@ -115,6 +141,9 @@ val sampleLibraryAssets =
 
 androidComponents {
     onVariants(selector().withBuildType("debug")) { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(sampleLibraryAssets, SampleLibraryAssetsTask::outputDir)
+    }
+    onVariants(selector().withBuildType("benchmark")) { variant ->
         variant.sources.assets?.addGeneratedSourceDirectory(sampleLibraryAssets, SampleLibraryAssetsTask::outputDir)
     }
 }

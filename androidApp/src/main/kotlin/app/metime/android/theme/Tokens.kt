@@ -32,6 +32,11 @@ object Tokens {
         val illustrationSize = 180.dp
     }
 
+    object Links {
+        const val PRIVACY_POLICY = "https://example.com/metime/privacy"
+        const val SUPPORT = "https://example.com/metime/support"
+    }
+
     object Motion {
         const val SHORT_MS = 150
         const val MEDIUM_MS = 300

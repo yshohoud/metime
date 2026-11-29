@@ -23,7 +23,7 @@ class AppCore(platform: PlatformServices, schema: LibrarySchema = DefaultLibrary
     val export: ExportService
     val erase: EraseService
     val storage: StorageUsageService
-    val contentColor: ContentColorEngine
+    val colors: ContentColorEngine
     val diagnostics: DiagnosticsController
 }
 ```
@@ -177,10 +177,22 @@ data class Palette(
 ## Diagnostics
 
 ```kotlin
-interface DiagnosticsController {
-    fun apply(settings: Settings)   // starts or stops crash/usage capture to match settings
+class DiagnosticsController {                 // AppCore.diagnostics
+    fun apply(settings: Settings)             // starts or stops capture to match settings
 }
+
+// Supplied by each app (PlatformServices.diagnostics); the SDK lives only behind it.
+interface DiagnosticsBridge {
+    fun start(config: DiagnosticsConfig)      // init the SDK, or change what it captures
+    fun stop()                                // stop, close, delete queued events
+}
+data class DiagnosticsConfig(val crashReports: Boolean, val usageDiagnostics: Boolean, val installId: String)
+
+object DiagnosticsScrubber { fun scrub(event: DiagnosticEvent): DiagnosticEvent }
 ```
+
+- The core applies the stored settings when the library opens and after every change, before the
+  change is reported to the UI's observers.
 
 - With both settings off, the diagnostics SDK MUST NOT be initialized and no network request may
   be made (FR-024, SC-008).

@@ -1,0 +1,61 @@
+# Store privacy declarations
+
+The answers for Apple's App Privacy labels and Google Play's Data safety form, and how they map
+onto the app (T086). Review this before every release that changes what the app collects or
+which SDKs it includes. The iOS privacy manifest, `iosApp/MeTime/PrivacyInfo.xcprivacy`, must
+agree with it.
+
+## What leaves the device
+
+Nothing, unless the user turns on an option in Settings → Privacy (FR-016, FR-024, SC-008):
+
+| Setting (off by default) | Sent to | What | Why |
+|--------------------------|---------|------|-----|
+| Crash reports | Sentry (sentry.io, US region; organisation `yasser-jf`) | Crash and unhandled-error reports: stack trace, device model, OS version, app version, a random per-install ID | Find and fix crashes |
+| Usage diagnostics | Sentry | Handled errors and performance timings (launch, screen load), with the same device details and ID | Find problems and check launch speed (SC-001) |
+
+Never sent (FR-025, scrubbed on the device and again by Sentry's server-side scrubbing): library
+contents, titles, URLs, notes, file names, paths, email addresses, account IDs, IP address, user
+IDs. The install ID is random, isn't derived from the device, and is deleted when both options are
+turned off and by Erase all data.
+
+## Apple App Privacy labels
+
+- **Data used to track you**: none.
+- **Data linked to you**: none.
+- **Data not linked to you**: Diagnostics → **Crash data**, **Performance data**, **Other
+  diagnostic data**. Mark each as *optional* (collected only when the user opts in) in the
+  questionnaire's notes where offered.
+- Purpose for each: **App functionality**. Not used for analytics, advertising or tracking.
+
+Privacy manifest (`PrivacyInfo.xcprivacy`):
+
+- `NSPrivacyTracking` false, no tracking domains.
+- Collected data types: crash data, performance data, other diagnostic data; not linked, not
+  tracking, purpose app functionality.
+- Required-reason APIs: disk space (`E174.1`, checking space before writing files), file
+  timestamps (`C617.1`, the app's own files), user defaults (`CA92.1`, the app's own settings).
+- The Sentry SDK (Swift package) includes its own privacy manifest.
+
+## Google Play Data safety
+
+- **Does your app collect or share any of the required user data types?** Yes, collected (only
+  with the user's opt-in).
+- **Is all of the user data collected by your app encrypted in transit?** Yes (HTTPS to Sentry).
+- **Do you provide a way for users to request that their data is deleted?** Yes: turning both
+  options off deletes queued reports and the install ID; Erase all data removes everything on the
+  device. Reports already received by Sentry expire under its retention period.
+- **Data types collected**: App info and performance → **Crash logs**, **Diagnostics**, **Other
+  app performance data**.
+  - Collected, not shared. **Optional** (users can choose whether it's collected).
+  - Not processed ephemerally. Purpose: **App functionality**.
+- **Shared with third parties**: none. Sentry processes data on MeTime's behalf as a service
+  provider, which Play doesn't count as sharing. Nothing is shared for advertising or marketing.
+- The app requests the `INTERNET` permission only for these opt-in reports.
+
+## Before release
+
+- Replace the placeholder privacy policy and support links in `design/tokens.json`.
+- Make sure the published privacy policy says the same as this page.
+- Re-check this page if the Sentry region or organisation changes, or when PostHog (a later
+  feature with its own opt-in) is added.

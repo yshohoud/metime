@@ -32,7 +32,8 @@ import app.metime.android.R
 import app.metime.android.insights.InsightsEmptyState
 import app.metime.android.library.LibraryEmptyState
 import app.metime.android.playlists.PlaylistsEmptyState
-import app.metime.android.settings.SettingsScreen
+import app.metime.android.settings.ExportDialog
+import app.metime.android.settings.SettingsRoute
 import app.metime.core.StartupState
 import app.metime.core.navigation.Area
 
@@ -49,6 +50,7 @@ fun MeTimeShell(
     var area by rememberSaveable { mutableStateOf(initialArea) }
     var showLowStorage by rememberSaveable { mutableStateOf(startup is StartupState.ReadyLowStorage) }
     var showRecovered by rememberSaveable { mutableStateOf(startup is StartupState.LibraryRecovered) }
+    var salvaging by rememberSaveable { mutableStateOf(false) }
 
     // The app records leaving and re-checks on return at app level (MeTimeApplication, T135), so
     // it works even after this screen is gone. The shell publishes what is on screen and applies
@@ -93,13 +95,23 @@ fun MeTimeShell(
                 Area.LIBRARY -> LibraryEmptyState()
                 Area.PLAYLISTS -> PlaylistsEmptyState()
                 Area.INSIGHTS -> InsightsEmptyState()
-                Area.SETTINGS -> SettingsScreen()
+                Area.SETTINGS -> SettingsRoute(session)
             }
         }
     }
 
     if (showRecovered && startup is StartupState.LibraryRecovered) {
-        LibraryRecoveredDialog(startup.report, onDismiss = { showRecovered = false })
+        LibraryRecoveredDialog(
+            startup.report,
+            onDismiss = { showRecovered = false },
+            onExport = {
+                showRecovered = false
+                salvaging = true
+            },
+        )
+    }
+    if (salvaging) {
+        ExportDialog(export = session.core.export::salvageExport, onDone = { salvaging = false })
     }
 }
 

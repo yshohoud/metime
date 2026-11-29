@@ -1,13 +1,21 @@
 package app.metime.core
 
 import app.metime.core.color.ContentColorEngine
+import app.metime.core.diagnostics.DiagnosticsController
+import app.metime.core.erase.EraseResult
+import app.metime.core.erase.EraseService
+import app.metime.core.export.ExportService
 import app.metime.core.library.DefaultLibrarySchema
 import app.metime.core.library.LibraryConnection
 import app.metime.core.library.LibraryOpener
 import app.metime.core.library.LibrarySchema
+import app.metime.core.logging.coreLog
 import app.metime.core.navigation.NavigationStateStore
 import app.metime.core.platform.PlatformServices
+import app.metime.core.settings.Consent
+import app.metime.core.settings.Settings
 import app.metime.core.settings.SettingsRepository
+import app.metime.core.storage.StorageUsageService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
@@ -18,6 +26,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import okio.IOException
 import kotlin.concurrent.Volatile
 
 /** A step run at the start of [AppCore.start], before the library opens (used by erase resume, US4). */
@@ -57,6 +66,22 @@ class AppCore(
 
     /** Colour from content (T061). Needs no library, so it's usable before [start] finishes. */
     val colors: ContentColorEngine = ContentColorEngine()
+
+    /** How much space MeTime uses (T079). Needs no library. */
+    val storage: StorageUsageService = StorageUsageService(platform)
+
+    /** Starts and stops opt-in diagnostics to match the privacy settings (T077). */
+    val diagnostics: DiagnosticsController = DiagnosticsController(platform)
+
+    /** Library export, and "export what can be read" after a failed migration or a repair (T096). */
+    val export: ExportService = ExportService(platform, libraryDispatcher, { library }, { state })
+
+    init {
+        // An interrupted erase is finished before anything else opens (T097), then leftover
+        // temporary exports are removed (T096).
+        startupSteps += StartupStep { EraseService(it).finishPending() }
+        startupSteps += StartupStep { export.removeLeftovers() }
+    }
 
     /** Available once [start] returned a state with an open library (not [StartupState.MigrationFailed]). */
     val settings: SettingsRepository
@@ -107,6 +132,9 @@ class AppCore(
     private fun attach(connection: LibraryConnection) {
         library = connection
         val settings = SettingsRepository(connection.database, platform.clock, libraryDispatcher)
+        // A saved opt-in starts capture at launch; each change applies at once (FR-016).
+        settings.onChanged = diagnostics::apply
+        diagnostics.apply(settings.current.value)
         settingsRepository = settings
         navigationStore = NavigationStateStore(settings, platform.clock, libraryDispatcher)
     }
@@ -159,6 +187,28 @@ class AppCore(
     suspend fun shutdown() =
         mutex.withLock {
             withContext(libraryDispatcher + NonCancellable) { close() }
+        }
+
+    /**
+     * Erases all MeTime data on this device (T097, FR-022). The caller has already confirmed it
+     * twice. Stops diagnostics and deletes queued events, closes the library, then deletes
+     * everything in app storage. Afterwards call [start] again for a first-launch state.
+     */
+    @Throws(Exception::class)
+    suspend fun eraseAll(): EraseResult =
+        mutex.withLock {
+            withContext(libraryDispatcher + NonCancellable) {
+                diagnostics.apply(Settings(Consent(false, null), Consent(false, null)))
+                close()
+                try {
+                    EraseService(platform).eraseAll()
+                    EraseResult.Completed
+                } catch (e: IOException) {
+                    // The marker makes the next start finish the job.
+                    coreLog.w { "Erase didn't finish: ${e::class.simpleName}" }
+                    EraseResult.Failed(e::class.simpleName ?: "IOException")
+                }
+            }
         }
 
     override fun close() {

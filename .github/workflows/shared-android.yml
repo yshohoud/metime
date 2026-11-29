@@ -9,6 +9,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
@@ -37,6 +40,12 @@ jobs:
           path: androidApp/build/outputs/roborazzi
       - name: Build Android debug
         run: ./gradlew :androidApp:assembleDebug :androidApp:assembleDebugAndroidTest
+      - name: No secrets committed (T105)
+        run: ./scripts/check-no-secrets.sh
+      - name: Release build has no debug code or fixtures (T105)
+        run: |
+          ./gradlew :androidApp:assembleRelease
+          ./scripts/check-release-android.sh androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk
 
   android-ui-tests:
     runs-on: ubuntu-latest

@@ -18,6 +18,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -123,17 +124,26 @@ private fun TryAgainButton(onClick: () -> Unit) {
 }
 
 @Composable
-fun MigrationFailedScreen() =
+fun MigrationFailedScreen(onExport: () -> Unit) =
     FullScreenMessage(
         tag = "screen_migration_failed",
         title = stringResource(R.string.migration_failed_title),
         body = stringResource(R.string.migration_failed_body),
-    )
+    ) { SalvageButton(onExport) }
+
+/** "Export what can be read" (T100, FR-010): a copy of everything still readable, as a file. */
+@Composable
+private fun SalvageButton(onClick: () -> Unit) {
+    OutlinedButton(onClick = onClick, modifier = Modifier.testTag("button_salvage_export")) {
+        Text(stringResource(R.string.export_what_can_be_read))
+    }
+}
 
 @Composable
 fun LibraryRecoveredDialog(
     report: RecoveryReport,
     onDismiss: () -> Unit,
+    onExport: () -> Unit,
 ) {
     val title: String
     val body: String
@@ -172,6 +182,11 @@ fun LibraryRecoveredDialog(
         confirmButton = {
             TextButton(onClick = onDismiss, modifier = Modifier.testTag("dialog_recovered_ok")) {
                 Text(stringResource(R.string.ok))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onExport, modifier = Modifier.testTag("button_salvage_export")) {
+                Text(stringResource(R.string.export_what_can_be_read))
             }
         },
     )

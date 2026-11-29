@@ -59,3 +59,9 @@ Thumbs.db
 *.tmp
 *.swp
 .vscode/
+
+# Local secrets (Sentry DSN), never committed
+iosApp/Config/Secrets.xcconfig
+iosApp/Vendor/
+sentry.properties
+.sentryclirc

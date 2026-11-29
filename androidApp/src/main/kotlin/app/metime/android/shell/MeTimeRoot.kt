@@ -4,9 +4,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import app.metime.android.BuildVariantHooks
 import app.metime.android.MeTimeApplication
+import app.metime.android.settings.ExportDialog
 import app.metime.core.StartupState
 import app.metime.core.navigation.Area
 import kotlinx.coroutines.Dispatchers
@@ -27,7 +31,11 @@ fun MeTimeRoot(app: MeTimeApplication) {
             failed -> UnexpectedErrorScreen(onTryAgain = { app.restartCore() })
             state == null && progress != null -> RepairProgressScreen(progress!!)
             state == null -> Unit // The splash screen is still showing.
-            state is StartupState.MigrationFailed -> MigrationFailedScreen()
+            state is StartupState.MigrationFailed -> {
+                var salvaging by rememberSaveable { mutableStateOf(false) }
+                MigrationFailedScreen(onExport = { salvaging = true })
+                if (salvaging) ExportDialog(export = session.core.export::salvageExport, onDone = { salvaging = false })
+            }
             state is StartupState.RepairNeedsSpace ->
                 RepairNeedsSpaceScreen(state.neededBytes, onTryAgain = { app.restartCore() })
             else -> {

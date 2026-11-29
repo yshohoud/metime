@@ -40,6 +40,12 @@ private struct DebugMenu: View {
                     restart()
                 }
             }
+            Section(String("Privacy check")) {
+                Text(String("Network requests: \(NetworkRecorder.count)"))
+                    .accessibilityIdentifier("debug_network_requests")
+                Text(String("Diagnostics: \(SentryBridge.shared.isStarted ? "started" : "not started")"))
+                    .accessibilityIdentifier("debug_diagnostics_state")
+            }
             Section(String("Library")) {
                 Button(String("Load sample library (10,000 items)")) {
                     restart(reporting: String("Sample library loaded"), then: DebugFiles.copySampleLibrary)

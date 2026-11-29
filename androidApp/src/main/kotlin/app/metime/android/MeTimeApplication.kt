@@ -5,8 +5,10 @@ import android.util.Log
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
+import app.metime.android.diagnostics.SentryBridge
 import app.metime.android.shell.AppSession
 import app.metime.core.AppCore
+import app.metime.core.erase.EraseResult
 import app.metime.core.platform.AndroidDatabaseDriverFactory
 import app.metime.core.platform.androidPlatformServices
 import kotlinx.coroutines.CoroutineScope
@@ -50,9 +52,13 @@ class MeTimeApplication : Application() {
         /** True once the app has been in the background; the first start isn't a return. */
         private var hasLeft = false
 
+        /** The session that was showing a failed start when the user left, if any. */
+        private var leftWhileFailed: AppSession? = null
+
         override fun onStop(owner: LifecycleOwner) {
             hasLeft = true
             val current = session.value
+            leftWhileFailed = current.takeIf { it.failed.value }
             val area = current.shownArea.value ?: return
             current.launch { navigation.recordBackgrounded(area) }
         }
@@ -60,8 +66,11 @@ class MeTimeApplication : Application() {
         override fun onStart(owner: LifecycleOwner) {
             if (!hasLeft) return
             val current = session.value
-            // "Try opening MeTime again" (T136): coming back after a failed start retries it.
-            if (current.failed.value) {
+            // "Try opening MeTime again" (T136): coming back to the failure the user left retries it.
+            // A session that failed after the user returned shows its message first.
+            val retry = leftWhileFailed === current && current.failed.value
+            leftWhileFailed = null
+            if (retry) {
                 restartCore()
                 return
             }
@@ -99,6 +108,35 @@ class MeTimeApplication : Application() {
             }
         }
 
+    /**
+     * Erases all data (T098, FR-022) and starts a fresh session, which is the first-launch state.
+     * If erasing stops partway, the new session's start finishes it (the erase-pending marker).
+     */
+    fun eraseAll(): Deferred<EraseResult> =
+        appScope.async(Dispatchers.IO) {
+            restartLock.withLock {
+                restartingState.value = true
+                try {
+                    val old = sessions.value
+                    old.closeAndWait()
+                    old.core.eraseAll().also { result ->
+                        if (result is EraseResult.Failed) {
+                            Log.w(
+                                TAG,
+                                "Erase will finish at the next start: ${result.reason}",
+                            )
+                        }
+                    }
+                } finally {
+                    sessions.value = newSession()
+                    restartingState.value = false
+                }
+            }
+        }
+
+    /** One bridge for the whole process: restarting the core mustn't start a second SDK. */
+    val diagnostics: SentryBridge by lazy { SentryBridge(this, BuildConfig.SENTRY_DSN) }
+
     private fun newSession(): AppSession {
         val overrides = BuildVariantHooks.takeOverrides(this)
         val platform =
@@ -108,6 +146,7 @@ class MeTimeApplication : Application() {
                 build = BuildConfig.VERSION_CODE.toString(),
                 clock = overrides.clock,
                 databaseDrivers = overrides.databaseDrivers(AndroidDatabaseDriverFactory(this)),
+                diagnostics = diagnostics,
             )
         val core = AppCore(platform, overrides.schema)
         return AppSession(

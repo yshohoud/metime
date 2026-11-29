@@ -20,7 +20,9 @@ import androidx.compose.ui.unit.dp
 import app.metime.android.insights.InsightsEmptyState
 import app.metime.android.library.LibraryEmptyState
 import app.metime.android.playlists.PlaylistsEmptyState
+import app.metime.android.settings.SettingsActions
 import app.metime.android.settings.SettingsScreen
+import app.metime.android.settings.SettingsState
 import app.metime.android.shell.LowStorageBanner
 import app.metime.android.shell.MigrationFailedScreen
 import app.metime.android.shell.RepairNeedsSpaceScreen
@@ -99,7 +101,31 @@ class ShellScreenshotTest(
     fun insights() = capture("insights") { InsightsEmptyState() }
 
     @Test
-    fun settings() = capture("settings") { SettingsScreen() }
+    fun settings() =
+        capture("settings") {
+            SettingsScreen(
+                SettingsState(storageBytes = 48_300_000, storageFinal = true, version = "0.1.0", build = "1"),
+                NoActions,
+            )
+        }
+
+    private object NoActions : SettingsActions {
+        override fun setCrashReports(
+            enabled: Boolean,
+            consentedAtMillis: Long?,
+        ) = Unit
+
+        override fun setUsageDiagnostics(
+            enabled: Boolean,
+            consentedAtMillis: Long?,
+        ) = Unit
+
+        override fun export() = Unit
+
+        override fun erase() = Unit
+
+        override fun openLicenses() = Unit
+    }
 
     @Test
     fun repairing() =

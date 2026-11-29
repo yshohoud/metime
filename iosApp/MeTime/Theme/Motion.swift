@@ -1,10 +1,16 @@
 import SwiftUI
 
 /// Meaningful entrance motion that respects Reduce Motion (FR-015c, research.md R10).
-private struct Entrance: ViewModifier {
+struct Entrance: ViewModifier {
     let index: Int
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
+    @Environment(\.entranceMotionEnabled) private var enabled
     @State private var shown = false
+
+    private var reduceMotion: Bool { Entrance.isStill(reduceMotion: systemReduceMotion, enabled: enabled) }
+
+    /// With Reduce Motion on (or entrance motion disabled), content is simply there: no fade, no rise.
+    static func isStill(reduceMotion: Bool, enabled: Bool) -> Bool { reduceMotion || !enabled }
 
     func body(content: Content) -> some View {
         content
@@ -25,4 +31,9 @@ extension View {
     func entrance(_ index: Int) -> some View {
         modifier(Entrance(index: index))
     }
+}
+
+extension EnvironmentValues {
+    /// Off in snapshot tests, which capture a single frame.
+    @Entry var entranceMotionEnabled = true
 }

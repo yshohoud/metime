@@ -53,4 +53,59 @@
         <item quantity="one">%d note</item>
         <item quantity="other">%d notes</item>
     </plurals>
+
+    <!-- Settings (US3, FR-016) -->
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_crash_reports">Crash reports</string>
+    <string name="settings_crash_reports_summary">Send details when MeTime crashes, so it can be fixed.</string>
+    <string name="settings_usage_diagnostics">Usage diagnostics</string>
+    <string name="settings_usage_diagnostics_summary">Send technical health data: handled errors and how long launch and screens take.</string>
+    <string name="disclosure_crash_title">Turn on crash reports?</string>
+    <string name="disclosure_crash_body">When MeTime crashes, it will send a crash report to Sentry, the service we use to find and fix problems.
+
+A report contains what the app was doing when it crashed, your device model, system version and app version, and a random ID for this install.
+
+It never contains your library, titles, links, notes, file names or anything that identifies you. You can turn this off at any time, and unsent reports are deleted.</string>
+    <string name="disclosure_usage_title">Turn on usage diagnostics?</string>
+    <string name="disclosure_usage_body">MeTime will send technical health data to Sentry, the service we use to find and fix problems: errors the app recovered from, and how long launch and screens take to load.
+
+It also sends your device model, system version and app version, and a random ID for this install.
+
+It never contains which features you use, your library, titles, links, notes, file names or anything that identifies you. You can turn this off at any time, and unsent data is deleted.</string>
+    <string name="disclosure_turn_on">Turn on</string>
+    <string name="disclosure_cancel">Cancel</string>
+    <string name="settings_storage">Storage</string>
+    <string name="settings_storage_used">Used by MeTime</string>
+    <string name="settings_storage_counting">Counting…</string>
+    <string name="settings_your_data">Your data</string>
+    <string name="settings_export">Export library</string>
+    <string name="settings_export_summary">Save everything to one file you can keep or share.</string>
+    <string name="settings_erase">Erase all data</string>
+    <string name="settings_erase_summary">Delete your library and settings from this device.</string>
+    <string name="settings_about">About</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_version_value">%1$s (%2$s)</string>
+    <string name="settings_privacy_policy">Privacy policy</string>
+    <string name="settings_licenses">Open-source licenses</string>
+    <string name="settings_support">Contact support</string>
+    <string name="back">Back</string>
+
+    <!-- Export and erase (US4) -->
+    <string name="export_title">Exporting your library</string>
+    <string name="export_progress">%1$d of %2$d items</string>
+    <string name="export_starting">Getting ready…</string>
+    <string name="export_cancel">Cancel</string>
+    <string name="export_share_title">Save or share your MeTime export</string>
+    <string name="export_failed_title">Export didn\'t finish</string>
+    <string name="export_failed_space">There isn\'t enough free space on your device. Free up some space and try again.</string>
+    <string name="export_failed_unreadable">Your library couldn\'t be read, so nothing was exported.</string>
+    <string name="export_failed_io">Something went wrong while writing the file. Nothing was saved. Try again.</string>
+    <string name="erase_title">Erase all data?</string>
+    <string name="erase_body">This permanently deletes from this device:\n\n• every saved item, with its notes\n• your playlists\n• your viewing history and insights\n• your settings\n• backups and repair copies MeTime keeps\n\nFiles in your own folders aren\'t touched. If you want a copy, export your library first.</string>
+    <string name="erase_continue">Continue</string>
+    <string name="erase_confirm_title">Erase everything now?</string>
+    <string name="erase_confirm_body">This can\'t be undone.</string>
+    <string name="erase_confirm">Erase</string>
+    <string name="erase_failed">MeTime couldn\'t finish erasing. It will finish the next time you open the app.</string>
+    <string name="export_what_can_be_read">Export what can be read</string>
 </resources>

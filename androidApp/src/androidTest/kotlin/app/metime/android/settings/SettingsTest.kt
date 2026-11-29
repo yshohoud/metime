@@ -1,0 +1,152 @@
+package app.metime.android.settings
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import androidx.test.core.app.ActivityScenario
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.metime.android.BuildConfig
+import app.metime.android.MainActivity
+import app.metime.android.shell.TestApp
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** T073: Settings sections, opt-in privacy with a disclosure, persistence, storage and About (US3). */
+@RunWith(AndroidJUnit4::class)
+class SettingsTest {
+    @get:Rule
+    val compose = createEmptyComposeRule()
+
+    private var scenario: ActivityScenario<MainActivity>? = null
+
+    @Before
+    fun setUp() = TestApp.freshInstall()
+
+    @After
+    fun tearDown() {
+        scenario?.close()
+        TestApp.freshInstall()
+    }
+
+    private fun openSettings() {
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        compose.waitUntil(
+            TIMEOUT_MS,
+        ) { compose.onAllNodes(hasTestTag("nav_settings")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("nav_settings").performClick()
+        compose.waitUntil(TIMEOUT_MS) {
+            compose.onAllNodes(hasTestTag("switch_crash_reports")).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    private fun scrollTo(tag: String) {
+        compose.onNode(hasScrollAction()).performScrollToNode(hasTestTag(tag))
+    }
+
+    @Test
+    fun privacyOptionsAreOffOnAFreshInstall() {
+        openSettings()
+        compose.onNodeWithTag("switch_crash_reports").assertIsOff()
+        compose.onNodeWithTag("switch_usage_diagnostics").assertIsOff()
+    }
+
+    @Test
+    fun cancellingTheDisclosureLeavesTheSettingOff() {
+        openSettings()
+        compose.onNodeWithTag("switch_crash_reports").performClick()
+        compose.onNodeWithTag("dialog_disclosure").assertIsDisplayed()
+        compose.onNode(hasText("Sentry", substring = true)).assertIsDisplayed()
+        compose.onNodeWithTag("button_disclosure_cancel").performClick()
+        compose.onNodeWithTag("switch_crash_reports").assertIsOff()
+    }
+
+    @Test
+    fun confirmingTurnsItOnAndItSurvivesARestart() {
+        openSettings()
+        compose.onNodeWithTag("switch_usage_diagnostics").performClick()
+        compose.onNode(hasText("Sentry", substring = true)).assertIsDisplayed()
+        compose.onNodeWithTag("button_disclosure_confirm").performClick()
+        compose.waitUntil(TIMEOUT_MS) {
+            TestApp.app.session.value.core.settings.current.value.usageDiagnostics.enabled
+        }
+        compose.onNodeWithTag("switch_usage_diagnostics").assertIsOn()
+        val consent = TestApp.app.session.value.core.settings.current.value.usageDiagnostics
+        assertTrue("the confirmation time is stored", consent.consentedAt != null)
+
+        scenario?.close()
+        runBlocking { TestApp.app.restartCore().await() }
+        openSettings()
+        compose.onNodeWithTag("switch_usage_diagnostics").assertIsOn()
+        compose.onNodeWithTag("switch_crash_reports").assertIsOff()
+    }
+
+    @Test
+    fun turningOffIsImmediate() {
+        openSettings()
+        compose.onNodeWithTag("switch_crash_reports").performClick()
+        compose.onNodeWithTag("button_disclosure_confirm").performClick()
+        compose.waitUntil(TIMEOUT_MS) { TestApp.app.session.value.core.settings.current.value.crashReports.enabled }
+        compose.onNodeWithTag("switch_crash_reports").performClick()
+        // No disclosure when turning off.
+        assertEquals(0, compose.onAllNodes(hasTestTag("dialog_disclosure")).fetchSemanticsNodes().size)
+        compose.waitUntil(TIMEOUT_MS) { !TestApp.app.session.value.core.settings.current.value.crashReports.enabled }
+    }
+
+    @Test
+    fun storageShowsATotal() {
+        openSettings()
+        scrollTo("row_storage")
+        compose.waitUntil(TIMEOUT_MS) {
+            compose
+                .onAllNodes(
+                    hasTestTag("row_storage") and hasText("B", substring = true),
+                ).fetchSemanticsNodes()
+                .isNotEmpty()
+        }
+    }
+
+    @Test
+    fun aboutShowsVersionPolicyLicensesAndSupport() {
+        openSettings()
+        scrollTo("row_version")
+        compose.onNodeWithText("${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})").assertIsDisplayed()
+        for (tag in listOf("row_privacy_policy", "row_licenses", "row_support")) {
+            scrollTo(tag)
+            compose.onNodeWithTag(tag).assertIsDisplayed()
+        }
+        compose.onNodeWithTag("row_licenses").performClick()
+        compose.waitUntil(
+            TIMEOUT_MS,
+        ) { compose.onAllNodes(hasTestTag("screen_licenses")).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    @Test
+    fun noEntriesForUnreleasedFeatures() {
+        openSettings()
+        for (word in listOf("Playback", "Downloads", "Folders", "Account", "Sync", "coming soon")) {
+            assertEquals(
+                "no \"$word\" entry",
+                0,
+                compose.onAllNodes(hasText(word, substring = true, ignoreCase = true)).fetchSemanticsNodes().size,
+            )
+        }
+    }
+
+    private companion object {
+        const val TIMEOUT_MS = 10_000L
+    }
+}

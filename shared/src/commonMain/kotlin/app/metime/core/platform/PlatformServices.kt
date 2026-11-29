@@ -52,25 +52,34 @@ fun interface ImagePixelSource {
     ): IntArray?
 }
 
+/** What the user has opted in to (FR-016), and the random per-install ID sent with events. */
+data class DiagnosticsConfig(
+    /** Crashes and unhandled errors. */
+    val crashReports: Boolean,
+    /** Handled errors and performance timings (launch, screen load). */
+    val usageDiagnostics: Boolean,
+    val installId: String,
+)
+
 /**
- * Bridge to the diagnostics SDK (research.md R11). The core never initializes the SDK itself; it
- * asks the bridge to start or stop capture only after the user has opted in (US3).
+ * Bridge to the diagnostics SDK (research.md R11). The core calls it only after the user opts in:
+ * with both settings off the SDK is never initialized, so nothing can reach the network (SC-008).
+ * Every event the SDK would send goes through [app.metime.core.diagnostics.DiagnosticsScrubber]
+ * first (FR-025).
  */
 interface DiagnosticsBridge {
-    fun startCrashReports()
+    /** Initializes the SDK, or changes what it captures if it's already running. */
+    fun start(config: DiagnosticsConfig)
 
-    fun startUsageDiagnostics()
-
-    fun stopAll()
+    /** Stops all capture, closes the SDK and deletes any queued, unsent events. */
+    fun stop()
 }
 
-/** A bridge that does nothing: used until the opt-in diagnostics feature (US3) lands. */
+/** A bridge with no SDK behind it (tests, and builds without a DSN). */
 object NoDiagnostics : DiagnosticsBridge {
-    override fun startCrashReports() = Unit
+    override fun start(config: DiagnosticsConfig) = Unit
 
-    override fun startUsageDiagnostics() = Unit
-
-    override fun stopAll() = Unit
+    override fun stop() = Unit
 }
 
 /** App-owned storage layout (data-model.md, Files outside the database). Erase only deletes under [root]. */

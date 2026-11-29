@@ -1,6 +1,7 @@
 package app.metime.android.debug
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -8,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.metime.android.MainActivity
@@ -46,6 +48,7 @@ class DebugMenuTest {
             TIMEOUT_MS,
         ) { compose.onAllNodes(hasTestTag("nav_settings")).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("nav_settings").performClick()
+        compose.onNode(hasScrollAction()).performScrollToNode(hasTestTag("debug_menu_entry"))
         compose.onNodeWithTag("debug_menu_entry").performClick()
         compose.onNodeWithText("Load sample library (10,000 items)").performScrollTo().performClick()
 

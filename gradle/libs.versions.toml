@@ -1,6 +1,11 @@
 # Pinned to the latest stable releases as of 2026-11-28 (plan.md Technical Context).
 # Keep current under Constitution X: security releases are applied within 14 days.
 [versions]
+benchmark = "1.5.0"
+uiautomator = "2.4.1"
+json-schema-validator = "1.5.9"
+aboutlibraries = "15.3.0"
+sentry-android = "8.65.1"
 roborazzi = "1.79.0"
 robolectric = "4.18.1"
 kotlin = "2.4.21"
@@ -27,6 +32,12 @@ android-targetSdk = "37"
 android-minSdk = "29"
 
 [libraries]
+benchmark-macro-junit4 = { module = "androidx.benchmark:benchmark-macro-junit4", version.ref = "benchmark" }
+uiautomator = { module = "androidx.test.uiautomator:uiautomator", version.ref = "uiautomator" }
+espresso-intents = { module = "androidx.test.espresso:espresso-intents", version = "3.7.0" }
+json-schema-validator = { module = "com.networknt:json-schema-validator", version.ref = "json-schema-validator" }
+aboutlibraries-compose-m3 = { module = "com.mikepenz:aboutlibraries-compose-m3", version.ref = "aboutlibraries" }
+sentry-android-core = { module = "io.sentry:sentry-android-core", version.ref = "sentry-android" }
 roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = "roborazzi" }
 roborazzi-compose = { module = "io.github.takahirom.roborazzi:roborazzi-compose", version.ref = "roborazzi" }
 roborazzi-junit-rule = { module = "io.github.takahirom.roborazzi:roborazzi-junit-rule", version.ref = "roborazzi" }
@@ -62,6 +73,9 @@ androidx-test-runner = { module = "androidx.test:runner", version.ref = "android
 androidx-test-core = { module = "androidx.test:core-ktx", version.ref = "androidx-test-core" }
 
 [plugins]
+android-test = { id = "com.android.test", version.ref = "agp" }
+aboutlibraries = { id = "com.mikepenz.aboutlibraries.plugin", version.ref = "aboutlibraries" }
+aboutlibraries-android = { id = "com.mikepenz.aboutlibraries.plugin.android", version.ref = "aboutlibraries" }
 roborazzi = { id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }

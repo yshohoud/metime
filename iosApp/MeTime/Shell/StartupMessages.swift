@@ -12,11 +12,16 @@ struct LowStorageBanner: View {
                 .accessibilityHidden(true)
             Text("Your device is almost out of storage. Saving new items may fail until you free up some space.")
                 .font(.subheadline)
+                // Grows to fit at any text size instead of being cut off.
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             // Primary text colour, so the button meets WCAG AA on the tinted banner (T139).
             Button(String(localized: "Dismiss"), action: onDismiss)
                 .font(.subheadline.bold())
                 .foregroundStyle(.primary)
+                // At least 44 × 44 points to tap.
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(.rect)
         }
         .padding(12)
         .foregroundStyle(palette.onSurface)
@@ -35,6 +40,11 @@ struct RepairProgressView: View {
     let processed: Int
     let total: Int?
 
+    private var progressText: Text {
+        guard let total, total > 0 else { return Text("In progress") }
+        return Text(Double(min(processed, total)) / Double(total), format: .percent.precision(.fractionLength(0)))
+    }
+
     var body: some View {
         FullScreenMessage(
             identifier: "screen_repairing",
@@ -46,16 +56,24 @@ struct RepairProgressView: View {
                 """
             )
         ) {
-            if let total, total > 0 {
-                ProgressView(value: Double(min(processed, total)), total: Double(total))
-            } else {
-                ProgressView()
+            Group {
+                if let total, total > 0 {
+                    ProgressView(value: Double(min(processed, total)), total: Double(total))
+                } else {
+                    ProgressView()
+                }
             }
+            // Read as one element: "Repair progress, 30%".
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("Repair progress"))
+            .accessibilityValue(progressText)
         }
     }
 }
 
 struct MigrationFailedView: View {
+    @State private var salvaging: ExportKind?
+
     var body: some View {
         FullScreenMessage(
             identifier: "screen_migration_failed",
@@ -66,7 +84,14 @@ struct MigrationFailedView: View {
                 changed. A future update can try again.
                 """
             )
-        )
+        ) {
+            // "Export what can be read" (T100, FR-010).
+            PrimaryButton(title: String(localized: "Export what can be read")) { salvaging = .salvage }
+                .accessibilityIdentifier("button_salvage_export")
+        }
+        .sheet(item: $salvaging) { kind in
+            ExportSheet(kind: kind) { salvaging = nil }
+        }
     }
 }
 
@@ -115,9 +140,23 @@ private struct TryAgainButton: View {
     let action: () -> Void
 
     var body: some View {
-        Button(String(localized: "Try again"), action: action)
-            .buttonStyle(.borderedProminent)
+        PrimaryButton(title: String(localized: "Try again"), action: action)
             .accessibilityIdentifier("button_try_again")
+    }
+}
+
+/// A prominent button whose label uses on-primary: white is too light on the dark theme's lighter
+/// primary (WCAG AA, found by the contrast audit).
+private struct PrimaryButton: View {
+    let title: String
+    let action: () -> Void
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        Button(action: action) {
+            Text(title).foregroundStyle(palette.onPrimary)
+        }
+        .buttonStyle(.borderedProminent)
     }
 }
 
@@ -160,7 +199,7 @@ private struct FullScreenMessage<Extra: View>: View {
 
 extension View {
     /// The "library repaired" or "started fresh" alert (FR-010).
-    func recoveredAlert(_ notice: Binding<StartupNotice?>) -> some View {
+    func recoveredAlert(_ notice: Binding<StartupNotice?>, onExport: @escaping () -> Void) -> some View {
         let content = notice.wrappedValue.map(RecoveredAlertContent.init)
         return alert(
             content?.title ?? "",
@@ -168,6 +207,11 @@ extension View {
             presenting: content
         ) { _ in
             Button(String(localized: "OK"), role: .cancel) { notice.wrappedValue = nil }
+            // "Export what can be read" from the kept copy (T100, FR-010).
+            Button(String(localized: "Export what can be read")) {
+                notice.wrappedValue = nil
+                onExport()
+            }
         } message: { content in
             Text(content.message)
         }

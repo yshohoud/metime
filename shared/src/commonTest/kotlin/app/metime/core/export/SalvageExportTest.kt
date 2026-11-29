@@ -1,0 +1,125 @@
+package app.metime.core.export
+
+import app.metime.core.AppCore
+import app.metime.core.StartupState
+import app.metime.core.fakes.LibraryFixtures
+import app.metime.core.fakes.TestPlatformServices
+import app.metime.core.fakes.TestSchemaV2
+import app.metime.core.library.model.toRow
+import kotlinx.coroutines.flow.last
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import okio.Path
+import okio.Path.Companion.toPath
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
+
+/** T090: "Export what can be read" after a failed migration or a repair (FR-010). */
+class SalvageExportTest {
+    private val platform = TestPlatformServices()
+    private val fs = platform.services.fileSystem
+    private val cores = mutableListOf<AppCore>()
+
+    @AfterTest
+    fun tearDown() = cores.forEach { it.close() }
+
+    private fun core(schema: app.metime.core.library.LibrarySchema = app.metime.core.library.DefaultLibrarySchema) =
+        AppCore(platform.services, schema).also { cores += it }
+
+    private suspend fun createLibrary(
+        items: Int,
+        extra: (AppCore) -> Unit = {},
+    ) {
+        val c = core()
+        assertIs<StartupState.Ready>(c.start())
+        LibraryFixtures.populate(c.connection, items)
+        extra(c)
+        c.close()
+    }
+
+    private fun read(path: String) = Json.parseToJsonElement(fs.read(path.toPath()) { readUtf8() }).jsonObject
+
+    private fun bytes(path: Path) = fs.read(path) { readByteString() }
+
+    @Test
+    fun afterAFailedMigrationEverythingIsExportedFromTheUntouchedLibrary() =
+        runTest {
+            createLibrary(items = 30)
+            val c = core(TestSchemaV2(fail = true))
+            assertIs<StartupState.MigrationFailed>(c.start())
+            val before = bytes(platform.locations.libraryDb)
+
+            val done = assertIs<ExportProgress.Completed>(c.export.salvageExport().last())
+
+            val json = read(done.path)
+            assertTrue(json.getValue("salvage").jsonPrimitive.boolean)
+            assertEquals(30, json.getValue("items").jsonArray.size)
+            assertEquals(
+                1,
+                json
+                    .getValue("app")
+                    .jsonObject
+                    .getValue("schemaVersion")
+                    .jsonPrimitive.int,
+            )
+            assertEquals(before, bytes(platform.locations.libraryDb), "the library is never modified")
+        }
+
+    @Test
+    fun afterARepairTheQuarantinedCopyIsExportedIncludingRowsRepairSkipped() =
+        runTest {
+            createLibrary(items = 40) { c ->
+                // Progress past the duration: repair rejects it, but the export schema allows it.
+                c.connection.database.contentItemQueries.run {
+                    val odd =
+                        LibraryFixtures.item(9_999, longTitle = false).copy(
+                            url = "https://example.com/odd",
+                            durationSeconds = 10,
+                            progressSeconds = 50,
+                        )
+                    insert(odd.toRow())
+                }
+            }
+            val db = platform.locations.libraryDb
+            val pages = (fs.metadata(db).size!! / 4096).toInt()
+            LibraryFixtures.damagePages(fs, db, fromPage = pages - 2, toPage = pages - 1)
+            val c = core()
+            val recovered = assertIs<StartupState.LibraryRecovered>(c.start())
+            val quarantined = fs.list(platform.locations.quarantineDir).first { it.name.endsWith(".db") }
+            val before = bytes(quarantined)
+
+            val done = assertIs<ExportProgress.Completed>(c.export.salvageExport().last())
+
+            val json = read(done.path)
+            assertTrue(json.getValue("salvage").jsonPrimitive.boolean)
+            val titles =
+                json.getValue("items").jsonArray.map {
+                    it.jsonObject
+                        .getValue("title")
+                        .jsonPrimitive.content
+                }
+            assertTrue(
+                titles.size >= recovered.report.recovered.items,
+                "${titles.size} < ${recovered.report.recovered.items}",
+            )
+            assertTrue(titles.any { it.startsWith("Sample item 9999") }, "the row repair skipped is exported")
+            assertEquals(before, bytes(quarantined), "the quarantined copy is never modified")
+        }
+
+    @Test
+    fun salvageIsOnlyOfferedAfterAProblem() =
+        runTest {
+            createLibrary(items = 3)
+            val c = core()
+            assertIs<StartupState.Ready>(c.start())
+            assertEquals(ExportProgress.Failed(ExportFailure.LIBRARY_UNREADABLE), c.export.salvageExport().last())
+        }
+}

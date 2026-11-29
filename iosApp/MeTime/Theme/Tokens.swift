@@ -26,6 +26,11 @@ enum Tokens {
         static let illustrationSize: CGFloat = 180
     }
 
+    enum Links {
+        static let privacyPolicy = "https://example.com/metime/privacy"
+        static let support = "https://example.com/metime/support"
+    }
+
     enum Motion {
         static let short: Double = 0.15
         static let medium: Double = 0.3

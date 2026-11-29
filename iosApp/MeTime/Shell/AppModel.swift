@@ -49,7 +49,7 @@ final class AppModel {
             version: info?["CFBundleShortVersionString"] as? String ?? "0",
             build: info?["CFBundleVersion"] as? String ?? "0",
             clock: IosPlatformServicesKt.offsetSystemClock(offsetMillis: overrides.clockOffsetMillis),
-            diagnostics: NoDiagnostics.shared,
+            diagnostics: SentryBridge.shared,
             databaseDrivers: drivers
         )
         return (AppCore(platform: platform, schema: DefaultLibrarySchema.shared), overrides)
@@ -166,6 +166,32 @@ final class AppModel {
         startTask = nil
         await start()
         return failure
+    }
+
+    /// Erases all data (T099, FR-022) and starts a fresh core: the first-launch state. Serialized
+    /// with restarts. If erasing stops partway, the next start finishes it (the erase-pending marker).
+    func eraseAll() async {
+        let previous = restartTask
+        let task = Task { () -> Error? in
+            _ = await previous?.value
+            await startTask?.value
+            progressTask?.cancel()
+            phase = .loading
+            do {
+                let result = try await core.eraseAll()
+                if case .failed = onEnum(of: result) {
+                    AppModel.log.error("Erase will finish at the next start")
+                }
+            } catch {
+                AppModel.log.error("Erase failed: \(String(describing: type(of: error)), privacy: .public)")
+            }
+            (core, overrides) = AppModel.makeCore()
+            startTask = nil
+            await start()
+            return nil
+        }
+        restartTask = task
+        _ = await task.value
     }
 
     /// Navigation state is a convenience: if it can't be saved, the app keeps working, so the error

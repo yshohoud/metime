@@ -9,6 +9,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   ios:
     runs-on: macos-26
@@ -29,6 +32,11 @@ jobs:
         run: ./gradlew :shared:iosSimulatorArm64Test
       - name: SwiftLint
         run: swiftlint --strict
+      - name: Release build has no debug code or fixtures (T105)
+        run: |
+          xcodebuild build -project iosApp/MeTime.xcodeproj -scheme MeTime -configuration Release \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build/release -quiet
+          ./scripts/check-release-ios.sh build/release/Build/Products/Release-iphonesimulator/MeTime.app
       - name: iPhone tests
         run: >
           xcodebuild test -project iosApp/MeTime.xcodeproj -scheme MeTime

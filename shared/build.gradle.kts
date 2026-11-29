@@ -6,6 +6,8 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.sqldelight)
     alias(libs.plugins.skie)
+    // Licences of the core's libraries for the iOS About screen (T084).
+    alias(libs.plugins.aboutlibraries)
 }
 
 kotlin {
@@ -59,6 +61,10 @@ kotlin {
         }
         jvmMain.dependencies {
             implementation(libs.sqldelight.sqlite.driver)
+        }
+        jvmTest.dependencies {
+            // Validates exports against the published JSON Schema (T087).
+            implementation(libs.json.schema.validator)
         }
         all {
             languageSettings.optIn("kotlin.uuid.ExperimentalUuidApi")
