@@ -154,7 +154,7 @@ data class StorageUsage(val totalBytes: Long, val isFinal: Boolean)
 ## Content color
 
 ```kotlin
-interface ContentColorEngine {
+class ContentColorEngine(val brandSeed: Int = BRAND_SEED) {   // AppCore.colors
     fun paletteFromImage(pixels: IntArray, width: Int, height: Int): ContentPalettes
     fun paletteFromSeed(argb: Int): ContentPalettes
     val brand: ContentPalettes

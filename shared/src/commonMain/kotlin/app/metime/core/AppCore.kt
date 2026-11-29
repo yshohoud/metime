@@ -1,5 +1,6 @@
 package app.metime.core
 
+import app.metime.core.color.ContentColorEngine
 import app.metime.core.library.DefaultLibrarySchema
 import app.metime.core.library.LibraryConnection
 import app.metime.core.library.LibraryOpener
@@ -53,6 +54,9 @@ class AppCore(
 
     /** Non-null only while a library repair runs. */
     val startupProgress: StateFlow<StartupProgress?> = progress.asStateFlow()
+
+    /** Colour from content (T061). Needs no library, so it's usable before [start] finishes. */
+    val colors: ContentColorEngine = ContentColorEngine()
 
     /** Available once [start] returned a state with an open library (not [StartupState.MigrationFailed]). */
     val settings: SettingsRepository

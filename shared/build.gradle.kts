@@ -43,6 +43,7 @@ kotlin {
             // Part of the core's public API (okio.Path in DatabaseDriverFactory, SqlDriver in LibrarySchema).
             api(libs.okio)
             implementation(libs.kermit)
+            implementation(libs.material.color.utilities)
             api(libs.sqldelight.runtime)
             implementation(libs.sqldelight.coroutines)
         }
