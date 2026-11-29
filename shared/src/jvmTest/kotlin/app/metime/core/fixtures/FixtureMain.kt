@@ -29,7 +29,7 @@ object FixtureMain {
                 }
                 "sample" -> {
                     val target = dir / "sample-library-10k.db"
-                    FixtureGenerator.generate(target, FixtureGenerator.SAMPLE_ITEMS)
+                    FixtureGenerator.generateSample(target, System.currentTimeMillis())
                     println("Wrote $target")
                 }
                 else -> error("unknown fixture kind ${args[0]}")

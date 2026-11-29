@@ -72,7 +72,8 @@ enum DebugOverrides {
             failStartup: simulated == "couldnt-start",
             notice: notice(for: simulated),
             progress: simulated == "repairing" ? (1_200, 4_000) : nil,
-            needsSpace: simulated == "needs-space" ? 120 * 1_024 * 1_024 : nil
+            needsSpace: simulated == "needs-space" ? 120 * 1_024 * 1_024 : nil,
+            allowsTestPictures: true
         )
     }
 

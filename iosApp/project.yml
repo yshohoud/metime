@@ -7,6 +7,10 @@ options:
   developmentLanguage: en
   createIntermediateGroups: true
 packages:
+  # Library pictures (feature 002, research.md R5): source package, no binary download.
+  Nuke:
+    url: https://github.com/kean/Nuke
+    exactVersion: 13.2.3
   SnapshotTesting:
     url: https://github.com/pointfreeco/swift-snapshot-testing
     exactVersion: 1.19.7
@@ -27,6 +31,8 @@ targets:
       Debug: Config/MeTime.xcconfig
       Release: Config/MeTime.xcconfig
     dependencies:
+      - package: Nuke
+        product: Nuke
       # Official Sentry static xcframework, fetched and checksum-verified by scripts/fetch-sentry.sh.
       - framework: Vendor/Sentry.xcframework
         embed: false
@@ -89,7 +95,8 @@ targets:
           python3 scripts/ios-licenses.py \
             shared/build/generated/aboutLibraries/aboutlibraries.json \
             iosApp/Vendor \
-            "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/licenses.json"
+            "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/licenses.json" \
+            "$BUILD_DIR/../../SourcePackages/checkouts"
       - name: Bundle sample library (Debug only)
         basedOnDependencyAnalysis: false
         script: |

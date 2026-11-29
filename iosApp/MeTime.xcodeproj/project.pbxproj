@@ -55,6 +55,7 @@
 		D3B8D18B2A54D9CECA362562 /* DebugOverrides.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B11847D247F8D11C9803622 /* DebugOverrides.swift */; };
 		DE98B1693CB2889F727455C0 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 927ACF4D072A31D204ED3AAD /* Assets.xcassets */; };
 		ED9614FAC502CFDA2C56A225 /* SecondaryText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F8ACA2D2510FCAE381B6893 /* SecondaryText.swift */; };
+		F37A8DC5F07D85C2EF25ED3D /* Nuke in Frameworks */ = {isa = PBXBuildFile; productRef = 4CCDAEE5F5E32ADA00484FC6 /* Nuke */; };
 		F6A32D68A1AAE15E3FB4338C /* Typography.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EEDBA0ED02368BEA7E1BA56 /* Typography.swift */; };
 		FCA6DA575D3438DDBA7D7B37 /* LaunchPerformanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E63693CD724B8E4FC061980 /* LaunchPerformanceTests.swift */; };
 /* End PBXBuildFile section */
@@ -147,6 +148,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F37A8DC5F07D85C2EF25ED3D /* Nuke in Frameworks */,
 				44B0ABA2705050C77161E86C /* Sentry.xcframework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -355,6 +357,7 @@
 			);
 			name = MeTime;
 			packageProductDependencies = (
+				4CCDAEE5F5E32ADA00484FC6 /* Nuke */,
 			);
 			productName = MeTime;
 			productReference = 6BD9F24830B3F9332B7427D5 /* MeTime.app */;
@@ -422,6 +425,7 @@
 			mainGroup = 8775315788DE351CE72DCA42;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				6F1B3645093BE991C5240FD4 /* XCRemoteSwiftPackageReference "Nuke" */,
 				C59BD2662C2928ED8DC46180 /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -486,7 +490,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "cd \"$SRCROOT/..\"\n./gradlew :shared:exportLibraryDefinitions -q\npython3 scripts/ios-licenses.py \\\n  shared/build/generated/aboutLibraries/aboutlibraries.json \\\n  iosApp/Vendor \\\n  \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/licenses.json\"\n";
+			shellScript = "cd \"$SRCROOT/..\"\n./gradlew :shared:exportLibraryDefinitions -q\npython3 scripts/ios-licenses.py \\\n  shared/build/generated/aboutLibraries/aboutlibraries.json \\\n  iosApp/Vendor \\\n  \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/licenses.json\" \\\n  \"$BUILD_DIR/../../SourcePackages/checkouts\"\n";
 		};
 		9C0DEACB37F10DE1C9BED6AC /* Bundle sample library (Debug only) */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -901,6 +905,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		6F1B3645093BE991C5240FD4 /* XCRemoteSwiftPackageReference "Nuke" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/kean/Nuke";
+			requirement = {
+				kind = exactVersion;
+				version = 13.2.3;
+			};
+		};
 		C59BD2662C2928ED8DC46180 /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/pointfreeco/swift-snapshot-testing";
@@ -912,6 +924,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		4CCDAEE5F5E32ADA00484FC6 /* Nuke */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 6F1B3645093BE991C5240FD4 /* XCRemoteSwiftPackageReference "Nuke" */;
+			productName = Nuke;
+		};
 		AA8B8FC12DF7811A2F9132ED /* SnapshotTesting */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = C59BD2662C2928ED8DC46180 /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */;

@@ -53,7 +53,9 @@ final class AppModel {
             diagnostics: SentryBridge.shared,
             databaseDrivers: drivers
         )
-        return (AppCore(platform: platform, schema: DefaultLibrarySchema.shared), overrides)
+        let core = AppCore(platform: platform, schema: DefaultLibrarySchema.shared)
+        core.allowsTestPictures = overrides.allowsTestPictures
+        return (core, overrides)
     }
 
     /// Starts the core once. Every window's `.task` awaits the same start, which isn't tied to any

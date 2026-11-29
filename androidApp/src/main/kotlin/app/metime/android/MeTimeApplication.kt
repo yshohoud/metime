@@ -161,6 +161,7 @@ class MeTimeApplication : Application() {
                 diagnostics = diagnostics,
             )
         val core = AppCore(platform, overrides.schema)
+        core.allowsTestPictures = overrides.allowsTestPictures
         return AppSession(
             core = core,
             scope = appScope,

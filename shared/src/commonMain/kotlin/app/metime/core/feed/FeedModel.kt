@@ -1,0 +1,131 @@
+package app.metime.core.feed
+
+import app.metime.core.library.model.ItemKind
+
+/**
+ * Display-ready library items for the Library feed (data-model.md, Display model). Nothing here is
+ * stored; it's worked out from library rows when a page is read. Timestamps are UTC epoch
+ * milliseconds, like the rest of the core.
+ */
+data class FeedItem(
+    val id: String,
+    /** The stored title, never empty. Items from the user's folders show only this (FR-019). */
+    val title: String,
+    val kind: ItemKind,
+    val source: SourceInfo,
+    /** An address the image loader may fetch, or null for the kind's placeholder. */
+    val pictureAddress: String?,
+    val length: ItemLength?,
+    val progress: Progress,
+    val savedAt: Long,
+    val savedAgo: SavedAgo,
+    val hasNotes: Boolean,
+    val availability: FeedAvailability,
+    /** This item's position, to page after it or reload down to it. */
+    val cursor: FeedCursor,
+)
+
+/** A position in the feed: (savedAt, id). Still valid after the item there is removed. */
+data class FeedCursor(
+    val savedAt: Long,
+    val id: String,
+)
+
+/**
+ * A page of items, newest first. [next] continues with older items and [previous] with newer
+ * ones; each is null when that end of the library was reached.
+ */
+data class FeedPage(
+    val items: List<FeedItem>,
+    val next: FeedCursor?,
+    val previous: FeedCursor? = null,
+)
+
+sealed interface ItemLength {
+    /** Media length. */
+    data class Duration(
+        val seconds: Long,
+    ) : ItemLength
+
+    /** Estimated reading time for an article ("6 min read"). */
+    data class ReadingTime(
+        val minutes: Int,
+    ) : ItemLength
+}
+
+sealed interface Progress {
+    /** Not started: nothing is shown. */
+    data object None : Progress
+
+    /** Started. [fraction] is 0–1, or null when the length isn't known. */
+    data class Partial(
+        val fraction: Double?,
+    ) : Progress
+
+    data object Finished : Progress
+}
+
+/** When an item was saved, relative for a week, then a date. Each app formats it in its locale. */
+sealed interface SavedAgo {
+    data object JustNow : SavedAgo
+
+    data class Minutes(
+        val count: Int,
+    ) : SavedAgo
+
+    data class Hours(
+        val count: Int,
+    ) : SavedAgo
+
+    data class Days(
+        val count: Int,
+    ) : SavedAgo
+
+    data class Date(
+        val epochMillis: Long,
+    ) : SavedAgo
+}
+
+sealed interface FeedAvailability {
+    data object Available : FeedAvailability
+
+    data class Unavailable(
+        val reason: UnavailableReason,
+    ) : FeedAvailability
+}
+
+enum class UnavailableReason {
+    /** A file from the user's folder that's no longer there. */
+    FILE_MISSING,
+
+    /** Removed from where it was saved (the video, episode or page is gone). */
+    REMOVED_AT_SOURCE,
+}
+
+/** Where an item came from, as an icon (research.md R7). Names are localised in each app, by [icon]. */
+data class SourceInfo(
+    /** The stored source value. */
+    val key: String,
+    val icon: SourceIcon,
+    /** False when [icon] is the generic one for the item's kind. */
+    val isKnown: Boolean,
+)
+
+enum class SourceIcon {
+    YOUTUBE,
+    TIKTOK,
+    INSTAGRAM,
+    FACEBOOK,
+    X,
+    THREADS,
+    SPOTIFY,
+    PODCAST,
+    RSS,
+    WEB,
+    YOUR_FILES,
+    GENERIC_VIDEO,
+    GENERIC_PODCAST,
+    GENERIC_LINK,
+    GENERIC_FILE,
+    GENERIC,
+}

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from design/icons/rss.svg by scripts/convert-illustrations.py. Don't edit. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24"
+    android:autoMirrored="false">
+    <path android:fillColor="#FF000000" android:fillAlpha="1" android:pathData="M6.5 15a2.5 2.5 0 1 1 0 5a2.5 2.5 0 1 1 0-5z" />
+    <path android:fillColor="#FF000000" android:fillAlpha="1" android:pathData="M4 10.5a9.5 9.5 0 0 1 9.5 9.5h-3A6.5 6.5 0 0 0 4 13.5z" />
+    <path android:fillColor="#FF000000" android:fillAlpha="1" android:pathData="M4 4a16 16 0 0 1 16 16h-3A13 13 0 0 0 4 7z" />
+</vector>

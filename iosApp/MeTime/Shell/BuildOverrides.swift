@@ -9,6 +9,8 @@ struct SessionOverrides {
     var notice: StartupNotice?
     var progress: (processed: Int, total: Int?)?
     var needsSpace: Int64?
+    /// Debug builds: the feed keeps `metime-sample:` and localhost picture addresses (feature 002 R12).
+    var allowsTestPictures = false
 }
 
 /// The only place release code touches debug overrides. In release builds every value is the

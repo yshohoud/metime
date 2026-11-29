@@ -10,7 +10,11 @@ Swift. Versioned with the code and reviewed like an external contract.
 class AppCore {
     // … feature 001 …
     val libraryFeed: LibraryFeed        // available once the library is open
+    val items: LibraryItems             // available once the library is open
     val cardColors: CardColors          // needs no library
+
+    /** Debug builds and tests only, set before start(): keep metime-sample: and localhost pictures. */
+    var allowsTestPictures: Boolean
 }
 ```
 
@@ -25,6 +29,10 @@ class LibraryFeed {
     /** The page after [cursor]: items saved earlier, or saved at the same time with a smaller id. */
     @Throws(Exception::class)
     suspend fun pageAfter(cursor: FeedCursor, limit: Int = PAGE_SIZE): FeedPage
+
+    /** The up to [limit] newer items closest to [cursor], newest first (Android Paging prepends). */
+    @Throws(Exception::class)
+    suspend fun pageBefore(cursor: FeedCursor, limit: Int = PAGE_SIZE): FeedPage
 
     /**
      * Every item from the top down to and including [anchor]'s position, then up to [limit] more
@@ -42,7 +50,8 @@ class LibraryFeed {
     companion object { const val PAGE_SIZE = 60 }
 }
 
-data class FeedPage(val items: List<FeedItem>, val next: FeedCursor?)   // next == null: end
+/** next: older items continue after it (null: end). previous: newer items before it (null: top). */
+data class FeedPage(val items: List<FeedItem>, val next: FeedCursor?, val previous: FeedCursor? = null)
 ```
 
 Rules:
@@ -58,6 +67,19 @@ Rules:
   the foreground, and once a minute while the Library is visible, so labels don't go stale.
 - `FeedCursor` is created by the core for every item (`FeedItem.cursor`), so the apps can anchor on
   any visible item.
+
+## `LibraryItems`
+
+```kotlin
+class LibraryItems {
+    /** Saves an item now (validated) and returns its id. Debug menu and UI tests now, capture later. */
+    @Throws(Exception::class)
+    suspend fun add(item: NewItem): String
+}
+
+data class NewItem(val kind: ItemKind, val source: String, val url: String, val title: String,
+                   val thumbnailUrl: String?, val durationSeconds: Long?)
+```
 
 ## `CardColors`
 
@@ -103,7 +125,7 @@ Known keys: `youtube`, `tiktok`, `instagram`, `facebook`, `x`, `threads`, `spoti
 
 Before calling the core's erase, each app cancels picture requests and clears its image loader's
 memory and disk caches, so nothing downloaded during the erase lands in the new empty cache and no
-old picture stays on screen. The core's erase calls `cardColors.clear()` before deleting
+old picture stays on screen. `AppCore.eraseAll` calls `cardColors.clear()` before deleting
 `cache/`.
 
 ## UI contract (both apps)

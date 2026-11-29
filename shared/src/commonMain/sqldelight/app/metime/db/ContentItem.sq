@@ -48,3 +48,47 @@ DELETE FROM content_item WHERE id = ?;
 -- Export (T095): one page at a time, in a stable order.
 exportPage:
 SELECT * FROM content_item WHERE id > :after ORDER BY id LIMIT :limit;
+
+-- Library feed (feature 002, research.md R1): keyset pages on (saved_at DESC, id DESC), served by
+-- content_item_saved_at; id only breaks ties. Read only: no schema change. The note flag is an
+-- index probe on note_item_created. url and local_ref are never read here (FR-019).
+feedFirstPage:
+SELECT id, kind, source, title, thumbnail_url, duration_seconds, state, progress_seconds,
+       availability, metadata, saved_at,
+       EXISTS (SELECT 1 FROM note WHERE note.item_id = content_item.id) AS has_notes
+FROM content_item
+ORDER BY saved_at DESC, id DESC
+LIMIT :limit;
+
+-- Items after a position: saved earlier, or at the same time with a smaller id.
+feedPageAfter:
+SELECT id, kind, source, title, thumbnail_url, duration_seconds, state, progress_seconds,
+       availability, metadata, saved_at,
+       EXISTS (SELECT 1 FROM note WHERE note.item_id = content_item.id) AS has_notes
+FROM content_item
+WHERE saved_at <= :savedAt AND (saved_at < :savedAt OR id < :id)
+ORDER BY saved_at DESC, id DESC
+LIMIT :limit;
+
+-- Items before a position (newer), closest first; the caller reverses them to newest first.
+feedPageBefore:
+SELECT id, kind, source, title, thumbnail_url, duration_seconds, state, progress_seconds,
+       availability, metadata, saved_at,
+       EXISTS (SELECT 1 FROM note WHERE note.item_id = content_item.id) AS has_notes
+FROM content_item
+WHERE saved_at >= :savedAt AND (saved_at > :savedAt OR id > :id)
+ORDER BY saved_at ASC, id ASC
+LIMIT :limit;
+
+-- Everything from the top down to and including a position (the item there may be gone).
+feedThrough:
+SELECT id, kind, source, title, thumbnail_url, duration_seconds, state, progress_seconds,
+       availability, metadata, saved_at,
+       EXISTS (SELECT 1 FROM note WHERE note.item_id = content_item.id) AS has_notes
+FROM content_item
+WHERE saved_at >= :savedAt AND (saved_at > :savedAt OR id >= :id)
+ORDER BY saved_at DESC, id DESC;
+
+-- Listened to by LibraryFeed.changes: reads both tables, so any write to either notifies it.
+feedChangeProbe:
+SELECT (SELECT count(*) FROM content_item) + (SELECT count(*) FROM note);

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from design/icons/facebook.svg by scripts/convert-illustrations.py. Don't edit. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24"
+    android:autoMirrored="false">
+    <path android:fillColor="#FF000000" android:fillAlpha="1" android:pathData="M9 21V9a6 6 0 0 1 6-6h2v3h-2a3 3 0 0 0-3 3v12z" />
+    <path android:fillColor="#FF000000" android:fillAlpha="1" android:pathData="M6 10h10v3H6z" />
+</vector>

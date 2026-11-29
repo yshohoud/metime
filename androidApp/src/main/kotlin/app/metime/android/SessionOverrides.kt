@@ -16,4 +16,6 @@ class SessionOverrides(
     val databaseDrivers: (real: DatabaseDriverFactory) -> DatabaseDriverFactory,
     val simulatedStartup: StartupState?,
     val simulatedProgress: StartupProgress?,
+    /** Debug builds: the feed keeps `metime-sample:` and localhost picture addresses (feature 002 R12). */
+    val allowsTestPictures: Boolean = false,
 )

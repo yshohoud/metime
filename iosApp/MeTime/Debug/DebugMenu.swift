@@ -50,6 +50,8 @@ private struct DebugMenu: View {
                 Button(String("Load sample library (10,000 items)")) {
                     restart(reporting: String("Sample library loaded"), then: DebugFiles.copySampleLibrary)
                 }
+                Button(String("Add sample item")) { addSampleItem() }
+                    .accessibilityIdentifier("debug_add_sample_item")
                 Button(String("Corrupt library (damage a page range)")) { restart(then: DebugFiles.damagePages) }
                 Button(String("Destroy library (overwrite the header)")) { restart(then: DebugFiles.destroyHeader) }
             }
@@ -64,9 +66,27 @@ private struct DebugMenu: View {
         .navigationTitle(String("Debug menu"))
     }
 
+    /// Adds one item through the core while the Library is open, to check it appears at the top
+    /// without moving what's on screen (feature 002 T017, FR-004).
+    private func addSampleItem() {
+        let core = model.core
+        dismiss()
+        guard core.isLibraryOpen else {
+            DebugResults.shared.show(String("Debug action failed"), String("The library isn’t open."))
+            return
+        }
+        let item = DebugSampleItems.next()
+        Task {
+            do {
+                _ = try await core.items.add(item: item)
+            } catch {
+                DebugResults.shared.show(String("Debug action failed"), error.localizedDescription)
+            }
+        }
+    }
+
     /// Restarts the core with `action` applied while it is closed. With a `title`, reports the reopened
-    /// library's counts, since nothing on screen shows them yet (the Library list arrives with the
-    /// saving feature). Damage actions show the app's own repair message instead. Failures are always
+    /// library's counts. Damage actions show the app's own repair message instead. Failures are always
     /// reported (Constitution XI).
     private func restart(reporting title: String? = nil, then action: @escaping @Sendable (URL) throws -> Void = { _ in }) {
         let library = URL(fileURLWithPath: AppModel.storageRoot).appendingPathComponent("library.db")
@@ -90,8 +110,7 @@ private struct DebugMenu: View {
                     String(
                         """
                         The library now holds \(Int(counts.items).formatted()) items, \(Int(counts.playlists).formatted()) \
-                        playlists and \(Int(counts.notes).formatted()) notes. The Library list arrives with the saving \
-                        feature, so they aren’t shown yet.
+                        playlists and \(Int(counts.notes).formatted()) notes.
                         """
                     )
                 )
@@ -207,6 +226,41 @@ enum DebugFiles {
         let size = try handle.seekToEnd()
         try handle.seek(toOffset: 0)
         try body(handle, size)
+    }
+}
+#endif
+
+#if DEBUG
+/// Items for "Add sample item": a different kind each time, with a bundled sample picture.
+@MainActor
+enum DebugSampleItems {
+    private struct Sample {
+        let kind: ItemKind
+        let source: String
+        let title: String
+        let isMedia: Bool
+    }
+
+    private static var counter = 0
+
+    private static let samples = [
+        Sample(kind: ItemKindVideo.shared, source: "youtube", title: "Debug sample: a new video", isMedia: true),
+        Sample(kind: ItemKindPodcastEpisode.shared, source: "podcast", title: "Debug sample: a new episode", isMedia: true),
+        Sample(kind: ItemKindArticle.shared, source: "web", title: "Debug sample: a new article", isMedia: false),
+        Sample(kind: ItemKindLink.shared, source: "threads", title: "Debug sample: a new link", isMedia: false)
+    ]
+
+    static func next() -> NewItem {
+        defer { counter += 1 }
+        let sample = samples[counter % samples.count]
+        return NewItem(
+            kind: sample.kind,
+            source: sample.source,
+            url: "https://example.com/debug/\(UUID().uuidString.lowercased())",
+            title: sample.title,
+            thumbnailUrl: String(format: "metime-sample://p%02d", counter % 24 + 1),
+            durationSeconds: sample.isMedia ? KotlinLong(value: 540) : nil
+        )
     }
 }
 #endif

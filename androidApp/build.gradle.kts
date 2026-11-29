@@ -96,6 +96,10 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.sentry.android.core)
     implementation(libs.aboutlibraries.compose.m3)
+    implementation(libs.paging.compose)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
+    implementation(libs.okhttp)
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
     testImplementation(platform(libs.compose.bom))
@@ -113,6 +117,7 @@ dependencies {
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.core)
+    androidTestImplementation(libs.mockwebserver)
 }
 
 /**

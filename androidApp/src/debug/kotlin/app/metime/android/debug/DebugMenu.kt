@@ -54,9 +54,8 @@ fun DebugMenuEntry() {
 }
 
 /**
- * Library actions replace files and restart the core, which nothing on screen shows yet (the
- * Library list arrives with the saving feature). This dialog reports what the reopened library
- * actually holds, or the error.
+ * Library actions replace files and restart the core. This dialog reports what the reopened
+ * library actually holds, or the error.
  */
 @Composable
 fun DebugResultDialog() {
@@ -177,6 +176,10 @@ private fun LibraryActions(
         onClose()
         runLibraryAction(app, "Sample library loaded") { copySampleLibrary(context) }
     }
+    Action("Add sample item") {
+        onClose()
+        addSampleItem(app)
+    }
     Action("Corrupt library (damage a page range)") {
         onClose()
         runLibraryAction(app, title = null) { damagePages(libraryFile(context)) }
@@ -225,11 +228,8 @@ private fun runLibraryAction(
         val number = NumberFormat.getIntegerInstance()
         DebugResults.show(
             title,
-            "The library now holds ${number.format(
-                counts.items,
-            )} items, ${number.format(counts.playlists)} playlists " +
-                "and ${number.format(counts.notes)} notes. The Library list arrives with the saving feature, " +
-                "so they aren't shown yet.",
+            "The library now holds ${number.format(counts.items)} items, ${number.format(counts.playlists)} playlists " +
+                "and ${number.format(counts.notes)} notes.",
         )
     }
 }
