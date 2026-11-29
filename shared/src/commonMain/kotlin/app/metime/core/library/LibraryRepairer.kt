@@ -21,6 +21,7 @@ import app.metime.core.library.model.ValidationException
 import app.metime.core.library.model.toRow
 import app.metime.core.logging.coreLog
 import app.metime.core.platform.PlatformServices
+import app.metime.core.settings.SettingsRegistry
 import okio.Path
 import kotlin.time.Duration.Companion.seconds
 
@@ -220,7 +221,9 @@ class LibraryRepairer(
         private fun copySettings() {
             val keys = HashSet<String>()
             copy(SETTINGS, "setting", SETTING_COLUMNS, ::readSetting) { (key, value, updated) ->
-                keys.add(key).also { if (it) db.settingQueries.upsert(key, value, updated) }
+                keys.add(key).also {
+                    if (it) db.settingQueries.upsert(key, SettingsRegistry.sanitizeForRepair(key, value), updated)
+                }
             }
         }
 

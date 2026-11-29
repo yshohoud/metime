@@ -29,4 +29,19 @@ object TestApp {
     fun moveClockForward(hours: Long) {
         DebugSettings.setClockOffsetHours(app, hours)
     }
+
+    /**
+     * Waits for the app's "left the app" write: the process lifecycle reports stopping about 700 ms
+     * after the last activity stops, then the write is queued on the session.
+     */
+    fun awaitBackgroundWrites() {
+        Thread.sleep(PROCESS_STOP_DELAY_MS)
+        runBlocking {
+            app.session.value
+                .launch { }
+                .join()
+        }
+    }
+
+    private const val PROCESS_STOP_DELAY_MS = 1_200L
 }

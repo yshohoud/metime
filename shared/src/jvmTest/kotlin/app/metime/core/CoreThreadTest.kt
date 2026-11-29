@@ -28,7 +28,7 @@ class CoreThreadTest {
             val caller = Thread.currentThread()
 
             core.navigation.recordArea(Area.PLAYLISTS)
-            core.navigation.recordBackgrounded()
+            core.navigation.recordBackgrounded(Area.PLAYLISTS)
             core.settings.setCrashReports(enabled = true, consentedAt = Clock.System.now())
             core.libraryCounts()
 

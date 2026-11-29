@@ -11,7 +11,10 @@ final class DebugMenuUITests: XCTestCase {
         let app = AppLauncher.launch(freshInstall: true)
         XCTAssertTrue(AppLauncher.element("empty_library", in: app).waitForExistence(timeout: 10))
         AppLauncher.open("Settings", in: app)
-        app.buttons["debug_menu_entry"].tap()
+        XCTAssertTrue(AppLauncher.element("empty_settings", in: app).waitForExistence(timeout: 5))
+        let entry = app.buttons["debug_menu_entry"]
+        XCTAssertTrue(entry.waitForExistence(timeout: 5))
+        entry.tap()
         let load = app.buttons["Load sample library (10,000 items)"]
         XCTAssertTrue(load.waitForExistence(timeout: 5))
         var swipes = 0

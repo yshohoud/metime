@@ -17,6 +17,7 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -228,4 +229,32 @@ class LibraryRecoveryTest {
             }
         }
     }
+
+    /** T125: repair never carries over a consent without its consent time. */
+    @Test
+    fun repairTurnsUnprovenConsentOff() =
+        runTest {
+            createLibrary(items = 3)
+            val driver = platform.drivers.open(platform.locations.libraryDb)
+            driver.execute(
+                null,
+                "INSERT OR REPLACE INTO setting VALUES ('privacy.crash_reports', '{\"enabled\":true}', 1)",
+                0,
+            )
+            driver.close()
+            val source = platform.root / "source.db"
+            fs.copy(platform.locations.libraryDb, source)
+
+            val other = TestPlatformServices()
+            val target = core(other)
+            assertIs<StartupState.Ready>(target.start())
+            LibraryRepairer(platform.services).repair(source, target.connection) { }
+
+            val stored =
+                target.connection.database.settingQueries
+                    .get("privacy.crash_reports")
+                    .executeAsOne()
+                    .value_
+            assertFalse(stored.contains("\"enabled\":true"), stored)
+        }
 }

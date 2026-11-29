@@ -148,14 +148,26 @@ final class AppModel {
         }
     }
 
-    func recordBackgrounded() {
+    /// Records the area on screen when the app goes to the background (T124).
+    func recordBackgrounded(_ area: Area) {
         guard core.isLibraryOpen else { return }
         Task { [core] in
             do {
-                try await core.navigation.recordBackgrounded()
+                try await core.navigation.recordBackgrounded(current: area)
             } catch {
                 AppModel.log.error("Couldn't record leaving the app: \(String(describing: type(of: error)), privacy: .public)")
             }
+        }
+    }
+
+    /// The area to show when the app returns to the foreground: the Library after a day away (FR-006).
+    func areaOnReturn(_ area: Area) async -> Area {
+        guard core.isLibraryOpen else { return area }
+        do {
+            return try await core.navigation.areaOnReturn(current: area)
+        } catch {
+            AppModel.log.error("Couldn't check the area on return: \(String(describing: type(of: error)), privacy: .public)")
+            return area
         }
     }
 }

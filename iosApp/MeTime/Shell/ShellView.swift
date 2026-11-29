@@ -4,9 +4,11 @@ import SwiftUI
 /// The four main areas (T047, FR-003). A tab bar on iPhone and a sidebar on iPad (FR-015).
 struct ShellView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.scenePhase) private var scenePhase
     @State private var area: Area
     @State private var showLowStorage: Bool
     @State private var recovered: StartupNotice?
+    @State private var hasBeenActive = false
 
     init(initialArea: Area, notice: StartupNotice?) {
         _area = State(initialValue: initialArea)
@@ -39,6 +41,25 @@ struct ShellView: View {
             }
         }
         .onChange(of: area) { _, newArea in model.recordArea(newArea) }
+        .onChange(of: scenePhase) { _, phase in
+            switch phase {
+            case .background:
+                model.recordBackgrounded(area)
+            case .active:
+                // The first activation is the launch itself; startup already chose the area.
+                guard hasBeenActive else {
+                    hasBeenActive = true
+                    return
+                }
+                let onScreen = area
+                Task {
+                    let next = await model.areaOnReturn(onScreen)
+                    if area == onScreen { area = next }
+                }
+            default:
+                break
+            }
+        }
         .recoveredAlert($recovered)
     }
 }

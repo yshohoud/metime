@@ -1,13 +1,16 @@
 package app.metime.android.shell
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.metime.android.MainActivity
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -77,6 +80,11 @@ class ShellNavigationTest {
     fun restartRestoresLastArea() {
         launch()
         compose.onNodeWithTag("nav_playlists").performClick()
+        scenario?.close()
+        scenario = null
+        TestApp.awaitBackgroundWrites()
+        // A new core too, so the test proves the area was saved, not just kept in memory.
+        runBlocking { TestApp.app.restartCore().await() }
         relaunch()
         compose.onNodeWithTag("empty_playlists").assertIsDisplayed()
     }
@@ -87,9 +95,42 @@ class ShellNavigationTest {
         compose.onNodeWithTag("nav_insights").performClick()
         scenario?.close()
         scenario = null
+        TestApp.awaitBackgroundWrites()
         TestApp.moveClockForward(hours = 25)
         launch()
         compose.onNodeWithTag("empty_library").assertIsDisplayed()
+    }
+
+    /** T124: after the 24-hour fallback, leaving again brings back the Library, not the old area. */
+    @Test
+    fun theLibraryShownAfterTheFallbackIsWhatComesBack() {
+        launch()
+        compose.onNodeWithTag("nav_insights").performClick()
+        scenario?.close()
+        scenario = null
+        TestApp.awaitBackgroundWrites()
+        TestApp.moveClockForward(hours = 25)
+        launch()
+        compose.onNodeWithTag("empty_library").assertIsDisplayed()
+        scenario?.close()
+        scenario = null
+        TestApp.awaitBackgroundWrites()
+        launch()
+        compose.onNodeWithTag("empty_library").assertIsDisplayed()
+    }
+
+    /** T124: a still-running app that comes back after a day opens the Library. */
+    @Test
+    fun returningToARunningAppAfterADayOpensLibrary() {
+        launch()
+        compose.onNodeWithTag("nav_playlists").performClick()
+        scenario?.moveToState(Lifecycle.State.CREATED)
+        TestApp.awaitBackgroundWrites()
+        TestApp.moveClockForward(hours = 25)
+        scenario?.moveToState(Lifecycle.State.RESUMED)
+        compose.waitUntil(STARTUP_TIMEOUT_MS) {
+            compose.onAllNodes(hasTestTag("empty_library")).fetchSemanticsNodes().isNotEmpty()
+        }
     }
 
     private companion object {

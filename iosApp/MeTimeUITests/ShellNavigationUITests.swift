@@ -53,4 +53,23 @@ final class ShellNavigationUITests: XCTestCase {
         let later = AppLauncher.launch(clockOffsetHours: 25)
         XCTAssertTrue(AppLauncher.element("empty_library", in: later).waitForExistence(timeout: 10))
     }
+
+    /// T124: after the 24-hour fallback, leaving again brings back the Library, not the old area.
+    @MainActor
+    func testTheLibraryShownAfterTheFallbackIsWhatComesBack() {
+        let app = AppLauncher.launch(freshInstall: true)
+        XCTAssertTrue(AppLauncher.element("empty_library", in: app).waitForExistence(timeout: 10))
+        AppLauncher.open("Insights", in: app)
+        XCTAssertTrue(AppLauncher.element("empty_insights", in: app).waitForExistence(timeout: 3))
+        XCUIDevice.shared.press(.home)
+        app.terminate()
+
+        let later = AppLauncher.launch(clockOffsetHours: 25)
+        XCTAssertTrue(AppLauncher.element("empty_library", in: later).waitForExistence(timeout: 10))
+        XCUIDevice.shared.press(.home)
+        later.terminate()
+
+        let again = AppLauncher.launch(clockOffsetHours: 25)
+        XCTAssertTrue(AppLauncher.element("empty_library", in: again).waitForExistence(timeout: 10))
+    }
 }

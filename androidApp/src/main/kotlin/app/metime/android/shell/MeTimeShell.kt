@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.compose.LifecycleEventEffect
 import app.metime.android.R
 import app.metime.android.insights.InsightsEmptyState
@@ -32,6 +33,8 @@ import app.metime.android.playlists.PlaylistsEmptyState
 import app.metime.android.settings.SettingsScreen
 import app.metime.core.StartupState
 import app.metime.core.navigation.Area
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * The four main areas with adaptive navigation: a bar on phones, a rail on medium widths and a
@@ -47,7 +50,20 @@ fun MeTimeShell(
     var showLowStorage by rememberSaveable { mutableStateOf(startup is StartupState.ReadyLowStorage) }
     var showRecovered by rememberSaveable { mutableStateOf(startup is StartupState.LibraryRecovered) }
 
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { session.launch { navigation.recordBackgrounded() } }
+    // The app's process lifecycle (not the activity's), so rotation doesn't count as leaving (T042).
+    val process = ProcessLifecycleOwner.get()
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP, process) {
+        val onScreen = area
+        session.launch { navigation.recordBackgrounded(onScreen) }
+    }
+    // A still-running app that comes back after a day opens the Library (FR-006, T124).
+    LifecycleEventEffect(Lifecycle.Event.ON_START, process) {
+        val onScreen = area
+        session.launch {
+            val next = navigation.areaOnReturn(onScreen)
+            withContext(Dispatchers.Main) { if (area == onScreen) area = next }
+        }
+    }
 
     NavigationSuiteScaffold(
         navigationSuiteItems = {

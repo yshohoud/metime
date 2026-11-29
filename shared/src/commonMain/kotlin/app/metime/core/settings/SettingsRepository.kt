@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.jsonObject
 import kotlin.coroutines.CoroutineContext
 import kotlin.time.Instant
 
@@ -52,10 +52,18 @@ class SettingsRepository internal constructor(
         require(!enabled || consentedAt != null) { "Enabling $key requires consentedAt" }
         val value = ConsentValue(enabled, if (enabled) consentedAt?.toEpochMilliseconds() else null)
         withContext(libraryContext) {
-            writeRaw(key, settingsJson.encodeToString(value))
+            val update = settingsJson.encodeToJsonElement(ConsentValue.serializer(), value).jsonObject
+            writeRaw(key, mergeJson(storedRaw(key), update, consentFields))
             state.value = load()
         }
     }
+
+    /** The stored value only (no default), used when merging. */
+    private fun storedRaw(key: String): String? =
+        database.settingQueries
+            .get(key)
+            .executeAsOneOrNull()
+            ?.value_
 
     internal fun readRaw(key: String): String? =
         database.settingQueries
@@ -77,17 +85,13 @@ class SettingsRepository internal constructor(
             usageDiagnostics = consent(SettingKeys.USAGE_DIAGNOSTICS),
         )
 
-    /** A stored value that can't be parsed falls back to the safe default (off). */
+    /**
+     * Consent fails closed (T125, Constitution III): a value that can't be read, or that says
+     * enabled without the time the user consented, counts as off.
+     */
     private fun consent(key: String): Consent {
-        val raw = readRaw(key) ?: return Consent(false, null)
-        val value =
-            try {
-                settingsJson.decodeFromString<ConsentValue>(raw)
-            } catch (_: SerializationException) {
-                ConsentValue(enabled = false)
-            } catch (_: IllegalArgumentException) {
-                ConsentValue(enabled = false)
-            }
-        return Consent(value.enabled, value.consentedAt?.let(Instant::fromEpochMilliseconds))
+        val value = readRaw(key)?.let(SettingsRegistry::parseConsent) ?: return Consent(false, null)
+        val consentedAt = value.consentedAt?.let(Instant::fromEpochMilliseconds)
+        return Consent(enabled = value.enabled && consentedAt != null, consentedAt = consentedAt)
     }
 }

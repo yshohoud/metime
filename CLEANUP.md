@@ -23,17 +23,17 @@ tasks T109–T130 in `specs/001-app-core-settings/tasks.md`.
 - [ ] Library newer than app shows "couldn't be updated" when the user needs to update the app (UI wording; `MigrationFailed` has from > to).
 - [x] `close()` not serialized with `start()`; state fields not `@Volatile`; repair ran on `Dispatchers.Default`. (Fixed: fields volatile, one IO library thread, both apps close only after startup and queued work finish.)
 - [x] `coreLog.e(error)` in the migrator logged the exception message. (Fixed: type only.)
-- [ ] Clock moved backwards (future `at`) restores the area; require 0 ≤ elapsed < 24 h.
+- [x] Clock moved backwards restored the area. (Fixed: 0 ≤ elapsed < 24 h.)
 - [x] Leftover `cache/work` copies were never cleaned up. (Fixed: cleared at startup.)
-- [ ] Unknown fields inside known setting JSON (`nav.last_area`, `privacy.*`) dropped on rewrite.
+- [x] Unknown fields inside known setting JSON were dropped on rewrite. (Fixed: merged.)
 
 **Android**
 - [ ] `Theme.MeTime` uses the always-dark platform theme: black frames in light mode; use DayNight and a window background.
-- [ ] Backgrounding hook uses the activity lifecycle, not the process lifecycle T042 names; `lifecycle-process` unused.
+- [x] Backgrounding hook used the activity lifecycle, not the process lifecycle T042 names. (Fixed.)
 - [x] `KeepCorruptFilesCallback` didn't override `onDowngrade`. (Fixed.)
 - [x] Debug "Load sample library" replaced the library without a temp-file swap; damage actions on a missing file reported nothing. (Fixed: temp file, errors reported.)
 - [x] `DebugMenuTest` asserted "10,000" (locale-dependent). (Fixed.)
-- [ ] ShellNavigationTest races the async background write with the clock move and doesn't restart the core between launches.
+- [x] ShellNavigationTest raced the background write with the clock move and didn't restart the core. (Fixed.)
 - [x] Debug switches not tied to their row labels; "✓" announced literally. (Fixed: toggleable and selectable rows.)
 - [ ] `EmptyState` lacks inset handling under edge-to-edge; banner `safeDrawingPadding` adds bottom insets; full-screen message centering has no effect.
 - [x] Unused `kotlinx-serialization-json` in the app; `MeTimeApplication.session` returned a new wrapper per access. (Fixed.)
@@ -49,7 +49,8 @@ tasks T109–T130 in `specs/001-app-core-settings/tasks.md`.
 - [ ] Check on a device: holding a WAL connection in the App Group container across suspension (0xdead10cc); wrap the background write in a background task.
 - [ ] Hand-built plurals and string concatenation; empty string catalog; "N couldn't be recovered" has no noun.
 - [x] `DebugMenuUITests` locale-dependent. (Fixed: UI tests pin en_US.)
-- [ ] Low-storage banner cramped at accessibility sizes; first-launch alert check too early; `recordBackgrounded` refresh untested; `DebugOverrides` should be `@MainActor`; no app icon image or dark launch color yet.
+- [x] iOS `recordBackgrounded` refresh untested. (Fixed: fallback test.)
+- [ ] Low-storage banner cramped at accessibility sizes; first-launch alert check too early; `DebugOverrides` should be `@MainActor`; no app icon image or dark launch color yet.
 
 **Build and CI**
 - [ ] CI never builds release variants (T105 open); two iOS call sites skip `BuildOverrides`; clock-offset API ships in iosMain (inert).

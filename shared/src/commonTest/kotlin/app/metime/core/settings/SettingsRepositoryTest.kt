@@ -112,4 +112,44 @@ class SettingsRepositoryTest {
                     .value_,
             )
         }
+
+    /** T125: consent counts only with a recorded consent time; anything unreadable is off. */
+    @Test
+    fun consentFailsClosed() =
+        runTest {
+            started()
+            listOf(
+                """{"enabled":true}""",
+                """{"enabled":true,"consented_at":null}""",
+                "garbage",
+                """{"enabled":"yes"}""",
+            ).forEach { stored ->
+                core.connection.database.settingQueries
+                    .upsert(SettingKeys.CRASH_REPORTS, stored, 1L)
+                assertFalse(
+                    restart()
+                        .current.value.crashReports.enabled,
+                    "stored $stored must read as off",
+                )
+            }
+        }
+
+    @Test
+    fun unknownFieldsInAConsentValueSurviveARewrite() =
+        runTest {
+            started()
+            core.connection.database.settingQueries.upsert(
+                SettingKeys.USAGE_DIAGNOSTICS,
+                """{"enabled":false,"region":"eu"}""",
+                1L,
+            )
+            restart().setUsageDiagnostics(enabled = true, consentedAt = platform.clock.now())
+            val stored =
+                core.connection.database.settingQueries
+                    .get(SettingKeys.USAGE_DIAGNOSTICS)
+                    .executeAsOne()
+                    .value_
+            assertTrue(stored.contains("\"region\":\"eu\""), stored)
+            assertTrue(stored.contains("\"enabled\":true"), stored)
+        }
 }

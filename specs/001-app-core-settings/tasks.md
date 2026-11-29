@@ -339,8 +339,8 @@ dependencies, since its public interfaces use their types.
 
 ### Behavior and privacy
 
-- [ ] T124 Fix FR-006 at the source: the shells record the area actually on screen when the app is backgrounded (`recordBackgrounded(current)`), and re-check the 24-hour rule when a running app returns to the foreground; Android doesn't restore a stale area from saved state. Core and UI tests on both platforms (`navigation/NavigationStateStore.kt`, `MeTimeShell.kt`, `ShellView.swift`)
-- [ ] T125 Consent fails closed: `enabled` counts only with a `consented_at`; unreadable values count as off; repair validates the privacy keys. Tests for each case (`settings/SettingsRepository.kt`, `LibraryRepairer.kt`)
+- [X] T124 Fix FR-006 at the source: the shells record the area actually on screen when the app is backgrounded (`recordBackgrounded(current)`), and re-check the 24-hour rule when a running app returns to the foreground; Android doesn't restore a stale area from saved state. Core and UI tests on both platforms (`navigation/NavigationStateStore.kt`, `MeTimeShell.kt`, `ShellView.swift`)
+- [X] T125 Consent fails closed: `enabled` counts only with a `consented_at`; unreadable values count as off; repair validates the privacy keys. Tests for each case (`settings/SettingsRepository.kt`, `LibraryRepairer.kt`)
 
 ### Accessibility, parity and moving to a new phone
 

@@ -2,7 +2,9 @@ package app.metime.core.settings
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 
 /** Setting keys (data-model.md settings registry, `setting.key`). */
 object SettingKeys {
@@ -30,6 +32,31 @@ internal val settingsJson =
         ignoreUnknownKeys = true
     }
 
+/**
+ * Writes [update]'s fields over [existing] JSON, keeping fields this version doesn't know (written
+ * by a newer version) and dropping the [known] fields first so stale values never linger.
+ */
+internal fun mergeJson(
+    existing: String?,
+    update: JsonObject,
+    known: Set<String>,
+): String {
+    val base =
+        existing?.let {
+            try {
+                settingsJson.parseToJsonElement(it) as? JsonObject
+            } catch (_: SerializationException) {
+                null
+            } catch (_: IllegalArgumentException) {
+                null
+            }
+        } ?: JsonObject(emptyMap())
+    return JsonObject(base.filterKeys { it !in known } + update).toString()
+}
+
+internal val consentFields = setOf("enabled", "consented_at")
+internal val lastAreaFields = setOf("area", "at")
+
 /** Defaults for every key this version knows. Data-sharing options default to off (Constitution III). */
 object SettingsRegistry {
     private val defaults: Map<String, String?> =
@@ -43,4 +70,28 @@ object SettingsRegistry {
 
     /** The default JSON value for [key], or null when the key has no default. */
     fun default(key: String): String? = defaults[key]
+
+    private val consentKeys = setOf(SettingKeys.CRASH_REPORTS, SettingKeys.USAGE_DIAGNOSTICS)
+
+    /**
+     * What repair may carry over for [key] (T125): a privacy setting that isn't a readable, proven
+     * consent (enabled with a consent time) is turned off. Other values pass through unchanged.
+     */
+    fun sanitizeForRepair(
+        key: String,
+        value: String,
+    ): String {
+        if (key !in consentKeys) return value
+        val consent = parseConsent(value)
+        return if (consent != null && (!consent.enabled || consent.consentedAt != null)) value else default(key)!!
+    }
+
+    internal fun parseConsent(value: String): ConsentValue? =
+        try {
+            settingsJson.decodeFromString<ConsentValue>(value)
+        } catch (_: SerializationException) {
+            null
+        } catch (_: IllegalArgumentException) {
+            null
+        }
 }
