@@ -19,8 +19,10 @@ fun MeTimeRoot(app: MeTimeApplication) {
     key(session) {
         val startup by session.startup.collectAsState()
         val progress by session.progress.collectAsState()
+        val failed by session.failed.collectAsState()
         val state = startup
         when {
+            failed -> UnexpectedErrorScreen()
             state == null && progress != null -> RepairProgressScreen(progress!!)
             state == null -> Unit // The splash screen is still showing.
             state is StartupState.MigrationFailed -> MigrationFailedScreen()

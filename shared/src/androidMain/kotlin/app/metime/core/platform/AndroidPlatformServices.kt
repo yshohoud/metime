@@ -18,11 +18,13 @@ fun androidPlatformServices(
     build: String,
     clock: Clock = Clock { KotlinClock.System.now() },
     diagnostics: DiagnosticsBridge = NoDiagnostics,
+    databaseDrivers: DatabaseDriverFactory = AndroidDatabaseDriverFactory(context.applicationContext),
+    root: java.io.File = java.io.File(context.filesDir, "metime"),
 ): PlatformServices {
-    val root = context.filesDir.toOkioPath() / "metime"
+    val storageRoot = root.toOkioPath()
     return PlatformServices(
         fileSystem = FileSystem.SYSTEM,
-        locations = AppStorageLocations(root),
+        locations = AppStorageLocations(storageRoot),
         clock = clock,
         freeSpace = FreeSpace { path -> StatFs(nearestExisting(path).toString()).availableBytes },
         appInfo =
@@ -31,7 +33,7 @@ fun androidPlatformServices(
                 override val build = build
                 override val platform = Platform.ANDROID
             },
-        databaseDrivers = AndroidDatabaseDriverFactory(context.applicationContext),
+        databaseDrivers = databaseDrivers,
         imagePixels = ImagePixelSource { _, _ -> null },
         diagnostics = diagnostics,
     )

@@ -320,10 +320,17 @@ migration test exists yet.
 
 ### Crashes instead of honest messages
 
-- [ ] T118 Add `@Throws(Exception::class)` to every core function the apps call (`AppCore.start`, `libraryCounts`, `NavigationStateStore`, `SettingsRepository` setters), so Swift receives errors; iOS test that a failing core reaches `.unexpectedError` (`shared/src/commonMain/...`, `iosApp/MeTimeTests/`)
-- [ ] T119 Android "couldn't start" screen: `AppSession` turns an unexpected startup failure into an `UnexpectedError` state (narrow catch with justification), `MeTimeRoot` shows `UnexpectedErrorScreen` with the iOS wording, the splash condition releases on it, plus a simulation and UI test on both platforms (`androidApp/.../shell/`, `iosApp/MeTimeUITests/`)
-- [ ] T120 Library writes from the shells never crash the app: `AppSession.launch` (Android) handles named storage errors, logging the type only; later save features surface them (FR-026). Test with a driver whose write fails (`androidApp/.../shell/AppSession.kt`)
-- [ ] T121 iOS startup survives cancellation: `AppModel` owns a single start task not tied to a view, `CancellationError` isn't mapped to `.unexpectedError`, and core `start()` completes and caches its state even if the caller is cancelled; also cancel the previous progress task and guard late progress updates (`iosApp/MeTime/Shell/AppModel.swift`, `core/AppCore.kt`)
+- [X] T118 Add `@Throws(Exception::class)` to every core function the apps call (`AppCore.start`, `libraryCounts`, `NavigationStateStore`, `SettingsRepository` setters), so Swift receives errors; iOS test that a failing core reaches `.unexpectedError` (`shared/src/commonMain/...`, `iosApp/MeTimeTests/`)
+- [X] T119 Android "couldn't start" screen: `AppSession` turns an unexpected startup failure into an `UnexpectedError` state (narrow catch with justification), `MeTimeRoot` shows `UnexpectedErrorScreen` with the iOS wording, the splash condition releases on it, plus a simulation and UI test on both platforms (`androidApp/.../shell/`, `iosApp/MeTimeUITests/`)
+- [X] T120 Library writes from the shells never crash the app: `AppSession.launch` (Android) handles named storage errors, logging the type only; later save features surface them (FR-026). Test with a driver whose write fails (`androidApp/.../shell/AppSession.kt`)
+- [X] T121 iOS startup survives cancellation: `AppModel` owns a single start task not tied to a view, `CancellationError` isn't mapped to `.unexpectedError`, and core `start()` completes and caches its state even if the caller is cancelled; also cancel the previous progress task and guard late progress updates (`iosApp/MeTime/Shell/AppModel.swift`, `core/AppCore.kt`)
+
+**Group notes (T118–T121)**: "couldn't start" is simulated for real on both platforms (debug
+drivers that fail to open), so the UI tests exercise the actual failure path; on iOS this also
+proves `@Throws` carries Kotlin errors to Swift. The iOS failing driver lives in `iosMain`
+(`SimulatedFailureDriverFactory`) because Swift can't throw Kotlin exceptions; release builds
+never construct it. The shared core now exposes Okio and the SQLDelight runtime as `api`
+dependencies, since its public interfaces use their types.
 
 ### Threading and lifecycle
 

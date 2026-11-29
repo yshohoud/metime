@@ -33,6 +33,7 @@ class NavigationStateStore internal constructor(
     private val settings: SettingsRepository,
     private val clock: Clock,
 ) {
+    @Throws(Exception::class)
     suspend fun initialArea(): Area {
         val saved = load() ?: return Area.LIBRARY
         val leftAt = Instant.fromEpochMilliseconds(saved.at)
@@ -41,9 +42,11 @@ class NavigationStateStore internal constructor(
     }
 
     /** Call on every area change. */
+    @Throws(Exception::class)
     suspend fun recordArea(area: Area) = save(area.wireName)
 
     /** Call when the app goes to the background. Does nothing if no area was ever recorded. */
+    @Throws(Exception::class)
     suspend fun recordBackgrounded() {
         val saved = load() ?: return
         save(saved.area)

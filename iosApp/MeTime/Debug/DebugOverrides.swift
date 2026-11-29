@@ -11,7 +11,7 @@ enum DebugOverrides {
         static let simulateStartup = "metime-simulate-startup"
     }
 
-    static let simulations = ["low-storage", "migration-failed", "repairing", "recovered", "recovered-empty"]
+    static let simulations = ["low-storage", "migration-failed", "repairing", "recovered", "recovered-empty", "couldnt-start"]
 
     private nonisolated(unsafe) static var didReset = false
 

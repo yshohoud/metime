@@ -16,7 +16,7 @@ class MainActivity : ComponentActivity() {
         // Keep the splash screen up until startup finishes or a repair starts showing progress.
         splash.setKeepOnScreenCondition {
             val session = app.session.value
-            session.startup.value == null && session.progress.value == null
+            session.startup.value == null && session.progress.value == null && !session.failed.value
         }
         enableEdgeToEdge()
         setContent {

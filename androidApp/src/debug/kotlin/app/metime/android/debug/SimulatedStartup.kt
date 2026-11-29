@@ -13,8 +13,9 @@ object SimulatedStartup {
     const val REPAIRING = "repairing"
     const val RECOVERED = "recovered"
     const val RECOVERED_EMPTY = "recovered-empty"
+    const val COULDNT_START = "couldnt-start"
 
-    val all = listOf(LOW_STORAGE, MIGRATION_FAILED, REPAIRING, RECOVERED, RECOVERED_EMPTY)
+    val all = listOf(LOW_STORAGE, MIGRATION_FAILED, REPAIRING, RECOVERED, RECOVERED_EMPTY, COULDNT_START)
 
     fun state(name: String?): StartupState? =
         when (name) {

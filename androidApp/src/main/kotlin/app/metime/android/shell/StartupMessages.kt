@@ -85,6 +85,14 @@ fun RepairProgressScreen(progress: StartupProgress) {
 }
 
 @Composable
+fun UnexpectedErrorScreen() =
+    FullScreenMessage(
+        tag = "screen_unexpected_error",
+        title = stringResource(R.string.unexpected_error_title),
+        body = stringResource(R.string.unexpected_error_body),
+    )
+
+@Composable
 fun MigrationFailedScreen() =
     FullScreenMessage(
         tag = "screen_migration_failed",

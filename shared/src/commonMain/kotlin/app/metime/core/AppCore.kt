@@ -8,6 +8,7 @@ import app.metime.core.navigation.NavigationStateStore
 import app.metime.core.platform.PlatformServices
 import app.metime.core.settings.SettingsRepository
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -56,9 +57,14 @@ class AppCore(
      * Finishes pending startup steps, then opens, checks, repairs and migrates the library. Expected
      * failures are returned as states; unexpected errors propagate. Makes no network calls.
      */
+    @Throws(Exception::class)
     suspend fun start(): StartupState =
         mutex.withLock {
-            state ?: withContext(Dispatchers.Default) { openLibrary() }.also { state = it }
+            state
+                // Opening runs to completion even if the caller is cancelled (for example an iOS
+                // window closing mid-repair), and caches its result, so the next start() returns the
+                // same state, including a repair report, instead of opening the library again.
+                ?: withContext(Dispatchers.Default + NonCancellable) { openLibrary().also { state = it } }
         }
 
     private fun openLibrary(): StartupState {
@@ -86,6 +92,7 @@ class AppCore(
     }
 
     /** How many rows each table of the open library holds (used by the debug menu and export progress). */
+    @Throws(Exception::class)
     suspend fun libraryCounts(): TableCounts =
         withContext(Dispatchers.Default) {
             val db = connection.database

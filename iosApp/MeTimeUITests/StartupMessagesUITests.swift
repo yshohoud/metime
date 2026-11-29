@@ -47,4 +47,13 @@ final class StartupMessagesUITests: XCTestCase {
         let app = AppLauncher.launch(freshInstall: true, simulateStartup: "recovered-empty")
         XCTAssertTrue(app.alerts["We started a fresh library"].waitForExistence(timeout: 10))
     }
+
+    @MainActor
+    func testUnexpectedStartupFailureShowsCouldNotStart() {
+        // A real failure: the debug build's database drivers throw when opening the library.
+        let app = AppLauncher.launch(freshInstall: true, simulateStartup: "couldnt-start")
+        XCTAssertTrue(app.staticTexts["MeTime couldn’t start"].waitForExistence(timeout: 10))
+        let body = app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Your data hasn’t been deleted'"))
+        XCTAssertTrue(body.firstMatch.exists)
+    }
 }

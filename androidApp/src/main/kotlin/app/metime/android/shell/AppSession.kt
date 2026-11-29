@@ -1,8 +1,11 @@
 package app.metime.android.shell
 
+import android.database.sqlite.SQLiteException
+import android.util.Log
 import app.metime.core.AppCore
 import app.metime.core.StartupProgress
 import app.metime.core.StartupState
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -12,8 +15,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import java.io.IOException
 
-/** One running [AppCore]: starts it off the main thread and exposes the result to the UI (T041). */
+/**
+ * One running [AppCore]: starts it off the main thread and exposes the result to the UI (T041).
+ * Expected failures arrive as startup states; an unexpected one becomes [failed], shown as the
+ * "couldn't start" screen rather than a crash (T119, Constitution XI).
+ */
 class AppSession(
     val core: AppCore,
     private val scope: CoroutineScope,
@@ -25,30 +33,61 @@ class AppSession(
     private val libraryDispatcher = Dispatchers.IO.limitedParallelism(1)
 
     private val startupState = MutableStateFlow<StartupState?>(null)
+    private val failure = MutableStateFlow(false)
 
     /** Null until startup finishes. */
     val startup: StateFlow<StartupState?> = startupState.asStateFlow()
+
+    /** True when startup failed unexpectedly. */
+    val failed: StateFlow<Boolean> = failure.asStateFlow()
 
     /** Non-null while the library is being repaired. */
     val progress: StateFlow<StartupProgress?> =
         if (simulatedProgress != null) MutableStateFlow(simulatedProgress) else core.startupProgress
 
+    /**
+     * Turning any startup failure into a state is the point here: the user sees an honest message
+     * instead of a crash loop. Cancellation is rethrown.
+     */
+    @Suppress("TooGenericExceptionCaught")
     private val startJob: Job =
         scope.launch(libraryDispatcher) {
-            val real = core.start()
-            if (simulatedProgress == null) startupState.value = simulatedStartup ?: real
+            try {
+                val real = core.start()
+                if (simulatedProgress == null) startupState.value = simulatedStartup ?: real
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                Log.e(TAG, "Startup failed: ${error::class.simpleName}")
+                failure.value = true
+            }
         }
 
-    /** Runs [block] on the library thread, after startup. */
+    /**
+     * Runs [block] on the library thread, after startup. A storage error (disk full, I/O, a
+     * rejected write) is logged by type and doesn't crash the app (T120); features that save user
+     * content must report their own failures (FR-026). Other errors propagate.
+     */
     fun launch(block: suspend AppCore.() -> Unit): Job =
         scope.launch(libraryDispatcher) {
             startJob.join()
-            if (core.isLibraryOpen) core.block()
+            if (!core.isLibraryOpen) return@launch
+            try {
+                core.block()
+            } catch (error: SQLiteException) {
+                Log.w(TAG, "Library write failed: ${error::class.simpleName}")
+            } catch (error: IOException) {
+                Log.w(TAG, "Library write failed: ${error::class.simpleName}")
+            }
         }
 
     /** Waits for startup to finish so the database is never closed mid-open. */
     fun close() {
         runBlocking { startJob.join() }
         core.close()
+    }
+
+    private companion object {
+        const val TAG = "MeTime"
     }
 }

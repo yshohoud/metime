@@ -17,6 +17,14 @@ enum BuildOverrides {
         #endif
     }
 
+    static var simulateStartupFailure: Bool {
+        #if DEBUG
+        DebugOverrides.simulatedStartup == "couldnt-start"
+        #else
+        false
+        #endif
+    }
+
     static var simulatedNotice: StartupNotice? {
         #if DEBUG
         DebugOverrides.simulatedNotice

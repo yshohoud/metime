@@ -77,6 +77,14 @@ class StartupMessagesTest {
     }
 
     @Test
+    fun unexpectedStartupFailureShowsCouldNotStart() {
+        // A real failure: the debug build's database drivers throw when opening the library.
+        launchWith(SimulatedStartup.COULDNT_START, "screen_unexpected_error")
+        compose.onNodeWithText("MeTime couldn't start").assertIsDisplayed()
+        compose.onNodeWithText("Your data hasn't been deleted", substring = true).assertIsDisplayed()
+    }
+
+    @Test
     fun nothingRecoveredSaysLibraryStartedFresh() {
         launchWith(SimulatedStartup.RECOVERED_EMPTY, "dialog_recovered")
         compose.onNodeWithText("We started a fresh library").assertIsDisplayed()

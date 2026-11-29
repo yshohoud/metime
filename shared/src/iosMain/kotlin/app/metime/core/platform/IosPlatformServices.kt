@@ -46,7 +46,9 @@ fun iosPlatformServices(
     build: String,
     clock: Clock,
     diagnostics: DiagnosticsBridge,
-): PlatformServices = iosPlatformServicesAt(root.toPath(), version, build, diagnostics, clock)
+    databaseDrivers: DatabaseDriverFactory,
+): PlatformServices =
+    iosPlatformServicesAt(root.toPath(), version, build, diagnostics, clock, databaseDrivers = databaseDrivers)
 
 /** Same as [iosPlatformServices] with an okio path (used by tests). */
 fun iosPlatformServicesAt(
@@ -56,6 +58,7 @@ fun iosPlatformServicesAt(
     diagnostics: DiagnosticsBridge = NoDiagnostics,
     clock: Clock = Clock { KotlinClock.System.now() },
     imagePixels: ImagePixelSource = ImagePixelSource { _, _ -> null },
+    databaseDrivers: DatabaseDriverFactory = NativeDatabaseDriverFactory(),
 ): PlatformServices =
     PlatformServices(
         fileSystem = FileSystem.SYSTEM,
@@ -68,7 +71,7 @@ fun iosPlatformServicesAt(
                 override val build = build
                 override val platform = Platform.IOS
             },
-        databaseDrivers = NativeDatabaseDriverFactory(),
+        databaseDrivers = databaseDrivers,
         imagePixels = imagePixels,
         diagnostics = diagnostics,
     )
@@ -100,4 +103,15 @@ class NativeDatabaseDriverFactory : DatabaseDriverFactory {
                     ),
             ),
         )
+}
+
+/**
+ * Drivers that fail to open, so a debug build can exercise the real "couldn't start" path. Swift
+ * can't throw a Kotlin exception, so this lives here; release builds never construct it.
+ */
+class SimulatedFailureDriverFactory : DatabaseDriverFactory {
+    override fun open(
+        db: Path,
+        foreignKeys: Boolean,
+    ): SqlDriver = error("Simulated startup failure (debug menu)")
 }

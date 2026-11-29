@@ -18,6 +18,7 @@ final class AppModel {
 
     private(set) var phase: Phase = .loading
     private(set) var core: AppCore
+    private var startTask: Task<Void, Never>?
     private var progressTask: Task<Void, Never>?
 
     /// On-device logging only. Never log titles, URLs, paths, notes or account IDs (Constitution X).
@@ -36,23 +37,35 @@ final class AppModel {
     private static func makeCore() -> AppCore {
         BuildOverrides.beforeCoreStarts(storageRoot: storageRoot)
         let info = Bundle.main.infoDictionary
+        let drivers: DatabaseDriverFactory =
+            BuildOverrides.simulateStartupFailure ? SimulatedFailureDriverFactory() : NativeDatabaseDriverFactory()
         let platform = IosPlatformServicesKt.iosPlatformServices(
             root: storageRoot,
             version: info?["CFBundleShortVersionString"] as? String ?? "0",
             build: info?["CFBundleVersion"] as? String ?? "0",
             clock: IosPlatformServicesKt.offsetSystemClock(offsetMillis: BuildOverrides.clockOffsetMillis),
-            diagnostics: NoDiagnostics.shared
+            diagnostics: NoDiagnostics.shared,
+            databaseDrivers: drivers
         )
         return AppCore(platform: platform, schema: DefaultLibrarySchema.shared)
     }
 
-    /// Starts the core off the main thread, showing repair progress if a repair runs.
+    /// Starts the core once. Every window's `.task` awaits the same start, which isn't tied to any
+    /// view: closing a window mid-repair doesn't cancel it or lose the repair message (T121).
     func start() async {
+        if startTask == nil {
+            startTask = Task { await run(core) }
+        }
+        await startTask?.value
+    }
+
+    private func run(_ core: AppCore) async {
         if let simulated = BuildOverrides.simulatedProgress {
             phase = .repairing(processed: simulated.processed, total: simulated.total)
             return
         }
-        watchProgress()
+        watchProgress(core)
+        defer { progressTask?.cancel() }
         do {
             let state = try await core.start()
             progressTask?.cancel()
@@ -73,32 +86,46 @@ final class AppModel {
                     notice: StartupNotice(report: recovered.report)
                 )
             }
+        } catch is CancellationError {
+            // Only a core restart cancels this; the restart starts again.
+            AppModel.log.info("Startup cancelled")
         } catch {
             AppModel.log.error("Startup failed: \(String(describing: type(of: error)), privacy: .public)")
             phase = .unexpectedError
         }
     }
 
-    private func watchProgress() {
-        progressTask = Task { [weak self, core] in
+    private func watchProgress(_ core: AppCore) {
+        progressTask?.cancel()
+        progressTask = Task { [weak self] in
             for await progress in core.startupProgress {
-                guard let progress else { continue }
+                guard !Task.isCancelled, let self, let progress else { continue }
+                // A late value must never replace a finished startup.
+                switch self.phase {
+                case .loading, .repairing: break
+                default: continue
+                }
                 let total = progress.totalRowsEstimate.map { Int(truncating: $0) }
-                self?.phase = .repairing(processed: Int(progress.rowsProcessed), total: total)
+                self.phase = .repairing(processed: Int(progress.rowsProcessed), total: total)
             }
         }
     }
 
-    /// Closes the core, runs `whileClosed` (for example replacing files) and starts again.
+    /// Waits for the current start to finish, closes the core, runs `whileClosed` (for example
+    /// replacing files) and starts again.
     func restartCore(whileClosed: () -> Void = {}) async {
+        await startTask?.value
         progressTask?.cancel()
         core.close()
         whileClosed()
         core = AppModel.makeCore()
+        startTask = nil
         phase = .loading
         await start()
     }
 
+    /// Navigation state is a convenience: if it can't be saved, the app keeps working, so the error
+    /// is only logged (by type). Features that save user content report failures (FR-026).
     func recordArea(_ area: Area) {
         Task { [core] in
             do {

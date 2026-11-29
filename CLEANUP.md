@@ -40,7 +40,7 @@ tasks T109–T130 in `specs/001-app-core-settings/tasks.md`.
 - [x] Contract code block omitted `AppCore`'s `schema` parameter. (Fixed.)
 
 **iOS**
-- [ ] Each window's `.task` re-runs `start()`; capture `core` once; `restartCore` awaits the start task.
+- [x] Each window's `.task` re-ran `start()`; core not captured once; `restartCore` didn't await the start task. (Fixed with T121.)
 - [x] Debug "Load sample library" called `libraryCounts()` on a core that may not be open. (Fixed on both platforms.)
 - [x] Debug code logged `error.localizedDescription` as `.public`; failed `-metime-reset` only logged. (Fixed: types only; reset failure stops the run.)
 - [ ] Debug-menu setters shadowed by test launch arguments.
@@ -55,5 +55,6 @@ tasks T109–T130 in `specs/001-app-core-settings/tasks.md`.
 - [ ] CI never builds release variants (T105 open); two iOS call sites skip `BuildOverrides`; clock-offset API ships in iosMain (inert).
 - [ ] No CI check that the merged Android manifest has no `INTERNET`; SC-008 tests (T075/T076) not written yet.
 - [ ] `.gitignore` lacks `sentry.properties`/`.sentryclirc`; workflows have no `permissions: contents: read`.
-- [ ] SwiftLint `try?` rule only matches at line start; Swift catch-alls in navigation recording should say why they only log.
+- [ ] SwiftLint `try?` rule only matches at line start.
+- [x] Swift catch-alls in navigation recording didn't say why they only log. (Fixed: comment.)
 - [ ] Apostrophes differ between platforms (straight vs curly); no "repair ran out of time" message; no accessibility audits yet on either platform.

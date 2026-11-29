@@ -27,6 +27,8 @@
     <string name="repairing_body">Your library was damaged. MeTime is recovering everything it can. This takes no more than 30 seconds.</string>
     <string name="migration_failed_title">Your library couldn\'t be updated</string>
     <string name="migration_failed_body">MeTime couldn\'t update your library to work with this version. Your saved items are safe and haven\'t been changed. A future update can try again.</string>
+    <string name="unexpected_error_title">MeTime couldn\'t start</string>
+    <string name="unexpected_error_body">Something went wrong while opening your library. Your data hasn\'t been deleted. Try opening MeTime again.</string>
     <string name="recovered_title">We repaired your library</string>
     <string name="recovered_body">Your library was damaged, so MeTime repaired it. Recovered: %1$s, %2$s and %3$s. Some items may be missing. A copy of the damaged library was kept.</string>
     <string name="recovered_skipped">%1$d couldn\'t be recovered.</string>

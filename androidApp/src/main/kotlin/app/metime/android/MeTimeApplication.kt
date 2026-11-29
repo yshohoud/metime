@@ -3,6 +3,7 @@ package app.metime.android
 import android.app.Application
 import app.metime.android.shell.AppSession
 import app.metime.core.AppCore
+import app.metime.core.platform.AndroidDatabaseDriverFactory
 import app.metime.core.platform.androidPlatformServices
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -41,6 +42,7 @@ class MeTimeApplication : Application() {
                 version = BuildConfig.VERSION_NAME,
                 build = BuildConfig.VERSION_CODE.toString(),
                 clock = BuildVariantHooks.clock(this),
+                databaseDrivers = BuildVariantHooks.databaseDrivers(this, AndroidDatabaseDriverFactory(this)),
             )
         val core = AppCore(platform, BuildVariantHooks.schema(this))
         return AppSession(

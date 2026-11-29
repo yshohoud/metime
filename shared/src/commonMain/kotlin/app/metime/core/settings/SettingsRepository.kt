@@ -28,11 +28,13 @@ class SettingsRepository internal constructor(
     val current: StateFlow<Settings> = state.asStateFlow()
 
     /** Enabling requires the time the user confirmed the disclosure (FR-016). */
+    @Throws(Exception::class)
     fun setCrashReports(
         enabled: Boolean,
         consentedAt: Instant?,
     ) = setConsent(SettingKeys.CRASH_REPORTS, enabled, consentedAt)
 
+    @Throws(Exception::class)
     fun setUsageDiagnostics(
         enabled: Boolean,
         consentedAt: Instant?,

@@ -40,9 +40,10 @@ kotlin {
         commonMain.dependencies {
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.json)
-            implementation(libs.okio)
+            // Part of the core's public API (okio.Path in DatabaseDriverFactory, SqlDriver in LibrarySchema).
+            api(libs.okio)
             implementation(libs.kermit)
-            implementation(libs.sqldelight.runtime)
+            api(libs.sqldelight.runtime)
             implementation(libs.sqldelight.coroutines)
         }
         commonTest.dependencies {
