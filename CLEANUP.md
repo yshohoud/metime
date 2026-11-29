@@ -95,3 +95,4 @@ Low findings from the Phase 10 review (T157):
 - [ ] App-hang events on iOS are dropped when only crash reports are on: classify by the `AppHang` mechanism.
 - [ ] The iOS launch-performance test has no committed baseline, so it can't fail on time.
 - [ ] iPad audit: an element-less system UILabel (probably in the sidebar) is reported as not supporting Dynamic Type. `AccessibilityAuditUITests` skips element-less Dynamic Type issues; identify the label and drop the skip.
+- [ ] iOS audit: the Dynamic Type check is skipped on iPad. CI's iPad Pro 13" simulator flagged every SwiftUI text style on Library in dark mode only. Re-enable it on iPad once a run passes reliably.
