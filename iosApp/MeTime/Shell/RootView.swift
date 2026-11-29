@@ -4,9 +4,21 @@ import SwiftUI
 /// Chooses what to show for the current startup phase.
 struct RootView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var returns = ReturnTracker()
 
     var body: some View {
         content
+            // "Try opening MeTime again" (T136): coming back after a failed start retries it.
+            .onChange(of: scenePhase) { _, phase in
+                guard returns.phaseChanged(to: phase) else { return }
+                switch model.phase {
+                case .unexpectedError, .repairNeedsSpace:
+                    Task { await model.restartCore() }
+                default:
+                    break
+                }
+            }
         #if DEBUG
             .debugResultAlert()
         #endif
@@ -21,7 +33,9 @@ struct RootView: View {
         case .migrationFailed:
             MigrationFailedView()
         case .unexpectedError:
-            UnexpectedErrorView()
+            UnexpectedErrorView { Task { await model.restartCore() } }
+        case let .repairNeedsSpace(neededBytes):
+            RepairNeedsSpaceView(neededBytes: neededBytes) { Task { await model.restartCore() } }
         case let .ready(initialArea, notice):
             ShellView(initialArea: initialArea, notice: notice)
                 .id(ObjectIdentifier(model.core))

@@ -38,6 +38,8 @@ final class StartupMessagesUITests: XCTestCase {
         XCTAssertTrue(message.label.contains("3 playlists"))
         XCTAssertTrue(message.label.contains("45 notes"))
         XCTAssertTrue(message.label.contains("7 couldn’t be recovered"))
+        // T133: content lost in unknown numbers is named.
+        XCTAssertTrue(message.label.contains("Some of your notes couldn’t be recovered."))
         alert.buttons["OK"].tap()
         XCTAssertTrue(AppLauncher.element("empty_library", in: app).waitForExistence(timeout: 3))
     }
@@ -73,5 +75,25 @@ final class StartupMessagesUITests: XCTestCase {
     func testARealDestroyedLibraryStartsFresh() {
         let app = AppLauncher.launch(freshInstall: true, loadSample: true, damageLibrary: "header")
         XCTAssertTrue(app.alerts["We started a fresh library"].waitForExistence(timeout: 60))
+    }
+
+    /// T136: "Try again" on the couldn't-start screen really starts again.
+    @MainActor
+    func testTryAgainAfterCouldNotStartOpensTheLibrary() {
+        let app = AppLauncher.launch(freshInstall: true, simulateStartup: "couldnt-start")
+        XCTAssertTrue(app.staticTexts["MeTime couldn’t start"].waitForExistence(timeout: 10))
+        app.buttons["button_try_again"].tap()
+        XCTAssertTrue(AppLauncher.element("empty_library", in: app).waitForExistence(timeout: 10))
+    }
+
+    /// T132: not enough room to repair is explained, and Try again retries.
+    @MainActor
+    func testNotEnoughSpaceToRepairIsExplained() {
+        let app = AppLauncher.launch(freshInstall: true, simulateStartup: "needs-space")
+        XCTAssertTrue(app.staticTexts["MeTime needs more space"].waitForExistence(timeout: 10))
+        let body = app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Your library hasn’t been changed'"))
+        XCTAssertTrue(body.firstMatch.exists)
+        app.buttons["button_try_again"].tap()
+        XCTAssertTrue(AppLauncher.element("empty_library", in: app).waitForExistence(timeout: 10))
     }
 }

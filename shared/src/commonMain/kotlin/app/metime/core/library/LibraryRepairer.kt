@@ -3,6 +3,7 @@
 package app.metime.core.library
 
 import app.cash.sqldelight.db.SqlCursor
+import app.metime.core.RecoveredKind
 import app.metime.core.RecoveryReport
 import app.metime.core.StartupProgress
 import app.metime.core.TableCounts
@@ -69,7 +70,7 @@ class LibraryRepairer(
         at: kotlin.time.Instant,
         counts: Counts,
         timedOut: Boolean,
-    ) = RecoveryReport(at, counts.recovered(), counts.skipped(), timedOut)
+    ) = RecoveryReport(at, counts.recovered(), counts.skipped(), timedOut, counts.incomplete.toSet())
 
     /**
      * The schema version recorded in the damaged library, or null when it can't be read. Read from
@@ -126,6 +127,7 @@ class LibraryRepairer(
     private class Counts {
         val recovered = IntArray(TABLES)
         val skipped = IntArray(TABLES)
+        val incomplete = mutableSetOf<RecoveredKind>()
 
         fun recovered() = toCounts(recovered)
 
@@ -254,6 +256,8 @@ class LibraryRepairer(
             // Rows that exist but couldn't be read, and rows left unread when the budget ran out
             // (research.md R4.6), are all counted as skipped.
             counts.skipped[index] += result.unreadableRows + result.unreadRows
+            // A table that couldn't be read or counted lost an unknown number of rows (T133).
+            if (!result.complete) kindOf(index)?.let { counts.incomplete += it }
         }
 
         /**
@@ -273,6 +277,15 @@ class LibraryRepairer(
     }
 
     private companion object {
+        fun kindOf(table: Int): RecoveredKind? =
+            when (table) {
+                ITEMS -> RecoveredKind.ITEMS
+                NOTES -> RecoveredKind.NOTES
+                PLAYLISTS, ENTRIES -> RecoveredKind.PLAYLISTS
+                EVENTS -> RecoveredKind.HISTORY
+                else -> null
+            }
+
         val BUDGET = 30.seconds
         const val TABLES = 6
         const val ITEMS = 0

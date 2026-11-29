@@ -38,6 +38,16 @@ private val corruptionMarkers =
         "file is encrypted or is not a database",
     )
 
+/** True when [this] is the disk running out of space (SQLITE_FULL, ENOSPC) or another I/O failure. */
+fun Throwable.isStorageFailure(): Boolean =
+    generateSequence(this) { it.cause }.take(MAX_CAUSE_DEPTH).any { error ->
+        val message = error.message.orEmpty()
+        error is okio.IOException ||
+            listOf("SQLITE_FULL", "disk is full", "No space left", "SQLITE_IOERR", "disk I/O error")
+                .any { message.contains(it, ignoreCase = true) } ||
+            error::class.simpleName == "SQLiteFullException"
+    }
+
 /** Walks the cause chain looking for SQLite's corruption errors (SQLITE_CORRUPT = 11, SQLITE_NOTADB = 26). */
 fun Throwable.isSqliteCorruption(): Boolean =
     generateSequence(this) { it.cause }.take(MAX_CAUSE_DEPTH).any { error ->

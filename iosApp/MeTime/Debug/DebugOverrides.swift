@@ -14,12 +14,18 @@ enum DebugOverrides {
         static let damageLibrary = "metime-damage-library"
     }
 
-    static let simulations = ["low-storage", "migration-failed", "repairing", "recovered", "recovered-empty", "couldnt-start"]
+    static let simulations = [
+        "low-storage", "migration-failed", "repairing", "recovered", "recovered-empty", "couldnt-start", "needs-space"
+    ]
 
     private static var didPrepare = false
 
+    /// A blocking simulation is used once per process, even when it comes from a launch argument
+    /// (which can't be cleared), so "Try again" really starts normally (T130, T136).
+    private static var usedBlockingSimulation = false
+
     /** Simulations that take over the whole screen; they last one launch (T130). */
-    static let blocking: Set<String> = ["migration-failed", "repairing", "couldnt-start"]
+    static let blocking: Set<String> = ["migration-failed", "repairing", "couldnt-start", "needs-space"]
 
     private static var defaults: UserDefaults { .standard }
 
@@ -50,15 +56,21 @@ enum DebugOverrides {
     /// The overrides for one new core. Blocking simulations are cleared once used, so the next
     /// launch is always normal (T130).
     static func takeOverrides() -> SessionOverrides {
-        let simulated = simulatedStartup
-        if let simulated, blocking.contains(simulated) {
-            defaults.removeObject(forKey: Key.simulateStartup)
+        var simulated = simulatedStartup
+        if let current = simulated, blocking.contains(current) {
+            if usedBlockingSimulation {
+                simulated = nil
+            } else {
+                usedBlockingSimulation = true
+                defaults.removeObject(forKey: Key.simulateStartup)
+            }
         }
         return SessionOverrides(
             clockOffsetMillis: Int64(clockOffsetHours) * 3_600_000,
             failStartup: simulated == "couldnt-start",
             notice: notice(for: simulated),
-            progress: simulated == "repairing" ? (1_200, 4_000) : nil
+            progress: simulated == "repairing" ? (1_200, 4_000) : nil,
+            needsSpace: simulated == "needs-space" ? 120 * 1_024 * 1_024 : nil
         )
     }
 
@@ -79,7 +91,7 @@ enum DebugOverrides {
         switch simulated {
         case "low-storage": .lowStorage
         case "migration-failed": .migrationFailed
-        case "recovered": .recovered(items: 120, playlists: 3, notes: 45, skipped: 7)
+        case "recovered": .recovered(items: 120, playlists: 3, notes: 45, skipped: 7, lost: [.notes])
         case "recovered-empty": .startedFresh
         default: nil
         }

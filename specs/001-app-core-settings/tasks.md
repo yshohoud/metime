@@ -363,6 +363,44 @@ platforms; a follow-up review finds no medium-or-higher issue.
 
 ---
 
+## Phase 9: Follow-up review fixes (2026-11-28)
+
+**Purpose**: Fix every medium-or-higher finding from the follow-up five-axis review of Phase 8
+(core, Android, iOS and invariants reviewers). Each fix starts with a test that fails today;
+new low findings go to `CLEANUP.md`.
+
+### Data safety (core)
+
+- [X] T131 Resuming after a half-finished quarantine never loses the damaged library's `-wal`: `QuarantineManager.moveInto` moves side files first and the main `.db` last; `resume()` always finishes the move before repairing; the staging swap moves any files at the library location aside instead of deleting them (invariant 1). Test: a WAL-mode library with uncheckpointed rows, only `library.db` moved, then `start()` recovers the WAL rows and keeps the `-wal` in quarantine (`LibraryOpener.kt`, `QuarantineManager.kt`, `DataSafetyTest.kt`)
+- [X] T132 A failing repair never blocks every launch: check free space before repair's copies, turn storage errors in the repair path into a handled outcome, and cap automatic resumes (attempt count in the marker) so a deterministic failure falls back to a fresh library with a notice, keeping the quarantined copy (spec edge case, FR-010, FR-026). Test: full disk during repair returns a handled state; three failing launches then a fresh library (`LibraryOpener.kt`, `LibraryRepairer.kt`)
+- [X] T133 A table that can't be read at all is reported as incomplete, not "0 skipped": `RecoveryReport` carries the tables of unknown size, and both apps say some items of that kind couldn't be recovered (T110 follow-up, invariant 6; contract update). Test with every query on `note` reporting corruption (`TolerantReader.kt`, `LibraryRepairer.kt`, `StartupState.kt`, both startup message files)
+
+### Lifecycle and retry (both platforms)
+
+- [X] T134 iOS returns after a cold launch apply the 24-hour rule: replace the first-activation skip with a "was backgrounded" flag set on `.background` and consumed on `.active`; testable through an `AppModel` function (FR-006). Test: created while active, background, active → `areaOnReturn` runs (`ShellView.swift`, `AppModel.swift`, `MeTimeTests`)
+- [X] T135 Android records leaving the app even when the activity is destroyed: observe the process lifecycle once in `MeTimeApplication`; the shell publishes the area on screen to the session; the ON_START re-check runs there too (FR-006, T042). Test: Playlists, clock +23 h, `scenario.close()`, +2 h, relaunch → Playlists (`MeTimeApplication.kt`, `AppSession.kt`, `MeTimeShell.kt`, `ShellNavigationTest.kt`)
+- [X] T136 "Try opening MeTime again" works: both "couldn't start" screens get a Try again button that restarts the core, and a failed session restarts automatically when the app returns to the foreground (invariant 12, FR-026). UI tests on both platforms with the one-shot `couldnt-start` simulation (`StartupMessages.kt/.swift`, `MeTimeApplication.kt`, `AppModel.swift`)
+- [X] T137 Restarts and closes are serialized on both platforms: `AppCore.close()` becomes a `suspend` function that runs under the start mutex on the library dispatcher (so queued settings and navigation work finishes first and the close never runs on the main thread); iOS `restartCore` keeps a single restart task that later calls wait behind; `run` cancels only its own progress task (T122 follow-up, invariants 1, 14, 17). Tests: a core test closing during an in-flight `recordArea`; an iOS test with two concurrent restarts on a damaged library leaving exactly one live core and an intact library (`AppCore.kt`, `AppModel.swift`, `AppSession.kt`, `MeTimeTests`)
+
+### Platform details
+
+- [X] T138 A failed iOS backup-exclusion mark never blocks startup: read the flag first and set it only when needed; on failure log the type and continue (retried next launch). The `repair-pending` marker moves inside `quarantine/` (excluded on both platforms, and meaningless without the quarantined file), so a backup can never restore a stale marker beside a healthy library (invariant 19). Tests: a throwing `BackupExclusion` still gives `Ready`; `BackupExclusionTest` covers every file the core writes at the root (`IosPlatformServices.kt`, `LibraryOpener.kt`, `BackupExclusionTest.kt`)
+- [X] T139 The low-storage banner meets WCAG AA in light and dark on both platforms (iOS "Dismiss" is 4.42:1 today); the contrast audit also runs with the banner shown (invariant 18) (`StartupMessages.swift`, `StartupMessages.kt`, `ShellNavigationUITests.swift`)
+
+**Checkpoint**: every test above fails before its fix and passes after; all suites pass on both
+platforms and in CI; another review finds no medium-or-higher issue.
+
+**Implementation notes (Phase 9)**: a new `StartupState.RepairNeedsSpace` (both apps show "MeTime
+needs more space" with Try again); `RecoveryReport.incomplete` names kinds lost in unknown
+numbers; `AppCore.shutdown()` closes on the library thread after queued work (apps use it;
+`close()` stays for tests). Android records leaving the app from a process-lifecycle observer in
+`MeTimeApplication`; the shell publishes the area on screen directly (a `LaunchedEffect(area)`
+proved unreliable for this). On iOS the low-storage banner now sits on each tab's content: on the
+`TabView` it covered the Library headline, which the contrast audit caught once it ran with the
+banner shown. Blocking debug simulations are one-shot per process, including launch arguments.
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies

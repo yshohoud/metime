@@ -40,7 +40,14 @@ internal class QuarantineManager(
         val fs = platform.fileSystem
         val sources = platform.locations.databaseFiles(db)
         val targets = platform.locations.databaseFiles(target)
-        sources.zip(targets).forEach { (from, to) -> if (fs.exists(from) && !fs.exists(to)) fs.atomicMove(from, to) }
+        // Side files first and the main file last: "the quarantined file exists" means the move finished.
+        sources.zip(targets).reversed().forEach { (from, to) ->
+            if (fs.exists(from) &&
+                !fs.exists(to)
+            ) {
+                fs.atomicMove(from, to)
+            }
+        }
     }
 
     fun quarantine(db: Path): Quarantined = reserve().also { moveInto(db, it.path) }

@@ -12,8 +12,10 @@ struct LowStorageBanner: View {
             Text("Your device is almost out of storage. Saving new items may fail until you free up some space.")
                 .font(.subheadline)
                 .frame(maxWidth: .infinity, alignment: .leading)
+            // Primary text colour, so the button meets WCAG AA on the tinted banner (T139).
             Button(String(localized: "Dismiss"), action: onDismiss)
                 .font(.subheadline.bold())
+                .foregroundStyle(.primary)
         }
         .padding(12)
         .background(.orange.opacity(0.18), in: .rect(cornerRadius: 14))
@@ -63,6 +65,8 @@ struct MigrationFailedView: View {
 }
 
 struct UnexpectedErrorView: View {
+    let onTryAgain: () -> Void
+
     var body: some View {
         FullScreenMessage(
             identifier: "screen_unexpected_error",
@@ -73,7 +77,41 @@ struct UnexpectedErrorView: View {
                 Try opening MeTime again.
                 """
             )
-        )
+        ) {
+            TryAgainButton(action: onTryAgain)
+        }
+    }
+}
+
+/// The library needs a repair but the device is too full (T132). Nothing was changed.
+struct RepairNeedsSpaceView: View {
+    let neededBytes: Int64
+    let onTryAgain: () -> Void
+
+    var body: some View {
+        let size = ByteCountFormatter.string(fromByteCount: neededBytes, countStyle: .file)
+        FullScreenMessage(
+            identifier: "screen_repair_needs_space",
+            title: String(localized: "MeTime needs more space"),
+            message: String(
+                localized: """
+                Your library needs a repair, but your device doesn’t have enough free space for it. Free up at \
+                least \(size), then tap Try again. Your library hasn’t been changed.
+                """
+            )
+        ) {
+            TryAgainButton(action: onTryAgain)
+        }
+    }
+}
+
+private struct TryAgainButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(String(localized: "Try again"), action: action)
+            .buttonStyle(.borderedProminent)
+            .accessibilityIdentifier("button_try_again")
     }
 }
 
@@ -136,7 +174,7 @@ private struct RecoveredAlertContent {
 
     init(_ notice: StartupNotice) {
         switch notice {
-        case let .recovered(items, playlists, notes, skipped):
+        case let .recovered(items, playlists, notes, skipped, lost):
             title = String(localized: "We repaired your library")
             let counts = String(
                 localized: """
@@ -144,7 +182,10 @@ private struct RecoveredAlertContent {
                 and \(Count.notes(notes)). Some items may be missing. A copy of the damaged library was kept.
                 """
             )
-            message = skipped > 0 ? counts + " " + String(localized: "\(skipped) couldn’t be recovered.") : counts
+            let skippedText = skipped > 0 ? " " + String(localized: "\(skipped) couldn’t be recovered.") : ""
+            // Content lost in numbers that couldn't be counted is named (T133).
+            let lostText = lost.map { " " + $0.message }.joined()
+            message = counts + skippedText + lostText
         default:
             title = String(localized: "We started a fresh library")
             message = String(
@@ -169,5 +210,16 @@ enum Count {
 
     static func notes(_ count: Int) -> String {
         count == 1 ? String(localized: "1 note") : String(localized: "\(count) notes")
+    }
+}
+
+extension LostKind {
+    var message: String {
+        switch self {
+        case .items: String(localized: "Some of your saved items couldn’t be recovered.")
+        case .notes: String(localized: "Some of your notes couldn’t be recovered.")
+        case .playlists: String(localized: "Some of your playlists couldn’t be recovered.")
+        case .history: String(localized: "Some of your viewing history couldn’t be recovered.")
+        }
     }
 }

@@ -9,12 +9,24 @@ struct StartupNoticeTests {
             quarantinedAt: KotlinInstant.companion.fromEpochMilliseconds(epochMilliseconds: 0),
             recovered: recovered,
             skipped: skipped,
-            timedOut: false
+            timedOut: false,
+            incomplete: []
         )
     }
 
     private func counts(items: Int32 = 0, notes: Int32 = 0, playlists: Int32 = 0, settings: Int32 = 0) -> TableCounts {
         TableCounts(items: items, notes: notes, playlists: playlists, playlistEntries: 0, engagementEvents: 0, settings: settings)
+    }
+
+    @Test func lostKindsAreNamed() {
+        let report = RecoveryReport(
+            quarantinedAt: KotlinInstant.companion.fromEpochMilliseconds(epochMilliseconds: 0),
+            recovered: counts(items: 4),
+            skipped: counts(),
+            timedOut: false,
+            incomplete: [RecoveredKind.notes, RecoveredKind.history]
+        )
+        #expect(StartupNotice(report: report) == .recovered(items: 4, playlists: 0, notes: 0, skipped: 0, lost: [.notes, .history]))
     }
 
     @Test func countsGoToTheMatchingFields() {

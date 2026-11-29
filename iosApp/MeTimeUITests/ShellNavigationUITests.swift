@@ -76,9 +76,10 @@ final class ShellNavigationUITests: XCTestCase {
     /// T126: every main area passes Apple's contrast audit in light and dark.
     @MainActor
     func testEveryAreaPassesTheContrastAudit() throws {
+        // With the low-storage banner shown, so its button is audited too (T139).
         for appearance in [XCUIDevice.Appearance.light, .dark] {
             XCUIDevice.shared.appearance = appearance
-            let app = AppLauncher.launch(freshInstall: true)
+            let app = AppLauncher.launch(freshInstall: true, simulateStartup: "low-storage")
             XCTAssertTrue(AppLauncher.element("empty_library", in: app).waitForExistence(timeout: 10))
             for area in AppLauncher.areas {
                 AppLauncher.open(area, in: app)

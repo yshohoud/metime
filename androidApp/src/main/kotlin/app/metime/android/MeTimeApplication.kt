@@ -2,6 +2,9 @@ package app.metime.android
 
 import android.app.Application
 import android.util.Log
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ProcessLifecycleOwner
 import app.metime.android.shell.AppSession
 import app.metime.core.AppCore
 import app.metime.core.platform.AndroidDatabaseDriverFactory
@@ -36,6 +39,38 @@ class MeTimeApplication : Application() {
         super.onCreate()
         sessions = MutableStateFlow(newSession())
         session = sessions.asStateFlow()
+        ProcessLifecycleOwner.get().lifecycle.addObserver(AppLifecycle())
+    }
+
+    /**
+     * Leaving and returning, observed once for the whole app (T135): unlike a screen-level observer,
+     * this still runs when the activity is destroyed before Android reports the app as stopped.
+     */
+    private inner class AppLifecycle : DefaultLifecycleObserver {
+        /** True once the app has been in the background; the first start isn't a return. */
+        private var hasLeft = false
+
+        override fun onStop(owner: LifecycleOwner) {
+            hasLeft = true
+            val current = session.value
+            val area = current.shownArea.value ?: return
+            current.launch { navigation.recordBackgrounded(area) }
+        }
+
+        override fun onStart(owner: LifecycleOwner) {
+            if (!hasLeft) return
+            val current = session.value
+            // "Try opening MeTime again" (T136): coming back after a failed start retries it.
+            if (current.failed.value) {
+                restartCore()
+                return
+            }
+            val area = current.shownArea.value ?: return
+            current.launch {
+                val next = navigation.areaOnReturn(area)
+                if (next != area) current.areaCorrections.emit(next)
+            }
+        }
     }
 
     /**

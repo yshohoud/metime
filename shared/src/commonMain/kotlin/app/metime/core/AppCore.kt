@@ -87,6 +87,7 @@ class AppCore(
         return when (val result = LibraryOpener(platform, schema) { progress.value = it }.open()) {
             is LibraryOpener.Result.MigrationFailed ->
                 StartupState.MigrationFailed(result.fromVersion.toInt(), result.toVersion.toInt())
+            is LibraryOpener.Result.RepairNeedsSpace -> StartupState.RepairNeedsSpace(result.neededBytes)
             is LibraryOpener.Result.Recovered -> {
                 attach(result.connection)
                 StartupState.LibraryRecovered(result.report)
@@ -143,6 +144,17 @@ class AppCore(
                         .executeAsOne()
                         .toInt(),
             )
+        }
+
+    /**
+     * Closes the library after every queued library call has finished (T137): runs under the
+     * start lock on the library thread, never on the caller's thread. Apps use this; [close] is
+     * for tests and for code that knows nothing is in flight.
+     */
+    @Throws(Exception::class)
+    suspend fun shutdown() =
+        mutex.withLock {
+            withContext(libraryDispatcher + NonCancellable) { close() }
         }
 
     override fun close() {

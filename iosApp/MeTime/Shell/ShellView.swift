@@ -8,7 +8,7 @@ struct ShellView: View {
     @State private var area: Area
     @State private var showLowStorage: Bool
     @State private var recovered: StartupNotice?
-    @State private var hasBeenActive = false
+    @State private var returns = ReturnTracker()
 
     init(initialArea: Area, notice: StartupNotice?) {
         _area = State(initialValue: initialArea)
@@ -22,44 +22,42 @@ struct ShellView: View {
     var body: some View {
         TabView(selection: $area) {
             Tab(String(localized: "Library"), systemImage: "play.square.stack", value: Area.library) {
-                LibraryEmptyState()
+                LibraryEmptyState().lowStorageBanner($showLowStorage)
             }
             Tab(String(localized: "Playlists"), systemImage: "music.note.list", value: Area.playlists) {
-                PlaylistsEmptyState()
+                PlaylistsEmptyState().lowStorageBanner($showLowStorage)
             }
             Tab(String(localized: "Insights"), systemImage: "chart.bar.xaxis", value: Area.insights) {
-                InsightsEmptyState()
+                InsightsEmptyState().lowStorageBanner($showLowStorage)
             }
             Tab(String(localized: "Settings"), systemImage: "gearshape", value: Area.settings) {
-                SettingsView()
+                SettingsView().lowStorageBanner($showLowStorage)
             }
         }
         .tabViewStyle(.sidebarAdaptable)
-        .safeAreaInset(edge: .top) {
-            if showLowStorage {
-                LowStorageBanner { showLowStorage = false }
-            }
-        }
         .onChange(of: area) { _, newArea in model.recordArea(newArea) }
         .onChange(of: scenePhase) { _, phase in
-            switch phase {
-            case .background:
-                model.recordBackgrounded(area)
-            case .active:
-                // The first activation is the launch itself; startup already chose the area.
-                guard hasBeenActive else {
-                    hasBeenActive = true
-                    return
-                }
-                let onScreen = area
-                Task {
-                    let next = await model.areaOnReturn(onScreen)
-                    if area == onScreen { area = next }
-                }
-            default:
-                break
+            let isReturn = returns.phaseChanged(to: phase)
+            if phase == .background { model.recordBackgrounded(area) }
+            guard isReturn else { return }
+            let onScreen = area
+            Task {
+                let next = await model.areaOnReturn(onScreen)
+                if area == onScreen { area = next }
             }
         }
         .recoveredAlert($recovered)
+    }
+}
+
+private extension View {
+    /// The low-storage banner, placed on each tab's own content so it pushes that content down
+    /// instead of covering it (a `safeAreaInset` on the `TabView` doesn't reach its tabs).
+    func lowStorageBanner(_ isShown: Binding<Bool>) -> some View {
+        safeAreaInset(edge: .top) {
+            if isShown.wrappedValue {
+                LowStorageBanner { isShown.wrappedValue = false }
+            }
+        }
     }
 }

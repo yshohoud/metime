@@ -7,6 +7,7 @@ struct SessionOverrides {
     var failStartup = false
     var notice: StartupNotice?
     var progress: (processed: Int, total: Int?)?
+    var needsSpace: Int64?
 }
 
 /// The only place release code touches debug overrides. In release builds every value is the

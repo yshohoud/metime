@@ -16,6 +16,14 @@ sealed interface StartupState {
         val toVersion: Int,
     ) : StartupState
 
+    /**
+     * The library is damaged but there isn't enough free space to repair it. Nothing was changed;
+     * the repair runs on a later launch once there is room (T132, spec low-storage edge case).
+     */
+    data class RepairNeedsSpace(
+        val neededBytes: Long,
+    ) : StartupState
+
     /** The library was damaged and has been repaired automatically (FR-010). */
     data class LibraryRecovered(
         val report: RecoveryReport,
@@ -28,10 +36,15 @@ data class RecoveryReport(
     val skipped: TableCounts,
     /** True if the 30-second repair budget ran out (research.md R4). */
     val timedOut: Boolean,
+    /** Kinds of content of which an unknown number was lost (a table couldn't be read or counted, T133). */
+    val incomplete: Set<RecoveredKind> = emptySet(),
 ) {
     /** True when no user content (items, notes, playlists, entries, history) survived; settings alone don't count. */
     val nothingRecovered: Boolean get() = recovered.total - recovered.settings == 0
 }
+
+/** The kinds of content a repair report talks about. */
+enum class RecoveredKind { ITEMS, NOTES, PLAYLISTS, HISTORY }
 
 data class TableCounts(
     val items: Int = 0,

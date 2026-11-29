@@ -29,6 +29,13 @@
     <string name="migration_failed_body">MeTime couldn\'t update your library to work with this version. Your saved items are safe and haven\'t been changed. A future update can try again.</string>
     <string name="unexpected_error_title">MeTime couldn\'t start</string>
     <string name="unexpected_error_body">Something went wrong while opening your library. Your data hasn\'t been deleted. Try opening MeTime again.</string>
+    <string name="try_again">Try again</string>
+    <string name="repair_needs_space_title">MeTime needs more space</string>
+    <string name="repair_needs_space_body">Your library needs a repair, but your device doesn\'t have enough free space for it. Free up at least %1$s, then tap Try again. Your library hasn\'t been changed.</string>
+    <string name="recovered_incomplete_items">Some of your saved items couldn\'t be recovered.</string>
+    <string name="recovered_incomplete_notes">Some of your notes couldn\'t be recovered.</string>
+    <string name="recovered_incomplete_playlists">Some of your playlists couldn\'t be recovered.</string>
+    <string name="recovered_incomplete_history">Some of your viewing history couldn\'t be recovered.</string>
     <string name="recovered_title">We repaired your library</string>
     <string name="recovered_body">Your library was damaged, so MeTime repaired it. Recovered: %1$s, %2$s and %3$s. Some items may be missing. A copy of the damaged library was kept.</string>
     <string name="recovered_skipped">%1$d couldn\'t be recovered.</string>

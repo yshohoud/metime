@@ -133,6 +133,20 @@ class ShellNavigationTest {
         }
     }
 
+    /** T135: leaving is recorded even when the activity is destroyed before the app counts as stopped. */
+    @Test
+    fun leavingIsRecordedEvenWhenTheActivityIsDestroyed() {
+        launch()
+        compose.onNodeWithTag("nav_playlists").performClick()
+        TestApp.moveClockForward(hours = 23)
+        scenario?.close()
+        scenario = null
+        TestApp.awaitBackgroundWrites()
+        TestApp.moveClockForward(hours = 25)
+        launch()
+        compose.onNodeWithTag("empty_playlists").assertIsDisplayed()
+    }
+
     private companion object {
         const val STARTUP_TIMEOUT_MS = 10_000L
     }

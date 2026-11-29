@@ -60,3 +60,18 @@ tasks T109–T130 in `specs/001-app-core-settings/tasks.md`.
 - [ ] SwiftLint `try?` rule only matches at line start.
 - [x] Swift catch-alls in navigation recording didn't say why they only log. (Fixed: comment.)
 - [ ] Apostrophes differ between platforms (straight vs curly); no "repair ran out of time" message; no Android accessibility audits yet (iOS contrast audit added with T126).
+
+Low findings from the follow-up review of Phase 8 (2026-11-28). Medium-or-higher findings are tasks
+T131–T139.
+
+- [ ] Android `MeTimeRoot` reads `initialArea()` outside the session's job; a storage error there crashes (iOS shows "couldn't start"). Compute it in the start job.
+- [ ] `restartCore` catch-alls return errors (Android `Exception`, iOS `Task.detached`); debug toggles discard the result. US4 Erase must await and show it.
+- [ ] `AppSession.launch` swallows storage errors by design for navigation writes; save features (FR-026) need a variant that returns the failure.
+- [ ] Throwing property getters (`AppCore.settings`, `navigation`) have no `@Throws`; every Swift read is now guarded by `isLibraryOpen` and read before any `Task`, but functions would be safer.
+- [x] `LibraryOpener.migrate` leaked the driver if `bringUpToDate` threw. (Fixed.)
+- [ ] An unreadable `repair-pending` marker is ignored (now logged), leaving the library in quarantine with no notice to the user.
+- [ ] `.id(ObjectIdentifier(model.core))` can repeat after a restart (harmless today); the debug result alert shows in every iPad window.
+- [ ] `SimulatedFailureDriverFactory` and the simulation handling in `AppModel.run` ship inert in iOS release builds; T105's symbol check needs an allowlist or a `#if DEBUG` boundary.
+- [ ] Restart during a repair shows a blank screen for up to 30 s instead of progress (matters for US4 Erase).
+- [ ] Tests weaker than their names: NUL-title test never reaches `insertOrSkip`; the out-of-space test fails at sink open (free-space check and partial-delete untested); progress test no longer covers `AppCore.startupProgress` returning to null; resume test covers only a staging failure; `FixtureFilesTest` opens the committed fixture read-write; Android font-scale test doesn't wait for the shell command or prove the end is reachable; Android `returningToARunningAppAfterADayOpensLibrary` may not really stop the process; repair UI tests assert "Recovered:"/"items" instead of real counts; Android failing-migration test never reaches `create`.
+- [ ] Parity: no iOS counterparts for `AppSessionTest`/`RestartCoreTest`; iOS fakes the migration-failure path; T128's Android `bmgr` round trip is a manual check only.

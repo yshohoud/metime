@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -74,6 +75,8 @@ class StartupMessagesTest {
         compose.onNodeWithText("3 playlists", substring = true).assertIsDisplayed()
         compose.onNodeWithText("45 notes", substring = true).assertIsDisplayed()
         compose.onNodeWithText("7 couldn't be recovered", substring = true).assertIsDisplayed()
+        // T133: content lost in unknown numbers is named.
+        compose.onNodeWithText("Some of your notes couldn't be recovered.", substring = true).assertIsDisplayed()
         compose.onNodeWithTag("dialog_recovered_ok").performClick()
         compose.onNodeWithTag("empty_library").assertIsDisplayed()
     }
@@ -84,6 +87,40 @@ class StartupMessagesTest {
         launchWith(SimulatedStartup.COULDNT_START, "screen_unexpected_error")
         compose.onNodeWithText("MeTime couldn't start").assertIsDisplayed()
         compose.onNodeWithText("Your data hasn't been deleted", substring = true).assertIsDisplayed()
+    }
+
+    /** T136: "Try again" on the couldn't-start screen really starts again. */
+    @Test
+    fun tryAgainAfterCouldNotStartOpensTheLibrary() {
+        launchWith(SimulatedStartup.COULDNT_START, "screen_unexpected_error")
+        compose.onNodeWithTag("button_try_again").performClick()
+        compose.waitUntil(
+            TIMEOUT_MS,
+        ) { compose.onAllNodes(hasTestTag("empty_library")).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    /** T136: coming back to the app after a failed start tries again by itself. */
+    @Test
+    fun returningToTheAppAfterAFailedStartTriesAgain() {
+        launchWith(SimulatedStartup.COULDNT_START, "screen_unexpected_error")
+        scenario?.moveToState(Lifecycle.State.CREATED)
+        TestApp.awaitBackgroundWrites()
+        scenario?.moveToState(Lifecycle.State.RESUMED)
+        compose.waitUntil(
+            TIMEOUT_MS,
+        ) { compose.onAllNodes(hasTestTag("empty_library")).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    /** T132: not enough room to repair is explained, and Try again retries. */
+    @Test
+    fun notEnoughSpaceToRepairIsExplained() {
+        launchWith(SimulatedStartup.NEEDS_SPACE, "screen_repair_needs_space")
+        compose.onNodeWithText("MeTime needs more space").assertIsDisplayed()
+        compose.onNodeWithText("Your library hasn't been changed", substring = true).assertIsDisplayed()
+        compose.onNodeWithTag("button_try_again").performClick()
+        compose.waitUntil(
+            TIMEOUT_MS,
+        ) { compose.onAllNodes(hasTestTag("empty_library")).fetchSemanticsNodes().isNotEmpty() }
     }
 
     /** T127: at the largest font size the dialog's text scrolls rather than being cut off. */

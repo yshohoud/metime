@@ -5,12 +5,14 @@ import android.util.Log
 import app.metime.core.AppCore
 import app.metime.core.StartupProgress
 import app.metime.core.StartupState
+import app.metime.core.navigation.Area
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -45,6 +47,12 @@ class AppSession(
 
     /** True when startup failed unexpectedly. */
     val failed: StateFlow<Boolean> = failure.asStateFlow()
+
+    /** The area on screen, published by the shell; the app records it when the user leaves (T135). */
+    val shownArea = MutableStateFlow<Area?>(null)
+
+    /** Areas the shell must switch to, for example the Library after a day away (FR-006). */
+    val areaCorrections = MutableSharedFlow<Area>(extraBufferCapacity = 1)
 
     /** Non-null while the library is being repaired. */
     val progress: StateFlow<StartupProgress?> =
@@ -96,7 +104,7 @@ class AppSession(
     suspend fun closeAndWait() {
         sessionJob.complete()
         sessionJob.join()
-        core.close()
+        core.shutdown()
     }
 
     private companion object {

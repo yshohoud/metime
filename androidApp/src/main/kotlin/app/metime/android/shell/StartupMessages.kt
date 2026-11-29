@@ -1,5 +1,6 @@
 package app.metime.android.shell
 
+import android.text.format.Formatter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,6 +13,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -21,6 +24,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -30,6 +34,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.metime.android.R
+import app.metime.core.RecoveredKind
 import app.metime.core.RecoveryReport
 import app.metime.core.StartupProgress
 
@@ -60,7 +65,11 @@ fun LowStorageBanner(onDismiss: () -> Unit) {
                 Modifier.weight(1f),
                 style = MaterialTheme.typography.bodyMedium,
             )
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.dismiss)) }
+            // On-container colour, so the button text meets WCAG AA on the banner (T139).
+            TextButton(
+                onClick = onDismiss,
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onErrorContainer),
+            ) { Text(stringResource(R.string.dismiss)) }
         }
     }
 }
@@ -85,12 +94,33 @@ fun RepairProgressScreen(progress: StartupProgress) {
 }
 
 @Composable
-fun UnexpectedErrorScreen() =
+fun UnexpectedErrorScreen(onTryAgain: () -> Unit) =
     FullScreenMessage(
         tag = "screen_unexpected_error",
         title = stringResource(R.string.unexpected_error_title),
         body = stringResource(R.string.unexpected_error_body),
-    )
+    ) { TryAgainButton(onTryAgain) }
+
+/** The library needs repair but the device is too full (T132). Nothing was changed. */
+@Composable
+fun RepairNeedsSpaceScreen(
+    neededBytes: Long,
+    onTryAgain: () -> Unit,
+) {
+    val context = LocalContext.current
+    FullScreenMessage(
+        tag = "screen_repair_needs_space",
+        title = stringResource(R.string.repair_needs_space_title),
+        body = stringResource(R.string.repair_needs_space_body, Formatter.formatShortFileSize(context, neededBytes)),
+    ) { TryAgainButton(onTryAgain) }
+}
+
+@Composable
+private fun TryAgainButton(onClick: () -> Unit) {
+    Button(onClick = onClick, modifier = Modifier.testTag("button_try_again")) {
+        Text(stringResource(R.string.try_again))
+    }
+}
 
 @Composable
 fun MigrationFailedScreen() =
@@ -121,7 +151,17 @@ fun LibraryRecoveredDialog(
                 pluralStringResource(R.plurals.count_notes, r.notes, r.notes),
             )
         val skipped = report.skipped.total
-        body = if (skipped > 0) counts + " " + stringResource(R.string.recovered_skipped, skipped) else counts
+        val skippedText = if (skipped > 0) " " + stringResource(R.string.recovered_skipped, skipped) else ""
+        // Content lost in numbers that couldn't be counted is named (T133).
+        val incompleteText =
+            report.incomplete
+                .sorted()
+                .map {
+                    stringResource(
+                        it.lostMessage(),
+                    )
+                }.joinToString("") { " $it" }
+        body = counts + skippedText + incompleteText
     }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -136,6 +176,14 @@ fun LibraryRecoveredDialog(
         },
     )
 }
+
+private fun RecoveredKind.lostMessage(): Int =
+    when (this) {
+        RecoveredKind.ITEMS -> R.string.recovered_incomplete_items
+        RecoveredKind.NOTES -> R.string.recovered_incomplete_notes
+        RecoveredKind.PLAYLISTS -> R.string.recovered_incomplete_playlists
+        RecoveredKind.HISTORY -> R.string.recovered_incomplete_history
+    }
 
 @Composable
 private fun FullScreenMessage(

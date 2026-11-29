@@ -15,6 +15,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -23,9 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.ProcessLifecycleOwner
-import androidx.lifecycle.compose.LifecycleEventEffect
 import app.metime.android.R
 import app.metime.android.insights.InsightsEmptyState
 import app.metime.android.library.LibraryEmptyState
@@ -33,8 +32,6 @@ import app.metime.android.playlists.PlaylistsEmptyState
 import app.metime.android.settings.SettingsScreen
 import app.metime.core.StartupState
 import app.metime.core.navigation.Area
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 /**
  * The four main areas with adaptive navigation: a bar on phones, a rail on medium widths and a
@@ -50,18 +47,22 @@ fun MeTimeShell(
     var showLowStorage by rememberSaveable { mutableStateOf(startup is StartupState.ReadyLowStorage) }
     var showRecovered by rememberSaveable { mutableStateOf(startup is StartupState.LibraryRecovered) }
 
-    // The app's process lifecycle (not the activity's), so rotation doesn't count as leaving (T042).
-    val process = ProcessLifecycleOwner.get()
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP, process) {
-        val onScreen = area
-        session.launch { navigation.recordBackgrounded(onScreen) }
+    // The app records leaving and re-checks on return at app level (MeTimeApplication, T135), so
+    // it works even after this screen is gone. The shell publishes what is on screen and applies
+    // corrections.
+    // Published directly wherever the area changes, plus after every composition.
+    fun show(next: Area) {
+        area = next
+        session.shownArea.value = next
     }
-    // A still-running app that comes back after a day opens the Library (FR-006, T124).
-    LifecycleEventEffect(Lifecycle.Event.ON_START, process) {
-        val onScreen = area
+    SideEffect { session.shownArea.value = area }
+    LaunchedEffect(session) { session.areaCorrections.collect { show(it) } }
+    // An area restored after the process was killed may be stale: check it once (FR-006).
+    LaunchedEffect(session) {
+        val restored = area
         session.launch {
-            val next = navigation.areaOnReturn(onScreen)
-            withContext(Dispatchers.Main) { if (area == onScreen) area = next }
+            val next = navigation.areaOnReturn(restored)
+            if (next != restored) session.areaCorrections.emit(next)
         }
     }
 
@@ -72,7 +73,7 @@ fun MeTimeShell(
                 item(
                     selected = area == item,
                     onClick = {
-                        area = item
+                        show(item)
                         session.launch { navigation.recordArea(item) }
                     },
                     icon = { Icon(if (area == item) spec.selectedIcon else spec.icon, contentDescription = null) },

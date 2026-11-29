@@ -24,10 +24,12 @@ fun MeTimeRoot(app: MeTimeApplication) {
         val failed by session.failed.collectAsState()
         val state = startup
         when {
-            failed -> UnexpectedErrorScreen()
+            failed -> UnexpectedErrorScreen(onTryAgain = { app.restartCore() })
             state == null && progress != null -> RepairProgressScreen(progress!!)
             state == null -> Unit // The splash screen is still showing.
             state is StartupState.MigrationFailed -> MigrationFailedScreen()
+            state is StartupState.RepairNeedsSpace ->
+                RepairNeedsSpaceScreen(state.neededBytes, onTryAgain = { app.restartCore() })
             else -> {
                 val initialArea by produceState<Area?>(null, session) {
                     value = withContext(Dispatchers.IO) { session.core.navigation.initialArea() }
