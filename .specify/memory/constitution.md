@@ -1,5 +1,13 @@
 <!--
-Sync Impact Report (2.0.0, 2026-11-29)
+Sync Impact Report (2.1.0, 2026-11-29)
+- Changed: III. Privacy & User Data Ownership. New exception: data MAY leave the device when it is
+  needed for app functionality the user is using (for example loading an item's picture from its
+  own address), within the limits listed under "Needed for app functionality". MINOR: adds an
+  exception with its own rules; nothing allowed before is now forbidden.
+- Affected: spec 002 FR-018 and SC-005, plan 002 (Constitution Check, Complexity Tracking),
+  docs/REVIEW_INVARIANTS.md 7, docs/store-privacy.md, CLAUDE.md. Updated in the same change.
+
+Previous: 2.0.0, 2026-11-29
 - Changed: III. Privacy & User Data Ownership. Crash reports and technical diagnostics are now on
   by default (opt-out in Settings); product analytics, experiments and everything else stay
   opt-in. MAJOR: redefines the consent rule.
@@ -83,7 +91,8 @@ save that is slow, fiddly or lost breaks the product's core promise.
     policy and in the App Store and Google Play privacy declarations.
   - **Replaceable and testable:** each provider is reached through one adapter (Principle VIII),
     and automated tests MUST prove that nothing is sent with every collection setting turned off,
-    and that nothing beyond crash reports and technical diagnostics is sent by default.
+    and that nothing beyond crash reports, technical diagnostics and requests needed for app
+    functionality is sent by default.
 - Saved items, playlists and viewing state belong to the user. The app MUST let users export
   their library in an open format and delete it, including deleting the account and all
   server-side data.
@@ -91,8 +100,22 @@ save that is slow, fiddly or lost breaks the product's core promise.
   be stored in the platform secure store (Keychain / Keystore).
 - What someone saves for later, and how they spend time on it (engagement events, topics,
   insights), reveals personal interests. This data MUST NOT be shared, sold or used to profile
-  users or target ads, and it MUST NOT leave the device except through the user's own sync or an
-  explicit opt-in.
+  users or target ads, and it MUST NOT leave the device except through the user's own sync, an
+  explicit opt-in, or when needed for app functionality (below).
+- **Needed for app functionality:** the app MAY send what a feature the user is using needs in
+  order to work, without a separate setting (for example loading an item's picture, or later its
+  details, from the item's own address). Such requests MUST:
+  - send only what the feature needs, to the place the content comes from, and only when the
+    feature needs it (for example only for items on or near the screen);
+  - carry no identifiers: no cookies, no referrer, no install or account ID, nothing that links
+    requests to the user or to each other;
+  - never send content the user wrote or chose to keep private (notes, local file names and
+    paths), and never be used for analytics, profiling or advertising;
+  - be listed in the privacy policy (and in the store privacy declarations wherever they count as
+    data collection), and be covered by the no-network tests (which check that only these
+    requests are made).
+  This exception does not cover third-party analytics, crash or experiment services; those follow
+  the third-party service rules above.
 - Files in a user's local folders, and their names and paths, MUST NOT be uploaded. Sync carries
   only references and user state (playlists, progress, notes) for local items, never the files.
 - **Moving to a new phone:** the library (items, notes, playlists, history and settings) MUST be
@@ -370,4 +393,4 @@ app an unreported failure usually means a lost item.
   against the principles. Complexity or deviations MUST be documented and justified in the
   relevant plan. Compliance is reviewed again whenever this constitution is amended.
 
-**Version**: 2.0.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-11-29
+**Version**: 2.1.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-11-29

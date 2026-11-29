@@ -9,7 +9,13 @@ agree with it.
 
 Crash reports and usage diagnostics, which are **on by default**; the user can turn either off in
 Settings → Privacy, at the end of Settings (FR-016, FR-024, SC-008, Constitution III v2.0). With
-both off, nothing leaves the device.
+both off, nothing leaves the device except requests needed for app functionality (Constitution III
+v2.1): the Library loads each item's picture from that item's own address, only for items on or
+near the screen, with no cookies, referrer or identifiers. MeTime receives none of this:
+each request goes straight from the device to the host the picture comes from, so for the App
+Store and Google Play declarations it isn't data collected by MeTime or its partners (Constitution
+III lists such requests in the declarations only where they count as collection). The privacy
+policy still lists them.
 
 | Setting (on by default; can be turned off) | Sent to | What | Why |
 |--------------------------|---------|------|-----|

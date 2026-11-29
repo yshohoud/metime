@@ -222,7 +222,7 @@ phone and a tablet, and run the accessibility audits and screenshot tests.
   001, Constitution III v2.0), and, once that feature exists, opt-in experiment data. None of it
   may contain personal data or library contents (titles, links, notes, file names). Pictures from
   the web MAY be fetched from their own addresses (the item's thumbnail address) with no
-  identifiers added.
+  identifiers added, as needed for app functionality (Constitution III v2.1).
 - **FR-019**: Items from the user's own folders MUST show their saved title, never their file
   location (Constitution III).
 

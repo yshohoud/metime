@@ -52,8 +52,9 @@ Tools: JDK 21, Android SDK (compile SDK 37.2), Xcode 26+, `brew install gradle s
 - Each release that changes the database schema MUST add a fixture database to
   `shared/src/commonTest/resources/fixtures/` (`./gradlew :shared:generateFixtures`);
   `MigrationFixturesTest` migrates every fixture and checks every row survives (T102).
-- Nothing leaves the device without an opt-in setting and disclosure (Constitution III); the
-  no-network tests guard the defaults. See `docs/store-privacy.md`.
+- Nothing leaves the device except crash reports and usage diagnostics (on by default, can be
+  turned off), opt-in collection, and requests needed for app functionality with no identifiers
+  (Constitution III v2.1); the no-network tests guard the defaults. See `docs/store-privacy.md`.
 - Run `./scripts/fetch-sentry.sh` once before the first iOS build (and in CI): it downloads the
   checksum-verified Sentry xcframework, which isn't committed. Xcode needs it before build scripts run. The Sentry DSN comes from `SENTRY_DSN_ANDROID` / `iosApp/Config/Secrets.xcconfig`.
 - Interim app identifiers: `com.shohoud.metime`, App Group `group.com.shohoud.metime`.

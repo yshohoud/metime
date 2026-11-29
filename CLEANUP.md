@@ -77,6 +77,7 @@ T131–T139.
 - [ ] Parity: no iOS counterparts for `AppSessionTest`/`RestartCoreTest`; iOS fakes the migration-failure path; T128's Android `bmgr` round trip is a manual check only.
 
 - [ ] Before release: replace the placeholder privacy policy and support links in `design/tokens.json` (example.com) with the real pages.
+- [ ] Before release: the published privacy policy must describe the Library's picture requests (each item's picture loaded from its own address, no identifiers; Constitution III v2.1, feature 002 T049).
 - [ ] iOS accessibility audit on Settings reports 1–3 contrast failures on unnamed `SwiftUI.AccessibilityNode`s (light and dark, at the top and the end of the list) that it can't attribute to an element. Every text colour on the screen is set to an AA-safe value (`readableSecondary`, `readableDestructive`, label-coloured headers), and named elements pass. `AccessibilityAuditUITests` skips element-less contrast issues on Settings only; find the nodes (for example by removing rows one at a time) and drop the skip.
 
 Low findings from the Phase 10 review (T157):

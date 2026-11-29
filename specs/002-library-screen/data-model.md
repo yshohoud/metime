@@ -27,13 +27,14 @@ New SQLDelight queries (read only): `feedFirstPage(limit)`, `feedPageAfter(saved
 | `title` | string | Stored title; never empty (feature 001 validation) |
 | `kind` | `ItemKind` | Known kinds, or `Unknown(raw)` for kinds from newer versions (spec edge case) |
 | `source` | `SourceInfo` | `SourceCatalog` lookup (research.md R7) |
-| `pictureAddress` | string or null | `thumbnail_url` when it's `http`/`https` (or `metime-sample:` in debug builds); otherwise null, and the card shows its kind's placeholder |
-| `length` | `ItemLength` or null | `Duration(seconds)` for media, `ReadingTime(minutes)` from `metadata.word_count` for articles and links (225 wpm, min 1), null when unknown or invalid (negative or > 100 h) |
+| `pictureAddress` | string or null | `thumbnail_url` when it's `https`; `http` addresses are rewritten to `https` (both platforms block plain `http`; a picture that then fails shows the placeholder); other schemes give null and the card shows its kind's placeholder. Debug builds that allow test pictures also keep `metime-sample:` and `http://127.0.0.1`/`localhost` addresses |
+| `length` | `ItemLength` or null | `Duration(seconds)` for media, `ReadingTime(minutes)` from `metadata.word_count` for articles (225 wpm, min 1; spec FR-005), null when unknown or invalid (negative or > 100 h) |
 | `progress` | `Progress` | `None` (unplayed), `Partial(fraction or null)` (in progress; fraction clamped to 0–1, null when the length is unknown), `Finished` |
 | `savedAt` | instant | `content_item.saved_at` |
 | `savedAgo` | `SavedAgo` | `JustNow`, `Minutes(n)`, `Hours(n)`, `Days(n)` below 7 days, else `Date(instant)`; computed against the core's clock |
 | `hasNotes` | boolean | At least one note |
 | `availability` | `Available` / `Unavailable(reason)` | Reason from the kind: `FileMissing` (`local_media`) or `RemovedAtSource` (others) |
+| `cursor` | `FeedCursor` | The item's position, used to page after it or to reload down to it |
 
 ### `SourceInfo`
 
@@ -47,7 +48,7 @@ Display names ("YouTube", "Your files", …) are localised in each app, keyed by
 
 ### `FeedCursor`
 
-`(savedAt, id)` of the last item of a page; opaque to the apps.
+`(savedAt, id)`: an item's position in the feed (every `FeedItem` carries one; a page's `next` is its last item's). Opaque to the apps. Because it's a position, not an item reference, it still works after that item is removed.
 
 ### `CardColors` cache entry
 

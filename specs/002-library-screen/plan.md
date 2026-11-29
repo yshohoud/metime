@@ -45,7 +45,7 @@ snapshot tests (recorded on CI) and a local test server; Android Macrobenchmark 
 **Project Type**: Mobile app (two native apps and the shared Kotlin Multiplatform core)
 
 **Performance Goals**: first cards within 1 s of opening the Library with 10,000 items (SC-001);
-≤ 1 % janky frames scrolling the full list (SC-002); each picture's colours computed once
+≤ 1 % dropped frames scrolling the full list (SC-002); each picture's colours computed once
 
 **Constraints**: offline-first (pictures from cache when offline); no network beyond the item's own
 picture address and feature 001's diagnostics (FR-018, SC-005); WCAG AA on every card; reduced
@@ -62,14 +62,14 @@ in 2 apps; libraries of 10,000+ items
 |------------------|------------------------|--------|
 | **I. Local-First** | Reads the local library only; works offline (pictures from the on-device cache). | ✅ |
 | **II. Capture** | Not changed. Items waiting for details show what's known (title falls back as in feature 001). | ✅ (N/A) |
-| **III. Privacy & Data Ownership** | No library data leaves the device. Pictures are fetched only from each item's own picture address, with no cookies, referrer or identifiers, and only for cards on or near the screen; the spec's clarification (owner, 2026-11-29) allows this. Cache in `cache/` (excluded from backups, cleared by Erase). | ✅ (see Complexity Tracking) |
+| **III. Privacy & Data Ownership** | No library data leaves the device. Pictures are fetched from each item's own picture address under Constitution III v2.1's "needed for app functionality" exception: only for cards on or near the screen, no cookies, referrer or identifiers, listed in the privacy policy, covered by the no-network tests. Cache in `cache/` (excluded from backups, cleared by Erase). | ✅ |
 | **IV. Parity** | Paging, display values, source catalogue and card colours live once in the core; both apps render the same `FeedItem`. | ✅ |
 | **V. Test-First** | Core tests for `LibraryFeed`, `SourceCatalog`, `CardColors` and display rules are written first and seen failing. | ✅ |
 | **VI. Private, Honest Insights** | Not affected; progress shown is the stored state, no streaks or nudges. | ✅ (N/A) |
 | **VII. Contract-First** | [library-feed-api.md](./contracts/library-feed-api.md) is written before the code. | ✅ |
 | **VIII. Separation of Concerns** | UI → `LibraryFeed`/`CardColors` → SQLDelight; image loading and decoding are platform adapters; cache paths come from `AppStorageLocations`. | ✅ |
 | **IX. Traceability** | Tasks reference FR/SC ids; tests are deterministic and offline (bundled sample pictures, local test servers). | ✅ |
-| **X. Security** | Only `http`/`https` picture addresses; response size and pixel limits; downsampled decoding; debug-only `metime-sample:` scheme compiled out of release (invariant 15). | ✅ |
+| **X. Security** | Only `https` picture addresses (`http` upgraded; plain `http` only to localhost in debug builds); response size and pixel limits; downsampled decoding; debug-only `metime-sample:` scheme compiled out of release (invariant 15). | ✅ |
 | **XI. Explicit Errors** | Unavailable items explained; load errors shown with Try again while keeping what's on screen; picture failures fall back to placeholders. | ✅ |
 | **Data durability / Performance / UX** | No schema change; keyset paging on an existing index; artwork cards per the Design references and feature 001 identity; adaptive columns. | ✅ |
 | **Workflow** | Feature branch, PR, CI, code-reviewer pass, CLEANUP items fixed when touched. | ✅ |
@@ -94,8 +94,10 @@ SwiftUI LibraryView ──┐                         ┌── Compose LibraryS
    app downsamples to ≤ 128 px and calls `cardColors.learn`; known colours come from
    `cardColors.known` instantly.
 3. Near the end of the loaded items the app calls `pageAfter(cursor)`.
-4. `libraryFeed.changes` → reload through the first visible item's id (`pagesThrough`), keeping
-   the position.
+4. `libraryFeed.changes` → reload down to the first visible item's position (`pagesThrough`),
+   keeping the place even if that item was removed.
+5. Erase → each app cancels picture requests and clears its image caches, then the core erase
+   clears `cardColors` and deletes `cache/`.
 
 ## Project Structure
 
@@ -165,6 +167,5 @@ Feed logic is new core package `feed`; each app adds its Library UI files under 
 
 | Item | Why it's needed | Simpler alternative rejected because |
 |------|-----------------|--------------------------------------|
-| Picture requests to third-party hosts | The spec's cards are artwork-forward (owner's clarification); pictures come from each item's own source. Requests carry no cookies, referrer or identifiers and are limited to cards on or near the screen. | No pictures would contradict the clarified design; proxying through a MeTime server would add a backend and send the user's library to us instead (Constitution I and III). |
 | Two image loaders (Coil, Nuke) | Each is the platform standard with LRU disk caches, cancellation and downsampling. | One loader in the shared core would add an HTTP client and image decoding to the core for no user benefit. |
 | `metime-sample:` scheme in debug builds | Keeps demos and tests offline and deterministic with real artwork. | Real web addresses in the sample would make tests flaky and send requests during demos. |

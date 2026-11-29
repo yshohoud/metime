@@ -26,9 +26,15 @@ class LibraryFeed {
     @Throws(Exception::class)
     suspend fun pageAfter(cursor: FeedCursor, limit: Int = PAGE_SIZE): FeedPage
 
-    /** The pages up to and including [anchorId], for reloading after a change without jumping. */
+    /**
+     * Every item from the top down to and including [anchor]'s position, then up to [limit] more
+     * items after it (so the screen below the anchor is filled), for reloading after a change
+     * without jumping. Works by position (savedAt, id), so it also works when the anchor item
+     * itself was removed: the list then continues with its neighbours. `next` continues after the
+     * last item returned.
+     */
     @Throws(Exception::class)
-    suspend fun pagesThrough(anchorId: String, limit: Int = PAGE_SIZE): FeedPage
+    suspend fun pagesThrough(anchor: FeedCursor, limit: Int = PAGE_SIZE): FeedPage
 
     /** Emits whenever items or notes change. Collect only while the Library is on screen. */
     val changes: Flow<Unit>
@@ -48,8 +54,10 @@ Rules:
   (research.md R11).
 - `FeedItem`, `SourceInfo`, `ItemLength`, `Progress`, `SavedAgo` and `Availability` are defined in
   [data-model.md](../data-model.md).
-- `savedAgo` is computed when the page is read; apps that stay open re-read on `changes` and
-  refresh labels when the app returns to the foreground.
+- `savedAgo` is computed when the page is read; apps re-read on `changes`, when the app returns to
+  the foreground, and once a minute while the Library is visible, so labels don't go stale.
+- `FeedCursor` is created by the core for every item (`FeedItem.cursor`), so the apps can anchor on
+  any visible item.
 
 ## `CardColors`
 
@@ -64,6 +72,9 @@ class CardColors {
 
     /** Placeholder colours for a kind (no picture, or not loaded yet). */
     fun forKind(kind: ItemKind): ContentPalettes
+
+    /** Forgets every remembered colour (memory). Called by Erase before cache folders go. */
+    fun clear()
 }
 ```
 
@@ -87,6 +98,13 @@ Known keys: `youtube`, `tiktok`, `instagram`, `facebook`, `x`, `threads`, `spoti
 
 `AppStorageLocations` adds `imageCacheDir = cacheDir / "images"` and
 `paletteCacheDir = cacheDir / "palettes"`. The apps pass `imageCacheDir` to their image loaders.
+
+## Erase
+
+Before calling the core's erase, each app cancels picture requests and clears its image loader's
+memory and disk caches, so nothing downloaded during the erase lands in the new empty cache and no
+old picture stays on screen. The core's erase calls `cardColors.clear()` before deleting
+`cache/`.
 
 ## UI contract (both apps)
 

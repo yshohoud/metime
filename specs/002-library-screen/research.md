@@ -25,11 +25,12 @@ a `note_count` column (schema change, denormalised data to keep correct).
 
 **Decision**: `LibraryFeed.changes` is a flow that emits whenever `content_item` or `note` change
 (SQLDelight query listeners, already available through `coroutines-extensions`). On a change the
-apps reload the pages they hold, keeping the first visible item as the anchor, so nothing jumps
-(FR-004).
+apps reload down to the first visible item's position (`pagesThrough(cursor)`), so nothing jumps
+(FR-004). Anchoring on a position rather than an item id means it still works when that item
+was the one removed.
 
 **Rationale**: Re-querying the visible window (≈ 120 rows) is cheap and avoids diffing logic in
-the core. Anchoring on an item id keeps position even when items are inserted above.
+the core. Anchoring on a position keeps the place when items are inserted above or the anchor is removed.
 
 **Alternatives considered**: fine-grained change events (insert/update/delete with ids; more core
 code for little gain now); polling (wasteful, laggy).
@@ -37,7 +38,7 @@ code for little gain now); polling (wasteful, laggy).
 ## R3. Pages in each app
 
 **Decision**: **Android** uses Jetpack **Paging 3** (`paging-compose`) with a `PagingSource` over
-`LibraryFeed.page`, invalidated by `changes`. **iOS** uses a small `LibraryFeedModel`
+`LibraryFeed.firstPage`/`pageAfter`, invalidated by `changes`. **iOS** uses a small `LibraryFeedModel`
 (`@Observable`) that holds a window of pages and loads the next page when a card near the end
 appears.
 
@@ -76,11 +77,17 @@ screen reader).
 - **iOS**: **Nuke** (Swift package, source only) with `DataCache` at `<root>/cache/images`,
   `sizeLimit` 100 MB, and an ephemeral `URLSession` configuration.
 
-Both: only `http`/`https` thumbnail addresses are loaded (Constitution X); no cookies, no
-`Referer`, a neutral user agent and no added headers or identifiers (FR-018); responses over
+Both: only `https` thumbnail addresses are loaded (Constitution X). Both platforms block plain
+`http` by default (Android cleartext policy, iOS App Transport Security), so the core rewrites
+`http` addresses to `https`; when that fails the card keeps its placeholder. Debug builds allow
+plain `http` only to `127.0.0.1`/`localhost`, for the picture tests. Requests send no cookies, no
+`Referer`, a neutral user agent and no added headers or identifiers (FR-018, Constitution III
+v2.1 "needed for app functionality"); responses over
 5 MB or larger than 4,096 px on a side are rejected; pictures are downsampled to the card's size
 when decoded; requests start only for cards on screen or one screen ahead (FR-009) and are
-cancelled when they scroll away.
+cancelled when they scroll away. Before Erase runs, each app cancels picture requests and clears
+its loader's memory and disk caches (an in-flight download could otherwise write into the new
+empty cache).
 
 **Rationale**: `cache/` is already excluded from backups on both platforms, counted by
 `StorageUsageService` and cleared by Erase (feature 001), so FR-009a's storage, erase and backup
@@ -132,14 +139,15 @@ that fight the card tint); text-only source names (the spec asks for icons).
 
 **Decision**: The core turns raw values into display values so both apps agree:
 
-- **Length**: `Duration(seconds)` for media; for articles and links, `ReadingTime(minutes)` from
+- **Length**: `Duration(seconds)` for media; for articles, `ReadingTime(minutes)` from
   `metadata.word_count` at 225 words a minute, rounded to the nearest minute, minimum 1; none
   otherwise. Negative or absurd values (> 100 h) show no length.
 - **Progress**: `None` (unplayed), `Partial(fraction)` with the fraction clamped to 0–1 (and
   `Partial(unknown)` when the length is unknown), or `Finished`.
 - **Saved time**: a `SavedAgo` value: `JustNow` (< 1 min), `Minutes(n)`, `Hours(n)`, `Days(n)`
   (< 7 days), then `Date(instant)`; future times (clock changes) count as `JustNow`. Each app
-  formats it in the user's locale ("Saved 2 days ago", "Saved 12 Nov").
+  formats it in the user's locale ("Saved 2 days ago", "Saved 12 Nov") and refreshes the
+  labels once a minute while the Library is visible.
 
 **Rationale**: Clamping and fall-backs live in one tested place (spec edge cases: progress over
 length, negative length). Formatting stays native so it's correctly localised.
@@ -199,7 +207,8 @@ privacy); generated gradient pictures (don't exercise the colour engine on real 
 ## R13. Performance measurement
 
 **Decision**: Android Macrobenchmark `LibraryScrollBenchmark` (fling through the 10,000-item
-sample; `FrameTimingMetric`, target ≤ 1 % janky frames, SC-002) and time to first page from
+sample; `FrameTimingMetric`, target ≤ 1 % dropped frames, i.e. frames that miss their deadline,
+SC-002) and time to first page from
 opening the Library (trace section, SC-001). iOS `XCTOSSignpostMetric.scrollingAndDecelerationMetric`
 for scroll hitches and a signpost for time to first page. Both use the sample library with its
 bundled pictures.
