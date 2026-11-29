@@ -27,6 +27,14 @@ jobs:
         run: ./gradlew generateTokens && git diff --exit-code -- androidApp/src/main/kotlin/app/metime/android/theme/Tokens.kt iosApp/MeTime/Theme/Tokens.swift
       - name: Static analysis
         run: ./gradlew detekt ktlintCheck :androidApp:lint
+      - name: Screenshot tests match the approved baselines (T054)
+        run: ./gradlew :androidApp:verifyRoborazziDebug
+      - name: Screenshot differences
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: roborazzi-diffs
+          path: androidApp/build/outputs/roborazzi
       - name: Build Android debug
         run: ./gradlew :androidApp:assembleDebug :androidApp:assembleDebugAndroidTest
 

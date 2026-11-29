@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.roborazzi)
 }
 
 kotlin {
@@ -53,6 +54,8 @@ android {
 
     testOptions {
         animationsDisabled = false
+        // Robolectric screenshot tests (T054) need the app's resources.
+        unitTests.isIncludeAndroidResources = true
     }
 }
 
@@ -70,9 +73,17 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.compose.ui.test.junit4)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
+    testImplementation(libs.roborazzi.junit.rule)
+    testImplementation(libs.androidx.test.ext.junit)
 
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.compose.ui.test.junit4)
+    androidTestImplementation(libs.compose.ui.test.junit4.accessibility)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.core)
@@ -106,4 +117,26 @@ androidComponents {
     onVariants(selector().withBuildType("debug")) { variant ->
         variant.sources.assets?.addGeneratedSourceDirectory(sampleLibraryAssets, SampleLibraryAssetsTask::outputDir)
     }
+}
+
+// The Accessibility Test Framework (T055) brings in full Guava, whose empty `listenablefuture`
+// placeholder conflicts with the app's. The test APK runs against the app's classes, so the
+// placeholder isn't needed there.
+configurations.matching { it.name.endsWith("AndroidTestRuntimeClasspath") }.configureEach {
+    exclude(group = "com.google.guava", module = "listenablefuture")
+}
+
+// androidx.test 1.7 needs concurrent-futures 1.2; the app's runtime (which the test APK must
+// match) would otherwise resolve 1.1.
+dependencies {
+    constraints {
+        implementation("androidx.concurrent:concurrent-futures:1.2.0") {
+            because("the instrumented tests' androidx.test 1.7 requires it")
+        }
+    }
+}
+
+roborazzi {
+    // Approved baselines live in the repository (T054); record with ./gradlew recordRoborazziDebug.
+    outputDir.set(file("src/test/screenshots"))
 }

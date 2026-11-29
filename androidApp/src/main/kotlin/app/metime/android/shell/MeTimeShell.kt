@@ -14,6 +14,7 @@ import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -23,6 +24,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import app.metime.android.R
@@ -66,7 +69,24 @@ fun MeTimeShell(
         }
     }
 
+    val window = LocalWindowInfo.current.containerSize
+    val density = LocalDensity.current
+    val layout =
+        with(density) {
+            navigationTypeFor(
+                window.width
+                    .toDp()
+                    .value
+                    .toInt(),
+                window.height
+                    .toDp()
+                    .value
+                    .toInt(),
+            )
+        }
+
     NavigationSuiteScaffold(
+        layoutType = layout,
         navigationSuiteItems = {
             Area.entries.forEach { item ->
                 val spec = item.spec()
@@ -98,6 +118,24 @@ fun MeTimeShell(
         LibraryRecoveredDialog(startup.report, onDismiss = { showRecovered = false })
     }
 }
+
+/**
+ * Bar on phones held upright; rail when the width is medium or the height is compact (a phone on
+ * its side); drawer on large screens (FR-015, Material window size classes).
+ */
+internal fun navigationTypeFor(
+    widthDp: Int,
+    heightDp: Int,
+): NavigationSuiteType =
+    when {
+        widthDp >= EXPANDED_WIDTH_DP && heightDp >= COMPACT_HEIGHT_DP -> NavigationSuiteType.NavigationDrawer
+        widthDp >= MEDIUM_WIDTH_DP -> NavigationSuiteType.NavigationRail
+        else -> NavigationSuiteType.NavigationBar
+    }
+
+private const val MEDIUM_WIDTH_DP = 600
+private const val EXPANDED_WIDTH_DP = 1200
+private const val COMPACT_HEIGHT_DP = 480
 
 private class AreaSpec(
     val label: Int,
