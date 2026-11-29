@@ -1,0 +1,73 @@
+import XCTest
+
+/// T019: every saved item, newest first, with its details (US1, FR-001–FR-008, FR-013, FR-014).
+final class LibraryUITests: XCTestCase {
+    override func setUp() {
+        continueAfterFailure = false
+    }
+
+    /// Item ids in the debug sample library (shared/.../SampleLibrary.kt): item n is the n-th newest.
+    static func sampleId(_ number: Int) -> String {
+        let hex = String(UInt64(number) * 7_919 + 1, radix: 16)
+        return "00000000-0000-4000-9001-" + String(repeating: "0", count: max(0, 12 - hex.count)) + hex
+    }
+
+    @MainActor
+    private func card(_ number: Int, in app: XCUIApplication) -> XCUIElement {
+        AppLauncher.element("feed_item_\(Self.sampleId(number))", in: app)
+    }
+
+    @MainActor
+    func testAnEmptyLibraryShowsTheEmptyState() {
+        let app = AppLauncher.launch(freshInstall: true)
+        XCTAssertTrue(AppLauncher.element("empty_library", in: app).waitForExistence(timeout: 10))
+    }
+
+    @MainActor
+    func testItemsAreListedNewestFirst() {
+        let app = AppLauncher.launch(freshInstall: true, loadSample: true)
+        let newest = card(0, in: app)
+        let next = card(1, in: app)
+        XCTAssertTrue(newest.waitForExistence(timeout: 10))
+        XCTAssertTrue(AppLauncher.scrollLibrary(to: next, in: app))
+        XCTAssertLessThan(newest.frame.minY, next.frame.minY)
+    }
+
+    /// FR-017: one VoiceOver entry per card, in order: title, kind, source, length, progress, saved, notes.
+    @MainActor
+    func testACardSaysWhatItIsWhereItCameFromAndHowFarAlongItIs() {
+        let app = AppLauncher.launch(freshInstall: true, loadSample: true)
+        let newest = card(0, in: app)
+        XCTAssertTrue(newest.waitForExistence(timeout: 10))
+        let label = newest.label
+        let parts = ["How to brew pour-over coffee", "Video", "YouTube", "Finished", "Saved", "Has notes"]
+        let positions = parts.map { label.range(of: $0)?.lowerBound }
+        XCTAssertFalse(positions.contains(nil), label)
+        XCTAssertEqual(positions.compactMap { $0 }, positions.compactMap { $0 }.sorted(), label)
+
+        let podcast = card(6, in: app)
+        XCTAssertTrue(AppLauncher.scrollLibrary(to: podcast, in: app))
+        XCTAssertTrue(podcast.label.contains("70% played"), podcast.label)
+    }
+
+    @MainActor
+    func testAnUnavailableItemExplainsWhyWhenTapped() {
+        let app = AppLauncher.launch(freshInstall: true, loadSample: true)
+        XCTAssertTrue(card(0, in: app).waitForExistence(timeout: 10))
+        let unavailable = card(5, in: app)
+        XCTAssertTrue(AppLauncher.scrollLibrary(to: unavailable, in: app))
+        XCTAssertTrue(unavailable.label.contains("Unavailable"), unavailable.label)
+        unavailable.tap()
+        XCTAssertTrue(app.alerts["This item is unavailable"].waitForExistence(timeout: 5))
+        app.alerts.buttons["OK"].tap()
+    }
+
+    @MainActor
+    func testTappingAnAvailableItemDoesNothingYet() {
+        let app = AppLauncher.launch(freshInstall: true, loadSample: true)
+        let newest = card(0, in: app)
+        XCTAssertTrue(newest.waitForExistence(timeout: 10))
+        newest.tap()
+        XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 2))
+    }
+}

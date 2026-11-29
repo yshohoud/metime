@@ -11,7 +11,9 @@ enum AppLauncher {
         simulateStartup: String? = nil,
         loadSample: Bool = false,
         damageLibrary: String? = nil,
-        recordNetwork: Bool = false
+        recordNetwork: Bool = false,
+        pictureTestLibrary: String? = nil,
+        testMarkers: Bool = false
     ) -> XCUIApplication {
         let app = XCUIApplication()
         // Pin language and locale so text and number formatting match the assertions.
@@ -23,6 +25,8 @@ enum AppLauncher {
         if loadSample { arguments += ["-metime-load-sample", "YES"] }
         if let damageLibrary { arguments += ["-metime-damage-library", damageLibrary] }
         if recordNetwork { arguments += ["-metime-record-network", "YES"] }
+        if let pictureTestLibrary { arguments += ["-metime-picture-test-library", pictureTestLibrary] }
+        if testMarkers { arguments += ["-metime-test-markers", "YES"] }
         app.launchArguments = arguments
         app.launch()
         return app
@@ -141,5 +145,17 @@ enum AppLauncher {
     @MainActor
     static func element(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
         app.descendants(matching: .any)[identifier].firstMatch
+    }
+
+    /// Swipes the Library up until `element` is on screen and tappable (or gives up after `limit`).
+    @MainActor
+    @discardableResult
+    static func scrollLibrary(to element: XCUIElement, in app: XCUIApplication, limit: Int = 12) -> Bool {
+        var swipes = 0
+        while !(element.exists && element.isHittable) && swipes < limit {
+            AppLauncher.element("library_feed", in: app).swipeUp(velocity: .slow)
+            swipes += 1
+        }
+        return element.exists && element.isHittable
     }
 }

@@ -1,5 +1,6 @@
 #if DEBUG
 import Foundation
+@preconcurrency import MeTimeCore
 
 /// Debug-only overrides, read from launch arguments (UI tests) or set from the debug menu (T052).
 /// Launch arguments such as `-metime-simulate-startup recovered` land in UserDefaults' argument
@@ -13,6 +14,35 @@ enum DebugOverrides {
         static let loadSample = "metime-load-sample"
         static let damageLibrary = "metime-damage-library"
         static let recordNetwork = "metime-record-network"
+        static let testMarkers = "metime-test-markers"
+        static let pictureTestLibrary = "metime-picture-test-library"
+    }
+
+    static var showsTestMarkers: Bool { defaults.bool(forKey: Key.testMarkers) }
+
+    private static var filledPictureTestLibrary = false
+
+    /// `-metime-picture-test-library <base address>` (feature 002 T021): fills an empty library with
+    /// items whose pictures point at the UI test's local server: `<base>/ok/<n>.jpg` for 40 items,
+    /// then one each of `/missing/`, `/big/` and `/slow/`. Once per process.
+    static func afterCoreStarted(_ core: AppCore) async {
+        guard !filledPictureTestLibrary, let base = defaults.string(forKey: Key.pictureTestLibrary) else { return }
+        filledPictureTestLibrary = true
+        let paths = (0..<40).map { "ok/\($0).jpg" } + ["missing/0.jpg", "big/0.jpg", "slow/0.jpg"]
+        do {
+            for (index, path) in paths.enumerated() {
+                _ = try await core.items.add(item: NewItem(
+                    kind: ItemKindVideo.shared,
+                    source: "youtube",
+                    url: "https://example.com/watch/\(index)",
+                    title: "Picture test \(index)",
+                    thumbnailUrl: "\(base)/\(path)",
+                    durationSeconds: KotlinLong(value: 60)
+                ))
+            }
+        } catch {
+            preconditionFailure("Picture test library failed: \(String(describing: type(of: error)))")
+        }
     }
 
     static let simulations = [

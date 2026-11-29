@@ -1,0 +1,246 @@
+@preconcurrency import MeTimeCore
+import Nuke
+import NukeUI
+import SwiftUI
+
+/// One item, artwork first (FR-005–FR-010): a 16:9 picture with the length badge, progress bar and
+/// finished or unavailable marks, then the source icon beside the title and a details row. Tinted
+/// with colours from its picture, worked out once (`CardColors`). One VoiceOver entry (FR-017).
+/// Only unavailable items react to a tap (FR-013, FR-014).
+struct LibraryCard: View {
+    let item: FeedItem
+    let pipeline: ImagePipeline
+    let colors: CardColors
+    let onUnavailable: () -> Void
+
+    @Environment(\.colorScheme) private var scheme
+    @State private var palettes: ThemePalettes?
+    @State private var needsColours = false
+    @State private var shown = false
+
+    private var isUnavailable: Bool {
+        if case .unavailable = onEnum(of: item.availability) { true } else { false }
+    }
+
+    var body: some View {
+        let palette = (palettes ?? ThemePalettes(colors.forKind(kind: item.kind))).resolved(for: scheme)
+        VStack(alignment: .leading, spacing: 0) {
+            CardPicture(
+                item: item,
+                palette: palette,
+                pipeline: pipeline,
+                isUnavailable: isUnavailable,
+                onShown: { image in
+                    shown = true
+                    learnColours(from: image)
+                },
+                onFailed: { shown = false }
+            )
+            HStack(alignment: .top, spacing: Tokens.Spacing.s) {
+                Image(CardText.sourceAsset(item.source.icon))
+                    .renderingMode(.template)
+                    .resizable()
+                    .frame(width: 20, height: 20)
+                    .padding(.top, 2)
+                VStack(alignment: .leading, spacing: Tokens.Spacing.xxs) {
+                    Text(item.title)
+                        .font(.headline)
+                        .lineLimit(3)
+                        .multilineTextAlignment(.leading)
+                    Text(String(localized: "\(CardText.kind(item.kind)) · \(CardText.saved(item.savedAgo))"))
+                        .font(.footnote)
+                }
+                Spacer(minLength: 0)
+                if item.hasNotes {
+                    Image(systemName: "note.text")
+                        .font(.footnote)
+                }
+            }
+            .foregroundStyle(palette.onContainer)
+            .padding(Tokens.Spacing.s)
+        }
+        .background(palette.container)
+        .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.m, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: Tokens.Radius.m, style: .continuous))
+        .onTapGesture { if isUnavailable { onUnavailable() } }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(CardText.label(item))
+        .accessibilityIdentifier("feed_item_\(item.id)")
+        .accessibilityAddTraits(isUnavailable ? .isButton : [])
+        .accessibilityAction(named: String(localized: "Why it’s unavailable")) { if isUnavailable { onUnavailable() } }
+        .overlay(alignment: .topLeading) { PictureShownMarker(id: item.id, shown: shown) }
+        .task(id: item.pictureAddress) { await loadKnownColours() }
+    }
+
+    /// Colours already worked out for this picture: memory at once, then disk off the main thread.
+    private func loadKnownColours() async {
+        guard let address = item.pictureAddress else { return }
+        if let remembered = colors.remembered(pictureAddress: address) {
+            palettes = ThemePalettes(remembered)
+            return
+        }
+        needsColours = true
+        let colors = colors
+        let known = await Task.detached(priority: .utility) { colors.known(pictureAddress: address) }.value
+        if let known {
+            palettes = ThemePalettes(known)
+            needsColours = false
+        }
+    }
+
+    private func learnColours(from image: UIImage) {
+        guard needsColours, let address = item.pictureAddress, let sample = PixelSample(image) else { return }
+        needsColours = false
+        Task {
+            do {
+                let learned = try await colors.learn(
+                    pictureAddress: address, pixels: sample.pixels, width: sample.width, height: sample.height
+                )
+                palettes = ThemePalettes(learned)
+            } catch {
+                AppModel.log.error("Card colours failed: \(String(describing: type(of: error)), privacy: .public)")
+            }
+        }
+    }
+}
+
+private struct CardPicture: View {
+    let item: FeedItem
+    let palette: ThemePalette
+    let pipeline: ImagePipeline
+    let isUnavailable: Bool
+    let onShown: (UIImage) -> Void
+    let onFailed: () -> Void
+
+    var body: some View {
+        ZStack {
+            palette.primary
+            // The kind's glyph stays underneath, so a missing or slow picture never leaves a hole.
+            Image(CardText.kindAsset(item.kind))
+                .renderingMode(.template)
+                .resizable()
+                .frame(width: 48, height: 48)
+                .foregroundStyle(palette.onPrimary)
+            if let address = item.pictureAddress, let request = Pictures.request(address) {
+                LazyImage(request: request) { state in
+                    if let image = state.image {
+                        image.resizable().scaledToFill()
+                    }
+                }
+                .pipeline(pipeline)
+                .onCompletion { result in
+                    switch result {
+                    case .success(let response): onShown(response.image)
+                    case .failure: onFailed()
+                    }
+                }
+                .grayscale(isUnavailable ? 1 : 0)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .aspectRatio(16 / 9, contentMode: .fit)
+        .clipped()
+        .overlay(alignment: .bottomTrailing) {
+            if let length = item.length {
+                Badge(text: CardText.badge(length)).padding(Tokens.Spacing.xs)
+            }
+        }
+        .overlay(alignment: .topTrailing) {
+            if case .finished = onEnum(of: item.progress) {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.title3)
+                    .foregroundStyle(.white, Badge.scrim)
+                    .padding(Tokens.Spacing.xs)
+            }
+        }
+        .overlay(alignment: .topLeading) {
+            if isUnavailable { Badge(text: String(localized: "Unavailable")).padding(Tokens.Spacing.xs) }
+        }
+        .overlay(alignment: .bottom) {
+            if case .partial(let partial) = onEnum(of: item.progress), let fraction = partial.fraction?.doubleValue {
+                ProgressBar(fraction: fraction, colour: palette.primary)
+            }
+        }
+    }
+}
+
+/// Light text on a dark scrim: readable over any picture (white on 70 % black is at least 8:1).
+private struct Badge: View {
+    static let scrim = Color.black.opacity(0.7)
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.caption.weight(.semibold).monospacedDigit())
+            .foregroundStyle(.white)
+            .padding(.horizontal, Tokens.Spacing.xs)
+            .padding(.vertical, 2)
+            .background(Self.scrim, in: RoundedRectangle(cornerRadius: Tokens.Radius.s, style: .continuous))
+    }
+}
+
+/// A thin bar along the picture's bottom edge; the track keeps it visible on light pictures.
+private struct ProgressBar: View {
+    let fraction: Double
+    let colour: Color
+
+    var body: some View {
+        GeometryReader { geometry in
+            ZStack(alignment: .leading) {
+                Badge.scrim
+                colour.frame(width: geometry.size.width * min(max(fraction, 0), 1))
+            }
+        }
+        .frame(height: 4)
+        .environment(\.layoutDirection, .leftToRight)
+    }
+}
+
+/// A picture downsampled to at most 128 px a side, ARGB row by row, for `CardColors.learn`.
+private struct PixelSample {
+    let pixels: KotlinIntArray
+    let width: Int32
+    let height: Int32
+
+    init?(_ image: UIImage) {
+        guard let cgImage = image.cgImage, cgImage.width > 0, cgImage.height > 0 else { return nil }
+        let scale = min(1, 128 / CGFloat(max(cgImage.width, cgImage.height)))
+        let width = max(1, Int(CGFloat(cgImage.width) * scale))
+        let height = max(1, Int(CGFloat(cgImage.height) * scale))
+        var buffer = [UInt32](repeating: 0, count: width * height)
+        let drawn: Bool = buffer.withUnsafeMutableBytes { bytes in
+            guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+                  let context = CGContext(
+                      data: bytes.baseAddress, width: width, height: height, bitsPerComponent: 8,
+                      bytesPerRow: width * 4, space: space,
+                      bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
+                  ) else { return false }
+            context.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
+            return true
+        }
+        guard drawn else { return nil }
+        let pixels = KotlinIntArray(size: Int32(buffer.count))
+        // Little-endian premultiplied-first is ARGB in each 32-bit value, the order the core expects.
+        for (index, value) in buffer.enumerated() { pixels.set(index: Int32(index), value: Int32(bitPattern: value)) }
+        self.pixels = pixels
+        self.width = Int32(width)
+        self.height = Int32(height)
+    }
+}
+
+/// UI tests only (debug builds with `-metime-test-markers YES`): says whether a card's picture is on
+/// screen, since the card itself is one element. Never present otherwise, so VoiceOver never sees it.
+private struct PictureShownMarker: View {
+    let id: String
+    let shown: Bool
+
+    var body: some View {
+        if BuildOverrides.showsTestMarkers && shown {
+            Color.clear
+                .frame(width: 1, height: 1)
+                .accessibilityElement()
+                .accessibilityLabel(Text(verbatim: "picture"))
+                .accessibilityIdentifier("picture_shown_\(id)")
+        }
+    }
+}

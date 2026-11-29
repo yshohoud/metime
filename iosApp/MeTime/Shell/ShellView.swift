@@ -23,7 +23,14 @@ struct ShellView: View {
     var body: some View {
         TabView(selection: $area) {
             Tab(String(localized: "Library"), systemImage: "play.square.stack", value: Area.library) {
-                LibraryEmptyState().lowStorageBanner($showLowStorage)
+                Group {
+                    if let library = model.library {
+                        LibraryView(model: library)
+                    } else {
+                        LibraryEmptyState()
+                    }
+                }
+                .lowStorageBanner($showLowStorage)
             }
             Tab(String(localized: "Playlists"), systemImage: "music.note.list", value: Area.playlists) {
                 PlaylistsEmptyState().lowStorageBanner($showLowStorage)

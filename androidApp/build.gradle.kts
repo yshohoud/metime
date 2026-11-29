@@ -121,12 +121,16 @@ dependencies {
 }
 
 /**
- * Debug builds bundle the 10,000-item sample library for the debug menu and performance checks
- * (T034, T051). Release builds never include it (Constitution X; T105 checks).
+ * Debug builds bundle the 10,000-item sample library and its pictures (feature 002 R12) for the
+ * debug menu and performance checks (T034, T051). Release builds never include them (Constitution X;
+ * T105 checks).
  */
 abstract class SampleLibraryAssetsTask : DefaultTask() {
     @get:InputFile
     abstract val sample: RegularFileProperty
+
+    @get:InputDirectory
+    abstract val pictures: DirectoryProperty
 
     @get:OutputDirectory
     abstract val outputDir: DirectoryProperty
@@ -135,6 +139,10 @@ abstract class SampleLibraryAssetsTask : DefaultTask() {
     fun copy() {
         val out = outputDir.get().asFile.apply { mkdirs() }
         sample.get().asFile.copyTo(File(out, "sample-library-10k.db"), overwrite = true)
+        val pictureDir = File(out, "sample-pictures").apply { mkdirs() }
+        pictures.get().asFile.listFiles { f -> f.extension == "jpg" }.orEmpty().forEach {
+            it.copyTo(File(pictureDir, it.name), overwrite = true)
+        }
     }
 }
 
@@ -142,6 +150,7 @@ val sampleLibraryAssets =
     tasks.register<SampleLibraryAssetsTask>("sampleLibraryAssets") {
         dependsOn(":shared:generateSampleLibrary")
         sample.set(rootProject.layout.projectDirectory.file("shared/build/fixtures/sample-library-10k.db"))
+        pictures.set(rootProject.layout.projectDirectory.dir("design/sample-pictures"))
     }
 
 androidComponents {

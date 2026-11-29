@@ -118,4 +118,71 @@ It never contains which features you use, your library, titles, links, notes, fi
         <item quantity="one">%d entry couldn\'t be read or included. Everything else is in the file.</item>
         <item quantity="other">%d entries couldn\'t be read or included. Everything else is in the file.</item>
     </plurals>
+
+    <!-- Library feed (feature 002). -->
+    <string name="kind_video">Video</string>
+    <string name="kind_podcast">Podcast</string>
+    <string name="kind_article">Article</string>
+    <string name="kind_link">Link</string>
+    <string name="kind_local">Your file</string>
+    <string name="kind_unknown">Item</string>
+    <string name="source_youtube">YouTube</string>
+    <string name="source_tiktok">TikTok</string>
+    <string name="source_instagram">Instagram</string>
+    <string name="source_facebook">Facebook</string>
+    <string name="source_x">X</string>
+    <string name="source_threads">Threads</string>
+    <string name="source_spotify">Spotify</string>
+    <string name="source_podcast">Podcasts</string>
+    <string name="source_rss">RSS feed</string>
+    <string name="source_web">Website</string>
+    <string name="source_your_files">Your files</string>
+    <string name="source_generic_video">Video site</string>
+    <string name="source_generic_podcast">Podcast app</string>
+    <string name="source_generic_link">Website</string>
+    <string name="source_generic_file">Your files</string>
+    <string name="source_generic">Other source</string>
+    <string name="saved_just_now">Saved just now</string>
+    <plurals name="saved_minutes">
+        <item quantity="one">Saved %d min ago</item>
+        <item quantity="other">Saved %d min ago</item>
+    </plurals>
+    <plurals name="saved_hours">
+        <item quantity="one">Saved %d h ago</item>
+        <item quantity="other">Saved %d h ago</item>
+    </plurals>
+    <plurals name="saved_days">
+        <item quantity="one">Saved %d day ago</item>
+        <item quantity="other">Saved %d days ago</item>
+    </plurals>
+    <string name="saved_on">Saved %1$s</string>
+    <string name="card_details">%1$s · %2$s</string>
+    <string name="reading_time">%d min read</string>
+    <plurals name="reading_time_spoken">
+        <item quantity="one">%d minute read</item>
+        <item quantity="other">%d minute read</item>
+    </plurals>
+    <plurals name="length_hours_spoken">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
+    <plurals name="length_minutes_spoken">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <plurals name="length_seconds_spoken">
+        <item quantity="one">%d second</item>
+        <item quantity="other">%d seconds</item>
+    </plurals>
+    <string name="progress_finished">Finished</string>
+    <string name="progress_started">Started</string>
+    <string name="progress_watched">%d%% watched</string>
+    <string name="progress_played">%d%% played</string>
+    <string name="progress_read">%d%% read</string>
+    <string name="has_notes">Has notes</string>
+    <string name="unavailable">Unavailable</string>
+    <string name="unavailable_action">Why it\'s unavailable</string>
+    <string name="unavailable_title">This item is unavailable</string>
+    <string name="unavailable_file_missing">This file is no longer in its folder.</string>
+    <string name="unavailable_removed">This item was removed from where it was saved.</string>
 </resources>

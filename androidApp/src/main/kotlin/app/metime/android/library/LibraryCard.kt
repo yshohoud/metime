@@ -1,0 +1,346 @@
+package app.metime.android.library
+
+import android.graphics.Bitmap
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.StickyNote2
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsPropertyKey
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.testTag
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import app.metime.android.R
+import app.metime.android.theme.Tokens
+import app.metime.core.color.CardColors
+import app.metime.core.color.ContentPalettes
+import app.metime.core.color.Palette
+import app.metime.core.feed.FeedAvailability
+import app.metime.core.feed.FeedItem
+import app.metime.core.feed.Progress
+import coil3.ImageLoader
+import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.request.allowHardware
+import coil3.toBitmap
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlin.math.max
+import kotlin.math.roundToInt
+
+/** Test-only signal on a card: its picture is on screen (not the placeholder). Screen readers ignore it. */
+val PictureShownKey = SemanticsPropertyKey<Boolean>("PictureShown")
+private var SemanticsPropertyReceiver.pictureShown by PictureShownKey
+
+/**
+ * One item, artwork first (FR-005–FR-010): a 16:9 picture with the length badge, progress bar and
+ * finished or unavailable marks, then the source icon beside the title and a details row. Tinted
+ * with colours from its picture, worked out once (CardColors). One screen-reader entry (FR-017).
+ * Only unavailable items react to a tap (FR-013, FR-014).
+ */
+@Composable
+fun LibraryCard(
+    item: FeedItem,
+    pictures: ImageLoader,
+    colors: CardColors,
+    onUnavailable: (FeedItem) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val res = LocalResources.current
+    val colours = rememberCardColours(item, colors)
+    val palette = if (isSystemInDarkTheme()) colours.palettes.dark else colours.palettes.light
+    var shown by remember(item.id, item.pictureAddress) { mutableStateOf(false) }
+    val label = remember(item, res) { CardText.label(res, item) }
+    val tappable =
+        if (item.availability is FeedAvailability.Unavailable) {
+            Modifier.clickable(onClickLabel = res.getString(R.string.unavailable_action), role = Role.Button) {
+                onUnavailable(item)
+            }
+        } else {
+            Modifier
+        }
+    Column(
+        modifier
+            .clip(RoundedCornerShape(Tokens.Radius.m))
+            .background(Color(palette.container))
+            .then(tappable)
+            .clearAndSetSemantics {
+                contentDescription = label
+                testTag = "feed_item_${item.id}"
+                pictureShown = shown
+            },
+    ) {
+        CardPicture(item, palette, pictures, colors, colours, onShown = { shown = it })
+        CardDetails(item, palette)
+    }
+}
+
+/** A card's colours: the kind's until the picture's are known, worked out once (research.md R6). */
+@Stable
+private class CardColours(
+    initial: ContentPalettes,
+    needed: Boolean,
+) {
+    var palettes by mutableStateOf(initial)
+    var needed by mutableStateOf(needed)
+}
+
+@Composable
+private fun rememberCardColours(
+    item: FeedItem,
+    colors: CardColors,
+): CardColours {
+    val address = item.pictureAddress
+    val colours =
+        remember(item.id, address) {
+            val remembered = address?.let(colors::remembered)
+            CardColours(remembered ?: colors.forKind(item.kind), needed = address != null && remembered == null)
+        }
+    LaunchedEffect(address) {
+        if (address != null && colours.needed) {
+            withContext(Dispatchers.IO) { colors.known(address) }?.let {
+                colours.palettes = it
+                colours.needed = false
+            }
+        }
+    }
+    return colours
+}
+
+@Composable
+private fun CardPicture(
+    item: FeedItem,
+    palette: Palette,
+    pictures: ImageLoader,
+    colors: CardColors,
+    colours: CardColours,
+    onShown: (Boolean) -> Unit,
+) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .aspectRatio(PICTURE_RATIO)
+            .background(Color(palette.primary)),
+    ) {
+        // The kind's glyph stays underneath, so a missing or slow picture never leaves a hole.
+        Icon(
+            painterResource(CardText.kindIcon(item.kind)),
+            contentDescription = null,
+            tint = Color(palette.onPrimary),
+            modifier = Modifier.align(Alignment.Center).size(PLACEHOLDER_ICON),
+        )
+        item.pictureAddress?.let { address -> Picture(item, address, pictures, colors, colours, onShown) }
+        PictureMarks(item, palette)
+    }
+}
+
+/** The picture itself; on first load it hands a small copy to CardColors. */
+@Composable
+private fun Picture(
+    item: FeedItem,
+    address: String,
+    pictures: ImageLoader,
+    colors: CardColors,
+    colours: CardColours,
+    onShown: (Boolean) -> Unit,
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val request =
+        remember(address, colours.needed) {
+            ImageRequest
+                .Builder(context)
+                .data(address)
+                // Software pixels only while the colours still have to be worked out.
+                .allowHardware(!colours.needed)
+                .build()
+        }
+    AsyncImage(
+        model = request,
+        imageLoader = pictures,
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        colorFilter = if (item.availability is FeedAvailability.Unavailable) Grayscale else null,
+        modifier = Modifier.fillMaxSize(),
+        onSuccess = { state ->
+            onShown(true)
+            if (colours.needed) {
+                val bitmap = state.result.image.toBitmap()
+                scope.launch {
+                    val (pixels, w, h) = withContext(Dispatchers.Default) { downsample(bitmap) }
+                    if (colours.needed) {
+                        colours.palettes = colors.learn(address, pixels, w, h)
+                        colours.needed = false
+                    }
+                }
+            }
+        },
+        onError = { onShown(false) },
+    )
+}
+
+/** Length badge, finished mark, progress bar and unavailable label, over the picture. */
+@Composable
+private fun BoxScope.PictureMarks(
+    item: FeedItem,
+    palette: Palette,
+) {
+    val res = LocalResources.current
+    item.length?.let { length ->
+        Badge(CardText.badge(res, length), Modifier.align(Alignment.BottomEnd).padding(Tokens.Spacing.xs))
+    }
+    if (item.progress == Progress.Finished) {
+        Icon(
+            Icons.Filled.CheckCircle,
+            contentDescription = null,
+            tint = Color.White,
+            modifier =
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(Tokens.Spacing.xs)
+                    .background(Scrim, CircleShape)
+                    .padding(Tokens.Spacing.xxs / 2)
+                    .size(FINISHED_ICON),
+        )
+    }
+    (item.progress as? Progress.Partial)?.fraction?.let { fraction ->
+        ProgressBar(fraction.toFloat(), Color(palette.primary), Modifier.align(Alignment.BottomStart))
+    }
+    if (item.availability is FeedAvailability.Unavailable) {
+        Badge(res.getString(R.string.unavailable), Modifier.align(Alignment.TopStart).padding(Tokens.Spacing.xs))
+    }
+}
+
+/** Source icon beside the title, then "Kind · Saved …", and the notes mark. */
+@Composable
+private fun CardDetails(
+    item: FeedItem,
+    palette: Palette,
+) {
+    val res = LocalResources.current
+    val onCard = Color(palette.onContainer)
+    Row(
+        Modifier.padding(Tokens.Spacing.s),
+        horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s),
+    ) {
+        Icon(
+            painterResource(CardText.sourceIcon(item.source.icon)),
+            contentDescription = null,
+            tint = onCard,
+            modifier = Modifier.padding(top = Tokens.Spacing.xxs / 2).size(SOURCE_ICON),
+        )
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.xxs)) {
+            Text(
+                item.title,
+                style = MaterialTheme.typography.titleMedium,
+                color = onCard,
+                maxLines = TITLE_LINES,
+                overflow = TextOverflow.Ellipsis,
+            )
+            val details =
+                res.getString(
+                    R.string.card_details,
+                    CardText.kind(res, item.kind),
+                    CardText.saved(res, item.savedAgo),
+                )
+            Text(details, style = MaterialTheme.typography.bodySmall, color = onCard)
+        }
+        if (item.hasNotes) {
+            Icon(
+                Icons.AutoMirrored.Outlined.StickyNote2,
+                contentDescription = null,
+                tint = onCard,
+                modifier = Modifier.size(NOTE_ICON),
+            )
+        }
+    }
+}
+
+/** Light text on a dark scrim: readable over any picture (white on 70 % black is at least 8:1). */
+@Composable
+private fun Badge(
+    text: String,
+    modifier: Modifier = Modifier,
+) = Text(
+    text,
+    style = MaterialTheme.typography.labelMedium,
+    color = Color.White,
+    modifier =
+        modifier
+            .background(Scrim, RoundedCornerShape(Tokens.Radius.s))
+            .padding(horizontal = Tokens.Spacing.xs, vertical = Tokens.Spacing.xxs / 2),
+)
+
+/** A thin bar along the picture's bottom edge; the track keeps it visible on light pictures. */
+@Composable
+private fun ProgressBar(
+    fraction: Float,
+    colour: Color,
+    modifier: Modifier = Modifier,
+) = Box(modifier.fillMaxWidth().height(PROGRESS_HEIGHT).background(Scrim)) {
+    Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).height(PROGRESS_HEIGHT).background(colour))
+}
+
+/** At most 128 px a side, ARGB row by row, for CardColors.learn. */
+private fun downsample(bitmap: Bitmap): Triple<IntArray, Int, Int> {
+    val scale = minOf(1f, MAX_COLOUR_SIDE.toFloat() / max(bitmap.width, bitmap.height))
+    val w = max(1, (bitmap.width * scale).roundToInt())
+    val h = max(1, (bitmap.height * scale).roundToInt())
+    val small = Bitmap.createScaledBitmap(bitmap, w, h, true)
+    val pixels = IntArray(w * h)
+    small.getPixels(pixels, 0, w, 0, 0, w, h)
+    if (small !== bitmap) small.recycle()
+    return Triple(pixels, w, h)
+}
+
+/** Black at 70 %. */
+private val Scrim = Color.Black.copy(alpha = 0.7f)
+private val Grayscale = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
+private const val PICTURE_RATIO = 16f / 9f
+private const val TITLE_LINES = 3
+private const val MAX_COLOUR_SIDE = 128
+private val SOURCE_ICON = 20.dp
+private val NOTE_ICON = 18.dp
+private val FINISHED_ICON = 20.dp
+private val PLACEHOLDER_ICON = 48.dp
+private val PROGRESS_HEIGHT = 4.dp

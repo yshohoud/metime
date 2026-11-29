@@ -6,6 +6,7 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import app.metime.android.diagnostics.SentryBridge
+import app.metime.android.library.Pictures
 import app.metime.android.shell.AppSession
 import app.metime.core.AppCore
 import app.metime.core.erase.EraseResult
@@ -164,6 +165,12 @@ class MeTimeApplication : Application() {
         core.allowsTestPictures = overrides.allowsTestPictures
         return AppSession(
             core = core,
+            pictures =
+                Pictures.loader(
+                    this,
+                    platform.locations.imageCacheDir,
+                    BuildVariantHooks.pictureComponents(this),
+                ),
             scope = appScope,
             simulatedStartup = overrides.simulatedStartup,
             simulatedProgress = overrides.simulatedProgress,

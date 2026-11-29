@@ -2,16 +2,19 @@ package app.metime.android.shell
 
 import android.database.sqlite.SQLiteException
 import android.util.Log
+import app.metime.android.library.LibraryState
 import app.metime.core.AppCore
 import app.metime.core.StartupProgress
 import app.metime.core.StartupState
 import app.metime.core.navigation.Area
+import coil3.ImageLoader
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -27,6 +30,8 @@ import java.io.IOException
  */
 class AppSession(
     val core: AppCore,
+    /** Library pictures for this session; shut down with it, so no download outlives it (feature 002). */
+    val pictures: ImageLoader,
     private val scope: CoroutineScope,
     simulatedStartup: StartupState?,
     simulatedProgress: StartupProgress?,
@@ -94,6 +99,19 @@ class AppSession(
             }
         }
 
+    /**
+     * The Library's pages and scroll position, kept for the whole session so switching areas and
+     * back keeps the place (FR-012). Created on first use, once the library is open.
+     */
+    val library: LibraryState by lazy { LibraryState(core.libraryFeed, libraryScope) }
+
+    /**
+     * Holds the Library's cached pages. Separate from [sessionScope] because paging keeps a
+     * collector running for as long as the scope lives: [closeAndWait] cancels it first, otherwise
+     * waiting for the session's work would never finish.
+     */
+    private val libraryScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
     /** Waits until startup has finished. */
     suspend fun awaitStarted() = startJob.join()
 
@@ -102,6 +120,9 @@ class AppSession(
      * closes the core (T123), so the database is never closed under a running query.
      */
     suspend fun closeAndWait() {
+        // Cancels every picture download first, so none lands in the cache after an erase.
+        pictures.shutdown()
+        libraryScope.cancel()
         sessionJob.complete()
         sessionJob.join()
         core.shutdown()

@@ -8,8 +8,10 @@ import app.metime.android.debug.DebugSettings
 import app.metime.android.debug.FailingDrivers
 import app.metime.android.debug.FailingMigrationSchema
 import app.metime.android.debug.SimulatedStartup
+import app.metime.android.library.SamplePictureFetcher
 import app.metime.core.library.DefaultLibrarySchema
 import app.metime.core.platform.Clock
+import coil3.ComponentRegistry
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Clock as KotlinClock
 
@@ -36,6 +38,10 @@ object BuildVariantHooks {
             allowsTestPictures = true,
         )
     }
+
+    /** Bundled sample pictures for `metime-sample:` addresses (feature 002 R12). */
+    fun pictureComponents(context: Context): ComponentRegistry.Builder.() -> Unit =
+        { add(SamplePictureFetcher.Factory(context.applicationContext)) }
 
     @Composable
     fun DebugSettingsEntry() = DebugMenuEntry()

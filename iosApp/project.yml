@@ -33,6 +33,8 @@ targets:
     dependencies:
       - package: Nuke
         product: Nuke
+      - package: Nuke
+        product: NukeUI
       # Official Sentry static xcframework, fetched and checksum-verified by scripts/fetch-sentry.sh.
       - framework: Vendor/Sentry.xcframework
         embed: false
@@ -104,6 +106,14 @@ targets:
             cd "$SRCROOT/.."
             ./gradlew :shared:generateSampleLibrary -q
             cp shared/build/fixtures/sample-library-10k.db "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/"
+            # Its pictures, served from the bundle for metime-sample: addresses (feature 002 R12).
+            mkdir -p "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/sample-pictures"
+            cp design/sample-pictures/*.jpg "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/sample-pictures/"
+            # Plain http to this device for the picture tests' local server; the shared Info.plist
+            # never has it, so release builds don't either (feature 002 R5, T023).
+            PLIST="$TARGET_BUILD_DIR/$INFOPLIST_PATH"
+            /usr/libexec/PlistBuddy -c "Delete :NSAppTransportSecurity" "$PLIST" 2>/dev/null || true
+            /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true" "$PLIST"
           fi
   MeTimeTests:
     type: bundle.unit-test
@@ -112,6 +122,8 @@ targets:
       - path: MeTimeTests
         # Snapshot references are read from disk by path, not bundled.
         excludes: ["__Snapshots__/**"]
+      # The picture tests' local server, shared with the UI tests (feature 002 T021).
+      - path: MeTimeUITests/LocalPictureServer.swift
     dependencies:
       - target: MeTime
       - package: SnapshotTesting

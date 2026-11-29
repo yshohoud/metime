@@ -6,6 +6,7 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import app.metime.core.library.DefaultLibrarySchema
 import app.metime.core.platform.Clock
+import coil3.ComponentRegistry
 import kotlin.time.Clock as KotlinClock
 
 /** Release builds: real clock, real schema, real drivers, no simulations, no debug menu (Constitution X). */
@@ -18,6 +19,9 @@ object BuildVariantHooks {
             simulatedStartup = null,
             simulatedProgress = null,
         )
+
+    /** No extra picture sources: only the item's own web address (feature 002 R5). */
+    fun pictureComponents(context: Context): ComponentRegistry.Builder.() -> Unit = {}
 
     @Composable
     fun DebugSettingsEntry() = Unit

@@ -30,7 +30,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import app.metime.android.R
 import app.metime.android.insights.InsightsEmptyState
-import app.metime.android.library.LibraryEmptyState
+import app.metime.android.library.LibraryScreen
 import app.metime.android.playlists.PlaylistsEmptyState
 import app.metime.android.settings.ExportDialog
 import app.metime.android.settings.SettingsRoute
@@ -92,7 +92,7 @@ fun MeTimeShell(
         Column(Modifier.fillMaxSize()) {
             if (showLowStorage) LowStorageBanner(onDismiss = { showLowStorage = false })
             when (area) {
-                Area.LIBRARY -> LibraryEmptyState()
+                Area.LIBRARY -> LibraryScreen(session)
                 Area.PLAYLISTS -> PlaylistsEmptyState()
                 Area.INSIGHTS -> InsightsEmptyState()
                 Area.SETTINGS -> SettingsRoute(session)

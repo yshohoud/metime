@@ -60,7 +60,8 @@ class DebugMenuTest {
         val tenThousand = NumberFormat.getIntegerInstance().format(10_000)
         compose.onNode(hasText("$tenThousand items", substring = true)).assertIsDisplayed()
         compose.onNode(hasText("2 playlists", substring = true)).assertIsDisplayed()
-        compose.onNode(hasText("$tenThousand notes", substring = true)).assertIsDisplayed()
+        // The sample has notes on every 11th item (shared SampleLibrary).
+        compose.onNode(hasText("910 notes", substring = true)).assertIsDisplayed()
     }
 
     private companion object {

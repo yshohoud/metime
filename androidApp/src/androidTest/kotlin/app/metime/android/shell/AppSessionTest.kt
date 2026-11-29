@@ -42,7 +42,8 @@ class AppSessionTest {
             val root = File(context.cacheDir, "app-session-test").apply { deleteRecursively() }
             val drivers = FullDiskOnSettingWrites(AndroidDatabaseDriverFactory(context))
             val core = AppCore(androidPlatformServices(context, "test", "1", databaseDrivers = drivers, root = root))
-            val session = AppSession(core, scope, simulatedStartup = null, simulatedProgress = null)
+            val session =
+                AppSession(core, coil3.ImageLoader(context), scope, simulatedStartup = null, simulatedProgress = null)
 
             session.launch { navigation.recordArea(Area.PLAYLISTS) }.join()
 

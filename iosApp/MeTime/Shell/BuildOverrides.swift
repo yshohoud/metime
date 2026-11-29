@@ -1,5 +1,6 @@
 @preconcurrency import MeTimeCore
 import Foundation
+import Nuke
 
 /// What one core session uses, taken once when the core is created. Release builds always get the
 /// real values; debug builds may override them for one session (T130).
@@ -30,6 +31,31 @@ enum BuildOverrides {
         return NativeDatabaseDriverFactory()
         #else
         return NativeDatabaseDriverFactory()
+        #endif
+    }
+
+    /// The Library's picture loader: debug builds add the bundled sample pictures (feature 002 R12).
+    nonisolated static func pictureLoader(wrapping loader: DataLoading) -> DataLoading {
+        #if DEBUG
+        SamplePictureLoader(wrapping: loader)
+        #else
+        loader
+        #endif
+    }
+
+    /// UI tests only: show test markers such as "picture shown" (feature 002 T021). Never in release.
+    static var showsTestMarkers: Bool {
+        #if DEBUG
+        DebugOverrides.showsTestMarkers
+        #else
+        false
+        #endif
+    }
+
+    /// Runs once the core has started: debug builds may fill the library for UI tests (feature 002 T024).
+    static func afterCoreStarted(_ core: AppCore) async {
+        #if DEBUG
+        await DebugOverrides.afterCoreStarted(core)
         #endif
     }
 

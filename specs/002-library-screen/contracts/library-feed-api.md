@@ -142,14 +142,14 @@ old picture stays on screen. `AppCore.eraseAll` calls `cardColors.clear()` befor
 |---------|-----------------------------------------------------------------------|
 | The Library grid | `library_feed` |
 | A card | `feed_item_<id>` |
-| Picture, length badge, progress bar | `feed_item_picture`, `feed_item_length`, `feed_item_progress` (inside a card) |
-| Source icon | `feed_item_source` |
-| Notes indicator | `feed_item_notes` |
-| Unavailable dialog | `dialog_unavailable` |
+| Unavailable dialog | `dialog_unavailable` (Android); the alert titled "This item is unavailable" (iOS) |
+| Picture shown (tests only) | Android: the card's `PictureShown` semantics property; iOS: `picture_shown_<id>` with `-metime-test-markers YES` (debug builds) |
 | Load error banner / screen | `banner_feed_error`, `screen_feed_error`, Try again `button_feed_retry` |
 | Empty state (feature 001) | `empty_library` |
 
-Each card is **one** accessibility element. Its label is read in this order: title, kind, source,
+Each card is **one** accessibility element, so its parts (picture, badge, progress bar, source icon,
+notes mark) have no identifiers of their own: tests check the card's label, and screenshots check
+the visuals. Its label is read in this order: title, kind, source,
 length, progress, saved time, "has notes" (when it does), "unavailable" (when it is). Example:
 "How to brew pour-over coffee, video, YouTube, 10 minutes, half watched, saved 2 days ago, has
 notes."
