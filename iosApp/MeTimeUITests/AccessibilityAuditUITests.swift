@@ -19,6 +19,19 @@ final class AccessibilityAuditUITests: XCTestCase {
     private func audit(_ screen: String, in app: XCUIApplication, appearance: String) throws {
         // Let entrance motion finish: mid-fade text is (correctly) reported as low contrast.
         _ = XCTWaiter.wait(for: [XCTestExpectation(description: "entrance settles")], timeout: 1.5)
+        do {
+            try runAudit(screen, in: app, appearance: appearance)
+        } catch let error as NSError where error.code == Self.auditTimedOut {
+            // A slow CI simulator can run out of time; that's not a finding, so try once more.
+            try runAudit(screen, in: app, appearance: appearance)
+        }
+    }
+
+    /// XCTest's "Audit failed to complete in time".
+    private static let auditTimedOut = -56
+
+    @MainActor
+    private func runAudit(_ screen: String, in app: XCUIApplication, appearance: String) throws {
         try app.performAccessibilityAudit { issue in
             // The repair progress bar isn't interactive; the audit still checks its hit region.
             if issue.auditType == .hitRegion, issue.element?.label == "Repair progress" { return true }
