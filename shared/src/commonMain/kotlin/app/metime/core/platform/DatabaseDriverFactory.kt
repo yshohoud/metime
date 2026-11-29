@@ -8,10 +8,25 @@ import okio.Path
  * migrator does that, with a backup first) and MUST NOT delete a database they find corrupted.
  */
 interface DatabaseDriverFactory {
-    fun open(db: Path): SqlDriver
+    /**
+     * Opens [db]. Migrations open it with [foreignKeys] off for the whole connection: SQLite only
+     * honours that setting outside a transaction, and table rebuilds would otherwise cascade deletes.
+     */
+    fun open(
+        db: Path,
+        foreignKeys: Boolean = true,
+    ): SqlDriver
 
     /** True when [error] is SQLite reporting a damaged or non-database file. */
     fun isCorruption(error: Throwable): Boolean = error.isSqliteCorruption()
+
+    /** True when [error] is SQLite rejecting a row for a constraint (CHECK, UNIQUE, NOT NULL, foreign key). */
+    fun isConstraintViolation(error: Throwable): Boolean =
+        generateSequence(error) { it.cause }.take(MAX_CAUSE_DEPTH).any {
+            it.message.orEmpty().contains("SQLITE_CONSTRAINT", ignoreCase = true) ||
+                it.message.orEmpty().contains("constraint failed", ignoreCase = true) ||
+                it::class.simpleName == "SQLiteConstraintException"
+        }
 }
 
 private val corruptionMarkers =

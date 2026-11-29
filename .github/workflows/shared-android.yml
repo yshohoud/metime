@@ -21,6 +21,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Shared core tests (JVM)
         run: ./gradlew :shared:jvmTest
+      - name: Database migrations match the committed schema (T116)
+        run: ./gradlew :shared:verifySqlDelightMigration
       - name: Static analysis
         run: ./gradlew detekt ktlintCheck :androidApp:lint
       - name: Build Android debug

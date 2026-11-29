@@ -1,5 +1,8 @@
 package app.metime.core.library.model
 
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import kotlin.uuid.Uuid
 
 /** Why a record was rejected. Messages never contain the user's content (Constitution X). */
@@ -36,6 +39,41 @@ object Validation {
         if (!condition) throw ValidationException(field, reason)
     }
 
+    /**
+     * Text rules shared by titles, note bodies and playlist names: 1 to [max] characters, counted as
+     * SQLite counts them (code points, not UTF-16 units), and no NUL characters, which SQLite's
+     * `length()` stops at, so the schema's CHECK would reject them.
+     */
+    private fun text(
+        field: String,
+        value: String,
+        max: Int,
+    ) {
+        rule(field, '\u0000' !in value, "must not contain NUL characters")
+        rule(field, codePoints(value) in 1..max, "must be 1–$max characters")
+    }
+
+    /** Number of Unicode code points: a surrogate pair counts once. */
+    internal fun codePoints(value: String): Int {
+        var count = 0
+        var i = 0
+        while (i < value.length) {
+            val high = value[i]
+            i += if (high.isHighSurrogate() && i + 1 < value.length && value[i + 1].isLowSurrogate()) 2 else 1
+            count++
+        }
+        return count
+    }
+
+    private fun isJsonObject(value: String): Boolean =
+        try {
+            Json.parseToJsonElement(value) is JsonObject
+        } catch (_: SerializationException) {
+            false
+        } catch (_: IllegalArgumentException) {
+            false
+        }
+
     /** content_item.url: absolute http or https URL (Constitution X: untrusted input). */
     fun isAllowedUrl(url: String): Boolean {
         val match = urlPattern.matchEntire(url) ?: return false
@@ -45,13 +83,21 @@ object Validation {
 
     fun validate(item: ContentItem): ContentItem {
         requireId("content_item.id", item.id)
-        if (item.kind == ItemKind.LocalMedia) {
-            rule("content_item.local_ref", !item.localRef.isNullOrEmpty(), "required for local_media")
-        } else {
-            rule("content_item.url", item.url != null, "required unless local_media")
+        when (item.kind) {
+            ItemKind.LocalMedia ->
+                rule("content_item.local_ref", !item.localRef.isNullOrEmpty(), "required for local_media")
+            // A kind from a newer version may point to a URL or a local file (forward compatibility).
+            is ItemKind.Unknown ->
+                rule(
+                    "content_item.url",
+                    item.url != null || !item.localRef.isNullOrEmpty(),
+                    "url or local_ref required",
+                )
+            else -> rule("content_item.url", item.url != null, "required unless local_media")
         }
         rule("content_item.url", item.url == null || isAllowedUrl(item.url), "must be an absolute http(s) URL")
-        rule("content_item.title", item.title.length in 1..TITLE_MAX, "must be 1–$TITLE_MAX characters")
+        text("content_item.title", item.title, TITLE_MAX)
+        rule("content_item.metadata", isJsonObject(item.metadata), "must be a JSON object")
         rule("content_item.source", item.source.isNotEmpty(), "required")
         rule("content_item.duration_seconds", (item.durationSeconds ?: 0) >= 0, "must be ≥ 0")
         rule("content_item.progress_seconds", item.progressSeconds >= 0, "must be ≥ 0")
@@ -66,18 +112,14 @@ object Validation {
     fun validate(note: Note): Note {
         requireId("note.id", note.id)
         requireId("note.item_id", note.itemId)
-        rule("note.body", note.body.length in 1..NOTE_BODY_MAX, "must be 1–$NOTE_BODY_MAX characters")
+        text("note.body", note.body, NOTE_BODY_MAX)
         return note
     }
 
     fun validate(playlist: Playlist): Playlist {
         requireId("playlist.id", playlist.id)
         val trimmed = playlist.name.trim()
-        rule(
-            "playlist.name",
-            trimmed.length in 1..PLAYLIST_NAME_MAX,
-            "must be 1–$PLAYLIST_NAME_MAX characters after trimming",
-        )
+        text("playlist.name", trimmed, PLAYLIST_NAME_MAX)
         return playlist.copy(name = trimmed)
     }
 

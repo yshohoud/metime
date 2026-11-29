@@ -90,10 +90,11 @@ class TestPlatformServices(
     val imagePixels: FakeImagePixels = FakeImagePixels(),
     val diagnostics: FakeDiagnosticsBridge = FakeDiagnosticsBridge(),
     val drivers: DatabaseDriverFactory = testDriverFactory(),
+    val fileSystem: FileSystem = testFileSystem,
 ) {
     val services: PlatformServices =
         PlatformServices(
-            fileSystem = testFileSystem,
+            fileSystem = fileSystem,
             locations = AppStorageLocations(root),
             clock = clock,
             freeSpace = freeSpace,

@@ -49,7 +49,7 @@ class LibraryRepairer(
             val driver = openOrNull(copy) ?: return report(started, counts, false)
             try {
                 val reader = TolerantReader(driver, drivers::isCorruption, platform.clock, deadline)
-                Copier(reader, target, counts, onProgress).copyAll()
+                Copier(reader, target, counts, drivers::isConstraintViolation, onProgress).copyAll()
                 timedOut = reader.timedOut
             } finally {
                 driver.close()
@@ -70,11 +70,41 @@ class LibraryRepairer(
         timedOut: Boolean,
     ) = RecoveryReport(at, counts.recovered(), counts.skipped(), timedOut)
 
+    /**
+     * The schema version recorded in the damaged library, or null when it can't be read. Read from
+     * a working copy, so [source] is never modified (T112).
+     */
+    fun peekSchemaVersion(source: Path): Long? {
+        val copy = workingCopy(source)
+        try {
+            val driver = openOrNull(copy) ?: return null
+            try {
+                return readOrNull { LibraryConnection.schemaVersion(driver).takeIf { it > 0 } }
+            } finally {
+                driver.close()
+            }
+        } finally {
+            platform.locations.databaseFiles(copy).forEach { platform.fileSystem.delete(it, mustExist = false) }
+        }
+    }
+
+    /** Runs [block], turning SQLite corruption into null; everything else is rethrown. */
+    @Suppress("TooGenericExceptionCaught") // Only corruption is handled; everything else is rethrown.
+    private inline fun <R> readOrNull(block: () -> R?): R? =
+        try {
+            block()
+        } catch (error: Exception) {
+            if (platform.databaseDrivers.isCorruption(error)) null else throw error
+        }
+
     private fun workingCopy(source: Path): Path {
         val fs = platform.fileSystem
         val locations = platform.locations
         fs.createDirectories(locations.workDir)
-        val copy = locations.workDir / "repair-${platform.clock.now().toEpochMilliseconds()}.db"
+        val stamp = platform.clock.now().toEpochMilliseconds()
+        var copy = locations.workDir / "repair-$stamp.db"
+        var n = 1
+        while (fs.exists(copy)) copy = locations.workDir / "repair-$stamp-${n++}.db"
         locations.databaseFiles(source).zip(locations.databaseFiles(copy)).forEach { (from, to) ->
             if (fs.exists(from)) fs.copy(from, to)
         }
@@ -82,16 +112,15 @@ class LibraryRepairer(
     }
 
     /** Opens the working copy, or returns null when SQLite can't read it at all. */
-    @Suppress("TooGenericExceptionCaught") // Only corruption is handled; everything else is rethrown.
-    private fun openOrNull(copy: Path) =
-        try {
-            platform.databaseDrivers.open(copy).also { driver ->
-                // Touch the schema so an unreadable header fails here, not mid-copy.
-                LibraryConnection.hasTable(driver, "content_item")
-            }
-        } catch (error: Exception) {
-            if (platform.databaseDrivers.isCorruption(error)) null else throw error
+    private fun openOrNull(copy: Path): app.cash.sqldelight.db.SqlDriver? {
+        val driver = readOrNull { platform.databaseDrivers.open(copy) } ?: return null
+        // Touch the schema so an unreadable header fails here, not mid-copy.
+        if (readOrNull { LibraryConnection.hasTable(driver, "content_item") } == null) {
+            readOrNull { driver.close() }
+            return null
         }
+        return driver
+    }
 
     private class Counts {
         val recovered = IntArray(TABLES)
@@ -109,6 +138,7 @@ class LibraryRepairer(
         private val reader: TolerantReader,
         private val target: LibraryConnection,
         private val counts: Counts,
+        private val isConstraintViolation: (Throwable) -> Boolean,
         private val onProgress: (StartupProgress) -> Unit,
     ) {
         private val db = target.database
@@ -206,14 +236,37 @@ class LibraryRepairer(
                 reader.readTable(table, columns, read) { rows ->
                     db.transaction {
                         rows.forEach { row ->
-                            if (row != null && insert(row)) counts.recovered[index]++ else counts.skipped[index]++
+                            if (row != null &&
+                                insertOrSkip(row, insert)
+                            ) {
+                                counts.recovered[index]++
+                            } else {
+                                counts.skipped[index]++
+                            }
                         }
                     }
                     processed += rows.size
                     onProgress(StartupProgress(processed, estimate))
                 }
-            counts.skipped[index] += result.unreadableRows
+            // Rows that exist but couldn't be read, and rows left unread when the budget ran out
+            // (research.md R4.6), are all counted as skipped.
+            counts.skipped[index] += result.unreadableRows + result.unreadRows
         }
+
+        /**
+         * Inserts one row. A row the schema rejects (a constraint the validators don't model) is
+         * skipped and counted rather than aborting the whole repair; any other error propagates.
+         */
+        @Suppress("TooGenericExceptionCaught") // Only constraint violations are handled; everything else is rethrown.
+        private fun <T : Any> insertOrSkip(
+            row: T,
+            insert: (T) -> Boolean,
+        ): Boolean =
+            try {
+                insert(row)
+            } catch (error: Exception) {
+                if (isConstraintViolation(error)) false else throw error
+            }
     }
 
     private companion object {

@@ -11,25 +11,26 @@ Low findings from the five-axis review of T001–T052 (2026-11-28). Medium-or-hi
 tasks T109–T130 in `specs/001-app-core-settings/tasks.md`.
 
 **Core**
-- [ ] Integrity check opens the damaged file read-write (WAL checkpointed into it) before quarantine; use a read-only connection or quarantine a copy first.
-- [ ] Quarantine file names (`library-{millis}.db`) can collide and overwrite; add a suffix when the target exists.
-- [ ] Quarantine moves the three files one by one; a crash in between leaves a stray `-wal` beside a new library.
-- [ ] `wal_checkpoint(TRUNCATE)` result ignored before backup; check `busy`, or copy the `-wal` too.
+- [ ] Integrity check opens the damaged file read-write (WAL checkpointed into it) before quarantine; use a read-only connection or quarantine a copy first. (Deferred: needs read-only open support in the Android and iOS drivers; no rows are lost, the WAL is merged.)
+- [x] Quarantine file names could collide and overwrite. (Fixed: unique names.)
+- [x] A crash between quarantine moves could leave a stray `-wal` beside a new library. (Fixed: resumable moves; stray side files moved aside.)
+- [x] `wal_checkpoint` result ignored before backup. (Fixed: backups copy the side files too.)
 - [ ] Migration backup deleted on the launch after a repair, though it may hold skipped rows.
-- [ ] Phantom rowids in damaged ranges counted as skipped (over-count).
-- [ ] `nothingRecovered` counts settings rows; "repaired: 0 items" shown instead of "started fresh".
-- [ ] Unknown `kind` with only `local_ref` rejected by Validation; text limits count UTF-16 units, not characters.
-- [ ] Library newer than app shows "couldn't be updated" when the user needs to update the app; missing `library_meta` with existing tables crashes on create.
+- [x] Phantom rowids in damaged ranges counted as skipped. (Fixed: existence checked through a full index.)
+- [x] `nothingRecovered` counted settings rows. (Fixed.)
+- [x] Unknown `kind` with only `local_ref` rejected; text limits counted UTF-16 units. (Fixed.)
+- [x] Missing `library_meta` with existing tables crashed on create. (Fixed: treated as damaged and repaired.)
+- [ ] Library newer than app shows "couldn't be updated" when the user needs to update the app (UI wording; `MigrationFailed` has from > to).
 - [ ] `close()` not serialized with `start()`; state fields not `@Volatile`; long repair runs on `Dispatchers.Default` (IO fits better).
-- [ ] `coreLog.e(error)` in the migrator logs the exception message; log the type only.
+- [x] `coreLog.e(error)` in the migrator logged the exception message. (Fixed: type only.)
 - [ ] Clock moved backwards (future `at`) restores the area; require 0 ≤ elapsed < 24 h.
-- [ ] Leftover `cache/work/repair-*.db` never cleaned up; clear the work dir at startup.
+- [x] Leftover `cache/work` copies were never cleaned up. (Fixed: cleared at startup.)
 - [ ] Unknown fields inside known setting JSON (`nav.last_area`, `privacy.*`) dropped on rewrite.
 
 **Android**
 - [ ] `Theme.MeTime` uses the always-dark platform theme: black frames in light mode; use DayNight and a window background.
 - [ ] Backgrounding hook uses the activity lifecycle, not the process lifecycle T042 names; `lifecycle-process` unused.
-- [ ] `KeepCorruptFilesCallback` doesn't override `onDowngrade`.
+- [x] `KeepCorruptFilesCallback` didn't override `onDowngrade`. (Fixed.)
 - [x] Debug "Load sample library" replaced the library without a temp-file swap; damage actions on a missing file reported nothing. (Fixed: temp file, errors reported.)
 - [x] `DebugMenuTest` asserted "10,000" (locale-dependent). (Fixed.)
 - [ ] ShellNavigationTest races the async background write with the clock move and doesn't restart the core between launches.

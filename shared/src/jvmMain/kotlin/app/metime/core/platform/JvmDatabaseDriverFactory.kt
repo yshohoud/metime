@@ -7,10 +7,13 @@ import java.util.Properties
 
 /** JVM driver, used by the core's fast tests. */
 class JvmDatabaseDriverFactory : DatabaseDriverFactory {
-    override fun open(db: Path): SqlDriver {
+    override fun open(
+        db: Path,
+        foreignKeys: Boolean,
+    ): SqlDriver {
         val properties =
             Properties().apply {
-                setProperty("foreign_keys", "true")
+                setProperty("foreign_keys", foreignKeys.toString())
                 setProperty("journal_mode", "WAL")
             }
         return JdbcSqliteDriver("jdbc:sqlite:$db", properties)

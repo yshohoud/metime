@@ -75,30 +75,27 @@ sqldelight {
     }
 }
 
-// Fixture databases (T034). The v1 fixture is committed; the 10,000-item sample library is
-// generated on demand for debug builds and performance checks, and never shipped in releases.
+// Fixture databases (T034, T116). `generateFixtures` writes library-v{schema version}.db and never
+// overwrites one; the 10,000-item sample library is generated on demand for debug builds and
+// performance checks, and never shipped in releases.
 val jvmTestCompilation = kotlin.jvm().compilations.getByName("test")
 
 fun registerFixtureTask(
     name: String,
     kind: String,
-    output: Provider<RegularFile>,
+    outputDir: Provider<Directory>,
 ) = tasks.register<JavaExec>(name) {
     group = "metime"
     dependsOn(jvmTestCompilation.compileTaskProvider)
     classpath(jvmTestCompilation.output.allOutputs, jvmTestCompilation.runtimeDependencyFiles)
     mainClass.set("app.metime.core.fixtures.FixtureMain")
-    outputs.file(output)
-    argumentProviders.add(CommandLineArgumentProvider { listOf(kind, output.get().asFile.absolutePath) })
+    if (kind == "sample") outputs.file(outputDir.map { it.file("sample-library-10k.db") })
+    argumentProviders.add(CommandLineArgumentProvider { listOf(kind, outputDir.get().asFile.absolutePath) })
 }
 
 registerFixtureTask(
     "generateFixtures",
-    "v1",
-    provider { layout.projectDirectory.file("src/commonTest/resources/fixtures/library-v1.db") },
+    "schema",
+    provider { layout.projectDirectory.dir("src/commonTest/resources/fixtures") },
 )
-registerFixtureTask(
-    "generateSampleLibrary",
-    "sample",
-    layout.buildDirectory.file("fixtures/sample-library-10k.db"),
-)
+registerFixtureTask("generateSampleLibrary", "sample", layout.buildDirectory.dir("fixtures"))

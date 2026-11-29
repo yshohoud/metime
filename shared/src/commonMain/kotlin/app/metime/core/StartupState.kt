@@ -29,7 +29,8 @@ data class RecoveryReport(
     /** True if the 30-second repair budget ran out (research.md R4). */
     val timedOut: Boolean,
 ) {
-    val nothingRecovered: Boolean get() = recovered.total == 0
+    /** True when no user content (items, notes, playlists, entries, history) survived; settings alone don't count. */
+    val nothingRecovered: Boolean get() = recovered.total - recovered.settings == 0
 }
 
 data class TableCounts(

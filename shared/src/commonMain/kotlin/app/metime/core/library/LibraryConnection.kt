@@ -72,12 +72,16 @@ class LibraryConnection internal constructor(
                     0,
                 ).value == listOf("ok")
 
-        /** Moves everything from the WAL into the main file, so the file alone is a full copy. */
-        internal fun checkpoint(driver: SqlDriver) {
-            driver.executeQuery(null, "PRAGMA wal_checkpoint(TRUNCATE)", { cursor ->
-                while (cursor.next().value) Unit
-                QueryResult.Unit
-            }, 0)
-        }
+        /**
+         * Moves everything from the WAL into the main file. Returns false when SQLite reports the
+         * checkpoint was blocked (`busy`); callers then copy the side files too.
+         */
+        internal fun checkpoint(driver: SqlDriver): Boolean =
+            driver
+                .executeQuery(null, "PRAGMA wal_checkpoint(TRUNCATE)", { cursor ->
+                    // Columns: busy, log frames, checkpointed frames.
+                    QueryResult.Value(!cursor.next().value || cursor.getLong(0) == 0L)
+                }, 0)
+                .value
     }
 }

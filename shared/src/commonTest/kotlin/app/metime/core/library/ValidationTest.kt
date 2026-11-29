@@ -109,4 +109,35 @@ class ValidationTest {
         assertFailsWith<ValidationException> { Validation.validate(item.copy(id = item.id.uppercase())) }
         Validation.validate(item.copy(id = Validation.newId()))
     }
+
+    @Test
+    fun hiddenZeroCharactersAreRejected() {
+        assertFailsWith<ValidationException> { Validation.validate(item.copy(title = "\u0000x")) }
+        val note = LibraryFixtures.note(1, item.id)
+        assertFailsWith<ValidationException> { Validation.validate(note.copy(body = "a\u0000")) }
+        val playlist = LibraryFixtures.playlist(1)
+        assertFailsWith<ValidationException> { Validation.validate(playlist.copy(name = "\u0000")) }
+    }
+
+    @Test
+    fun metadataMustBeAJsonObject() {
+        assertFailsWith<ValidationException> { Validation.validate(item.copy(metadata = "not json")) }
+        assertFailsWith<ValidationException> { Validation.validate(item.copy(metadata = "[1,2]")) }
+        Validation.validate(item.copy(metadata = """{"channel":"x","nested":{"a":1}}"""))
+    }
+
+    @Test
+    fun unknownKindsMayPointToALocalFile() {
+        Validation.validate(item.copy(kind = ItemKind.Unknown("hologram"), url = null, localRef = "bookmark"))
+        assertFailsWith<ValidationException> {
+            Validation.validate(item.copy(kind = ItemKind.Unknown("hologram"), url = null, localRef = null))
+        }
+    }
+
+    @Test
+    fun lengthsCountCharactersNotCodeUnits() {
+        // 500 emoji are 1,000 UTF-16 code units but 500 characters, which SQLite and the spec accept.
+        Validation.validate(item.copy(title = "😀".repeat(500)))
+        assertFailsWith<ValidationException> { Validation.validate(item.copy(title = "😀".repeat(501))) }
+    }
 }

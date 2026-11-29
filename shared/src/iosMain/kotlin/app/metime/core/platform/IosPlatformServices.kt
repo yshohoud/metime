@@ -82,7 +82,10 @@ private fun iosFreeBytes(path: Path): Long {
 }
 
 class NativeDatabaseDriverFactory : DatabaseDriverFactory {
-    override fun open(db: Path): SqlDriver =
+    override fun open(
+        db: Path,
+        foreignKeys: Boolean,
+    ): SqlDriver =
         NativeSqliteDriver(
             DatabaseConfiguration(
                 name = db.name,
@@ -92,7 +95,7 @@ class NativeDatabaseDriverFactory : DatabaseDriverFactory {
                 journalMode = JournalMode.WAL,
                 extendedConfig =
                     DatabaseConfiguration.Extended(
-                        foreignKeyConstraints = true,
+                        foreignKeyConstraints = foreignKeys,
                         basePath = db.parent.toString(),
                     ),
             ),

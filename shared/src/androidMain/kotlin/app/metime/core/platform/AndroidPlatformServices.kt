@@ -46,12 +46,15 @@ private fun nearestExisting(path: Path): Path {
 class AndroidDatabaseDriverFactory(
     private val context: Context,
 ) : DatabaseDriverFactory {
-    override fun open(db: Path): SqlDriver =
+    override fun open(
+        db: Path,
+        foreignKeys: Boolean,
+    ): SqlDriver =
         AndroidSqliteDriver(
             schema = NoOpSchema,
             context = context,
             name = db.toString(),
-            callback = KeepCorruptFilesCallback(),
+            callback = KeepCorruptFilesCallback(foreignKeys),
         )
 }
 
@@ -59,15 +62,23 @@ class AndroidDatabaseDriverFactory(
  * The core runs creation and migration itself, and a damaged database must never be deleted
  * (FR-010). Android's default corruption handler deletes the file, so this callback replaces it.
  */
-private class KeepCorruptFilesCallback : SupportSQLiteOpenHelper.Callback(1) {
+private class KeepCorruptFilesCallback(
+    private val foreignKeys: Boolean,
+) : SupportSQLiteOpenHelper.Callback(1) {
     override fun onConfigure(db: SupportSQLiteDatabase) {
         db.enableWriteAheadLogging()
-        db.setForeignKeyConstraintsEnabled(true)
+        db.setForeignKeyConstraintsEnabled(foreignKeys)
     }
 
     override fun onCreate(db: SupportSQLiteDatabase) = Unit
 
     override fun onUpgrade(
+        db: SupportSQLiteDatabase,
+        oldVersion: Int,
+        newVersion: Int,
+    ) = Unit
+
+    override fun onDowngrade(
         db: SupportSQLiteDatabase,
         oldVersion: Int,
         newVersion: Int,

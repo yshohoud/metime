@@ -10,9 +10,6 @@ import app.metime.core.StartupState
 import app.metime.core.fakes.LibraryFixtures
 import app.metime.core.fakes.TestPlatformServices
 import app.metime.core.platform.DatabaseDriverFactory
-import kotlinx.coroutines.flow.toList
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import okio.ByteString
 import okio.Path
@@ -166,16 +163,19 @@ class LibraryRecoveryTest {
 
     @Test
     fun progressIsReportedWhileRepairing() =
-        runTest(UnconfinedTestDispatcher()) {
+        runTest {
             createLibrary(items = 200)
-            LibraryFixtures.destroyHeader(fs, platform.locations.libraryDb)
-            val c = core()
+            val db = platform.locations.libraryDb
+            val pages = (fs.metadata(db).size!! / 4096).toInt()
+            LibraryFixtures.damagePages(fs, db, fromPage = pages / 2, toPage = pages / 2 + 3)
+            // Recorded straight from the opener's callback: a StateFlow observer can miss short-lived
+            // values, because StateFlow keeps only the latest.
             val seen = mutableListOf<StartupProgress?>()
-            val job = launch { c.startupProgress.toList(seen) }
-            assertIs<StartupState.LibraryRecovered>(c.start())
-            job.cancel()
+            val result = LibraryOpener(platform.services, DefaultLibrarySchema) { seen += it }.open()
+            assertIs<LibraryOpener.Result.Recovered>(result).connection.close()
             assertTrue(seen.any { it != null }, "progress emitted during repair")
-            assertNull(c.startupProgress.value)
+            assertTrue(seen.filterNotNull().zipWithNext().all { (a, b) -> b.rowsProcessed >= a.rowsProcessed })
+            assertNull(seen.last(), "progress ends with null")
         }
 
     @Test
@@ -212,8 +212,11 @@ class LibraryRecoveryTest {
 
     /** Opens real drivers whose queries fail with a non-corruption error. */
     private class ExplodingDriverFactory(private val real: DatabaseDriverFactory) : DatabaseDriverFactory {
-        override fun open(db: Path): SqlDriver {
-            val delegate = real.open(db)
+        override fun open(
+            db: Path,
+            foreignKeys: Boolean,
+        ): SqlDriver {
+            val delegate = real.open(db, foreignKeys)
             return object : SqlDriver by delegate {
                 override fun <R> executeQuery(
                     identifier: Int?,
