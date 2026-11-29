@@ -59,7 +59,7 @@ jobs:
           ${{ inputs.record_snapshots && '|| true' || '' }}
       - name: Recorded snapshot references
         if: ${{ inputs.record_snapshots }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ios-snapshots
           path: iosApp/MeTimeTests/__Snapshots__
@@ -71,7 +71,7 @@ jobs:
           -resultBundlePath build/results/ipad.xcresult
       - name: Test results (failures only)
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ios-test-results
           path: build/results
