@@ -291,6 +291,59 @@ stories.
 
 ---
 
+## Phase 8: Code review fixes (five-axis review, 2026-11-28)
+
+**Purpose**: Fix every medium-or-higher finding from the five-axis review of T001–T052 (Android,
+shared core and iOS reviewers plus a cross-codebase invariants pass), and apply the
+phone-upgrade backup decision (FR-027, FR-028). Each fix starts with a test that fails today.
+Low findings are tracked in `CLEANUP.md`. Order: data safety, crashes, threading, behavior,
+accessibility and parity, tests and tooling.
+
+### Data safety (core)
+
+- [ ] T109 Make repair resumable: write a `repair-pending` marker naming the quarantined file, repair into a staging database in `cache/work/`, move it into place atomically and delete the marker last; `start()` resumes a pending repair; close the connection on failure. Test: an injected failure mid-repair, then a second `start()` returns `LibraryRecovered` with all rows (`core/library/LibraryOpener.kt`, `LibraryRepairer.kt`, `coreTest/library/LibraryRecoveryTest.kt`)
+- [ ] T110 In `TolerantReader`, find a table's upper bound when `max(rowid)` fails (probe guarded ranges past the last readable rowid); report an unreadable table, or one missing from a damaged schema, as unknown rather than zero; read rowids ≤ 0. Test: damage the page holding a table's last rows; assert most rows are recovered (`core/library/TolerantReader.kt`)
+- [ ] T111 Handle low storage during an upgrade: check free space before the backup, catch the I/O error, delete any partial backup and return `MigrationFailed` with the library untouched; same handling for repair's working copy. Test: a file system whose copy fails (`core/library/LibraryMigrator.kt`, `LibraryRepairer.kt`, `coreTest/library/MigrationSafetyTest.kt`)
+- [ ] T112 Before repairing, read the damaged library's schema version; if it is newer than the app, quarantine it and return `MigrationFailed` instead of repairing down. Test with `TestSchemaV2` plus damage (`core/library/LibraryOpener.kt`)
+- [ ] T113 Make `Validation` at least as strict as the schema's CHECK constraints (reject `\u0000` in `content_item.title`, `note.body`, `playlist.name`; `content_item.metadata` must be a JSON object, data-model.md); in repair, insert row by row and count a constraint failure as a skipped row (`core/library/model/Validation.kt`, `LibraryRepairer.kt`, tests)
+- [ ] T114 Run migrations with foreign keys off (set before the transaction), check `PRAGMA foreign_key_check` inside it and roll back on violations, turn them back on in `finally`. Test: a v2 migration that rebuilds `content_item` keeps every note, event and entry (`core/library/LibraryMigrator.kt`)
+- [ ] T115 Make repair read the columns the damaged file actually has (intersect with `PRAGMA table_info`, default the missing ones). Test: a source without `enrichment_status` (`core/library/LibraryRepairer.kt`)
+- [ ] T116 Protect the upgrade fixtures: the fixture task writes `library-v{version}.db` and refuses to overwrite; commit the SQLDelight schema baseline (`databases/1.db`); CI runs `:shared:verifySqlDelightMigration` (`shared/build.gradle.kts`, `FixtureGenerator.kt`, `.github/workflows/shared-android.yml`)
+- [ ] T117 When the repair budget runs out, count unread rows of the current and remaining tables as skipped (research.md R4.6); extend `budgetExhaustionKeepsRowsCopiedSoFar` to assert totals (`core/library/TolerantReader.kt`, `LibraryRepairer.kt`)
+
+### Crashes instead of honest messages
+
+- [ ] T118 Add `@Throws(Exception::class)` to every core function the apps call (`AppCore.start`, `libraryCounts`, `NavigationStateStore`, `SettingsRepository` setters), so Swift receives errors; iOS test that a failing core reaches `.unexpectedError` (`shared/src/commonMain/...`, `iosApp/MeTimeTests/`)
+- [ ] T119 Android "couldn't start" screen: `AppSession` turns an unexpected startup failure into an `UnexpectedError` state (narrow catch with justification), `MeTimeRoot` shows `UnexpectedErrorScreen` with the iOS wording, the splash condition releases on it, plus a simulation and UI test on both platforms (`androidApp/.../shell/`, `iosApp/MeTimeUITests/`)
+- [ ] T120 Library writes from the shells never crash the app: `AppSession.launch` (Android) handles named storage errors, logging the type only; later save features surface them (FR-026). Test with a driver whose write fails (`androidApp/.../shell/AppSession.kt`)
+- [ ] T121 iOS startup survives cancellation: `AppModel` owns a single start task not tied to a view, `CancellationError` isn't mapped to `.unexpectedError`, and core `start()` completes and caches its state even if the caller is cancelled; also cancel the previous progress task and guard late progress updates (`iosApp/MeTime/Shell/AppModel.swift`, `core/AppCore.kt`)
+
+### Threading and lifecycle
+
+- [ ] T122 Make `restartCore` non-blocking and safe: close and `whileClosed` run off the main thread after in-flight work finishes, a new session is always installed in `finally`, and errors go back to the caller (both platforms; Erase in US4 depends on this) (`MeTimeApplication.kt`, `AppSession.kt`, `AppModel.swift`)
+- [ ] T123 Give `AppCore` one core-owned, single-threaded dispatcher used by `start`, settings, navigation and `libraryCounts`; make the settings setters `suspend` as the contract says; `AppSession.close` cancels and waits for its jobs before closing the core (`core/AppCore.kt`, `settings/`, `navigation/`, `AppSession.kt`, contract)
+
+### Behavior and privacy
+
+- [ ] T124 Fix FR-006 at the source: the shells record the area actually on screen when the app is backgrounded (`recordBackgrounded(current)`), and re-check the 24-hour rule when a running app returns to the foreground; Android doesn't restore a stale area from saved state. Core and UI tests on both platforms (`navigation/NavigationStateStore.kt`, `MeTimeShell.kt`, `ShellView.swift`)
+- [ ] T125 Consent fails closed: `enabled` counts only with a `consented_at`; unreadable values count as off; repair validates the privacy keys. Tests for each case (`settings/SettingsRepository.kt`, `LibraryRepairer.kt`)
+
+### Accessibility, parity and moving to a new phone
+
+- [ ] T126 iOS uses the brand color as its accent (AccentColor with light and dark variants that each meet 4.5:1), so the empty states' next-step text passes WCAG AA; contrast audit in the iOS UI tests (`iosApp/MeTime/Resources/Assets.xcassets`, `ShellNavigationUITests.swift`)
+- [ ] T127 Android recovered and debug dialogs scroll their text, so nothing is cut off at the largest font size; UI test at font scale 2.0 (`StartupMessages.kt`, `DebugMenu.kt`)
+- [ ] T128 Move to a new phone (FR-027, FR-028, invariant 19): Android `android:allowBackup="true"` with `dataExtractionRules` (cloud backup and device transfer) and `fullBackupContent` that include `metime/library.db*` and exclude `cache/`, `quarantine/`, `backups/`, `downloads/`, `diagnostics/`; iOS marks the same directories `isExcludedFromBackup` when the core creates them. Tests: iOS unit test of the exclusion flags; Android instrumented backup/restore with `bmgr`; quickstart scenario for SC-011 (`AndroidManifest.xml`, `res/xml/`, `shared/src/iosMain/`, `quickstart.md`)
+
+### Tests and debug tooling
+
+- [ ] T129 Test the real repair-to-message path: a debug launch option that damages or destroys the library before the core starts, UI tests on both platforms asserting the real recovered counts and the started-fresh message, and unit tests for the iOS `StartupNotice(report:)` mapping (`DebugOverrides.swift`, `DebugSettings.kt`, UI tests)
+- [ ] T130 Debug simulations can always be undone: blocking simulations (repairing, migration failed, couldn't start) are one-shot or show a debug-menu button on those screens; the Android failing-migration schema never stamps a library as version 2 (`DebugMenu.kt`, `FailingMigrationSchema.kt`, `DebugMenu.swift`, `RootView.swift`)
+
+**Checkpoint**: every test above fails before its fix and passes after; all suites pass on both
+platforms; a follow-up review finds no medium-or-higher issue.
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies

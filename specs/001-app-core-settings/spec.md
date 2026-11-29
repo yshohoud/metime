@@ -23,6 +23,7 @@ navigation, library and Settings defined here.
 - Q: Should the Playlists and Insights tabs appear in the app before those features are built? → A: Yes. All four tabs are shown from the start, and Playlists and Insights show a designed empty state until their features ship.
 - Q: When a user turns on "usage diagnostics", what should MeTime be allowed to send? → A: Technical health only: handled errors and performance timings (launch, screen load). No feature or screen usage.
 - Q: Should MeTime offer an optional app lock (Face ID, Touch ID, fingerprint or device passcode)? → A: Out of scope for this feature; consider it as a later feature.
+- Q: Should the library move to a new phone? → A: Yes, through each platform's built-in phone-upgrade features (iCloud backup and Quick Start on iOS; Google backup and device-to-device transfer on Android). Caches, damaged and backup copies, and the diagnostics install ID are excluded.
 - Q: If the library on the device can't be read, what should MeTime do? → A: Try to repair it automatically, recovering what it can into a new library, and only if that fails start a new empty library. The damaged copy is always kept.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -293,6 +294,18 @@ first-launch state.
   failed erase) MUST be shown to the user in plain language with a next step. Failures MUST NOT be
   silent or shown as success (Constitution XI).
 
+**Moving to a new phone**
+
+- **FR-027**: The library (items, notes, playlists, engagement history and settings) MUST be
+  included in the platform's built-in backup and phone-transfer features, so that setting up a new
+  phone from the old one's backup or transfer restores the same library. On iOS: iCloud backup,
+  encrypted computer backups and Quick Start. On Android: Google backup and device-to-device
+  transfer (Constitution III, "Moving to a new phone").
+- **FR-028**: Caches, working copies, quarantined and migration-backup copies, and the diagnostics
+  install ID MUST be excluded from those backups and transfers. Opt-in privacy settings are
+  restored as they were. Items that point to files in local folders arrive marked unavailable
+  until the user grants access again on the new phone (local folders feature).
+
 ### Key Entities
 
 - **Library**: The on-device store of everything the user has in MeTime. It has a format version
@@ -338,6 +351,9 @@ first-launch state.
 - **SC-010**: In usability testing, at least 80% of test users describe the app's look with
   positive, distinctive words (for example "beautiful", "warm", "fun") rather than neutral ones
   ("plain", "standard").
+- **SC-011**: After backing up the old phone (or transferring directly) and setting up a new phone
+  from it, the 10,000-item sample library opens on the new phone with every item, playlist, note
+  and setting, on both platforms, and none of the excluded files are present.
 
 ## Design Direction
 

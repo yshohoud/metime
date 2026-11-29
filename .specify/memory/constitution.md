@@ -77,6 +77,13 @@ save that is slow, fiddly or lost breaks the product's core promise.
   explicit opt-in.
 - Files in a user's local folders, and their names and paths, MUST NOT be uploaded. Sync carries
   only references and user state (playlists, progress, notes) for local items, never the files.
+- **Moving to a new phone:** the library (items, notes, playlists, history and settings) MUST be
+  included in each platform's built-in backup and phone-transfer features (iCloud backup, encrypted
+  computer backups and Quick Start on iOS; Google backup and device-to-device transfer on Android),
+  so a new phone restored from the old one has the same library. These OS features are controlled
+  by the user and are the only exception to "never leaves the device" for library data, including
+  local-file references. Caches, working copies, quarantined and migration-backup copies, and the
+  diagnostics install ID MUST be excluded. Both platforms follow the same policy (Principle IV).
 
 Rationale: A personal library of what someone wants to watch, hear and read is sensitive, and
 users only trust a local-first app if it actually stays theirs.
@@ -345,4 +352,4 @@ app an unreported failure usually means a lost item.
   against the principles. Complexity or deviations MUST be documented and justified in the
   relevant plan. Compliance is reviewed again whenever this constitution is amended.
 
-**Version**: 1.5.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-11-28
+**Version**: 1.6.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-11-28
