@@ -558,3 +558,19 @@ Found by the four-slice review of d880d78..663d8d0. Each fix needs a test that f
 - Android transactions keep only launch and screen-load spans: Sentry 8.65's span descriptions are read-only.
 - iOS transactions: `beforeSend` may not run for them in Sentry Cocoa. The device app hash is stripped from events; check a captured transaction envelope before release (CLEANUP.md).
 - `FailingDatabaseDriverFactory` (the old `SimulatedFailureDriverFactory`) still ships in the iOS framework because Swift can't throw Kotlin exceptions. Only `#if DEBUG` code can select it.
+
+---
+
+## Change 2026-11-29: diagnostics on by default, Privacy at the end of Settings
+
+Project owner's decision. Constitution III amended to 2.0.0; spec FR-016, FR-024, SC-008 and User
+Story 3 updated.
+
+- [X] T158 Core: crash reports and usage diagnostics default to on; an unreadable stored value
+  is still off (it may be a damaged opt-out), and repair writes an explicit off. Tests updated
+  first and seen failing.
+- [X] T159 Android and iOS: Privacy is the last Settings section and explains what is sent, to
+  whom and why; turning off needs no confirmation, turning back on shows the disclosure. The
+  Settings, erase and no-network UI tests now cover the new defaults (nothing is sent with both
+  off; only diagnostics are requested by default).
+- [X] T160 Docs: research R11, docs/store-privacy.md, REVIEW_INVARIANTS 7–8, architecture, plan.

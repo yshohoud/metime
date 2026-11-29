@@ -1,8 +1,10 @@
 package app.metime.android.settings
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,10 +17,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import app.metime.android.R
+import app.metime.android.theme.Tokens
 
 /**
- * Crash reports and usage diagnostics (T080, FR-016): both off by default; turning one on first
- * shows what is sent, to whom and why, and only a confirmation turns it on. Turning off is instant.
+ * Crash reports and usage diagnostics (T080, FR-016): both on by default (Constitution III v2.0),
+ * explained in the section. Turning one off is instant; turning it back on first shows what is
+ * sent, to whom and why, and only a confirmation turns it on.
  */
 fun LazyListScope.privacySection(
     state: SettingsState,
@@ -27,6 +31,18 @@ fun LazyListScope.privacySection(
     item { SectionHeader(R.string.settings_privacy) }
     item {
         PrivacyToggles(state, actions)
+    }
+    // Both are on by default, so what they send, to whom and why is explained right here (FR-016).
+    item {
+        Text(
+            stringResource(R.string.settings_privacy_explanation),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier =
+                Modifier
+                    .padding(horizontal = Tokens.Spacing.m, vertical = Tokens.Spacing.xs)
+                    .testTag("text_privacy_explanation"),
+        )
     }
 }
 

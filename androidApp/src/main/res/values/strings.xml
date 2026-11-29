@@ -56,6 +56,7 @@
 
     <!-- Settings (US3, FR-016) -->
     <string name="settings_privacy">Privacy</string>
+    <string name="settings_privacy_explanation">Crash reports and usage diagnostics are on to help us find and fix problems. They go to Sentry, the service we use for this, with your device model, system version, app version and a random ID for this install. They never include your library, titles, links, notes, file names or anything that identifies you. Turn either off at any time: sending stops at once and anything not yet sent is deleted.</string>
     <string name="settings_crash_reports">Crash reports</string>
     <string name="settings_crash_reports_summary">Send details when MeTime crashes, so it can be fixed.</string>
     <string name="settings_usage_diagnostics">Usage diagnostics</string>

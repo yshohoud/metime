@@ -12,8 +12,20 @@ final class SettingsUITests: XCTestCase {
         // A relaunch restores the last area (Settings), so wait for the navigation, not the Library.
         XCTAssertTrue(AppLauncher.waitForShell(in: app))
         AppLauncher.open("Settings", in: app)
-        XCTAssertTrue(app.switches["switch_crash_reports"].waitForExistence(timeout: 5))
+        XCTAssertTrue(AppLauncher.element("row_storage", in: app).waitForExistence(timeout: 5))
         return app
+    }
+
+    /// Privacy is the last section: scroll until its switches can be tapped.
+    @MainActor
+    private func scrollToPrivacy(in app: XCUIApplication) {
+        let toggle = app.switches["switch_usage_diagnostics"]
+        var swipes = 0
+        while !(toggle.exists && toggle.isHittable) && swipes < 6 {
+            app.swipeUp()
+            swipes += 1
+        }
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
     }
 
     @MainActor
@@ -26,53 +38,68 @@ final class SettingsUITests: XCTestCase {
     }
 
     @MainActor
-    func testPrivacyOptionsAreOffOnAFreshInstall() {
+    private func waitFor(_ toggle: XCUIElement, on isOn: Bool) {
+        expectation(for: NSPredicate(format: "value == '\(isOn ? 1 : 0)'"), evaluatedWith: toggle)
+        waitForExpectations(timeout: 5)
+    }
+
+    /// Constitution III v2.0: both on by default, explained in the section.
+    @MainActor
+    func testPrivacyOptionsAreOnByDefaultAndExplained() {
         let app = openSettings()
-        XCTAssertFalse(isOn(app.switches["switch_crash_reports"]))
-        XCTAssertFalse(isOn(app.switches["switch_usage_diagnostics"]))
+        scrollToPrivacy(in: app)
+        waitFor(app.switches["switch_crash_reports"], on: true)
+        waitFor(app.switches["switch_usage_diagnostics"], on: true)
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Sentry'")).firstMatch.exists)
     }
 
     @MainActor
-    func testCancellingTheDisclosureLeavesTheSettingOff() {
+    func testTurningOffIsImmediateAndNeedsNoConfirmation() {
         let app = openSettings()
-        tapSwitch(app.switches["switch_crash_reports"])
+        scrollToPrivacy(in: app)
+        let toggle = app.switches["switch_crash_reports"]
+        waitFor(toggle, on: true)
+        tapSwitch(toggle)
+        XCTAssertFalse(app.buttons["button_disclosure_confirm"].waitForExistence(timeout: 1), "no disclosure when turning off")
+        waitFor(toggle, on: false)
+    }
+
+    @MainActor
+    func testTurningBackOnNeedsTheDisclosureAndCancelLeavesItOff() {
+        let app = openSettings()
+        scrollToPrivacy(in: app)
+        let toggle = app.switches["switch_crash_reports"]
+        waitFor(toggle, on: true)
+        tapSwitch(toggle)
+        waitFor(toggle, on: false)
+        tapSwitch(toggle)
         XCTAssertTrue(app.buttons["button_disclosure_cancel"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Sentry'")).firstMatch.exists)
         app.buttons["button_disclosure_cancel"].tap()
-        XCTAssertFalse(isOn(app.switches["switch_crash_reports"]))
+        XCTAssertFalse(isOn(toggle))
     }
 
     @MainActor
-    func testConfirmingTurnsItOnAndItSurvivesARelaunch() {
+    func testChoicesSurviveARelaunch() {
         var app = openSettings()
-        tapSwitch(app.switches["switch_usage_diagnostics"])
+        scrollToPrivacy(in: app)
+        let usage = app.switches["switch_usage_diagnostics"]
+        waitFor(usage, on: true)
+        tapSwitch(usage)
+        waitFor(usage, on: false)
+        tapSwitch(usage)
         XCTAssertTrue(app.buttons["button_disclosure_confirm"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Sentry'")).firstMatch.exists)
         app.buttons["button_disclosure_confirm"].tap()
-        let toggle = app.switches["switch_usage_diagnostics"]
-        expectation(for: NSPredicate(format: "value == '1'"), evaluatedWith: toggle)
-        waitForExpectations(timeout: 5)
+        waitFor(usage, on: true)
+        tapSwitch(app.switches["switch_crash_reports"])
+        waitFor(app.switches["switch_crash_reports"], on: false)
 
         app.terminate()
         app = openSettings(freshInstall: false)
-        // The saved value arrives from the core just after the screen appears.
-        expectation(for: NSPredicate(format: "value == '1'"), evaluatedWith: app.switches["switch_usage_diagnostics"])
-        waitForExpectations(timeout: 5)
-        XCTAssertFalse(isOn(app.switches["switch_crash_reports"]))
-    }
-
-    @MainActor
-    func testTurningOffIsImmediate() {
-        let app = openSettings()
-        let toggle = app.switches["switch_crash_reports"]
-        tapSwitch(toggle)
-        app.buttons["button_disclosure_confirm"].tap()
-        expectation(for: NSPredicate(format: "value == '1'"), evaluatedWith: toggle)
-        waitForExpectations(timeout: 5)
-        tapSwitch(toggle)
-        XCTAssertFalse(app.buttons["button_disclosure_confirm"].waitForExistence(timeout: 1), "no disclosure when turning off")
-        expectation(for: NSPredicate(format: "value == '0'"), evaluatedWith: toggle)
-        waitForExpectations(timeout: 5)
+        scrollToPrivacy(in: app)
+        // The saved values arrive from the core just after the screen appears.
+        waitFor(app.switches["switch_crash_reports"], on: false)
+        waitFor(app.switches["switch_usage_diagnostics"], on: true)
     }
 
     @MainActor

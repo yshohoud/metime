@@ -22,12 +22,10 @@ import app.metime.android.shell.TestApp
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import kotlin.time.Instant
 
 /** T092: export shares a content:// file; erase takes two steps and leaves a first-launch state (US4). */
 @RunWith(AndroidJUnit4::class)
@@ -107,10 +105,11 @@ class YourDataTest {
 
     @Test
     fun eraseTakesTwoStepsAndLeavesAFirstLaunchState() {
+        // A non-default choice, to see the defaults come back after erasing.
         runBlocking {
             TestApp.app.session.value
                 .core.settings
-                .setCrashReports(true, Instant.fromEpochMilliseconds(1))
+                .setUsageDiagnostics(false, null)
         }
         openSettingsAt("row_erase")
         compose.onNodeWithTag("row_erase").performClick()
@@ -119,7 +118,7 @@ class YourDataTest {
         compose.onNode(hasText("playlists", substring = true)).assertIsDisplayed()
         compose.onNodeWithTag("button_erase_continue").performClick()
         // Nothing is erased until the second, deliberate confirmation.
-        assertEquals(true, TestApp.app.session.value.core.settings.current.value.crashReports.enabled)
+        assertEquals(false, TestApp.app.session.value.core.settings.current.value.usageDiagnostics.enabled)
         compose.onNodeWithTag("button_erase_confirm").performClick()
 
         compose.waitUntil(
@@ -130,7 +129,7 @@ class YourDataTest {
             TestApp.app.session.value
                 .awaitStarted()
         }
-        assertFalse(core.settings.current.value.crashReports.enabled)
+        assertEquals(true, core.settings.current.value.usageDiagnostics.enabled)
         assertEquals(0, runBlocking { core.libraryCounts() }.items)
     }
 

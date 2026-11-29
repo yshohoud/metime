@@ -57,12 +57,16 @@ internal fun mergeJson(
 internal val consentFields = setOf("enabled", "consented_at")
 internal val lastAreaFields = setOf("area", "at")
 
-/** Defaults for every key this version knows. Data-sharing options default to off (Constitution III). */
+/**
+ * Defaults for every key this version knows. Crash reports and usage diagnostics are on by default
+ * and can be turned off in Settings (Constitution III v2.0); anything added later that shares data
+ * beyond them defaults to off.
+ */
 object SettingsRegistry {
     private val defaults: Map<String, String?> =
         mapOf(
-            SettingKeys.CRASH_REPORTS to settingsJson.encodeToString(ConsentValue(enabled = false)),
-            SettingKeys.USAGE_DIAGNOSTICS to settingsJson.encodeToString(ConsentValue(enabled = false)),
+            SettingKeys.CRASH_REPORTS to settingsJson.encodeToString(ConsentValue(enabled = true)),
+            SettingKeys.USAGE_DIAGNOSTICS to settingsJson.encodeToString(ConsentValue(enabled = true)),
             SettingKeys.LAST_AREA to null,
         )
 
@@ -83,7 +87,13 @@ object SettingsRegistry {
     ): String {
         if (key !in consentKeys) return value
         val consent = parseConsent(value)
-        return if (consent != null && (!consent.enabled || consent.consentedAt != null)) value else default(key)!!
+        // Off, not the default: an unreadable value may be a damaged opt-out, which must never turn
+        // back on (T125, Constitution III v2.0).
+        return if (consent != null && (!consent.enabled || consent.consentedAt != null)) {
+            value
+        } else {
+            settingsJson.encodeToString(ConsentValue(enabled = false))
+        }
     }
 
     internal fun parseConsent(value: String): ConsentValue? =

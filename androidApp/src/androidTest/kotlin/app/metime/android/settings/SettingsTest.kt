@@ -48,62 +48,64 @@ class SettingsTest {
             TIMEOUT_MS,
         ) { compose.onAllNodes(hasTestTag("nav_settings")).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("nav_settings").performClick()
-        compose.waitUntil(TIMEOUT_MS) {
-            compose.onAllNodes(hasTestTag("switch_crash_reports")).fetchSemanticsNodes().isNotEmpty()
-        }
+        compose.waitUntil(TIMEOUT_MS) { compose.onAllNodes(hasScrollAction()).fetchSemanticsNodes().isNotEmpty() }
+        // Privacy is the last section.
+        scrollTo("text_privacy_explanation")
     }
 
     private fun scrollTo(tag: String) {
         compose.onNode(hasScrollAction()).performScrollToNode(hasTestTag(tag))
     }
 
+    private val settings get() = TestApp.app.session.value.core.settings.current.value
+
+    /** Constitution III v2.0: both on by default, explained in the section, which comes last. */
     @Test
-    fun privacyOptionsAreOffOnAFreshInstall() {
+    fun privacyOptionsAreOnByDefaultAndExplained() {
         openSettings()
-        compose.onNodeWithTag("switch_crash_reports").assertIsOff()
-        compose.onNodeWithTag("switch_usage_diagnostics").assertIsOff()
+        compose.onNodeWithTag("switch_crash_reports").assertIsOn()
+        compose.onNodeWithTag("switch_usage_diagnostics").assertIsOn()
+        compose.onNodeWithTag("text_privacy_explanation").assertIsDisplayed()
+        compose.onNode(hasText("Sentry", substring = true)).assertIsDisplayed()
     }
 
     @Test
-    fun cancellingTheDisclosureLeavesTheSettingOff() {
+    fun turningOffIsImmediateAndNeedsNoConfirmation() {
         openSettings()
         compose.onNodeWithTag("switch_crash_reports").performClick()
+        assertEquals(0, compose.onAllNodes(hasTestTag("dialog_disclosure")).fetchSemanticsNodes().size)
+        compose.waitUntil(TIMEOUT_MS) { !settings.crashReports.enabled }
+        compose.onNodeWithTag("switch_crash_reports").assertIsOff()
+    }
+
+    @Test
+    fun turningBackOnNeedsTheDisclosureAndCancelLeavesItOff() {
+        openSettings()
+        compose.onNodeWithTag("switch_crash_reports").performClick()
+        compose.waitUntil(TIMEOUT_MS) { !settings.crashReports.enabled }
+        compose.onNodeWithTag("switch_crash_reports").performClick()
         compose.onNodeWithTag("dialog_disclosure").assertIsDisplayed()
-        compose.onNode(hasText("Sentry", substring = true)).assertIsDisplayed()
         compose.onNodeWithTag("button_disclosure_cancel").performClick()
         compose.onNodeWithTag("switch_crash_reports").assertIsOff()
     }
 
     @Test
-    fun confirmingTurnsItOnAndItSurvivesARestart() {
+    fun choicesSurviveARestart() {
         openSettings()
         compose.onNodeWithTag("switch_usage_diagnostics").performClick()
-        compose.onNode(hasText("Sentry", substring = true)).assertIsDisplayed()
+        compose.waitUntil(TIMEOUT_MS) { !settings.usageDiagnostics.enabled }
+        compose.onNodeWithTag("switch_usage_diagnostics").performClick()
         compose.onNodeWithTag("button_disclosure_confirm").performClick()
-        compose.waitUntil(TIMEOUT_MS) {
-            TestApp.app.session.value.core.settings.current.value.usageDiagnostics.enabled
-        }
-        compose.onNodeWithTag("switch_usage_diagnostics").assertIsOn()
-        val consent = TestApp.app.session.value.core.settings.current.value.usageDiagnostics
-        assertTrue("the confirmation time is stored", consent.consentedAt != null)
+        compose.waitUntil(TIMEOUT_MS) { settings.usageDiagnostics.enabled }
+        assertTrue("the confirmation time is stored", settings.usageDiagnostics.consentedAt != null)
+        compose.onNodeWithTag("switch_crash_reports").performClick()
+        compose.waitUntil(TIMEOUT_MS) { !settings.crashReports.enabled }
 
         scenario?.close()
         runBlocking { TestApp.app.restartCore().await() }
         openSettings()
         compose.onNodeWithTag("switch_usage_diagnostics").assertIsOn()
         compose.onNodeWithTag("switch_crash_reports").assertIsOff()
-    }
-
-    @Test
-    fun turningOffIsImmediate() {
-        openSettings()
-        compose.onNodeWithTag("switch_crash_reports").performClick()
-        compose.onNodeWithTag("button_disclosure_confirm").performClick()
-        compose.waitUntil(TIMEOUT_MS) { TestApp.app.session.value.core.settings.current.value.crashReports.enabled }
-        compose.onNodeWithTag("switch_crash_reports").performClick()
-        // No disclosure when turning off.
-        assertEquals(0, compose.onAllNodes(hasTestTag("dialog_disclosure")).fetchSemanticsNodes().size)
-        compose.waitUntil(TIMEOUT_MS) { !TestApp.app.session.value.core.settings.current.value.crashReports.enabled }
     }
 
     @Test

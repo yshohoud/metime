@@ -7,8 +7,9 @@ import os
 @MainActor
 @Observable
 final class SettingsModel {
-    private(set) var crashReports = false
-    private(set) var usageDiagnostics = false
+    // On by default (Constitution III v2.0); the saved values arrive from the core.
+    private(set) var crashReports = true
+    private(set) var usageDiagnostics = true
     /// Nil until the first total arrives.
     private(set) var storageBytes: Int64?
     /// The privacy disclosure being shown, if any. Presented from the Form itself: sheets attached

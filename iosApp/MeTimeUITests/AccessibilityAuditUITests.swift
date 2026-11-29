@@ -34,6 +34,10 @@ final class AccessibilityAuditUITests: XCTestCase {
             // SwiftUI text style on Library (dark only). It runs on iPhone, and the largest text size
             // is covered by the snapshot tests (CLEANUP.md).
             if issue.auditType == .dynamicType, UIDevice.current.userInterfaceIdiom == .pad { return true }
+            // At the end of a list, the bottom rows are pinned to the screen edge: as the audit enlarges
+            // their text it runs off the screen, which it reports as "partially unsupported". Dynamic
+            // Type is checked at the top of every screen; the other checks still run here.
+            if issue.auditType == .dynamicType, screen.hasSuffix("(end)") { return true }
             let element = issue.element.map { "\($0.elementType.rawValue) '\($0.label)' id=\($0.identifier)" }
                 ?? "no element: \(issue.detailedDescription)"
             XCTFail("\(screen) \(appearance): \(issue.compactDescription) — \(element)")

@@ -48,7 +48,7 @@ in this feature.
 mid-range device (SC-001); no visible jank in navigation; export of 10,000 items in < 30 s
 (SC-006)
 
-**Constraints**: fully offline; no network requests with default settings (SC-008); no data loss
+**Constraints**: fully offline; no network requests with the privacy settings off, and only crash reports and usage diagnostics by default (SC-008, Constitution III v2.0); no data loss
 across migrations (SC-005); WCAG 2.1 AA in light and dark (SC-004); reduce-motion and
 reduce-transparency respected; flat memory during export (streaming)
 

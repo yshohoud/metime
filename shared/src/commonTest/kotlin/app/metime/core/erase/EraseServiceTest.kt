@@ -11,6 +11,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 
@@ -73,7 +74,8 @@ class EraseServiceTest {
             c.eraseAll()
             assertIs<StartupState.Ready>(c.start())
             assertEquals(0, c.libraryCounts().items)
-            assertFalse(c.settings.current.value.crashReports.enabled)
+            // Back to the defaults: the recorded consent time is gone.
+            assertNull(c.settings.current.value.crashReports.consentedAt)
         }
 
     @Test

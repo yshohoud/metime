@@ -97,6 +97,9 @@ class SettingsRepository internal constructor(
             else -> settings
         }
 
+    private fun defaultOn(key: String): Boolean =
+        SettingsRegistry.default(key)?.let(SettingsRegistry::parseConsent)?.enabled ?: false
+
     private fun load(): Settings =
         Settings(
             crashReports = consent(SettingKeys.CRASH_REPORTS),
@@ -104,11 +107,13 @@ class SettingsRepository internal constructor(
         )
 
     /**
-     * Consent fails closed (T125, Constitution III): a value that can't be read, or that says
-     * enabled without the time the user consented, counts as off.
+     * With nothing stored, the default applies (on, Constitution III v2.0). A stored value that
+     * can't be read, or says enabled without the time the user turned it on, counts as off: it
+     * may be a damaged opt-out, which must never turn back on (T125).
      */
     private fun consent(key: String): Consent {
-        val value = readRaw(key)?.let(SettingsRegistry::parseConsent) ?: return Consent(false, null)
+        val stored = storedRaw(key) ?: return Consent(enabled = defaultOn(key), consentedAt = null)
+        val value = SettingsRegistry.parseConsent(stored) ?: return Consent(false, null)
         val consentedAt = value.consentedAt?.let(Instant::fromEpochMilliseconds)
         return Consent(enabled = value.enabled && consentedAt != null, consentedAt = consentedAt)
     }

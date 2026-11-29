@@ -6,8 +6,9 @@ enum Disclosure: String, Identifiable {
     var id: String { rawValue }
 }
 
-/// Crash reports and usage diagnostics (T083, FR-016): both off by default; turning one on first
-/// explains what is sent, to whom and why, and only a confirmation turns it on. Off is instant.
+/// Crash reports and usage diagnostics (T083, FR-016): both on by default (Constitution III v2.0),
+/// explained in the section footer. Off is instant; turning one back on first explains what is
+/// sent, to whom and why, and only a confirmation turns it on.
 struct PrivacySection: View {
     let model: SettingsModel
     @Environment(AppModel.self) private var app
@@ -38,7 +39,25 @@ struct PrivacySection: View {
                     Task { await model.setUsageDiagnostics(false, consentedAt: nil, core: app.core) }
                 }
             }
-        } header: { SectionHeader(String(localized: "Privacy")) }
+            // Both are on by default, so what they send, to whom and why is explained right here (FR-016).
+            // A row, not the section footer: footers don't grow with Dynamic Type.
+            VStack(alignment: .leading, spacing: 6) {
+                Text(String(localized: """
+                Crash reports and usage diagnostics are on to help us find and fix problems. They go to Sentry, \
+                with your device model, system version, app version and a random ID for this install.
+                """))
+                Text(String(localized: """
+                They never include your library, titles, links, notes, file names or anything that identifies you. \
+                Turn either off at any time: sending stops at once and anything not yet sent is deleted.
+                """))
+            }
+            .font(.footnote)
+            .foregroundStyle(.readableSecondary)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("text_privacy_explanation")
+        } header: {
+            SectionHeader(String(localized: "Privacy"))
+        }
     }
 
     private func toggle(

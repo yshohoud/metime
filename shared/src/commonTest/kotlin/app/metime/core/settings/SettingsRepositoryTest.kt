@@ -33,14 +33,24 @@ class SettingsRepositoryTest {
         return started()
     }
 
+    /** Constitution III v2.0: crash reports and usage diagnostics are on by default (opt-out). */
     @Test
-    fun privacySettingsAreOffByDefault() =
+    fun crashReportsAndUsageDiagnosticsAreOnByDefault() =
         runTest {
             val settings = started().current.value
-            assertFalse(settings.crashReports.enabled)
+            assertTrue(settings.crashReports.enabled)
             assertNull(settings.crashReports.consentedAt)
-            assertFalse(settings.usageDiagnostics.enabled)
+            assertTrue(settings.usageDiagnostics.enabled)
             assertNull(settings.usageDiagnostics.consentedAt)
+        }
+
+    @Test
+    fun turningOffIsRememberedAcrossRestarts() =
+        runTest {
+            started().setCrashReports(enabled = false, consentedAt = null)
+            val reloaded = restart().current.value
+            assertFalse(reloaded.crashReports.enabled)
+            assertTrue(reloaded.usageDiagnostics.enabled)
         }
 
     @Test
@@ -52,7 +62,7 @@ class SettingsRepositoryTest {
                 SettingsRegistry.keys,
             )
             assertNull(SettingsRegistry.default(SettingKeys.LAST_AREA))
-            assertEquals("""{"enabled":false}""", SettingsRegistry.default(SettingKeys.CRASH_REPORTS))
+            assertEquals("""{"enabled":true}""", SettingsRegistry.default(SettingKeys.CRASH_REPORTS))
         }
 
     @Test
@@ -66,7 +76,8 @@ class SettingsRepositoryTest {
                     consentedAt = null,
                 )
             }
-            assertFalse(repository.current.value.crashReports.enabled)
+            // Still the default: on.
+            assertTrue(repository.current.value.crashReports.enabled)
         }
 
     @Test
@@ -89,7 +100,8 @@ class SettingsRepositoryTest {
     fun valuesSurviveRestart() =
         runTest {
             val consent = platform.clock.now()
-            started().setUsageDiagnostics(enabled = true, consentedAt = consent)
+            started().setCrashReports(enabled = false, consentedAt = null)
+            restart().setUsageDiagnostics(enabled = true, consentedAt = consent)
             platform.clock.advance(5.minutes)
             val reloaded = restart().current.value
             assertTrue(reloaded.usageDiagnostics.enabled)
@@ -113,7 +125,10 @@ class SettingsRepositoryTest {
             )
         }
 
-    /** T125: consent counts only with a recorded consent time; anything unreadable is off. */
+    /**
+     * T125: a stored value that can't be read, or says on without a consent time, is off: it may
+     * be a damaged opt-out, which must never turn back on. Only a missing value gets the default.
+     */
     @Test
     fun consentFailsClosed() =
         runTest {

@@ -2,8 +2,8 @@ package app.metime.android.settings
 
 /** What the Settings screen shows (FR-016). Kept separate from the core so screenshots can render it. */
 data class SettingsState(
-    val crashReports: Boolean = false,
-    val usageDiagnostics: Boolean = false,
+    val crashReports: Boolean = true,
+    val usageDiagnostics: Boolean = true,
     /** Null until the first total arrives. */
     val storageBytes: Long? = null,
     val storageFinal: Boolean = false,

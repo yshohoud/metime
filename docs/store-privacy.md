@@ -7,9 +7,11 @@ agree with it.
 
 ## What leaves the device
 
-Nothing, unless the user turns on an option in Settings → Privacy (FR-016, FR-024, SC-008):
+Crash reports and usage diagnostics, which are **on by default**; the user can turn either off in
+Settings → Privacy, at the end of Settings (FR-016, FR-024, SC-008, Constitution III v2.0). With
+both off, nothing leaves the device.
 
-| Setting (off by default) | Sent to | What | Why |
+| Setting (on by default; can be turned off) | Sent to | What | Why |
 |--------------------------|---------|------|-----|
 | Crash reports | Sentry (sentry.io, US region; organisation `yasser-jf`) | Crash and unhandled-error reports: stack trace, device model, OS version, app version, a random per-install ID | Find and fix crashes |
 | Usage diagnostics | Sentry | Handled errors and performance timings (launch, screen load), with the same device details and ID | Find problems and check launch speed (SC-001) |
@@ -24,8 +26,7 @@ turned off and by Erase all data.
 - **Data used to track you**: none.
 - **Data linked to you**: none.
 - **Data not linked to you**: Diagnostics → **Crash data**, **Performance data**, **Other
-  diagnostic data**. Mark each as *optional* (collected only when the user opts in) in the
-  questionnaire's notes where offered.
+  diagnostic data**. Collected by default; the user can turn collection off in Settings.
 - Purpose for each: **App functionality**. Not used for analytics, advertising or tracking.
 
 Privacy manifest (`PrivacyInfo.xcprivacy`):
@@ -40,19 +41,20 @@ Privacy manifest (`PrivacyInfo.xcprivacy`):
 
 ## Google Play Data safety
 
-- **Does your app collect or share any of the required user data types?** Yes, collected (only
-  with the user's opt-in).
+- **Does your app collect or share any of the required user data types?** Yes, collected (by
+  default; users can turn it off in Settings).
 - **Is all of the user data collected by your app encrypted in transit?** Yes (HTTPS to Sentry).
 - **Do you provide a way for users to request that their data is deleted?** Yes: turning both
   options off deletes queued reports and the install ID; Erase all data removes everything on the
   device. Reports already received by Sentry expire under its retention period.
 - **Data types collected**: App info and performance → **Crash logs**, **Diagnostics**, **Other
   app performance data**.
-  - Collected, not shared. **Optional** (users can choose whether it's collected).
+  - Collected, not shared. **Optional**: users can turn collection off in Settings (Play counts
+    an opt-out the user controls as optional).
   - Not processed ephemerally. Purpose: **App functionality**.
 - **Shared with third parties**: none. Sentry processes data on MeTime's behalf as a service
   provider, which Play doesn't count as sharing. Nothing is shared for advertising or marketing.
-- The app requests the `INTERNET` permission only for these opt-in reports.
+- The app requests the `INTERNET` permission only for these reports.
 
 ## Before release
 

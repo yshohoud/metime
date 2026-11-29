@@ -38,14 +38,14 @@ class StartupTest {
             )
         }
 
+    /** Constitution III v2.0: startup starts only crash reports and usage diagnostics, nothing else. */
     @Test
-    fun startMakesNoNetworkAttempts() =
+    fun startStartsOnlyTheDefaultDiagnostics() =
         runTest {
             core.start()
-            assertEquals(0, platform.diagnostics.networkAttempts)
-            assertTrue(
-                platform.diagnostics.calls.none { it.startsWith("start") },
-                "the SDK is never started at startup with default settings: ${platform.diagnostics.calls}",
+            assertEquals(
+                listOf("start(crash=true, usage=true)"),
+                platform.diagnostics.calls.filter { it.startsWith("start") },
             )
         }
 

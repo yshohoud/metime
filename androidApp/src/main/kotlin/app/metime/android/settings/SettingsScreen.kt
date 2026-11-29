@@ -30,7 +30,7 @@ import app.metime.android.R
 import app.metime.android.theme.Tokens
 
 /**
- * The Settings area (T082, FR-016): Privacy, Storage, Your data and About, in that order. Only
+ * The Settings area (T082, FR-016): Storage, Your data, About and Privacy, in that order. Only
  * settings for shipped features appear (FR-017).
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -71,10 +71,11 @@ fun SettingsScreen(
         topBar = { LargeTopAppBar(title = { Text(stringResource(R.string.area_settings)) }, scrollBehavior = scroll) },
     ) { padding ->
         LazyColumn(contentPadding = padding) {
-            privacySection(state, withLicenses)
             storageSection(state)
             yourDataSection(withLicenses)
             aboutSection(state, withLicenses)
+            // Last, as the project owner decided (spec FR-016, 2026-11-29).
+            privacySection(state, withLicenses)
             item { BuildVariantHooks.DebugSettingsEntry() }
         }
     }

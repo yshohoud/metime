@@ -62,7 +62,8 @@ enum AppLauncher {
         return false
     }
 
-    /// True when [element] sits under the floating tab bar or the navigation bar, where content is
+    /// True when [element] sits under the floating tab bar, the navigation bar or the low-storage
+    /// banner, where content is
     /// overlaid by the bars' glass by design and a contrast measurement says nothing about the app's
     /// colours. Includes each bar's soft blurred edge, about 44 points tall in iOS 26.
     @MainActor
@@ -70,6 +71,9 @@ enum AppLauncher {
         guard let element else { return false }
         let tabBar = app.tabBars.firstMatch
         if tabBar.exists, element.frame.intersects(tabBar.frame.insetBy(dx: 0, dy: -44)) { return true }
+        // The low-storage banner sits above scrolling content like a bar.
+        let banner = AppLauncher.element("banner_low_storage", in: app)
+        if banner.exists, element.frame.intersects(banner.frame.insetBy(dx: 0, dy: -8)) { return true }
         let navigationBar = app.navigationBars.firstMatch
         if navigationBar.exists {
             var edge = navigationBar.frame

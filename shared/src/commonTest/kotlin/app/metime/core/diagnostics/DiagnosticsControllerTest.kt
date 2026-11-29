@@ -30,62 +30,79 @@ class DiagnosticsControllerTest {
 
     private suspend fun started() = assertTrue(core.start() !is StartupState.MigrationFailed)
 
+    private fun starts() = bridge.calls.filter { it.startsWith("start") }
+
+    /** Starts the core, turns both settings off and forgets the calls so far. */
+    private suspend fun startedWithBothOff() {
+        started()
+        core.settings.setCrashReports(false, null)
+        core.settings.setUsageDiagnostics(false, null)
+        bridge.calls.clear()
+    }
+
+    /** Constitution III v2.0: both are on by default, so a fresh install starts capture at launch. */
+    @Test
+    fun aFreshInstallStartsBothKindsOfCapture() =
+        runTest {
+            started()
+            assertEquals(listOf("start(crash=true, usage=true)"), starts())
+            assertTrue(fs.exists(idFile), "a random install ID is created")
+        }
+
     @Test
     fun withBothSettingsOffTheSdkIsNeverStarted() =
         runTest {
-            started()
-            assertTrue(bridge.calls.none { it.startsWith("start") }, "${bridge.calls}")
-            assertFalse(fs.exists(idFile))
+            startedWithBothOff()
+            core.close()
+            val again = AppCore(platform.services)
+            try {
+                assertTrue(again.start() !is StartupState.MigrationFailed)
+                assertTrue(starts().isEmpty(), "${bridge.calls}")
+                assertFalse(fs.exists(idFile))
+            } finally {
+                again.close()
+            }
         }
 
     @Test
     fun crashReportsStartCrashCaptureOnly() =
         runTest {
-            started()
+            startedWithBothOff()
             core.settings.setCrashReports(true, now)
-            assertEquals(listOf("start(crash=true, usage=false)"), bridge.calls.filter { it.startsWith("start") })
-            assertTrue(fs.exists(idFile), "the install ID is created on first opt-in")
+            assertEquals(listOf("start(crash=true, usage=false)"), starts())
+            assertTrue(fs.exists(idFile), "the install ID is created when capture starts")
         }
 
     @Test
     fun usageDiagnosticsStartHandledErrorsAndPerformance() =
         runTest {
-            started()
+            startedWithBothOff()
             core.settings.setUsageDiagnostics(true, now)
-            assertEquals(listOf("start(crash=false, usage=true)"), bridge.calls.filter { it.startsWith("start") })
+            assertEquals(listOf("start(crash=false, usage=true)"), starts())
         }
 
     @Test
     fun turningOneOffChangesCaptureAtOnce() =
         runTest {
             started()
-            core.settings.setCrashReports(true, now)
-            core.settings.setUsageDiagnostics(true, now)
             core.settings.setUsageDiagnostics(false, null)
-            assertEquals(
-                listOf(
-                    "start(crash=true, usage=false)",
-                    "start(crash=true, usage=true)",
-                    "start(crash=true, usage=false)",
-                ),
-                bridge.calls.filter { it.startsWith("start") },
-            )
+            assertEquals(listOf("start(crash=true, usage=true)", "start(crash=true, usage=false)"), starts())
         }
 
     @Test
     fun turningBothOffStopsPurgesAndDeletesTheInstallId() =
         runTest {
             started()
-            core.settings.setCrashReports(true, now)
+            core.settings.setUsageDiagnostics(false, null)
             core.settings.setCrashReports(false, null)
             assertEquals("stop", bridge.calls.last(), "stop closes the SDK and deletes queued events")
             assertFalse(fs.exists(idFile))
         }
 
     @Test
-    fun theInstallIdStaysTheSameWhileOptedInAndIsNewAfterwards() =
+    fun theInstallIdStaysTheSameWhileOnAndIsNewAfterwards() =
         runTest {
-            started()
+            startedWithBothOff()
             core.settings.setCrashReports(true, now)
             val first = fs.read(idFile) { readUtf8() }
             core.settings.setUsageDiagnostics(true, now)
@@ -98,16 +115,16 @@ class DiagnosticsControllerTest {
         }
 
     @Test
-    fun aSavedOptInStartsCaptureOnTheNextLaunch() =
+    fun aSavedChoiceIsAppliedOnTheNextLaunch() =
         runTest {
             started()
-            core.settings.setCrashReports(true, now)
+            core.settings.setUsageDiagnostics(false, null)
             core.close()
             val again = AppCore(platform.services)
             try {
                 bridge.calls.clear()
                 assertTrue(again.start() !is StartupState.MigrationFailed)
-                assertEquals(listOf("start(crash=true, usage=false)"), bridge.calls.filter { it.startsWith("start") })
+                assertEquals(listOf("start(crash=true, usage=false)"), starts())
             } finally {
                 again.close()
             }
@@ -156,7 +173,8 @@ class DiagnosticsControllerTest {
             val c = AppCore(faulty.services)
             try {
                 assertTrue(c.start() !is StartupState.MigrationFailed)
-                c.settings.setCrashReports(true, now)
+                // Crash reports on (the default), usage off: turning crash reports off then stops all capture.
+                c.settings.setUsageDiagnostics(false, null)
                 failSettingWrites = true
                 runCatching { c.settings.setCrashReports(false, null) }
                 assertEquals("stop", bridge.calls.last())

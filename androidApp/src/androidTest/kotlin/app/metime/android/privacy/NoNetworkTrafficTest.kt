@@ -12,15 +12,20 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.metime.android.MainActivity
 import app.metime.android.shell.TestApp
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** T075: with default settings, walking every screen sends nothing off the device (SC-008). */
+/**
+ * T075, SC-008 (Constitution III v2.0): with both privacy settings off, walking every screen sends
+ * nothing off the device; with the defaults, only the diagnostics SDK is asked to start.
+ */
 @RunWith(AndroidJUnit4::class)
 class NoNetworkTrafficTest {
     @get:Rule
@@ -38,7 +43,19 @@ class NoNetworkTrafficTest {
     }
 
     @Test
-    fun aFullWalkSendsNothing() {
+    fun theDefaultsAskOnlyForDiagnostics() {
+        assertTrue("diagnostics are on by default", TestApp.app.diagnostics.wasStartRequested)
+    }
+
+    @Test
+    fun aFullWalkWithBothOffSendsNothing() {
+        runBlocking {
+            TestApp.app.session.value.core.settings.run {
+                setCrashReports(false, null)
+                setUsageDiagnostics(false, null)
+            }
+            TestApp.app.restartCore().await()
+        }
         val uid = Process.myUid()
         val before = TrafficStats.getUidTxBytes(uid)
         scenario = ActivityScenario.launch(MainActivity::class.java)

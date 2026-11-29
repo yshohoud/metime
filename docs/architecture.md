@@ -81,9 +81,10 @@ ships it (FR-017). Privacy settings need a disclosure and a `consentedAt`.
 `MigrationFixturesTest` migrates every fixture and checks every row survives;
 `verifySqlDelightMigration` checks the migrations match the schema.
 
-**Add something that sends data off the device**: it needs its own opt-in setting with a
-disclosure (Constitution III), must go through a platform bridge, and must keep
-`NoNetworkTrafficTest` / `NoNetworkUITests` passing with default settings. Update
+**Add something that sends data off the device**: it needs its own setting with a disclosure,
+off by default unless it's crash reports or technical diagnostics (Constitution III v2.0), must
+go through a platform bridge, and must keep `NoNetworkTrafficTest` / `NoNetworkUITests` passing
+(nothing sent with every setting off; only diagnostics requested by default). Update
 `docs/store-privacy.md` and the privacy manifest.
 
 ## Tests

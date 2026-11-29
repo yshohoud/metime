@@ -7,7 +7,7 @@ final class YourDataUITests: XCTestCase {
         let app = AppLauncher.launch(freshInstall: true)
         XCTAssertTrue(AppLauncher.waitForShell(in: app))
         AppLauncher.open("Settings", in: app)
-        XCTAssertTrue(app.switches["switch_crash_reports"].waitForExistence(timeout: 5))
+        XCTAssertTrue(AppLauncher.element("row_storage", in: app).waitForExistence(timeout: 5))
         return app
     }
 
@@ -30,10 +30,11 @@ final class YourDataUITests: XCTestCase {
     @MainActor
     func testEraseTakesTwoStepsAndLeavesAFirstLaunchState() {
         let app = openSettings()
-        // Turn on a setting, so we can see it reset.
-        app.switches["switch_crash_reports"].coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
-        app.buttons["button_disclosure_confirm"].tap()
-        expectation(for: NSPredicate(format: "value == '1'"), evaluatedWith: app.switches["switch_crash_reports"])
+        // Turn a setting off, so we can see the defaults come back.
+        let usage = app.switches["switch_usage_diagnostics"]
+        for _ in 0..<6 where !(usage.exists && usage.isHittable) { app.swipeUp() }
+        usage.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        expectation(for: NSPredicate(format: "value == '0'"), evaluatedWith: usage)
         waitForExpectations(timeout: 5)
 
         let row = AppLauncher.element("row_erase", in: app)
@@ -48,8 +49,9 @@ final class YourDataUITests: XCTestCase {
 
         XCTAssertTrue(AppLauncher.element("empty_library", in: app).waitForExistence(timeout: 15), "first-launch state")
         AppLauncher.open("Settings", in: app)
-        XCTAssertTrue(app.switches["switch_crash_reports"].waitForExistence(timeout: 5))
-        expectation(for: NSPredicate(format: "value == '0'"), evaluatedWith: app.switches["switch_crash_reports"])
+        let usageAgain = app.switches["switch_usage_diagnostics"]
+        for _ in 0..<6 where !(usageAgain.exists && usageAgain.isHittable) { app.swipeUp() }
+        expectation(for: NSPredicate(format: "value == '1'"), evaluatedWith: usageAgain)
         waitForExpectations(timeout: 5)
     }
 }
