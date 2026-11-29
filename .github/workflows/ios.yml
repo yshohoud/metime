@@ -54,6 +54,7 @@ jobs:
         run: >
           xcodebuild test -project iosApp/MeTime.xcodeproj -scheme MeTime
           -destination 'platform=iOS Simulator,name=iPhone 17' -quiet
+          -resultBundlePath build/results/iphone.xcresult
           ${{ inputs.record_snapshots && '-only-testing:MeTimeTests/SnapshotTests' || '' }}
           ${{ inputs.record_snapshots && '|| true' || '' }}
       - name: Recorded snapshot references
@@ -67,3 +68,10 @@ jobs:
         run: >
           xcodebuild test -project iosApp/MeTime.xcodeproj -scheme MeTime
           -destination 'platform=iOS Simulator,name=iPad Pro 13-inch (M5)' -quiet
+          -resultBundlePath build/results/ipad.xcresult
+      - name: Test results (failures only)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-test-results
+          path: build/results
