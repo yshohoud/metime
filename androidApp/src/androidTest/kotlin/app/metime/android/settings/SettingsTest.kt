@@ -1,5 +1,6 @@
 package app.metime.android.settings
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
@@ -11,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.metime.android.BuildConfig
@@ -130,9 +132,10 @@ class SettingsTest {
             scrollTo(tag)
             compose.onNodeWithTag(tag).assertIsDisplayed()
         }
-        // Bring the row into view first: on smaller screens it can sit behind the navigation bar.
+        // The row's click action, not a screen tap: on small screens a row scrolled to the edge can
+        // sit under the top or bottom bar, which would take the tap.
         scrollTo("row_licenses")
-        compose.onNodeWithTag("row_licenses").performClick()
+        compose.onNodeWithTag("row_licenses").performSemanticsAction(SemanticsActions.OnClick)
         compose.waitUntil(
             TIMEOUT_MS,
         ) { compose.onAllNodes(hasTestTag("screen_licenses")).fetchSemanticsNodes().isNotEmpty() }
