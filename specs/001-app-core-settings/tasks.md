@@ -344,9 +344,14 @@ dependencies, since its public interfaces use their types.
 
 ### Accessibility, parity and moving to a new phone
 
-- [ ] T126 iOS uses the brand color as its accent (AccentColor with light and dark variants that each meet 4.5:1), so the empty states' next-step text passes WCAG AA; contrast audit in the iOS UI tests (`iosApp/MeTime/Resources/Assets.xcassets`, `ShellNavigationUITests.swift`)
-- [ ] T127 Android recovered and debug dialogs scroll their text, so nothing is cut off at the largest font size; UI test at font scale 2.0 (`StartupMessages.kt`, `DebugMenu.kt`)
-- [ ] T128 Move to a new phone (FR-027, FR-028, invariant 19): Android `android:allowBackup="true"` with `dataExtractionRules` (cloud backup and device transfer) and `fullBackupContent` that include `metime/library.db*` and exclude `cache/`, `quarantine/`, `backups/`, `downloads/`, `diagnostics/`; iOS marks the same directories `isExcludedFromBackup` when the core creates them. Tests: iOS unit test of the exclusion flags; Android instrumented backup/restore with `bmgr`; quickstart scenario for SC-011 (`AndroidManifest.xml`, `res/xml/`, `shared/src/iosMain/`, `quickstart.md`)
+- [X] T126 iOS uses the brand color as its accent (AccentColor with light and dark variants that each meet 4.5:1), so the empty states' next-step text passes WCAG AA; contrast audit in the iOS UI tests (`iosApp/MeTime/Resources/Assets.xcassets`, `ShellNavigationUITests.swift`)
+- [X] T127 Android recovered and debug dialogs scroll their text, so nothing is cut off at the largest font size; UI test at font scale 2.0 (`StartupMessages.kt`, `DebugMenu.kt`)
+- [X] T128 Move to a new phone (FR-027, FR-028, invariant 19): Android `android:allowBackup="true"` with `dataExtractionRules` (cloud backup and device transfer) and `fullBackupContent` that include `metime/library.db*` and exclude `cache/`, `quarantine/`, `backups/`, `downloads/`, `diagnostics/`; iOS marks the same directories `isExcludedFromBackup` when the core creates them. Tests: iOS unit test of the exclusion flags; Android instrumented backup/restore with `bmgr`; quickstart scenario for SC-011 (`AndroidManifest.xml`, `res/xml/`, `shared/src/iosMain/`, `quickstart.md`)
+
+**Group notes (T126–T128)**: iOS accent #515EE7 (light, 5.12:1 on white) and #8C95F0 (dark,
+7.67:1 on black); the contrast audit runs on all four areas in both appearances. The real
+phone-to-phone transfer is a manual release check (quickstart.md 8a); automated tests cover the
+Android backup rules and the iOS exclusion flags.
 
 ### Tests and debug tooling
 

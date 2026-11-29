@@ -8,10 +8,8 @@ struct DebugMenuEntry: View {
     var body: some View {
         Section {
             // A push, not a sheet: sheets attached to Form rows don't present reliably.
-            NavigationLink(String("Debug menu")) { DebugMenu() }
+            NavigationLink(String("Debug menu (debug builds only)")) { DebugMenu() }
                 .accessibilityIdentifier("debug_menu_entry")
-        } footer: {
-            Text(String("Debug builds only"))
         }
     }
 }

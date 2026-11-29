@@ -66,7 +66,7 @@ fun DebugResultDialog() {
         onDismissRequest = { DebugResults.clear() },
         modifier = Modifier.testTag("debug_result"),
         title = { Text(message.title) },
-        text = { Text(message.body) },
+        text = { Column(Modifier.verticalScroll(rememberScrollState())) { Text(message.body) } },
         confirmButton = { TextButton(onClick = { DebugResults.clear() }) { Text("OK") } },
     )
 }

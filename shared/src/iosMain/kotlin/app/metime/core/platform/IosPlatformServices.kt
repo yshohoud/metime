@@ -13,6 +13,8 @@ import platform.Foundation.NSFileManager
 import platform.Foundation.NSFileSystemFreeSize
 import platform.Foundation.NSNumber
 import platform.Foundation.NSSearchPathForDirectoriesInDomains
+import platform.Foundation.NSURL
+import platform.Foundation.NSURLIsExcludedFromBackupKey
 import platform.Foundation.NSUserDomainMask
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Clock as KotlinClock
@@ -74,7 +76,17 @@ fun iosPlatformServicesAt(
         databaseDrivers = databaseDrivers,
         imagePixels = imagePixels,
         diagnostics = diagnostics,
+        backupExclusion = BackupExclusion { dir -> excludeFromBackup(dir) },
     )
+
+/** Sets `isExcludedFromBackup` on [dir] (iCloud and computer backups, Quick Start). */
+@OptIn(ExperimentalForeignApi::class)
+private fun excludeFromBackup(dir: Path) {
+    val url = NSURL.fileURLWithPath(dir.toString())
+    check(url.setResourceValue(true, forKey = NSURLIsExcludedFromBackupKey, error = null)) {
+        "Couldn't exclude a MeTime folder from backup"
+    }
+}
 
 @OptIn(ExperimentalForeignApi::class)
 private fun iosFreeBytes(path: Path): Long {

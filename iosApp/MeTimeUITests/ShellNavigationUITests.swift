@@ -72,4 +72,25 @@ final class ShellNavigationUITests: XCTestCase {
         let again = AppLauncher.launch(clockOffsetHours: 25)
         XCTAssertTrue(AppLauncher.element("empty_library", in: again).waitForExistence(timeout: 10))
     }
+
+    /// T126: every main area passes Apple's contrast audit in light and dark.
+    @MainActor
+    func testEveryAreaPassesTheContrastAudit() throws {
+        for appearance in [XCUIDevice.Appearance.light, .dark] {
+            XCUIDevice.shared.appearance = appearance
+            let app = AppLauncher.launch(freshInstall: true)
+            XCTAssertTrue(AppLauncher.element("empty_library", in: app).waitForExistence(timeout: 10))
+            for area in AppLauncher.areas {
+                AppLauncher.open(area, in: app)
+                XCTAssertTrue(AppLauncher.element("empty_\(area.lowercased())", in: app).waitForExistence(timeout: 5))
+                try app.performAccessibilityAudit(for: .contrast) { issue in
+                    let element = issue.element.map { "\($0.elementType.rawValue) '\($0.label)' id=\($0.identifier)" } ?? "?"
+                    XCTFail("\(area) \(appearance == .dark ? "dark" : "light"): \(issue.compactDescription) — \(element)")
+                    return true
+                }
+            }
+            app.terminate()
+        }
+        XCUIDevice.shared.appearance = .light
+    }
 }

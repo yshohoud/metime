@@ -17,7 +17,14 @@ class PlatformServices(
     val databaseDrivers: DatabaseDriverFactory,
     val imagePixels: ImagePixelSource,
     val diagnostics: DiagnosticsBridge,
+    /** Marks a folder as left out of the platform's backups (iOS); Android uses backup rules instead. */
+    val backupExclusion: BackupExclusion = BackupExclusion { },
 )
+
+/** Excludes a folder from device backup and phone transfer (invariant 19). */
+fun interface BackupExclusion {
+    fun exclude(directory: Path)
+}
 
 /** Current time. Tests replace it to move time forward (24-hour rule, recovery budget). */
 fun interface Clock {

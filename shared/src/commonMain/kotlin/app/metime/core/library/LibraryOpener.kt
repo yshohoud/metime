@@ -45,6 +45,7 @@ internal class LibraryOpener(
 
     fun open(): Result {
         fs.createDirectories(locations.root)
+        prepareFolders()
         clearWorkDir()
         marker.read()?.let { pending -> resume(pending)?.let { return it } }
         val db = locations.libraryDb
@@ -82,6 +83,23 @@ internal class LibraryOpener(
                 }
             }
             else -> Result.Opened(LibraryConnection(driver))
+        }
+    }
+
+    /**
+     * Creates the folders that must never move to a new phone and marks them excluded from backup
+     * (FR-028, invariant 19). Only the library itself is backed up.
+     */
+    private fun prepareFolders() {
+        listOf(
+            locations.cacheDir,
+            locations.quarantineDir,
+            locations.backupsDir,
+            locations.downloadsDir,
+            locations.diagnosticsDir,
+        ).forEach { dir ->
+            fs.createDirectories(dir)
+            platform.backupExclusion.exclude(dir)
         }
     }
 

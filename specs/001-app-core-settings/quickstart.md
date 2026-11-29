@@ -132,6 +132,21 @@ manually in a debug build:
    message says the library was started fresh, an empty library opens, and the damaged copy is
    still in `quarantine/`.
 
+### 8a. Moving to a new phone (FR-027, FR-028, SC-011)
+
+Automated checks cover the configuration (Android `BackupRulesTest`, iOS `BackupExclusionTest`).
+Confirm the real transfer by hand before release:
+
+1. Load the 10,000-item sample library on the old device (debug menu).
+2. **Android**: on an emulator or device with backup enabled, run
+   `adb shell bmgr enable true`, `adb shell bmgr backupnow com.shohoud.metime`, then reinstall the
+   app (or set up a second device from that Google account, or use device-to-device transfer during
+   setup). **iOS**: back up the simulator or device (Finder encrypted backup or iCloud), then
+   restore it to another device, or use Quick Start.
+3. Open MeTime on the new device. **Expected**: the same 10,000 items, playlists, notes and
+   settings; no `cache/`, `quarantine/`, `backups/`, `downloads/` or `diagnostics/` content.
+   Record the result in `docs/design-reviews.md` under release checks.
+
 ### 9. Performance (SC-001)
 
 With the 10,000-item sample library on a mid-range device, measure a cold start to a usable

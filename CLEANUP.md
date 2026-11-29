@@ -58,4 +58,4 @@ tasks T109–T130 in `specs/001-app-core-settings/tasks.md`.
 - [ ] `.gitignore` lacks `sentry.properties`/`.sentryclirc`; workflows have no `permissions: contents: read`.
 - [ ] SwiftLint `try?` rule only matches at line start.
 - [x] Swift catch-alls in navigation recording didn't say why they only log. (Fixed: comment.)
-- [ ] Apostrophes differ between platforms (straight vs curly); no "repair ran out of time" message; no accessibility audits yet on either platform.
+- [ ] Apostrophes differ between platforms (straight vs curly); no "repair ran out of time" message; no Android accessibility audits yet (iOS contrast audit added with T126).

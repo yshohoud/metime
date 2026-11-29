@@ -127,7 +127,8 @@ fun LibraryRecoveredDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag("dialog_recovered"),
         title = { Text(title) },
-        text = { Text(body) },
+        // Scrolls, so nothing is cut off at the largest font size (T127).
+        text = { Column(Modifier.verticalScroll(rememberScrollState())) { Text(body) } },
         confirmButton = {
             TextButton(onClick = onDismiss, modifier = Modifier.testTag("dialog_recovered_ok")) {
                 Text(stringResource(R.string.ok))

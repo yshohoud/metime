@@ -127,10 +127,11 @@ internal class LibraryMigrator(
         }
     }
 
+    /** Empties the backups folder (kept, so its backup exclusion stays in place). */
     private fun deleteBackups() {
         val fs = platform.fileSystem
         val dir = platform.locations.backupsDir
-        if (fs.exists(dir)) fs.deleteRecursively(dir)
+        if (fs.exists(dir)) fs.list(dir).forEach { fs.deleteRecursively(it) }
     }
 
     private companion object {

@@ -6,8 +6,10 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import app.metime.android.MainActivity
 import app.metime.android.debug.SimulatedStartup
 import org.junit.After
@@ -82,6 +84,22 @@ class StartupMessagesTest {
         launchWith(SimulatedStartup.COULDNT_START, "screen_unexpected_error")
         compose.onNodeWithText("MeTime couldn't start").assertIsDisplayed()
         compose.onNodeWithText("Your data hasn't been deleted", substring = true).assertIsDisplayed()
+    }
+
+    /** T127: at the largest font size the dialog's text scrolls rather than being cut off. */
+    @Test
+    fun recoveredMessageIsReadableAtTheLargestFontSize() {
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        automation.executeShellCommand("settings put system font_scale 2.0").close()
+        try {
+            launchWith(SimulatedStartup.RECOVERED, "dialog_recovered")
+            compose
+                .onNodeWithText("7 couldn't be recovered", substring = true)
+                .performScrollTo()
+                .assertIsDisplayed()
+        } finally {
+            automation.executeShellCommand("settings put system font_scale 1.0").close()
+        }
     }
 
     @Test
