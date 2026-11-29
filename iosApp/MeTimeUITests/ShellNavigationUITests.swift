@@ -87,8 +87,8 @@ final class ShellNavigationUITests: XCTestCase {
                 // Let the entrance motion finish: mid-fade text is (correctly) reported as low contrast.
                 _ = XCTWaiter.wait(for: [XCTestExpectation(description: "entrance settles")], timeout: 1.5)
                 try app.performAccessibilityAudit(for: .contrast) { issue in
-                    // Rows scrolled under the glass tab bar are overlaid by design (iOS 26 navigation).
-                    if AppLauncher.isUnderTabBar(issue.element, in: app) { return true }
+                    // Rows scrolled under the glass tab or navigation bar are overlaid by design (iOS 26).
+                    if AppLauncher.isUnderBars(issue.element, in: app) { return true }
                     let element = issue.element.map { "\($0.elementType.rawValue) '\($0.label)' id=\($0.identifier)" } ?? "?"
                     XCTFail("\(area) \(appearance == .dark ? "dark" : "light"): \(issue.compactDescription) — \(element)")
                     return true

@@ -22,8 +22,8 @@ final class AccessibilityAuditUITests: XCTestCase {
         try app.performAccessibilityAudit { issue in
             // The repair progress bar isn't interactive; the audit still checks its hit region.
             if issue.auditType == .hitRegion, issue.element?.label == "Repair progress" { return true }
-            // Rows scrolled under the glass tab bar are overlaid by design (iOS 26 navigation).
-            if issue.auditType == .contrast, AppLauncher.isUnderTabBar(issue.element, in: app) { return true }
+            // Rows scrolled under the glass tab or navigation bar are overlaid by design (iOS 26).
+            if issue.auditType == .contrast, AppLauncher.isUnderBars(issue.element, in: app) { return true }
             // Known gap (CLEANUP.md): on Settings the audit flags unnamed SwiftUI text nodes inside
             // Form rows that it can't identify. Named elements are still checked.
             if issue.auditType == .contrast, issue.element == nil, screen.hasPrefix("Settings") { return true }
