@@ -1,7 +1,7 @@
 # MeTime – working notes
 
 MeTime is a save-for-later app for iOS/iPadOS and Android. The governing rules are in
-`.specify/memory/constitution.md`; the current feature is `specs/001-app-core-settings/`.
+`.specify/memory/constitution.md`; the current feature is `specs/002-library-screen/` (feature 001, `specs/001-app-core-settings/`, is merged).
 
 ## Layout
 

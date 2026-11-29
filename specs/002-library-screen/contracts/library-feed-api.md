@@ -1,0 +1,107 @@
+# Contract: Library feed (shared core API)
+
+Additions to feature 001's [shared-core API](../../001-app-core-settings/contracts/shared-core-api.md).
+Written in Kotlin; through SKIE, `Flow` is an `AsyncSequence` and `suspend` is `async throws` in
+Swift. Versioned with the code and reviewed like an external contract.
+
+## Entry points on `AppCore`
+
+```kotlin
+class AppCore {
+    // … feature 001 …
+    val libraryFeed: LibraryFeed        // available once the library is open
+    val cardColors: CardColors          // needs no library
+}
+```
+
+## `LibraryFeed`
+
+```kotlin
+class LibraryFeed {
+    /** The first page, newest first. */
+    @Throws(Exception::class)
+    suspend fun firstPage(limit: Int = PAGE_SIZE): FeedPage
+
+    /** The page after [cursor]: items saved earlier, or saved at the same time with a smaller id. */
+    @Throws(Exception::class)
+    suspend fun pageAfter(cursor: FeedCursor, limit: Int = PAGE_SIZE): FeedPage
+
+    /** The pages up to and including [anchorId], for reloading after a change without jumping. */
+    @Throws(Exception::class)
+    suspend fun pagesThrough(anchorId: String, limit: Int = PAGE_SIZE): FeedPage
+
+    /** Emits whenever items or notes change. Collect only while the Library is on screen. */
+    val changes: Flow<Unit>
+
+    companion object { const val PAGE_SIZE = 60 }
+}
+
+data class FeedPage(val items: List<FeedItem>, val next: FeedCursor?)   // next == null: end
+```
+
+Rules:
+
+- Every item appears exactly once across pages, newest first; equal `savedAt` values are ordered
+  by `id` descending (FR-001, FR-002).
+- All reads run on the core's library thread; callers never block (review invariant 17).
+- Storage or corruption errors are thrown as exceptions (not empty pages); the UI shows them
+  (research.md R11).
+- `FeedItem`, `SourceInfo`, `ItemLength`, `Progress`, `SavedAgo` and `Availability` are defined in
+  [data-model.md](../data-model.md).
+- `savedAgo` is computed when the page is read; apps that stay open re-read on `changes` and
+  refresh labels when the app returns to the foreground.
+
+## `CardColors`
+
+```kotlin
+class CardColors {
+    /** Colours already known for [pictureAddress] (memory, then disk), or null. Fast; safe on any thread. */
+    fun known(pictureAddress: String): ContentPalettes?
+
+    /** Works out the colours from a downsampled picture (≤ 128 × 128 ARGB), remembers and returns them. Off the main thread. */
+    @Throws(Exception::class)
+    suspend fun learn(pictureAddress: String, pixels: IntArray, width: Int, height: Int): ContentPalettes
+
+    /** Placeholder colours for a kind (no picture, or not loaded yet). */
+    fun forKind(kind: ItemKind): ContentPalettes
+}
+```
+
+Rules: every palette meets WCAG AA (feature 001 FR-015b); `learn` never throws for bad pixels (it
+falls back to `forKind`), only for unexpected errors; cache files are in
+`AppStorageLocations.paletteCacheDir`.
+
+## `SourceCatalog`
+
+```kotlin
+object SourceCatalog {
+    fun lookup(source: String, kind: ItemKind): SourceInfo
+}
+```
+
+Known keys: `youtube`, `tiktok`, `instagram`, `facebook`, `x`, `threads`, `spotify`, `podcast`,
+`rss`, `web`, `local_folder`. Matching is case-insensitive. Anything else gets the generic icon for
+`kind`.
+
+## Locations
+
+`AppStorageLocations` adds `imageCacheDir = cacheDir / "images"` and
+`paletteCacheDir = cacheDir / "palettes"`. The apps pass `imageCacheDir` to their image loaders.
+
+## UI contract (both apps)
+
+| Element | Test identifier (iOS `accessibilityIdentifier` / Android `testTag`) |
+|---------|-----------------------------------------------------------------------|
+| The Library grid | `library_feed` |
+| A card | `feed_item_<id>` |
+| Picture, length badge, progress bar | `feed_item_picture`, `feed_item_length`, `feed_item_progress` (inside a card) |
+| Source icon | `feed_item_source` |
+| Notes indicator | `feed_item_notes` |
+| Unavailable dialog | `dialog_unavailable` |
+| Load error banner / screen | `banner_feed_error`, `screen_feed_error`, Try again `button_feed_retry` |
+| Empty state (feature 001) | `empty_library` |
+
+Each card is **one** accessibility element. Its label is read in this order: title, kind, source,
+length, progress, saved time, "has notes" (when it does), "unavailable" (when it is). Example:
+"How to brew pour-over coffee, video, YouTube, 10 minutes, half watched, saved 2 days ago, has
+notes."
