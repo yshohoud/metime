@@ -72,8 +72,11 @@ enum AppLauncher {
         let tabBar = app.tabBars.firstMatch
         if tabBar.exists, element.frame.intersects(tabBar.frame.insetBy(dx: 0, dy: -44)) { return true }
         // The low-storage banner sits above scrolling content like a bar.
-        let banner = AppLauncher.element("banner_low_storage", in: app)
-        if banner.exists, element.frame.intersects(banner.frame.insetBy(dx: 0, dy: -8)) { return true }
+        // Each tab keeps its own copy of the banner; check them all, not just the first found.
+        let banners = app.descendants(matching: .any).matching(identifier: "banner_low_storage").allElementsBoundByIndex
+        for banner in banners where banner.exists && !banner.frame.isEmpty {
+            if element.frame.intersects(banner.frame.insetBy(dx: 0, dy: -24)) { return true }
+        }
         let navigationBar = app.navigationBars.firstMatch
         if navigationBar.exists {
             var edge = navigationBar.frame
@@ -81,6 +84,45 @@ enum AppLauncher {
             if element.frame.intersects(edge) { return true }
         }
         return false
+    }
+
+    /// Scrolls until [element] can be tapped: down first, then back up. Lists only create rows as
+    /// they scroll into view, so this also finds rows that don't exist yet.
+    @MainActor
+    @discardableResult
+    static func scrollTo(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
+        // Visible and clear of the bars: a row under a bar's edge counts as hittable, but a tap there
+        // lands on the bar.
+        let ready = { element.exists && element.isHittable && !isUnderBars(element, in: app) }
+        var found = false
+        for down in [true, false] where !found {
+            for _ in 0..<6 {
+                if ready() {
+                    found = true
+                    break
+                }
+                if down { app.swipeUp() } else { app.swipeDown() }
+            }
+        }
+        // A tap while the list is still coasting from a swipe is ignored.
+        _ = XCTWaiter.wait(for: [XCTestExpectation(description: "scroll settles")], timeout: 1)
+        return ready() || (element.exists && element.isHittable)
+    }
+
+    /// Sets a SwiftUI switch, tapping its trailing edge and retrying while the value hasn't changed
+    /// (a tap during scrolling, or on a slow simulator, can be dropped).
+    @MainActor
+    @discardableResult
+    static func setSwitch(_ toggle: XCUIElement, on isOn: Bool, in app: XCUIApplication) -> Bool {
+        let wanted = isOn ? "1" : "0"
+        scrollTo(toggle, in: app)
+        for _ in 0..<3 {
+            if (toggle.value as? String) == wanted { return true }
+            toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+            let changed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", wanted), object: toggle)
+            if XCTWaiter.wait(for: [changed], timeout: 3) == .completed { return true }
+        }
+        return (toggle.value as? String) == wanted
     }
 
     /// Waits until the main navigation (tab bar on iPhone, sidebar on iPad) is on screen.

@@ -24,19 +24,13 @@ final class NoNetworkUITests: XCTestCase {
         var app = AppLauncher.launch(freshInstall: true)
         XCTAssertTrue(AppLauncher.waitForShell(in: app))
         AppLauncher.open("Settings", in: app)
-        // Scroll the whole Privacy section (it's last) clear of the tab bar.
-        let lastToggle = app.switches["switch_usage_diagnostics"]
-        for _ in 0..<8 { app.swipeUp() }
-        XCTAssertTrue(lastToggle.waitForExistence(timeout: 5))
         for identifier in ["switch_crash_reports", "switch_usage_diagnostics"] {
             let toggle = app.switches[identifier]
+            XCTAssertTrue(toggle.waitForExistence(timeout: 1) || AppLauncher.scrollTo(toggle, in: app))
+            // Let the saved value arrive before changing it.
             expectation(for: NSPredicate(format: "value == '1'"), evaluatedWith: toggle)
             waitForExpectations(timeout: 5)
-            // A tap while the list is still coasting from a swipe is ignored.
-            _ = XCTWaiter.wait(for: [XCTestExpectation(description: "scroll settles")], timeout: 1)
-            toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
-            expectation(for: NSPredicate(format: "value == '0'"), evaluatedWith: toggle)
-            waitForExpectations(timeout: 5)
+            XCTAssertTrue(AppLauncher.setSwitch(toggle, on: false, in: app), identifier)
         }
         app.terminate()
 
@@ -46,7 +40,7 @@ final class NoNetworkUITests: XCTestCase {
             AppLauncher.open(area, in: app)
         }
         let licenses = AppLauncher.element("row_licenses", in: app)
-        for _ in 0..<4 where !(licenses.exists && licenses.isHittable) { app.swipeUp() }
+        XCTAssertTrue(AppLauncher.scrollTo(licenses, in: app))
         licenses.tap()
         XCTAssertTrue(AppLauncher.element("screen_licenses", in: app).waitForExistence(timeout: 5))
         app.navigationBars.buttons.firstMatch.tap()
