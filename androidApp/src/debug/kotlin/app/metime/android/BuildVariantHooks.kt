@@ -8,37 +8,33 @@ import app.metime.android.debug.DebugSettings
 import app.metime.android.debug.FailingDrivers
 import app.metime.android.debug.FailingMigrationSchema
 import app.metime.android.debug.SimulatedStartup
-import app.metime.core.StartupProgress
-import app.metime.core.StartupState
 import app.metime.core.library.DefaultLibrarySchema
-import app.metime.core.library.LibrarySchema
 import app.metime.core.platform.Clock
-import app.metime.core.platform.DatabaseDriverFactory
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Clock as KotlinClock
 
 /** Debug builds: the clock, schema and startup can be overridden from the debug menu and UI tests. */
 object BuildVariantHooks {
-    fun clock(context: Context): Clock {
+    /**
+     * The overrides for one new session. Simulations that take over the whole screen (repairing,
+     * migration failed, couldn't start) and the failing-migration switch are one-shot: they are
+     * cleared as soon as a session uses them, so the next launch is always normal (T130).
+     */
+    fun takeOverrides(context: Context): SessionOverrides {
         val app = context.applicationContext
-        return Clock { KotlinClock.System.now() + DebugSettings.clockOffsetHours(app).hours }
+        val simulated = DebugSettings.simulatedStartup(app)
+        val failMigration = DebugSettings.simulateMigrationFailure(app)
+        if (simulated in SimulatedStartup.blocking) DebugSettings.setSimulatedStartup(app, null)
+        if (failMigration) DebugSettings.setSimulateMigrationFailure(app, false)
+        return SessionOverrides(
+            clock = Clock { KotlinClock.System.now() + DebugSettings.clockOffsetHours(app).hours },
+            schema = if (failMigration) FailingMigrationSchema else DefaultLibrarySchema,
+            // "Couldn't start" is simulated for real: the drivers throw, so the actual failure path runs.
+            databaseDrivers = { real -> if (simulated == SimulatedStartup.COULDNT_START) FailingDrivers else real },
+            simulatedStartup = SimulatedStartup.state(simulated),
+            simulatedProgress = SimulatedStartup.progress(simulated),
+        )
     }
-
-    fun schema(context: Context): LibrarySchema =
-        if (DebugSettings.simulateMigrationFailure(context)) FailingMigrationSchema else DefaultLibrarySchema
-
-    /** "Couldn't start" is simulated for real: the drivers throw, so the actual failure path runs. */
-    fun databaseDrivers(
-        context: Context,
-        real: DatabaseDriverFactory,
-    ): DatabaseDriverFactory =
-        if (DebugSettings.simulatedStartup(context) == SimulatedStartup.COULDNT_START) FailingDrivers else real
-
-    fun simulatedStartup(context: Context): StartupState? =
-        SimulatedStartup.state(DebugSettings.simulatedStartup(context))
-
-    fun simulatedProgress(context: Context): StartupProgress? =
-        SimulatedStartup.progress(DebugSettings.simulatedStartup(context))
 
     @Composable
     fun DebugSettingsEntry() = DebugMenuEntry()

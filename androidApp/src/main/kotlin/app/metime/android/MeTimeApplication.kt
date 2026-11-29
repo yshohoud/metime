@@ -65,20 +65,21 @@ class MeTimeApplication : Application() {
         }
 
     private fun newSession(): AppSession {
+        val overrides = BuildVariantHooks.takeOverrides(this)
         val platform =
             androidPlatformServices(
                 context = this,
                 version = BuildConfig.VERSION_NAME,
                 build = BuildConfig.VERSION_CODE.toString(),
-                clock = BuildVariantHooks.clock(this),
-                databaseDrivers = BuildVariantHooks.databaseDrivers(this, AndroidDatabaseDriverFactory(this)),
+                clock = overrides.clock,
+                databaseDrivers = overrides.databaseDrivers(AndroidDatabaseDriverFactory(this)),
             )
-        val core = AppCore(platform, BuildVariantHooks.schema(this))
+        val core = AppCore(platform, overrides.schema)
         return AppSession(
             core = core,
             scope = appScope,
-            simulatedStartup = BuildVariantHooks.simulatedStartup(this),
-            simulatedProgress = BuildVariantHooks.simulatedProgress(this),
+            simulatedStartup = overrides.simulatedStartup,
+            simulatedProgress = overrides.simulatedProgress,
         )
     }
 

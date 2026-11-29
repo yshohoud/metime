@@ -17,6 +17,9 @@ object SimulatedStartup {
 
     val all = listOf(LOW_STORAGE, MIGRATION_FAILED, REPAIRING, RECOVERED, RECOVERED_EMPTY, COULDNT_START)
 
+    /** Simulations that take over the whole screen; they last one session (T130). */
+    val blocking = setOf(MIGRATION_FAILED, REPAIRING, COULDNT_START)
+
     fun state(name: String?): StartupState? =
         when (name) {
             LOW_STORAGE -> StartupState.ReadyLowStorage(freeBytes = 20L * 1024 * 1024)

@@ -102,6 +102,29 @@ class StartupMessagesTest {
         }
     }
 
+    /** T129: a really damaged library goes through the real repair and the real message. */
+    @Test
+    fun aRealDamagedLibraryShowsTheRepairedMessage() {
+        TestApp.damagedSampleLibrary("pages")
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        compose.waitUntil(REPAIR_TIMEOUT_MS) {
+            compose.onAllNodes(hasTestTag("dialog_recovered")).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText("We repaired your library").assertIsDisplayed()
+        compose.onNodeWithText("Recovered:", substring = true).assertIsDisplayed()
+    }
+
+    /** T129: a library with a destroyed header really starts fresh. */
+    @Test
+    fun aRealDestroyedLibraryStartsFresh() {
+        TestApp.damagedSampleLibrary("header")
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        compose.waitUntil(REPAIR_TIMEOUT_MS) {
+            compose.onAllNodes(hasTestTag("dialog_recovered")).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText("We started a fresh library").assertIsDisplayed()
+    }
+
     @Test
     fun nothingRecoveredSaysLibraryStartedFresh() {
         launchWith(SimulatedStartup.RECOVERED_EMPTY, "dialog_recovered")
@@ -110,5 +133,6 @@ class StartupMessagesTest {
 
     private companion object {
         const val TIMEOUT_MS = 10_000L
+        const val REPAIR_TIMEOUT_MS = 60_000L
     }
 }

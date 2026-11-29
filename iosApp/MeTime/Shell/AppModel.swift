@@ -18,6 +18,7 @@ final class AppModel {
 
     private(set) var phase: Phase = .loading
     private(set) var core: AppCore
+    private var overrides: SessionOverrides
     private var startTask: Task<Void, Never>?
     private var progressTask: Task<Void, Never>?
 
@@ -31,23 +32,24 @@ final class AppModel {
     static var storageRoot: String { IosPlatformServicesKt.iosStorageRoot(appGroupId: appGroupId) }
 
     init() {
-        core = AppModel.makeCore()
+        (core, overrides) = AppModel.makeCore()
     }
 
-    private static func makeCore() -> AppCore {
+    private static func makeCore() -> (AppCore, SessionOverrides) {
         BuildOverrides.beforeCoreStarts(storageRoot: storageRoot)
+        let overrides = BuildOverrides.takeOverrides()
         let info = Bundle.main.infoDictionary
         let drivers: DatabaseDriverFactory =
-            BuildOverrides.simulateStartupFailure ? SimulatedFailureDriverFactory() : NativeDatabaseDriverFactory()
+            overrides.failStartup ? SimulatedFailureDriverFactory() : NativeDatabaseDriverFactory()
         let platform = IosPlatformServicesKt.iosPlatformServices(
             root: storageRoot,
             version: info?["CFBundleShortVersionString"] as? String ?? "0",
             build: info?["CFBundleVersion"] as? String ?? "0",
-            clock: IosPlatformServicesKt.offsetSystemClock(offsetMillis: BuildOverrides.clockOffsetMillis),
+            clock: IosPlatformServicesKt.offsetSystemClock(offsetMillis: overrides.clockOffsetMillis),
             diagnostics: NoDiagnostics.shared,
             databaseDrivers: drivers
         )
-        return AppCore(platform: platform, schema: DefaultLibrarySchema.shared)
+        return (AppCore(platform: platform, schema: DefaultLibrarySchema.shared), overrides)
     }
 
     /// Starts the core once. Every window's `.task` awaits the same start, which isn't tied to any
@@ -60,7 +62,7 @@ final class AppModel {
     }
 
     private func run(_ core: AppCore) async {
-        if let simulated = BuildOverrides.simulatedProgress {
+        if let simulated = overrides.progress {
             phase = .repairing(processed: simulated.processed, total: simulated.total)
             return
         }
@@ -69,7 +71,7 @@ final class AppModel {
         do {
             let state = try await core.start()
             progressTask?.cancel()
-            if case .migrationFailed = BuildOverrides.simulatedNotice {
+            if case .migrationFailed = overrides.notice {
                 phase = .migrationFailed
                 return
             }
@@ -77,7 +79,7 @@ final class AppModel {
             case .migrationFailed:
                 phase = .migrationFailed
             case .ready:
-                phase = .ready(initialArea: try await core.navigation.initialArea(), notice: BuildOverrides.simulatedNotice)
+                phase = .ready(initialArea: try await core.navigation.initialArea(), notice: overrides.notice)
             case .readyLowStorage:
                 phase = .ready(initialArea: try await core.navigation.initialArea(), notice: .lowStorage)
             case .libraryRecovered(let recovered):
@@ -130,7 +132,7 @@ final class AppModel {
                 return error
             }
         }.value
-        core = AppModel.makeCore()
+        (core, overrides) = AppModel.makeCore()
         startTask = nil
         await start()
         return failure

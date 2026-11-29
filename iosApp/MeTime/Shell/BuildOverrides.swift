@@ -1,7 +1,17 @@
 import Foundation
 
+/// What one core session uses, taken once when the core is created. Release builds always get the
+/// real values; debug builds may override them for one session (T130).
+struct SessionOverrides {
+    var clockOffsetMillis: Int64 = 0
+    var failStartup = false
+    var notice: StartupNotice?
+    var progress: (processed: Int, total: Int?)?
+}
+
 /// The only place release code touches debug overrides. In release builds every value is the
 /// real one and no debug code is compiled in (Constitution X).
+@MainActor
 enum BuildOverrides {
     static func beforeCoreStarts(storageRoot: String) {
         #if DEBUG
@@ -9,35 +19,11 @@ enum BuildOverrides {
         #endif
     }
 
-    static var clockOffsetMillis: Int64 {
+    static func takeOverrides() -> SessionOverrides {
         #if DEBUG
-        DebugOverrides.clockOffsetMillis
+        DebugOverrides.takeOverrides()
         #else
-        0
-        #endif
-    }
-
-    static var simulateStartupFailure: Bool {
-        #if DEBUG
-        DebugOverrides.simulatedStartup == "couldnt-start"
-        #else
-        false
-        #endif
-    }
-
-    static var simulatedNotice: StartupNotice? {
-        #if DEBUG
-        DebugOverrides.simulatedNotice
-        #else
-        nil
-        #endif
-    }
-
-    static var simulatedProgress: (processed: Int, total: Int?)? {
-        #if DEBUG
-        DebugOverrides.simulatedProgress
-        #else
-        nil
+        SessionOverrides()
         #endif
     }
 }

@@ -43,14 +43,15 @@ tasks T109–T130 in `specs/001-app-core-settings/tasks.md`.
 - [x] Each window's `.task` re-ran `start()`; core not captured once; `restartCore` didn't await the start task. (Fixed with T121.)
 - [x] Debug "Load sample library" called `libraryCounts()` on a core that may not be open. (Fixed on both platforms.)
 - [x] Debug code logged `error.localizedDescription` as `.public`; failed `-metime-reset` only logged. (Fixed: types only; reset failure stops the run.)
-- [ ] Debug-menu setters shadowed by test launch arguments.
+- [x] Debug-menu setters were shadowed by test launch arguments. (Fixed: tests pass only the overrides they need.)
 - [ ] Free space uses `NSFileSystemFreeSize` (ignores purgeable space) and fails open; use the important-usage capacity key and log failures.
 - [ ] Silent fallback when the App Group container is missing; debug and release share the App Group on device.
 - [ ] Check on a device: holding a WAL connection in the App Group container across suspension (0xdead10cc); wrap the background write in a background task.
 - [ ] Hand-built plurals and string concatenation; empty string catalog; "N couldn't be recovered" has no noun.
 - [x] `DebugMenuUITests` locale-dependent. (Fixed: UI tests pin en_US.)
 - [x] iOS `recordBackgrounded` refresh untested. (Fixed: fallback test.)
-- [ ] Low-storage banner cramped at accessibility sizes; first-launch alert check too early; `DebugOverrides` should be `@MainActor`; no app icon image or dark launch color yet.
+- [x] `DebugOverrides` should be `@MainActor`. (Fixed.)
+- [ ] Low-storage banner cramped at accessibility sizes; first-launch alert check too early; no app icon image or dark launch color yet.
 
 **Build and CI**
 - [ ] CI never builds release variants (T105 open); two iOS call sites skip `BuildOverrides`; clock-offset API ships in iosMain (inert).

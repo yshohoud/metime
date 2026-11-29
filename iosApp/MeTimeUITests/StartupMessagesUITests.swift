@@ -56,4 +56,22 @@ final class StartupMessagesUITests: XCTestCase {
         let body = app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Your data hasn’t been deleted'"))
         XCTAssertTrue(body.firstMatch.exists)
     }
+
+    /// T129: a really damaged library goes through the real repair and the real message.
+    @MainActor
+    func testARealDamagedLibraryShowsTheRepairedMessage() {
+        let app = AppLauncher.launch(freshInstall: true, loadSample: true, damageLibrary: "pages")
+        let alert = app.alerts["We repaired your library"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 60))
+        let message = alert.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Recovered:'")).firstMatch
+        XCTAssertTrue(message.exists)
+        XCTAssertTrue(message.label.contains("items"))
+    }
+
+    /// T129: a library with a destroyed header really starts fresh.
+    @MainActor
+    func testARealDestroyedLibraryStartsFresh() {
+        let app = AppLauncher.launch(freshInstall: true, loadSample: true, damageLibrary: "header")
+        XCTAssertTrue(app.alerts["We started a fresh library"].waitForExistence(timeout: 60))
+    }
 }

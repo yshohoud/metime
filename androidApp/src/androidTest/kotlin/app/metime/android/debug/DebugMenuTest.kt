@@ -12,7 +12,10 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.metime.android.MainActivity
 import app.metime.android.shell.TestApp
+import app.metime.core.StartupState
+import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -59,5 +62,37 @@ class DebugMenuTest {
 
     private companion object {
         const val TIMEOUT_MS = 30_000L
+    }
+
+    /** T130: a blocking simulation lasts one session, so it can't trap you. */
+    @Test
+    fun blockingSimulationsLastOneSession() {
+        TestApp.simulateStartup(SimulatedStartup.REPAIRING)
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        compose.waitUntil(
+            TIMEOUT_MS,
+        ) { compose.onAllNodes(hasTestTag("screen_repairing")).fetchSemanticsNodes().isNotEmpty() }
+        scenario?.close()
+        runBlocking { TestApp.app.restartCore().await() }
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        compose.waitUntil(
+            TIMEOUT_MS,
+        ) { compose.onAllNodes(hasTestTag("empty_library")).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    /** T130: the failing-migration switch never stamps a library as a newer version. */
+    @Test
+    fun failingMigrationSwitchNeverStampsANewerVersion() {
+        DebugSettings.setSimulateMigrationFailure(TestApp.app, true)
+        runBlocking {
+            TestApp.app.restartCore().await()
+            TestApp.app.session.value
+                .awaitStarted()
+            TestApp.app.restartCore().await()
+            TestApp.app.session.value
+                .awaitStarted()
+        }
+        val state = TestApp.app.session.value.startup.value
+        assertTrue("expected an open library after the one-shot switch, got $state", state is StartupState.Ready)
     }
 }

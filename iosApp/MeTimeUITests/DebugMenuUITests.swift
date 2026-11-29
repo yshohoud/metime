@@ -32,4 +32,25 @@ final class DebugMenuUITests: XCTestCase {
         XCTAssertTrue(message.label.contains("10,000 notes"))
         alert.buttons["OK"].tap()
     }
+
+    /// T130: a blocking simulation chosen in the debug menu lasts one launch, so it can't trap you.
+    @MainActor
+    func testBlockingSimulationsLastOneLaunch() {
+        let app = AppLauncher.launch(freshInstall: true)
+        XCTAssertTrue(AppLauncher.element("empty_library", in: app).waitForExistence(timeout: 10), "library first")
+        AppLauncher.open("Settings", in: app)
+        XCTAssertTrue(AppLauncher.element("empty_settings", in: app).waitForExistence(timeout: 5), "settings")
+        let entry = app.buttons["debug_menu_entry"]
+        XCTAssertTrue(entry.waitForExistence(timeout: 5), "debug entry")
+        entry.tap()
+        let repairing = app.buttons["repairing"]
+        XCTAssertTrue(repairing.waitForExistence(timeout: 5), "repairing option")
+        repairing.tap()
+        XCTAssertTrue(app.staticTexts["Repairing your library…"].waitForExistence(timeout: 10), "repairing screen")
+        app.terminate()
+
+        let relaunched = AppLauncher.launch()
+        // Back to normal: the shell opens where the user left it (Settings, under 24 hours ago).
+        XCTAssertTrue(AppLauncher.element("empty_settings", in: relaunched).waitForExistence(timeout: 10), "normal after relaunch")
+    }
 }

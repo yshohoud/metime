@@ -355,8 +355,8 @@ Android backup rules and the iOS exclusion flags.
 
 ### Tests and debug tooling
 
-- [ ] T129 Test the real repair-to-message path: a debug launch option that damages or destroys the library before the core starts, UI tests on both platforms asserting the real recovered counts and the started-fresh message, and unit tests for the iOS `StartupNotice(report:)` mapping (`DebugOverrides.swift`, `DebugSettings.kt`, UI tests)
-- [ ] T130 Debug simulations can always be undone: blocking simulations (repairing, migration failed, couldn't start) are one-shot or show a debug-menu button on those screens; the Android failing-migration schema never stamps a library as version 2 (`DebugMenu.kt`, `FailingMigrationSchema.kt`, `DebugMenu.swift`, `RootView.swift`)
+- [X] T129 Test the real repair-to-message path: a debug launch option that damages or destroys the library before the core starts, UI tests on both platforms asserting the real recovered counts and the started-fresh message, and unit tests for the iOS `StartupNotice(report:)` mapping (`DebugOverrides.swift`, `DebugSettings.kt`, UI tests)
+- [X] T130 Debug simulations can always be undone: blocking simulations (repairing, migration failed, couldn't start) are one-shot or show a debug-menu button on those screens; the Android failing-migration schema never stamps a library as version 2 (`DebugMenu.kt`, `FailingMigrationSchema.kt`, `DebugMenu.swift`, `RootView.swift`)
 
 **Checkpoint**: every test above fails before its fix and passes after; all suites pass on both
 platforms; a follow-up review finds no medium-or-higher issue.

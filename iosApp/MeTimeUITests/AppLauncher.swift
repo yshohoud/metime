@@ -8,14 +8,19 @@ enum AppLauncher {
     static func launch(
         freshInstall: Bool = false,
         clockOffsetHours: Int = 0,
-        simulateStartup: String? = nil
+        simulateStartup: String? = nil,
+        loadSample: Bool = false,
+        damageLibrary: String? = nil
     ) -> XCUIApplication {
         let app = XCUIApplication()
         // Pin language and locale so text and number formatting match the assertions.
         var arguments: [String] = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         if freshInstall { arguments += ["-metime-reset", "YES"] }
-        arguments += ["-metime-clock-offset-hours", String(clockOffsetHours)]
-        arguments += ["-metime-simulate-startup", simulateStartup ?? "none"]
+        // Only pass overrides a test needs: launch arguments shadow the debug menu's own settings.
+        if clockOffsetHours != 0 { arguments += ["-metime-clock-offset-hours", String(clockOffsetHours)] }
+        if let simulateStartup { arguments += ["-metime-simulate-startup", simulateStartup] }
+        if loadSample { arguments += ["-metime-load-sample", "YES"] }
+        if let damageLibrary { arguments += ["-metime-damage-library", damageLibrary] }
         app.launchArguments = arguments
         app.launch()
         return app

@@ -4,6 +4,10 @@ import androidx.test.core.app.ApplicationProvider
 import app.metime.android.MeTimeApplication
 import app.metime.android.debug.DebugResults
 import app.metime.android.debug.DebugSettings
+import app.metime.android.debug.copySampleLibrary
+import app.metime.android.debug.damagePages
+import app.metime.android.debug.destroyHeader
+import app.metime.android.debug.libraryFile
 import kotlinx.coroutines.runBlocking
 import java.io.File
 
@@ -18,6 +22,18 @@ object TestApp {
         runBlocking {
             app.restartCore { File(app.filesDir, "metime").deleteRecursively() }.await()
             app.session.value.awaitStarted()
+        }
+    }
+
+    /** Replaces the library with the sample, then damages it ("pages" or "header"), with the core closed. */
+    fun damagedSampleLibrary(kind: String) {
+        runBlocking {
+            app
+                .restartCore {
+                    copySampleLibrary(app)
+                    val db = libraryFile(app)
+                    if (kind == "header") destroyHeader(db) else damagePages(db)
+                }.await()
         }
     }
 
