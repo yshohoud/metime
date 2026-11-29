@@ -8,6 +8,8 @@ import app.metime.core.navigation.NavigationStateStore
 import app.metime.core.platform.PlatformServices
 import app.metime.core.settings.SettingsRepository
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -15,6 +17,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlin.concurrent.Volatile
 
 /** A step run at the start of [AppCore.start], before the library opens (used by erase resume, US4). */
 internal fun interface StartupStep {
@@ -28,10 +31,22 @@ class AppCore(
 ) : AutoCloseable {
     private val progress = MutableStateFlow<StartupProgress?>(null)
     private val mutex = Mutex()
-    private var state: StartupState? = null
-    private var library: LibraryConnection? = null
-    private var settingsRepository: SettingsRepository? = null
-    private var navigationStore: NavigationStateStore? = null
+
+    /**
+     * One library thread for everything that touches the database (T123): startup, settings,
+     * navigation and counts run there in order, and never on the caller's thread, which on iOS is
+     * the main thread. IO, because a repair can block on disk for up to 30 seconds.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val libraryDispatcher = Dispatchers.IO.limitedParallelism(1)
+
+    @Volatile private var state: StartupState? = null
+
+    @Volatile private var library: LibraryConnection? = null
+
+    @Volatile private var settingsRepository: SettingsRepository? = null
+
+    @Volatile private var navigationStore: NavigationStateStore? = null
 
     /** Steps run before the library opens, in order. Later features register theirs here. */
     internal val startupSteps: MutableList<StartupStep> = mutableListOf()
@@ -64,7 +79,7 @@ class AppCore(
                 // Opening runs to completion even if the caller is cancelled (for example an iOS
                 // window closing mid-repair), and caches its result, so the next start() returns the
                 // same state, including a repair report, instead of opening the library again.
-                ?: withContext(Dispatchers.Default + NonCancellable) { openLibrary().also { state = it } }
+                ?: withContext(libraryDispatcher + NonCancellable) { openLibrary().also { state = it } }
         }
 
     private fun openLibrary(): StartupState {
@@ -86,15 +101,15 @@ class AppCore(
 
     private fun attach(connection: LibraryConnection) {
         library = connection
-        val settings = SettingsRepository(connection.database, platform.clock)
+        val settings = SettingsRepository(connection.database, platform.clock, libraryDispatcher)
         settingsRepository = settings
-        navigationStore = NavigationStateStore(settings, platform.clock)
+        navigationStore = NavigationStateStore(settings, platform.clock, libraryDispatcher)
     }
 
     /** How many rows each table of the open library holds (used by the debug menu and export progress). */
     @Throws(Exception::class)
     suspend fun libraryCounts(): TableCounts =
-        withContext(Dispatchers.Default) {
+        withContext(libraryDispatcher) {
             val db = connection.database
             TableCounts(
                 items =

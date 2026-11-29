@@ -113,15 +113,27 @@ final class AppModel {
 
     /// Waits for the current start to finish, closes the core, runs `whileClosed` (for example
     /// replacing files) and starts again.
-    func restartCore(whileClosed: () -> Void = {}) async {
+    ///
+    /// `whileClosed` runs off the main thread (it may copy or delete large files) and its error is
+    /// returned. A new core is always started, even when `whileClosed` fails (T122).
+    @discardableResult
+    func restartCore(whileClosed: @escaping @Sendable () throws -> Void = {}) async -> Error? {
         await startTask?.value
         progressTask?.cancel()
+        phase = .loading
         core.close()
-        whileClosed()
+        let failure: Error? = await Task.detached {
+            do {
+                try whileClosed()
+                return nil
+            } catch {
+                return error
+            }
+        }.value
         core = AppModel.makeCore()
         startTask = nil
-        phase = .loading
         await start()
+        return failure
     }
 
     /// Navigation state is a convenience: if it can't be saved, the app keeps working, so the error

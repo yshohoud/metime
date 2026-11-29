@@ -16,6 +16,8 @@ import kotlinx.coroutines.withContext
 @Composable
 fun MeTimeRoot(app: MeTimeApplication) {
     val session by app.session.collectAsState()
+    val restarting by app.restarting.collectAsState()
+    if (restarting) return // Briefly blank while the old session closes and a new one starts.
     key(session) {
         val startup by session.startup.collectAsState()
         val progress by session.progress.collectAsState()

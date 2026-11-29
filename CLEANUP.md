@@ -21,7 +21,7 @@ tasks T109–T130 in `specs/001-app-core-settings/tasks.md`.
 - [x] Unknown `kind` with only `local_ref` rejected; text limits counted UTF-16 units. (Fixed.)
 - [x] Missing `library_meta` with existing tables crashed on create. (Fixed: treated as damaged and repaired.)
 - [ ] Library newer than app shows "couldn't be updated" when the user needs to update the app (UI wording; `MigrationFailed` has from > to).
-- [ ] `close()` not serialized with `start()`; state fields not `@Volatile`; long repair runs on `Dispatchers.Default` (IO fits better).
+- [x] `close()` not serialized with `start()`; state fields not `@Volatile`; repair ran on `Dispatchers.Default`. (Fixed: fields volatile, one IO library thread, both apps close only after startup and queued work finish.)
 - [x] `coreLog.e(error)` in the migrator logged the exception message. (Fixed: type only.)
 - [ ] Clock moved backwards (future `at`) restores the area; require 0 ≤ elapsed < 24 h.
 - [x] Leftover `cache/work` copies were never cleaned up. (Fixed: cleared at startup.)
@@ -36,7 +36,7 @@ tasks T109–T130 in `specs/001-app-core-settings/tasks.md`.
 - [ ] ShellNavigationTest races the async background write with the clock move and doesn't restart the core between launches.
 - [x] Debug switches not tied to their row labels; "✓" announced literally. (Fixed: toggleable and selectable rows.)
 - [ ] `EmptyState` lacks inset handling under edge-to-edge; banner `safeDrawingPadding` adds bottom insets; full-screen message centering has no effect.
-- [ ] Unused `kotlinx-serialization-json` in the app; `MeTimeApplication.session` returns a new wrapper per access.
+- [x] Unused `kotlinx-serialization-json` in the app; `MeTimeApplication.session` returned a new wrapper per access. (Fixed.)
 - [x] Contract code block omitted `AppCore`'s `schema` parameter. (Fixed.)
 
 **iOS**

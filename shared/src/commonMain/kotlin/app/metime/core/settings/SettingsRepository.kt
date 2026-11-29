@@ -5,7 +5,9 @@ import app.metime.db.LibraryDatabase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
+import kotlin.coroutines.CoroutineContext
 import kotlin.time.Instant
 
 data class Consent(
@@ -22,6 +24,8 @@ data class Settings(
 class SettingsRepository internal constructor(
     private val database: LibraryDatabase,
     private val clock: Clock,
+    /** The core's library thread: every database call runs there, never on the caller's thread. */
+    private val libraryContext: CoroutineContext,
 ) {
     private val state = MutableStateFlow(load())
 
@@ -29,26 +33,28 @@ class SettingsRepository internal constructor(
 
     /** Enabling requires the time the user confirmed the disclosure (FR-016). */
     @Throws(Exception::class)
-    fun setCrashReports(
+    suspend fun setCrashReports(
         enabled: Boolean,
         consentedAt: Instant?,
     ) = setConsent(SettingKeys.CRASH_REPORTS, enabled, consentedAt)
 
     @Throws(Exception::class)
-    fun setUsageDiagnostics(
+    suspend fun setUsageDiagnostics(
         enabled: Boolean,
         consentedAt: Instant?,
     ) = setConsent(SettingKeys.USAGE_DIAGNOSTICS, enabled, consentedAt)
 
-    private fun setConsent(
+    private suspend fun setConsent(
         key: String,
         enabled: Boolean,
         consentedAt: Instant?,
     ) {
         require(!enabled || consentedAt != null) { "Enabling $key requires consentedAt" }
         val value = ConsentValue(enabled, if (enabled) consentedAt?.toEpochMilliseconds() else null)
-        writeRaw(key, settingsJson.encodeToString(value))
-        state.value = load()
+        withContext(libraryContext) {
+            writeRaw(key, settingsJson.encodeToString(value))
+            state.value = load()
+        }
     }
 
     internal fun readRaw(key: String): String? =

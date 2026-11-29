@@ -48,7 +48,7 @@ class AppSessionTest {
 
             assertEquals("no uncaught exception", emptyList<Throwable>(), uncaught.toList())
             assertTrue("the failure was seen", drivers.failures > 0)
-            session.close()
+            session.closeAndWait()
         }
 
     /** Fails every settings write the way SQLite does when the disk is full. */

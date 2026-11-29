@@ -5,7 +5,9 @@ import app.metime.core.settings.LastAreaValue
 import app.metime.core.settings.SettingKeys
 import app.metime.core.settings.SettingsRepository
 import app.metime.core.settings.settingsJson
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
+import kotlin.coroutines.CoroutineContext
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
@@ -32,25 +34,29 @@ enum class Area(
 class NavigationStateStore internal constructor(
     private val settings: SettingsRepository,
     private val clock: Clock,
+    /** The core's library thread: every database call runs there, never on the caller's thread. */
+    private val libraryContext: CoroutineContext,
 ) {
     @Throws(Exception::class)
-    suspend fun initialArea(): Area {
-        val saved = load() ?: return Area.LIBRARY
-        val leftAt = Instant.fromEpochMilliseconds(saved.at)
-        val area = Area.fromWire(saved.area) ?: return Area.LIBRARY
-        return if (clock.now() - leftAt < RESTORE_WINDOW) area else Area.LIBRARY
-    }
+    suspend fun initialArea(): Area =
+        withContext(libraryContext) {
+            val saved = load() ?: return@withContext Area.LIBRARY
+            val leftAt = Instant.fromEpochMilliseconds(saved.at)
+            val area = Area.fromWire(saved.area) ?: return@withContext Area.LIBRARY
+            if (clock.now() - leftAt < RESTORE_WINDOW) area else Area.LIBRARY
+        }
 
     /** Call on every area change. */
     @Throws(Exception::class)
-    suspend fun recordArea(area: Area) = save(area.wireName)
+    suspend fun recordArea(area: Area) = withContext(libraryContext) { save(area.wireName) }
 
     /** Call when the app goes to the background. Does nothing if no area was ever recorded. */
     @Throws(Exception::class)
-    suspend fun recordBackgrounded() {
-        val saved = load() ?: return
-        save(saved.area)
-    }
+    suspend fun recordBackgrounded() =
+        withContext(libraryContext) {
+            val saved = load() ?: return@withContext
+            save(saved.area)
+        }
 
     private fun save(area: String) {
         val value = LastAreaValue(area, clock.now().toEpochMilliseconds())

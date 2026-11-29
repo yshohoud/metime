@@ -4,6 +4,7 @@ import androidx.test.core.app.ApplicationProvider
 import app.metime.android.MeTimeApplication
 import app.metime.android.debug.DebugResults
 import app.metime.android.debug.DebugSettings
+import kotlinx.coroutines.runBlocking
 import java.io.File
 
 /** Helpers that put the app into a known state before each UI test (debug builds only). */
@@ -14,12 +15,15 @@ object TestApp {
     fun freshInstall() {
         DebugSettings.reset(app)
         DebugResults.clear()
-        app.restartCore { File(app.filesDir, "metime").deleteRecursively() }
+        runBlocking {
+            app.restartCore { File(app.filesDir, "metime").deleteRecursively() }.await()
+            app.session.value.awaitStarted()
+        }
     }
 
     fun simulateStartup(state: String?) {
         DebugSettings.setSimulatedStartup(app, state)
-        app.restartCore()
+        runBlocking { app.restartCore().await() }
     }
 
     fun moveClockForward(hours: Long) {

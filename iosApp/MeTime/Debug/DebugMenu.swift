@@ -64,15 +64,12 @@ private struct DebugMenu: View {
     /// library's counts, since nothing on screen shows them yet (the Library list arrives with the
     /// saving feature). Damage actions show the app's own repair message instead. Failures are always
     /// reported (Constitution XI).
-    private func restart(reporting title: String? = nil, then action: @escaping (URL) throws -> Void = { _ in }) {
+    private func restart(reporting title: String? = nil, then action: @escaping @Sendable (URL) throws -> Void = { _ in }) {
         let library = URL(fileURLWithPath: AppModel.storageRoot).appendingPathComponent("library.db")
         let model = model
         dismiss()
         Task {
-            var failure: Error?
-            await model.restartCore {
-                do { try action(library) } catch { failure = error }
-            }
+            let failure = await model.restartCore { try action(library) }
             if let failure {
                 DebugResults.shared.show(String("Debug action failed"), failure.localizedDescription)
                 return

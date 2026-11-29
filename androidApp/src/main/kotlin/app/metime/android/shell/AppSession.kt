@@ -10,11 +10,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.plus
 import java.io.IOException
 
 /**
@@ -28,6 +29,10 @@ class AppSession(
     simulatedStartup: StartupState?,
     simulatedProgress: StartupProgress?,
 ) {
+    /** This session's work; completing it lets [closeAndWait] wait for writes already queued. */
+    private val sessionJob = SupervisorJob(scope.coroutineContext[Job])
+    private val sessionScope = scope + sessionJob
+
     /** Library writes and the reads that depend on them run in order on one background thread. */
     @OptIn(ExperimentalCoroutinesApi::class)
     private val libraryDispatcher = Dispatchers.IO.limitedParallelism(1)
@@ -51,7 +56,7 @@ class AppSession(
      */
     @Suppress("TooGenericExceptionCaught")
     private val startJob: Job =
-        scope.launch(libraryDispatcher) {
+        sessionScope.launch(libraryDispatcher) {
             try {
                 val real = core.start()
                 if (simulatedProgress == null) startupState.value = simulatedStartup ?: real
@@ -69,7 +74,7 @@ class AppSession(
      * content must report their own failures (FR-026). Other errors propagate.
      */
     fun launch(block: suspend AppCore.() -> Unit): Job =
-        scope.launch(libraryDispatcher) {
+        sessionScope.launch(libraryDispatcher) {
             startJob.join()
             if (!core.isLibraryOpen) return@launch
             try {
@@ -81,9 +86,16 @@ class AppSession(
             }
         }
 
-    /** Waits for startup to finish so the database is never closed mid-open. */
-    fun close() {
-        runBlocking { startJob.join() }
+    /** Waits until startup has finished. */
+    suspend fun awaitStarted() = startJob.join()
+
+    /**
+     * Stops taking new work, waits for startup and every write already queued to finish, then
+     * closes the core (T123), so the database is never closed under a running query.
+     */
+    suspend fun closeAndWait() {
+        sessionJob.complete()
+        sessionJob.join()
         core.close()
     }
 

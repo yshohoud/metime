@@ -58,7 +58,6 @@ android {
 
 dependencies {
     implementation(project(":shared"))
-    implementation(libs.kotlinx.serialization.json)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.material3)
     implementation(libs.compose.material3.navigation.suite)

@@ -37,7 +37,7 @@ import app.metime.android.MeTimeApplication
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import java.io.IOException
+import kotlinx.coroutines.launch
 import java.text.NumberFormat
 
 /** Settings row that opens the debug menu. Exists only in debug builds (T051). */
@@ -199,29 +199,29 @@ private fun Action(
 ) = ListItem(headlineContent = { Text(label) }, modifier = Modifier.clickable(onClick = onClick))
 
 /**
- * Restarts the core with [change] applied while it is closed. With a [title], reports the
- * reopened library's counts once startup finishes; damage actions show the app's own repair
- * message instead. Failures are always reported, never swallowed (Constitution XI).
+ * Restarts the core with [change] applied while it is closed, off the main thread. With a [title],
+ * reports the reopened library's counts once startup finishes; damage actions show the app's own
+ * repair message instead. Failures are always reported, never swallowed (Constitution XI).
  */
 private fun runLibraryAction(
     app: MeTimeApplication,
     title: String?,
     change: () -> Unit,
 ) {
-    try {
-        app.restartCore(change)
-    } catch (error: IOException) {
-        DebugResults.show("Debug action failed", error.message ?: error::class.simpleName.orEmpty())
-        return
-    }
-    if (title == null) return
-    val session = app.session.value
-    if (!session.core.isLibraryOpen && session.startup.value != null) {
-        DebugResults.show("Debug action failed", "The library didn't open after the change.")
-        return
-    }
-    session.launch {
-        val counts = libraryCounts()
+    app.appScope.launch {
+        val failure = app.restartCore(change).await()
+        if (failure != null) {
+            DebugResults.show("Debug action failed", failure.message ?: failure::class.simpleName.orEmpty())
+            return@launch
+        }
+        if (title == null) return@launch
+        val session = app.session.value
+        session.awaitStarted()
+        if (!session.core.isLibraryOpen) {
+            DebugResults.show("Debug action failed", "The library didn't open after the change.")
+            return@launch
+        }
+        val counts = session.core.libraryCounts()
         val number = NumberFormat.getIntegerInstance()
         DebugResults.show(
             title,

@@ -334,8 +334,8 @@ dependencies, since its public interfaces use their types.
 
 ### Threading and lifecycle
 
-- [ ] T122 Make `restartCore` non-blocking and safe: close and `whileClosed` run off the main thread after in-flight work finishes, a new session is always installed in `finally`, and errors go back to the caller (both platforms; Erase in US4 depends on this) (`MeTimeApplication.kt`, `AppSession.kt`, `AppModel.swift`)
-- [ ] T123 Give `AppCore` one core-owned, single-threaded dispatcher used by `start`, settings, navigation and `libraryCounts`; make the settings setters `suspend` as the contract says; `AppSession.close` cancels and waits for its jobs before closing the core (`core/AppCore.kt`, `settings/`, `navigation/`, `AppSession.kt`, contract)
+- [X] T122 Make `restartCore` non-blocking and safe: close and `whileClosed` run off the main thread after in-flight work finishes, a new session is always installed in `finally`, and errors go back to the caller (both platforms; Erase in US4 depends on this) (`MeTimeApplication.kt`, `AppSession.kt`, `AppModel.swift`)
+- [X] T123 Give `AppCore` one core-owned, single-threaded dispatcher used by `start`, settings, navigation and `libraryCounts`; make the settings setters `suspend` as the contract says; `AppSession.close` cancels and waits for its jobs before closing the core (`core/AppCore.kt`, `settings/`, `navigation/`, `AppSession.kt`, contract)
 
 ### Behavior and privacy
 
