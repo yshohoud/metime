@@ -54,6 +54,6 @@ Tools: JDK 21, Android SDK (compile SDK 37.2), Xcode 26+, `brew install gradle s
   `MigrationFixturesTest` migrates every fixture and checks every row survives (T102).
 - Nothing leaves the device without an opt-in setting and disclosure (Constitution III); the
   no-network tests guard the defaults. See `docs/store-privacy.md`.
-- The iOS build fetches the Sentry xcframework with `scripts/fetch-sentry.sh` (checksum-verified,
-  not committed). The Sentry DSN comes from `SENTRY_DSN_ANDROID` / `iosApp/Config/Secrets.xcconfig`.
+- Run `./scripts/fetch-sentry.sh` once before the first iOS build (and in CI): it downloads the
+  checksum-verified Sentry xcframework, which isn't committed. Xcode needs it before build scripts run. The Sentry DSN comes from `SENTRY_DSN_ANDROID` / `iosApp/Config/Secrets.xcconfig`.
 - Interim app identifiers: `com.shohoud.metime`, App Group `group.com.shohoud.metime`.

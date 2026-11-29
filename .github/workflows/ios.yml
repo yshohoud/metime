@@ -24,6 +24,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Install tools
         run: brew install xcodegen swiftlint
+      - name: Fetch the Sentry framework (checksum-verified)
+        # Xcode resolves linked frameworks before running build scripts, so this can't wait for the build.
+        run: ./scripts/fetch-sentry.sh
       - name: Check the Xcode project matches project.yml
         run: |
           (cd iosApp && xcodegen -q)
