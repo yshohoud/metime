@@ -106,3 +106,12 @@ Low findings from the Phase 10 review (T157):
 - [ ] `scripts/convert-illustrations.py` never removes outputs for renamed or deleted icons.
 - [ ] Once capture exists, reject private, link-local and `.local` picture hosts in release (LAN requests; iOS Local Network prompt).
 - [ ] iOS audit, local iPhone 17 simulator only: "Settings (end)" fails contrast on the Erase row's explanation ("Delete your library and settings from this device."), light and dark. Fails the same on the commit before feature 002's UI (checked 2026-11-29); CI passed. Probably the row sits under the tab bar's soft edge on this device size; check `isUnderBars` or the row's colours.
+
+### Feature 002 batch 2 review (lows)
+
+- [ ] Android `GridCells.Adaptive(320.dp)` has no 480 dp maximum: a 600–639 dp window gets one card over 600 dp wide (R4). Decide in the US3 design pass (T047).
+- [ ] The Android benchmark build bundles the sample pictures but has no `SamplePictureFetcher` (debug only), so T038's scroll numbers would be measured without pictures; give the benchmark variant the fetcher and test-picture rule.
+- [ ] iOS sends `Accept-Language` with picture requests (URLSession adds it); Android doesn't. Consider overriding it to a neutral value.
+- [ ] iOS scroll cost (T038): `PixelSample` draws and sets 16k `KotlinIntArray` values on the main actor per new picture; `CardText.label` builds a `DateComponentsFormatter` and the source-name dictionary per body; `loadMore` searches `items` by id (bridged strings) on every card appearance; a deep `reload` bridges thousands of items on the main actor.
+- [ ] iOS `LibraryFeedModel`: a change between a read finishing and `watchChanges` subscribing is missed (the flow drops its first emission). Subscribe first, or reload once after subscribing.
+- [ ] iOS load errors leave a blank Library (logged only): fixed by T037 (banner and screen with Try again), which must land before this branch merges. Same on Android (LoadResult.Error is shown as nothing until T037).

@@ -1,6 +1,7 @@
 package app.metime.android.library
 
 import android.content.Context
+import app.metime.core.feed.TestPictureAddresses
 import coil3.ImageLoader
 import coil3.Uri
 import coil3.decode.DataSource
@@ -44,8 +45,15 @@ class SamplePictureFetcher(
         }
     }
 
-    private companion object {
-        const val SCHEME = "metime-sample"
-        val NAME = Regex("^p[0-9]{2}$")
+    companion object {
+        private const val SCHEME = "metime-sample"
+        private val NAME = Regex("^p[0-9]{2}$")
+        private val SAMPLE = Regex("^metime-sample://p[0-9]{2}$")
+
+        /** The picture-test server runs on this device (androidTest). */
+        private val LOCAL = Regex("^http://(127\\.0\\.0\\.1|localhost)(:[0-9]+)?/.*$")
+
+        /** Debug builds keep sample and local test pictures as they are (feature 002 R12). */
+        val testPictures = TestPictureAddresses { SAMPLE.matches(it) || LOCAL.matches(it) }
     }
 }

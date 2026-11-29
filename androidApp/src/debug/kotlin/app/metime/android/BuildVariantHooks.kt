@@ -35,7 +35,7 @@ object BuildVariantHooks {
             databaseDrivers = { real -> if (simulated == SimulatedStartup.COULDNT_START) FailingDrivers else real },
             simulatedStartup = SimulatedStartup.state(simulated),
             simulatedProgress = SimulatedStartup.progress(simulated),
-            allowsTestPictures = true,
+            testPictures = SamplePictureFetcher.testPictures,
         )
     }
 

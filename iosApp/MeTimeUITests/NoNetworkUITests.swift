@@ -18,6 +18,29 @@ final class NoNetworkUITests: XCTestCase {
         XCTAssertEqual(privacyState(in: app).diagnostics, "Diagnostics: requested")
     }
 
+    /// SC-005: the sample library's pictures are bundled, so walking it sends nothing.
+    @MainActor
+    func testTheSampleLibrarysPicturesSendNothing() {
+        let app = AppLauncher.launch(freshInstall: true, loadSample: true, recordNetwork: true)
+        XCTAssertTrue(AppLauncher.element("library_feed", in: app).waitForExistence(timeout: 10))
+        for _ in 0..<4 { AppLauncher.element("library_feed", in: app).swipeUp() }
+        _ = XCTWaiter.wait(for: [XCTestExpectation(description: "settle")], timeout: 2)
+        AppLauncher.open("Settings", in: app)
+        XCTAssertEqual(privacyState(in: app).requests, "Network requests: 0")
+    }
+
+    /// The recorder sees the picture session, so the test above can fail.
+    @MainActor
+    func testTheRecorderSeesPictureRequests() throws {
+        let server = try LocalPictureServer()
+        defer { server.stop() }
+        let app = AppLauncher.launch(freshInstall: true, recordNetwork: true, pictureTestLibrary: server.base)
+        XCTAssertTrue(AppLauncher.element("library_feed", in: app).waitForExistence(timeout: 10))
+        _ = XCTWaiter.wait(for: [XCTestExpectation(description: "load")], timeout: 3)
+        AppLauncher.open("Settings", in: app)
+        XCTAssertNotEqual(privacyState(in: app).requests, "Network requests: 0")
+    }
+
     @MainActor
     func testAFullWalkWithBothOffSendsNothing() {
         // Turn both off, then start again so the session begins with them off.

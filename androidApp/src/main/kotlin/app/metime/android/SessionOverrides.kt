@@ -2,6 +2,7 @@ package app.metime.android
 
 import app.metime.core.StartupProgress
 import app.metime.core.StartupState
+import app.metime.core.feed.TestPictureAddresses
 import app.metime.core.library.LibrarySchema
 import app.metime.core.platform.Clock
 import app.metime.core.platform.DatabaseDriverFactory
@@ -16,6 +17,6 @@ class SessionOverrides(
     val databaseDrivers: (real: DatabaseDriverFactory) -> DatabaseDriverFactory,
     val simulatedStartup: StartupState?,
     val simulatedProgress: StartupProgress?,
-    /** Debug builds: the feed keeps `metime-sample:` and localhost picture addresses (feature 002 R12). */
-    val allowsTestPictures: Boolean = false,
+    /** Debug builds: picture addresses the feed keeps as they are (feature 002 R12). Null in release. */
+    val testPictures: TestPictureAddresses? = null,
 )

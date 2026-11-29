@@ -10,8 +10,8 @@ struct SessionOverrides {
     var notice: StartupNotice?
     var progress: (processed: Int, total: Int?)?
     var needsSpace: Int64?
-    /// Debug builds: the feed keeps `metime-sample:` and localhost picture addresses (feature 002 R12).
-    var allowsTestPictures = false
+    /// Debug builds: picture addresses the feed keeps as they are (feature 002 R12). Nil in release.
+    var testPictures: (any TestPictureAddresses)?
 }
 
 /// The only place release code touches debug overrides. In release builds every value is the
@@ -43,12 +43,12 @@ enum BuildOverrides {
         #endif
     }
 
-    /// UI tests only: show test markers such as "picture shown" (feature 002 T021). Never in release.
-    static var showsTestMarkers: Bool {
+    /// Debug builds with `-metime-record-network`: the recorder sees the picture session too.
+    nonisolated static var recordingProtocols: [AnyClass] {
         #if DEBUG
-        DebugOverrides.showsTestMarkers
+        NetworkRecorder.isInstalled ? [NetworkRecorder.self] : []
         #else
-        false
+        []
         #endif
     }
 

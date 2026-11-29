@@ -6,6 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.db.SqlPreparedStatement
+import app.metime.android.library.Pictures
 import app.metime.core.AppCore
 import app.metime.core.navigation.Area
 import app.metime.core.platform.AndroidDatabaseDriverFactory
@@ -16,6 +17,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.runBlocking
 import okio.Path
+import okio.Path.Companion.toOkioPath
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -43,7 +45,13 @@ class AppSessionTest {
             val drivers = FullDiskOnSettingWrites(AndroidDatabaseDriverFactory(context))
             val core = AppCore(androidPlatformServices(context, "test", "1", databaseDrivers = drivers, root = root))
             val session =
-                AppSession(core, coil3.ImageLoader(context), scope, simulatedStartup = null, simulatedProgress = null)
+                AppSession(
+                    core,
+                    Pictures.loader(context, File(root, "cache/images").toOkioPath()),
+                    scope,
+                    simulatedStartup = null,
+                    simulatedProgress = null,
+                )
 
             session.launch { navigation.recordArea(Area.PLAYLISTS) }.join()
 

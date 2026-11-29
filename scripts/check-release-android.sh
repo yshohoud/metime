@@ -16,8 +16,11 @@ fi
 if find "$WORK" -path "*sample-pictures*" | grep -q .; then
   echo "release APK contains the sample pictures"; fail=1
 fi
-if find "$WORK/res" -name "network_security_config*" 2>/dev/null | grep -q .; then
-  echo "release APK contains a network security config (cleartext is debug-only)"; fail=1
+# The release manifest must not allow cleartext or point at a network security config.
+AAPT2="$(ls -d "${ANDROID_HOME:-$HOME/Library/Android/sdk}"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1)"
+[ -x "$AAPT2" ] || { echo "aapt2 not found: set ANDROID_HOME"; exit 2; }
+if "$AAPT2" dump xmltree --file AndroidManifest.xml "$APK" | grep -E -q "networkSecurityConfig|usesCleartextTraffic\(.*\)=true"; then
+  echo "release manifest allows cleartext or sets a network security config (debug-only)"; fail=1
 fi
 # R8 renames classes, so look for strings that only debug code contains.
 for marker in "metime-debug" "simulated_startup" "clock_offset_hours" "simulate_migration_failure" \

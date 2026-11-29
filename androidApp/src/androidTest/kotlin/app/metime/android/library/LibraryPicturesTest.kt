@@ -50,6 +50,14 @@ class LibraryPicturesTest {
         ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it) }.toByteArray()
     }
 
+    private val gzippedZeros: ByteArray by lazy {
+        val out = ByteArrayOutputStream()
+        java.util.zip
+            .GZIPOutputStream(out)
+            .use { gzip -> repeat(GZIP_MB) { gzip.write(ByteArray(1024 * 1024)) } }
+        out.toByteArray()
+    }
+
     @Before
     fun setUp() {
         TestApp.freshInstall()
@@ -62,6 +70,15 @@ class LibraryPicturesTest {
                         path.startsWith("/ok/") -> MockResponse.Builder().body(Buffer().write(jpeg)).build()
                         path.startsWith("/big/") ->
                             MockResponse.Builder().body(Buffer().write(ByteArray(BIG_BYTES))).build()
+                        // About 20 KB on the wire, 20 MB once inflated.
+                        path.startsWith("/gzip/") ->
+                            MockResponse
+                                .Builder()
+                                .addHeader("Content-Encoding", "gzip")
+                                .body(Buffer().write(gzippedZeros))
+                                .build()
+                        path.startsWith("/chunked/") ->
+                            MockResponse.Builder().chunkedBody(Buffer().write(ByteArray(BIG_BYTES)), CHUNK).build()
                         path.startsWith("/slow/") ->
                             MockResponse
                                 .Builder()
@@ -149,6 +166,18 @@ class LibraryPicturesTest {
     }
 
     @Test
+    fun compressedOrChunkedBodiesOverTheLimitAreRefusedAndNotCached() {
+        addItems(2) { if (it == 0) "/gzip/$it.jpg" else "/chunked/$it.jpg" }
+        open()
+        compose.waitUntil(TIMEOUT_MS) { requests.size >= 2 }
+        Thread.sleep(SETTLE_MS)
+        assertEquals(0, shownCount())
+        val images = File(TestApp.app.filesDir, "metime/cache/images")
+        val cachedBytes = images.walkTopDown().filter { it.isFile }.sumOf { it.length() }
+        assertTrue("cached $cachedBytes bytes", cachedBytes < BIG_BYTES)
+    }
+
+    @Test
     fun picturesSeenOnceStillShowOffline() {
         addItems(1) { "/ok/$it.jpg" }
         open()
@@ -180,6 +209,8 @@ class LibraryPicturesTest {
         const val MAX_NEAR_SCREEN = 20
         const val BIG_BYTES = 6 * 1024 * 1024
         const val SLOW_SECONDS = 4L
+        const val GZIP_MB = 20
+        const val CHUNK = 64 * 1024
         val ALLOWED_HEADERS = setOf("host", "connection", "accept-encoding", "user-agent", "accept")
     }
 }

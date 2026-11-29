@@ -3,12 +3,12 @@ import Nuke
 import os
 
 /// The Library's picture pipeline (feature 002 research.md R5, FR-009, FR-009a, FR-018). One per
-/// core session: `AppModel` invalidates it and empties its cache before erasing, so no download
-/// lands in the cache afterwards.
+/// core session: `AppModel` stops it before the core closes and also empties its cache before an
+/// erase, so no download lands in the cache afterwards.
 ///
 /// Requests go only to each item's own picture address (the core hands out https addresses, plus
-/// local test addresses in debug builds), with no cookies, referrer or identifiers, and are limited
-/// to 5 MB. Pictures are decoded as thumbnails at card size, never full size.
+/// test addresses in debug builds), with no cookies, referrer, identifiers or resume validators,
+/// and are limited to 5 MB. Pictures are decoded as thumbnails at card size, never full size.
 enum Pictures {
     static let cacheBytes = 100 * 1_024 * 1_024
     static let maxResponseBytes: Int64 = 5 * 1_024 * 1_024
@@ -21,12 +21,16 @@ enum Pictures {
         session.httpShouldSetCookies = false
         session.urlCache = nil
         session.httpAdditionalHeaders = ["User-Agent": "MeTime"]
+        // Debug builds count these requests too, for the no-network tests (SC-005, SC-008).
+        session.protocolClasses = BuildOverrides.recordingProtocols + (session.protocolClasses ?? [])
         var configuration = ImagePipeline.Configuration()
         configuration.dataLoader = BuildOverrides.pictureLoader(wrapping: SizeLimitedLoader(DataLoader(configuration: session)))
+        // Resuming would send the server's ETag back (If-Range): an identifier (FR-018).
+        configuration.isResumableDataEnabled = false
         do {
             let cache = try DataCache(path: cacheDirectory)
             cache.sizeLimit = cacheBytes
-            configuration.dataCache = cache
+            configuration.dataCache = ClosableDataCache(cache)
         } catch {
             // Pictures still load; they just aren't kept for offline use this session.
             AppModel.log.error("Picture cache unavailable: \(String(describing: type(of: error)), privacy: .public)")
@@ -34,17 +38,62 @@ enum Pictures {
         return ImagePipeline(configuration: configuration)
     }
 
-    /// Stops every download and empties the cache, before an erase deletes the folder (FR-009a).
-    static func shutDown(_ pipeline: ImagePipeline) {
+    /// Stops every download and refuses further cache writes; the cache itself is kept (restart).
+    static func stop(_ pipeline: ImagePipeline) {
+        (pipeline.configuration.dataCache as? ClosableDataCache)?.close()
         pipeline.invalidate()
-        pipeline.cache.removeAll()
-        (pipeline.configuration.dataCache as? DataCache)?.flush()
+    }
+
+    /// Stops the pipeline and empties its cache, off the main actor, before an erase (FR-009a).
+    static func stopAndClear(_ pipeline: ImagePipeline) async {
+        stop(pipeline)
+        pipeline.cache.removeAll(caches: .memory)
+        guard let cache = pipeline.configuration.dataCache as? ClosableDataCache else { return }
+        await Task.detached(priority: .userInitiated) { cache.removeAllAndFlush() }.value
     }
 
     static func request(_ address: String) -> ImageRequest? {
         guard let url = URL(string: address) else { return nil }
-        return ImageRequest(url: url, userInfo: [.thumbnailKey: ImageRequest.ThumbnailOptions(maxPixelSize: maxDecodedPixels)])
+        var request = ImageRequest(url: url)
+        request.thumbnail = ImageRequest.ThumbnailOptions(maxPixelSize: maxDecodedPixels)
+        return request
     }
+}
+
+/// The disk cache, with a switch that refuses writes once the session stops: a download that
+/// finishes while Erase runs can't put a picture back (FR-009a).
+final class ClosableDataCache: DataCaching, @unchecked Sendable {
+    private let base: DataCache
+    private let lock = NSLock()
+    private var closed = false
+
+    init(_ base: DataCache) { self.base = base }
+
+    func close() { lock.withLock { closed = true } }
+
+    private var isOpen: Bool { lock.withLock { !closed } }
+
+    func cachedData(for key: String) -> Data? { isOpen ? base.cachedData(for: key) : nil }
+
+    func containsData(for key: String) -> Bool { isOpen && base.containsData(for: key) }
+
+    func storeData(_ data: Data, for key: String) {
+        // Held while writing, so a write never lands after close() returns.
+        lock.withLock { if !closed { base.storeData(data, for: key) } }
+    }
+
+    func removeData(for key: String) { base.removeData(for: key) }
+
+    func removeAll() { base.removeAll() }
+
+    /// Empties the cache and waits until the files are gone (blocking: call off the main actor).
+    func removeAllAndFlush() {
+        base.removeAll()
+        base.flush()
+    }
+
+    /// Writes staged changes now (tests).
+    func flush() { base.flush() }
 }
 
 /// Refuses responses over `Pictures.maxResponseBytes`, declared or not.
@@ -75,7 +124,7 @@ final class SizeLimitedLoader: DataLoading, @unchecked Sendable {
                 if state.finish() { completion(error) }
             }
         )
-        state.task = task
+        state.attach(task)
         return task
     }
 
@@ -83,14 +132,8 @@ final class SizeLimitedLoader: DataLoading, @unchecked Sendable {
         private let lock = NSLock()
         private var received: Int64 = 0
         private var finished = false
-        private var running: (any Cancellable)?
-
-        var task: (any Cancellable)? {
-            get { lock.withLock { running } }
-            set { lock.withLock { running = newValue } }
-        }
-
-        func cancel() { task?.cancel() }
+        private var cancelRequested = false
+        private var task: (any Cancellable)?
 
         func add(_ count: Int64, declared: Int64) -> Bool {
             lock.withLock {
@@ -106,6 +149,24 @@ final class SizeLimitedLoader: DataLoading, @unchecked Sendable {
                 finished = true
                 return true
             }
+        }
+
+        /// Cancels the transfer, now or as soon as it's known.
+        func cancel() {
+            let current: (any Cancellable)? = lock.withLock {
+                cancelRequested = true
+                return task
+            }
+            current?.cancel()
+        }
+
+        /// The transfer, which may arrive after the first data (and a cancel) already did.
+        func attach(_ task: any Cancellable) {
+            let cancelNow: Bool = lock.withLock {
+                self.task = task
+                return cancelRequested
+            }
+            if cancelNow { task.cancel() }
         }
     }
 }

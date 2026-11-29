@@ -12,8 +12,6 @@ final class LibraryFeedModel {
     private(set) var items: [FeedItem] = []
     /// True once the first page has been read (empty or not).
     private(set) var loaded = false
-    /// The id of the item at the top of the screen; kept by the scroll view.
-    var topItemID: String?
     private var next: FeedCursor?
     private var loadingMore = false
 
@@ -55,8 +53,9 @@ final class LibraryFeedModel {
         }
     }
 
-    /// Reloads everything down to the item at the top of the screen, keeping the place.
-    func reload() async {
+    /// Reloads everything down to `topItemID` (the item at the top of the window asking), keeping
+    /// the place. The position belongs to each window, not to this shared model.
+    func reload(keeping topItemID: String?) async {
         let anchor = topItemID.flatMap { id in items.first { $0.id == id } }?.cursor
         do {
             let page = if let anchor {
@@ -73,9 +72,9 @@ final class LibraryFeedModel {
     }
 
     /// Reloads on every change to items or notes while the Library is on screen.
-    func watchChanges() async {
+    func watchChanges(topItemID: @escaping @MainActor () -> String?) async {
         for await _ in feed.changes {
-            await reload()
+            await reload(keeping: topItemID())
         }
     }
 }

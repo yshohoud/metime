@@ -27,6 +27,9 @@ class LibraryState(
 ) {
     @Volatile private var source: FeedPagingSource? = null
 
+    /** The item at the top of the screen when [refresh] was called; reloads keep it there. */
+    @Volatile private var anchor: FeedCursor? = null
+
     val pages: Flow<PagingData<FeedItem>> =
         Pager(
             PagingConfig(
@@ -35,7 +38,7 @@ class LibraryState(
                 initialLoadSize = LibraryFeed.PAGE_SIZE,
                 enablePlaceholders = false,
             ),
-        ) { FeedPagingSource(feed).also { source = it } }
+        ) { FeedPagingSource(feed) { anchor }.also { source = it } }
             .flow
             .cachedIn(scope)
 
@@ -44,8 +47,12 @@ class LibraryState(
     /** True once the Library has been on screen this session; coming back reloads it. */
     var wasShown = false
 
-    /** Reloads around the first visible item, keeping the place (FR-004). */
-    fun refresh() {
+    /**
+     * Reloads everything down to [firstVisible] (the item at the top of the screen), so the grid,
+     * which keeps its place by item key, finds it and nothing moves (FR-004, FR-012).
+     */
+    fun refresh(firstVisible: FeedCursor?) {
+        anchor = firstVisible
         source?.invalidate()
     }
 
@@ -63,11 +70,17 @@ sealed interface FeedKey {
     data class Before(
         val cursor: FeedCursor,
     ) : FeedKey
+
+    /** A reload: every item from the top down to this position, then a page more. */
+    data class Through(
+        val cursor: FeedCursor,
+    ) : FeedKey
 }
 
 /** Paging 3 over [LibraryFeed]'s keyset pages. */
 class FeedPagingSource(
     private val feed: LibraryFeed,
+    private val anchor: () -> FeedCursor?,
 ) : PagingSource<FeedKey, FeedItem>() {
     override suspend fun load(params: LoadParams<FeedKey>): LoadResult<FeedKey, FeedItem> =
         try {
@@ -76,6 +89,7 @@ class FeedPagingSource(
                     null -> feed.firstPage(params.loadSize)
                     is FeedKey.After -> feed.pageAfter(key.cursor, params.loadSize)
                     is FeedKey.Before -> feed.pageBefore(key.cursor, params.loadSize)
+                    is FeedKey.Through -> feed.pagesThrough(key.cursor, params.loadSize)
                 }
             LoadResult.Page(
                 data = page.items,
@@ -92,13 +106,8 @@ class FeedPagingSource(
         }
 
     /**
-     * After a change, reload from the item just above the first one in view: the reloaded page
-     * starts at that item, and the grid keeps its place by item key.
+     * A reload starts from the top and runs through the item that was at the top of the screen
+     * (not Paging's anchor, which is the last item accessed, often below the screen).
      */
-    override fun getRefreshKey(state: PagingState<FeedKey, FeedItem>): FeedKey? {
-        val anchor = state.anchorPosition ?: return null
-        if (anchor == 0) return null
-        val above = state.closestItemToPosition(anchor - 1) ?: return null
-        return FeedKey.After(above.cursor)
-    }
+    override fun getRefreshKey(state: PagingState<FeedKey, FeedItem>): FeedKey? = anchor()?.let { FeedKey.Through(it) }
 }

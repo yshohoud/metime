@@ -72,7 +72,7 @@ final class AppModel {
             databaseDrivers: drivers
         )
         let core = AppCore(platform: platform, schema: DefaultLibrarySchema.shared)
-        core.allowsTestPictures = overrides.allowsTestPictures
+        core.testPictures = overrides.testPictures
         let imageCache = URL(fileURLWithPath: platform.locations.imageCacheDir.description())
         return CoreSession(core: core, overrides: overrides, pictures: Pictures.pipeline(cacheDirectory: imageCache))
     }
@@ -179,8 +179,8 @@ final class AppModel {
         await startTask?.value
         progressTask?.cancel()
         phase = .loading
-        // Downloads stop before the core closes, so none outlives this session.
-        Pictures.shutDown(pictures)
+        // Downloads stop before the core closes, so none outlives this session; the cache is kept.
+        Pictures.stop(pictures)
         library = nil
         do {
             try await core.shutdown()
@@ -211,7 +211,7 @@ final class AppModel {
             progressTask?.cancel()
             phase = .loading
             // No download may land in the picture cache once the erase has started (FR-009a).
-            Pictures.shutDown(pictures)
+            await Pictures.stopAndClear(pictures)
             library = nil
             do {
                 let result = try await core.eraseAll()

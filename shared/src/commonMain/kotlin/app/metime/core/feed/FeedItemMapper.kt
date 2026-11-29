@@ -16,11 +16,12 @@ import kotlin.math.roundToLong
  * FeedItem.progress, FeedItem.savedAgo, FeedItem.hasNotes, FeedItem.availability, FeedItem.kind,
  * FeedItem.cursor). Damaged or unexpected values never throw; they show less (spec edge cases).
  *
- * [allowTestPictures] keeps `metime-sample:` and plain-http localhost picture addresses. Only
- * debug builds turn it on (research.md R12).
+ * [testPictures], supplied only by debug builds and tests, keeps the addresses it allows as they
+ * are (bundled sample pictures, a local test server; research.md R12). The core itself knows no
+ * test address, so release builds contain none (invariant 15).
  */
 internal class FeedItemMapper(
-    private val allowTestPictures: Boolean,
+    private val testPictures: TestPictureAddresses?,
 ) {
     fun map(
         item: ContentItem,
@@ -112,16 +113,14 @@ internal class FeedItemMapper(
     /** Only https pictures are loaded; http is upgraded, since both platforms block it (research.md R5). */
     private fun pictureAddress(raw: String): String? {
         val address = raw.trim()
-        if (allowTestPictures && samplePattern.matches(address)) return address
+        if (testPictures?.allows(address) == true) return address
         val match = webPattern.matchEntire(address) ?: return null
-        val (scheme, authority, rest) = match.destructured
+        val (_, authority, rest) = match.destructured
         val host = authority.substringBefore(':').lowercase()
         // A user name or password in the address would identify the user to the host (FR-018).
         val usable = host.isNotEmpty() && '@' !in authority
-        val keepHttp = scheme.lowercase() == "http" && allowTestPictures && host in localHosts
         return when {
             !usable -> null
-            keepHttp -> "http://$authority$rest"
             // An explicit http port would point https at the wrong port.
             else -> "https://${authority.removeSuffix(":80")}$rest"
         }
@@ -136,7 +135,5 @@ internal class FeedItemMapper(
         const val DAY = 24 * HOUR
         const val WEEK = 7 * DAY
         val webPattern = Regex("^(https?)://([^/?#\\s]+)([^\\s]*)$", RegexOption.IGNORE_CASE)
-        val samplePattern = Regex("^metime-sample://[a-z0-9-]+$")
-        val localHosts = setOf("127.0.0.1", "localhost")
     }
 }

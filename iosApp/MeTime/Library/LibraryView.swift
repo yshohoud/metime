@@ -7,8 +7,10 @@ import SwiftUI
 /// item id (FR-004).
 struct LibraryView: View {
     @Environment(AppModel.self) private var app
-    @Bindable var model: LibraryFeedModel
+    let model: LibraryFeedModel
     @State private var unavailable: FeedItem?
+    /// This window's place: each window keeps its own, the tab keeps it while switching areas.
+    @State private var topItemID: String?
 
     var body: some View {
         Group {
@@ -30,15 +32,15 @@ struct LibraryView: View {
                     .scrollTargetLayout()
                     .padding(Tokens.Spacing.m)
                 }
-                .scrollPosition(id: $model.topItemID, anchor: .top)
+                .scrollPosition(id: $topItemID, anchor: .top)
                 .accessibilityIdentifier("library_feed")
             }
         }
         .task(id: ObjectIdentifier(model)) {
             // Coming back reloads: changes made while another area was showing weren't watched.
-            if model.loaded { await model.reload() } else { await model.loadFirst() }
+            if model.loaded { await model.reload(keeping: topItemID) } else { await model.loadFirst() }
             // Only while the Library is on screen (contract): the task ends when it goes away.
-            await model.watchChanges()
+            await model.watchChanges { topItemID }
         }
         .alert(
             String(localized: "This item is unavailable"),

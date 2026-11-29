@@ -38,12 +38,18 @@ import app.metime.core.feed.FeedAvailability
 fun LibraryScreen(session: AppSession) {
     val state = session.library
     val items = state.pages.collectAsLazyPagingItems()
+
     // Reload when items or notes change, only while the Library is on screen (contract), and on
     // coming back, since changes made meanwhile weren't watched.
+    // Reloads keep the item at the top of the screen at the top (FR-004, FR-012).
+    fun firstVisible() =
+        state.grid.firstVisibleItemIndex
+            .takeIf { it < items.itemCount }
+            ?.let { items.peek(it)?.cursor }
     LaunchedEffect(state) {
-        if (state.wasShown) state.refresh()
+        if (state.wasShown) state.refresh(firstVisible())
         state.wasShown = true
-        state.feed.changes.collect { state.refresh() }
+        state.feed.changes.collect { state.refresh(firstVisible()) }
     }
     var unavailableId by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -68,7 +74,7 @@ fun LibraryScreen(session: AppSession) {
             items[index]?.let { item ->
                 LibraryCard(
                     item = item,
-                    pictures = session.pictures,
+                    pictures = session.pictures.imageLoader,
                     colors = session.core.cardColors,
                     onUnavailable = { unavailableId = it.id },
                 )

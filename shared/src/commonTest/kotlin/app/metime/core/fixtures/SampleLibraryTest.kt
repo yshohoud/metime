@@ -18,7 +18,12 @@ import kotlin.test.assertTrue
 /** T016: the sample library has the variety the Library is tested against (research.md R12). */
 class SampleLibraryTest {
     private val platform = TestPlatformServices()
-    private val core = AppCore(platform.services).also { it.allowsTestPictures = true }
+    private val core =
+        AppCore(platform.services).also { core ->
+            core.testPictures =
+                app.metime.core.feed
+                    .TestPictureAddresses { it.startsWith("metime-sample://") }
+        }
 
     @AfterTest
     fun tearDown() = core.close()

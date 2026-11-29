@@ -24,8 +24,11 @@ class FeedItemMappingTest {
         item: ContentItem,
         hasNotes: Boolean = false,
         at: Long = now,
-        allowTestPictures: Boolean = false,
-    ): FeedItem = FeedItemMapper(allowTestPictures).map(item, hasNotes, at)
+        testPictures: TestPictureAddresses? = null,
+    ): FeedItem = FeedItemMapper(testPictures).map(item, hasNotes, at)
+
+    /** What a debug build allows: its own scheme and nothing else. */
+    private val debugPictures = TestPictureAddresses { it.startsWith("test-scheme://") }
 
     private fun savedAgo(ago: Duration): SavedAgo = map(base.copy(savedAt = now - ago.inWholeMilliseconds)).savedAgo
 
@@ -188,16 +191,22 @@ class FeedItemMappingTest {
     }
 
     @Test
-    fun testPicturesAreKeptOnlyWhenAllowed() {
-        val sample = base.copy(thumbnailUrl = "metime-sample://cat")
-        assertEquals("metime-sample://cat", map(sample, allowTestPictures = true).pictureAddress)
-        val local = base.copy(thumbnailUrl = "http://127.0.0.1:8080/a.jpg")
-        assertEquals("http://127.0.0.1:8080/a.jpg", map(local, allowTestPictures = true).pictureAddress)
-        val localhost = base.copy(thumbnailUrl = "http://localhost:8080/a.jpg")
-        assertEquals("http://localhost:8080/a.jpg", map(localhost, allowTestPictures = true).pictureAddress)
-        // Other http hosts are still upgraded.
+    fun testPicturesAreKeptOnlyWhenTheAppAllowsThem() {
+        val test = base.copy(thumbnailUrl = "test-scheme://cat")
+        assertNull(map(test).pictureAddress)
+        assertEquals("test-scheme://cat", map(test, testPictures = debugPictures).pictureAddress)
+        // Everything else follows the normal rules.
         val web = base.copy(thumbnailUrl = "http://i.example.com/a.jpg")
-        assertEquals("https://i.example.com/a.jpg", map(web, allowTestPictures = true).pictureAddress)
+        assertEquals("https://i.example.com/a.jpg", map(web, testPictures = debugPictures).pictureAddress)
+    }
+
+    @Test
+    fun theCoreKnowsNoTestSchemeOfItsOwn() {
+        // Release builds must not contain debug picture addresses (invariant 15).
+        listOf("metime-sample://p01", "http://127.0.0.1:8080/a.jpg", "http://localhost/a.jpg").forEach {
+            val address = map(base.copy(thumbnailUrl = it)).pictureAddress
+            kotlin.test.assertTrue(address == null || address.startsWith("https://"), "$it → $address")
+        }
     }
 
     @Test

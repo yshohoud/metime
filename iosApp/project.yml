@@ -100,6 +100,9 @@ targets:
             "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/licenses.json"
       - name: Bundle sample library (Debug only)
         basedOnDependencyAnalysis: false
+        # Declared so this runs after the Info.plist is processed (it edits it in Debug).
+        inputFiles:
+          - $(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)
         script: |
           # The 10,000-item sample library is for the debug menu only; release builds never include it.
           if [ "$CONFIGURATION" = "Debug" ]; then

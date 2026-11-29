@@ -9,6 +9,7 @@ import app.metime.core.export.ExportService
 import app.metime.core.feed.FeedItemMapper
 import app.metime.core.feed.LibraryFeed
 import app.metime.core.feed.LibraryItems
+import app.metime.core.feed.TestPictureAddresses
 import app.metime.core.library.DefaultLibrarySchema
 import app.metime.core.library.LibraryConnection
 import app.metime.core.library.LibraryOpener
@@ -83,13 +84,14 @@ class AppCore(
     val cardColors: CardColors = CardColors(platform.fileSystem, platform.locations.paletteCacheDir, colors)
 
     /**
-     * Keeps `metime-sample:` and plain-http localhost picture addresses in the feed (research.md
-     * R12). Only debug builds and tests set it, before [start]; release builds never do.
+     * Picture addresses the feed keeps as they are (bundled sample pictures, a local test server;
+     * research.md R12). Only debug builds and tests set it, before [start]; release builds never do,
+     * and the core knows no such address itself.
      */
-    var allowsTestPictures: Boolean = false
+    var testPictures: TestPictureAddresses? = null
         set(value) {
             // Read once when the library opens; a later change would be silently ignored.
-            check(state == null) { "Set allowsTestPictures before start()" }
+            check(state == null) { "Set testPictures before start()" }
             field = value
         }
 
@@ -167,7 +169,7 @@ class AppCore(
             diagnostics.apply(settings.current.value)
             settingsRepository = settings
             navigationStore = NavigationStateStore(settings, platform.clock, libraryDispatcher)
-            feed = LibraryFeed(connection, libraryDispatcher, platform.clock, FeedItemMapper(allowsTestPictures))
+            feed = LibraryFeed(connection, libraryDispatcher, platform.clock, FeedItemMapper(testPictures))
             itemStore = LibraryItems(connection, libraryDispatcher, platform.clock)
             library = connection
         } catch (e: Exception) {

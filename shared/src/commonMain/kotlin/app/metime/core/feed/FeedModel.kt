@@ -129,3 +129,11 @@ enum class SourceIcon {
     GENERIC_FILE,
     GENERIC,
 }
+
+/**
+ * Picture addresses a debug build or a test may use as they are: bundled sample pictures or a
+ * local test server (research.md R12). Release builds never supply one.
+ */
+fun interface TestPictureAddresses {
+    fun allows(address: String): Boolean
+}

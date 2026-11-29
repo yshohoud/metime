@@ -63,6 +63,17 @@ final class LibraryPicturesUITests: XCTestCase {
         }
     }
 
+    /// The server sets a cookie on every picture; no later request may send it back.
+    @MainActor
+    func testCookiesAreNeverSentBack() throws {
+        let app = launchWithPictures()
+        XCTAssertTrue(anyPictureShown(in: app).waitForExistence(timeout: 15))
+        sleep(2)
+        let requests = try XCTUnwrap(server).requests
+        XCTAssertGreaterThan(requests.count, 1)
+        XCTAssertTrue(requests.allSatisfy { $0.headers["cookie"] == nil })
+    }
+
     @MainActor
     func testMissingOrOversizedPicturesKeepThePlaceholder() {
         let app = launchWithPictures()
@@ -81,6 +92,8 @@ final class LibraryPicturesUITests: XCTestCase {
         let app = launchWithPictures()
         let (_, marker) = card(titled: 39, in: app)
         XCTAssertTrue(marker.waitForExistence(timeout: 15))
+        // The disk cache writes about a second after a download; let it before quitting.
+        sleep(3)
         app.terminate()
         server?.stop()
         let again = AppLauncher.launch(testMarkers: true)

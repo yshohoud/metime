@@ -9,6 +9,8 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToKey
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.metime.android.MainActivity
@@ -130,6 +132,76 @@ class LibraryScreenTest {
         assertTrue(compose.onAllNodes(hasTestTag("dialog_unavailable")).fetchSemanticsNodes().isEmpty())
     }
 
+    /** FR-012, FR-004: coming back to the Library keeps the item that was at the top. */
+    @Test
+    fun comingBackToTheLibraryKeepsThePlace() {
+        TestApp.sampleLibrary()
+        open()
+        listOf(0, 150).forEach { n ->
+            scrollToKey(n)
+            compose.waitForIdle()
+            compose.onNodeWithTag("nav_playlists").performClick()
+            compose.waitForIdle()
+            compose.onNodeWithTag("nav_library").performClick()
+            compose.waitUntil(
+                TIMEOUT_MS,
+            ) { compose.onAllNodes(hasTestTag("library_feed")).fetchSemanticsNodes().isNotEmpty() }
+            Thread.sleep(SETTLE_MS)
+            compose.waitForIdle()
+            val top = firstVisibleTag()
+            assertEquals("item $n still at the top", "feed_item_${id(n)}", top)
+        }
+    }
+
+    /** FR-004: an item added while the Library is open appears without moving what's on screen. */
+    @Test
+    fun anItemAddedWhileOpenDoesNotMoveTheScreen() {
+        TestApp.sampleLibrary()
+        open()
+        compose.onNodeWithTag("library_feed").performScrollToKey(id(40))
+        compose.waitForIdle()
+        kotlinx.coroutines.runBlocking {
+            TestApp.app.session.value.core.items
+                .add(
+                    app.metime.core.feed.NewItem(
+                        app.metime.core.library.model.ItemKind.Video,
+                        "youtube",
+                        "https://example.com/new",
+                        "New",
+                        null,
+                        60,
+                    ),
+                )
+        }
+        Thread.sleep(SETTLE_MS)
+        compose.waitForIdle()
+        assertEquals("feed_item_${id(40)}", firstVisibleTag())
+    }
+
+    /** Scrolls until item [n] is loaded (paging loads more as the end comes near), then to it. */
+    private fun scrollToKey(n: Int) {
+        val feed = compose.onNodeWithTag("library_feed")
+        compose.waitUntil(SCROLL_TIMEOUT_MS) {
+            val found = runCatching { feed.performScrollToKey(id(n)) }.isSuccess
+            if (!found) feed.performTouchInput { swipeUp() }
+            found
+        }
+    }
+
+    /** The topmost card on screen, by test tag. */
+    private fun firstVisibleTag(): String? =
+        compose
+            .onAllNodes(
+                androidx.compose.ui.test.SemanticsMatcher("card") {
+                    it.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("feed_item_") ==
+                        true
+                },
+            ).fetchSemanticsNodes()
+            .filter { it.boundsInRoot.bottom > 0 }
+            .minByOrNull { it.boundsInRoot.top }
+            ?.config
+            ?.getOrNull(SemanticsProperties.TestTag)
+
     /** Regression: paging's cached pages once kept the session open, so restart and erase never finished. */
     @Test
     fun restartingAfterTheLibraryWasShownFinishes() {
@@ -149,5 +221,7 @@ class LibraryScreenTest {
 
     private companion object {
         const val TIMEOUT_MS = 10_000L
+        const val SETTLE_MS = 1_500L
+        const val SCROLL_TIMEOUT_MS = 60_000L
     }
 }

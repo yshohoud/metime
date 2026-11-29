@@ -103,7 +103,7 @@ enum DebugOverrides {
             notice: notice(for: simulated),
             progress: simulated == "repairing" ? (1_200, 4_000) : nil,
             needsSpace: simulated == "needs-space" ? 120 * 1_024 * 1_024 : nil,
-            allowsTestPictures: true
+            testPictures: DebugTestPictures()
         )
     }
 
@@ -128,6 +128,13 @@ enum DebugOverrides {
         case "recovered-empty": .startedFresh
         default: nil
         }
+    }
+}
+/// Debug builds keep the bundled sample pictures and the picture tests' local server as they are.
+final class DebugTestPictures: TestPictureAddresses {
+    func allows(address: String) -> Bool {
+        address.wholeMatch(of: /metime-sample:\/\/p[0-9]{2}/) != nil
+            || address.wholeMatch(of: /http:\/\/(127\.0\.0\.1|localhost)(:[0-9]+)?\/.*/) != nil
     }
 }
 #endif

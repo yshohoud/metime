@@ -13,8 +13,8 @@ class AppCore {
     val items: LibraryItems             // available once the library is open
     val cardColors: CardColors          // needs no library
 
-    /** Debug builds and tests only, set before start(): keep metime-sample: and localhost pictures. */
-    var allowsTestPictures: Boolean
+    /** Debug builds and tests only, set before start(): addresses the feed keeps as they are. */
+    var testPictures: TestPictureAddresses?
 }
 ```
 
@@ -123,6 +123,9 @@ object SourceCatalog {
 Known keys: `youtube`, `tiktok`, `instagram`, `facebook`, `x`, `threads`, `spotify`, `podcast`,
 `rss`, `web`, `local_folder`. Matching is case-insensitive. Anything else gets the generic icon for
 `kind`.
+
+`TestPictureAddresses` is a `fun interface allows(address): Boolean` supplied by the app. The core
+knows no test address of its own (release builds contain none, invariant 15).
 
 ## Locations
 

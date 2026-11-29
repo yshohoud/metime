@@ -3,11 +3,11 @@ package app.metime.android.shell
 import android.database.sqlite.SQLiteException
 import android.util.Log
 import app.metime.android.library.LibraryState
+import app.metime.android.library.PictureLoader
 import app.metime.core.AppCore
 import app.metime.core.StartupProgress
 import app.metime.core.StartupState
 import app.metime.core.navigation.Area
-import coil3.ImageLoader
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -31,7 +31,7 @@ import java.io.IOException
 class AppSession(
     val core: AppCore,
     /** Library pictures for this session; shut down with it, so no download outlives it (feature 002). */
-    val pictures: ImageLoader,
+    val pictures: PictureLoader,
     private val scope: CoroutineScope,
     simulatedStartup: StartupState?,
     simulatedProgress: StartupProgress?,

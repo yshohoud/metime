@@ -3,7 +3,6 @@ package app.metime.android.library
 import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -50,6 +49,7 @@ import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.metime.android.R
+import app.metime.android.theme.LocalDarkTheme
 import app.metime.android.theme.Tokens
 import app.metime.core.color.CardColors
 import app.metime.core.color.ContentPalettes
@@ -88,7 +88,7 @@ fun LibraryCard(
 ) {
     val res = LocalResources.current
     val colours = rememberCardColours(item, colors)
-    val palette = if (isSystemInDarkTheme()) colours.palettes.dark else colours.palettes.light
+    val palette = if (LocalDarkTheme.current) colours.palettes.dark else colours.palettes.light
     var shown by remember(item.id, item.pictureAddress) { mutableStateOf(false) }
     val label = remember(item, res) { CardText.label(res, item) }
     val tappable =
@@ -186,13 +186,16 @@ private fun Picture(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    // Keyed on the address only: switching to hardware pixels once the colours are known would
+    // cancel and repeat the download.
+    val softwarePixels = remember(address) { colours.needed }
     val request =
-        remember(address, colours.needed) {
+        remember(address) {
             ImageRequest
                 .Builder(context)
                 .data(address)
                 // Software pixels only while the colours still have to be worked out.
-                .allowHardware(!colours.needed)
+                .allowHardware(!softwarePixels)
                 .build()
         }
     AsyncImage(
@@ -204,7 +207,7 @@ private fun Picture(
         modifier = Modifier.fillMaxSize(),
         onSuccess = { state ->
             onShown(true)
-            if (colours.needed) {
+            if (colours.needed && softwarePixels) {
                 val bitmap = state.result.image.toBitmap()
                 scope.launch {
                     val (pixels, w, h) = withContext(Dispatchers.Default) { downsample(bitmap) }

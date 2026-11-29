@@ -62,18 +62,22 @@ struct LibraryCard: View {
         .background(palette.container)
         .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.m, style: .continuous))
         .contentShape(RoundedRectangle(cornerRadius: Tokens.Radius.m, style: .continuous))
-        .onTapGesture { if isUnavailable { onUnavailable() } }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(CardText.label(item))
         .accessibilityIdentifier("feed_item_\(item.id)")
-        .accessibilityAddTraits(isUnavailable ? .isButton : [])
-        .accessibilityAction(named: String(localized: "Why it’s unavailable")) { if isUnavailable { onUnavailable() } }
+        .modifier(ExplainsWhenUnavailable(isUnavailable: isUnavailable, explain: onUnavailable))
+        #if DEBUG
         .overlay(alignment: .topLeading) { PictureShownMarker(id: item.id, shown: shown) }
+        #endif
         .task(id: item.pictureAddress) { await loadKnownColours() }
     }
 
     /// Colours already worked out for this picture: memory at once, then disk off the main thread.
     private func loadKnownColours() async {
+        // A new address for the same card starts over.
+        palettes = nil
+        shown = false
+        needsColours = false
         guard let address = item.pictureAddress else { return }
         if let remembered = colors.remembered(pictureAddress: address) {
             palettes = ThemePalettes(remembered)
@@ -179,7 +183,8 @@ private struct Badge: View {
     }
 }
 
-/// A thin bar along the picture's bottom edge; the track keeps it visible on light pictures.
+/// A thin bar along the picture's bottom edge; the track keeps it visible on light pictures. It fills
+/// from the leading edge, so right-to-left languages mirror it, as on Android.
 private struct ProgressBar: View {
     let fraction: Double
     let colour: Color
@@ -192,7 +197,6 @@ private struct ProgressBar: View {
             }
         }
         .frame(height: 4)
-        .environment(\.layoutDirection, .leftToRight)
     }
 }
 
@@ -228,6 +232,26 @@ private struct PixelSample {
     }
 }
 
+/// Only unavailable cards react (FR-013, FR-014): a tap, the button trait and VoiceOver actions.
+/// Available cards get none, so VoiceOver doesn't offer an action that does nothing.
+private struct ExplainsWhenUnavailable: ViewModifier {
+    let isUnavailable: Bool
+    let explain: () -> Void
+
+    func body(content: Content) -> some View {
+        if isUnavailable {
+            content
+                .onTapGesture(perform: explain)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAction { explain() }
+                .accessibilityAction(named: Text(String(localized: "Why it’s unavailable"))) { explain() }
+        } else {
+            content
+        }
+    }
+}
+
+#if DEBUG
 /// UI tests only (debug builds with `-metime-test-markers YES`): says whether a card's picture is on
 /// screen, since the card itself is one element. Never present otherwise, so VoiceOver never sees it.
 private struct PictureShownMarker: View {
@@ -235,7 +259,7 @@ private struct PictureShownMarker: View {
     let shown: Bool
 
     var body: some View {
-        if BuildOverrides.showsTestMarkers && shown {
+        if DebugOverrides.showsTestMarkers && shown {
             Color.clear
                 .frame(width: 1, height: 1)
                 .accessibilityElement()
@@ -244,3 +268,4 @@ private struct PictureShownMarker: View {
         }
     }
 }
+#endif
