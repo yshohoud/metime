@@ -4,6 +4,7 @@ import SwiftUI
 /// "Contact support" are added by US4 (T100) and US3.
 struct LowStorageBanner: View {
     let onDismiss: () -> Void
+    @Environment(\.palette) private var palette
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
@@ -18,7 +19,12 @@ struct LowStorageBanner: View {
                 .foregroundStyle(.primary)
         }
         .padding(12)
-        .background(.orange.opacity(0.18), in: .rect(cornerRadius: 14))
+        .foregroundStyle(palette.onSurface)
+        // Opaque, so its text keeps AA contrast over the tinted empty-state backdrop.
+        .background {
+            RoundedRectangle(cornerRadius: 14).fill(palette.surface)
+            RoundedRectangle(cornerRadius: 14).fill(.orange.opacity(0.18))
+        }
         .padding(.horizontal)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("banner_low_storage")

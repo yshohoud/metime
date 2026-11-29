@@ -63,7 +63,7 @@ targets:
         basedOnDependencyAnalysis: false
         script: |
           cd "$SRCROOT/.."
-          ./gradlew :shared:embedAndSignAppleFrameworkForXcode
+          ./gradlew generateTokens :shared:embedAndSignAppleFrameworkForXcode
     postCompileScripts:
       - name: Bundle sample library (Debug only)
         basedOnDependencyAnalysis: false

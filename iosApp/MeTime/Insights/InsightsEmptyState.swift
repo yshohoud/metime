@@ -4,6 +4,7 @@ struct InsightsEmptyState: View {
     var body: some View {
         EmptyStateView(
             identifier: "empty_insights",
+            illustration: "Illustration-insights",
             headline: String(localized: "See how you spend your me time"),
             message: String(
                 localized: """

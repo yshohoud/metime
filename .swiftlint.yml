@@ -4,6 +4,7 @@ included:
   - iosApp/MeTimeUITests
 excluded:
   - iosApp/MeTime.xcodeproj
+  - iosApp/MeTime/Theme/Tokens.swift  # generated from design/tokens.json
 opt_in_rules:
   - empty_count
   - force_unwrapping

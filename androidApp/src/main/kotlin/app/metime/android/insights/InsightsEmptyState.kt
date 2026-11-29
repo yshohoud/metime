@@ -9,6 +9,7 @@ import app.metime.android.shell.EmptyState
 fun InsightsEmptyState() =
     EmptyState(
         tag = "empty_insights",
+        illustration = R.drawable.illustration_insights,
         headline = stringResource(R.string.empty_insights_headline),
         body = stringResource(R.string.empty_insights_body),
         nextStep = stringResource(R.string.empty_insights_next),

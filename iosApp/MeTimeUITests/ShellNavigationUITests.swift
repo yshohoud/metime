@@ -84,6 +84,8 @@ final class ShellNavigationUITests: XCTestCase {
             for area in AppLauncher.areas {
                 AppLauncher.open(area, in: app)
                 XCTAssertTrue(AppLauncher.element("empty_\(area.lowercased())", in: app).waitForExistence(timeout: 5))
+                // Let the entrance motion finish: mid-fade text is (correctly) reported as low contrast.
+                _ = XCTWaiter.wait(for: [XCTestExpectation(description: "entrance settles")], timeout: 1.5)
                 try app.performAccessibilityAudit(for: .contrast) { issue in
                     let element = issue.element.map { "\($0.elementType.rawValue) '\($0.label)' id=\($0.identifier)" } ?? "?"
                     XCTFail("\(area) \(appearance == .dark ? "dark" : "light"): \(issue.compactDescription) — \(element)")

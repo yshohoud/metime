@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <!-- A stack of saved items with a play button. One colour at several opacities, tinted from the active palette in each app (T064). -->
+  <path fill="#000" fill-opacity="0.12" d="M8,100A92,92 0 1 0 192,100A92,92 0 1 0 8,100Z"/>
+  <path fill="#000" fill-opacity="0.25" d="M62,40H126A16,16 0 0 1 142,56V64A16,16 0 0 1 126,80H62A16,16 0 0 1 46,64V56A16,16 0 0 1 62,40Z"/>
+  <path fill="#000" fill-opacity="0.45" d="M52,56H136A14,14 0 0 1 150,70V72A14,14 0 0 1 136,86H52A14,14 0 0 1 38,72V70A14,14 0 0 1 52,56Z"/>
+  <path fill="#000" fill-opacity="1.0" fill-rule="evenodd" d="M50,74H150A20,20 0 0 1 170,94V146A20,20 0 0 1 150,166H50A20,20 0 0 1 30,146V94A20,20 0 0 1 50,74ZM52,148H104A4,4 0 0 1 108,152V152A4,4 0 0 1 104,156H52A4,4 0 0 1 48,152V152A4,4 0 0 1 52,148ZM76,120A24,24 0 1 0 124,120A24,24 0 1 0 76,120Z"/>
+  <path fill="#000" fill-opacity="1.0" d="M92,108L114,120L92,132Z"/>
+</svg>

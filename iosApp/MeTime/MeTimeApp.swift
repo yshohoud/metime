@@ -9,8 +9,8 @@ struct MeTimeApp: App {
         WindowGroup {
             RootView()
                 .environment(model)
+                .meTimeTheme()
                 .task { await model.start() }
         }
-
     }
 }

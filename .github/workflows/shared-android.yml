@@ -23,6 +23,8 @@ jobs:
         run: ./gradlew :shared:jvmTest
       - name: Database migrations match the committed schema (T116)
         run: ./gradlew :shared:verifySqlDelightMigration
+      - name: Design tokens are up to date (T060)
+        run: ./gradlew generateTokens && git diff --exit-code -- androidApp/src/main/kotlin/app/metime/android/theme/Tokens.kt iosApp/MeTime/Theme/Tokens.swift
       - name: Static analysis
         run: ./gradlew detekt ktlintCheck :androidApp:lint
       - name: Build Android debug
