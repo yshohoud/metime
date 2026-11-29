@@ -105,3 +105,4 @@ Low findings from the Phase 10 review (T157):
 - [ ] `CardColors.known` checks the disk on every miss (no negative memo) and a memory hit doesn't refresh recency; leftover `.tmp` files after a crash are only removed by Erase.
 - [ ] `scripts/convert-illustrations.py` never removes outputs for renamed or deleted icons.
 - [ ] Once capture exists, reject private, link-local and `.local` picture hosts in release (LAN requests; iOS Local Network prompt).
+- [ ] iOS audit, local iPhone 17 simulator only: "Settings (end)" fails contrast on the Erase row's explanation ("Delete your library and settings from this device."), light and dark. Fails the same on the commit before feature 002's UI (checked 2026-11-29); CI passed. Probably the row sits under the tab bar's soft edge on this device size; check `isUnderBars` or the row's colours.
