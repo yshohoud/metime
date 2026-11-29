@@ -14,8 +14,9 @@ external one: changes to it are visible in pull requests and covered by the core
 ## Composition root
 
 ```kotlin
-class AppCore(platform: PlatformServices) {
+class AppCore(platform: PlatformServices, schema: LibrarySchema = DefaultLibrarySchema) {
     suspend fun start(): StartupState
+    suspend fun libraryCounts(): TableCounts            // rows per table in the open library
     val startupProgress: StateFlow<StartupProgress?>   // non-null only while a repair runs
     val settings: SettingsRepository
     val navigation: NavigationStateStore

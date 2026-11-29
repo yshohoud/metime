@@ -6,6 +6,13 @@ struct RootView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
+        content
+        #if DEBUG
+            .debugResultAlert()
+        #endif
+    }
+
+    @ViewBuilder private var content: some View {
         switch model.phase {
         case .loading:
             LaunchView()

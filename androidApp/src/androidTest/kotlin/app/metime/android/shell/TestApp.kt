@@ -2,6 +2,7 @@ package app.metime.android.shell
 
 import androidx.test.core.app.ApplicationProvider
 import app.metime.android.MeTimeApplication
+import app.metime.android.debug.DebugResults
 import app.metime.android.debug.DebugSettings
 import java.io.File
 
@@ -12,6 +13,7 @@ object TestApp {
     /** Equivalent to a fresh install: no library, no settings, no debug overrides. */
     fun freshInstall() {
         DebugSettings.reset(app)
+        DebugResults.clear()
         app.restartCore { File(app.filesDir, "metime").deleteRecursively() }
     }
 

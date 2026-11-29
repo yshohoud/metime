@@ -27,7 +27,8 @@ enum DebugOverrides {
                 try FileManager.default.removeItem(at: root)
             }
         } catch {
-            AppModel.log.error("Debug reset failed: \(error.localizedDescription, privacy: .public)")
+            // A failed reset would run UI tests against the previous library: stop loudly.
+            preconditionFailure("Debug reset failed: \(String(describing: type(of: error)))")
         }
     }
 

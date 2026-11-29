@@ -7,4 +7,52 @@ Format: `- [ ] YYYY-MM-DD – where – what is wrong – why it matters`
 
 ## Open
 
-_None yet._
+Low findings from the five-axis review of T001–T052 (2026-11-28). Medium-or-higher findings are
+tasks T109–T130 in `specs/001-app-core-settings/tasks.md`.
+
+**Core**
+- [ ] Integrity check opens the damaged file read-write (WAL checkpointed into it) before quarantine; use a read-only connection or quarantine a copy first.
+- [ ] Quarantine file names (`library-{millis}.db`) can collide and overwrite; add a suffix when the target exists.
+- [ ] Quarantine moves the three files one by one; a crash in between leaves a stray `-wal` beside a new library.
+- [ ] `wal_checkpoint(TRUNCATE)` result ignored before backup; check `busy`, or copy the `-wal` too.
+- [ ] Migration backup deleted on the launch after a repair, though it may hold skipped rows.
+- [ ] Phantom rowids in damaged ranges counted as skipped (over-count).
+- [ ] `nothingRecovered` counts settings rows; "repaired: 0 items" shown instead of "started fresh".
+- [ ] Unknown `kind` with only `local_ref` rejected by Validation; text limits count UTF-16 units, not characters.
+- [ ] Library newer than app shows "couldn't be updated" when the user needs to update the app; missing `library_meta` with existing tables crashes on create.
+- [ ] `close()` not serialized with `start()`; state fields not `@Volatile`; long repair runs on `Dispatchers.Default` (IO fits better).
+- [ ] `coreLog.e(error)` in the migrator logs the exception message; log the type only.
+- [ ] Clock moved backwards (future `at`) restores the area; require 0 ≤ elapsed < 24 h.
+- [ ] Leftover `cache/work/repair-*.db` never cleaned up; clear the work dir at startup.
+- [ ] Unknown fields inside known setting JSON (`nav.last_area`, `privacy.*`) dropped on rewrite.
+
+**Android**
+- [ ] `Theme.MeTime` uses the always-dark platform theme: black frames in light mode; use DayNight and a window background.
+- [ ] Backgrounding hook uses the activity lifecycle, not the process lifecycle T042 names; `lifecycle-process` unused.
+- [ ] `KeepCorruptFilesCallback` doesn't override `onDowngrade`.
+- [x] Debug "Load sample library" replaced the library without a temp-file swap; damage actions on a missing file reported nothing. (Fixed: temp file, errors reported.)
+- [x] `DebugMenuTest` asserted "10,000" (locale-dependent). (Fixed.)
+- [ ] ShellNavigationTest races the async background write with the clock move and doesn't restart the core between launches.
+- [x] Debug switches not tied to their row labels; "✓" announced literally. (Fixed: toggleable and selectable rows.)
+- [ ] `EmptyState` lacks inset handling under edge-to-edge; banner `safeDrawingPadding` adds bottom insets; full-screen message centering has no effect.
+- [ ] Unused `kotlinx-serialization-json` in the app; `MeTimeApplication.session` returns a new wrapper per access.
+- [x] Contract code block omitted `AppCore`'s `schema` parameter. (Fixed.)
+
+**iOS**
+- [ ] Each window's `.task` re-runs `start()`; capture `core` once; `restartCore` awaits the start task.
+- [x] Debug "Load sample library" called `libraryCounts()` on a core that may not be open. (Fixed on both platforms.)
+- [x] Debug code logged `error.localizedDescription` as `.public`; failed `-metime-reset` only logged. (Fixed: types only; reset failure stops the run.)
+- [ ] Debug-menu setters shadowed by test launch arguments.
+- [ ] Free space uses `NSFileSystemFreeSize` (ignores purgeable space) and fails open; use the important-usage capacity key and log failures.
+- [ ] Silent fallback when the App Group container is missing; debug and release share the App Group on device.
+- [ ] Check on a device: holding a WAL connection in the App Group container across suspension (0xdead10cc); wrap the background write in a background task.
+- [ ] Hand-built plurals and string concatenation; empty string catalog; "N couldn't be recovered" has no noun.
+- [x] `DebugMenuUITests` locale-dependent. (Fixed: UI tests pin en_US.)
+- [ ] Low-storage banner cramped at accessibility sizes; first-launch alert check too early; `recordBackgrounded` refresh untested; `DebugOverrides` should be `@MainActor`; no app icon image or dark launch color yet.
+
+**Build and CI**
+- [ ] CI never builds release variants (T105 open); two iOS call sites skip `BuildOverrides`; clock-offset API ships in iosMain (inert).
+- [ ] No CI check that the merged Android manifest has no `INTERNET`; SC-008 tests (T075/T076) not written yet.
+- [ ] `.gitignore` lacks `sentry.properties`/`.sentryclirc`; workflows have no `permissions: contents: read`.
+- [ ] SwiftLint `try?` rule only matches at line start; Swift catch-alls in navigation recording should say why they only log.
+- [ ] Apostrophes differ between platforms (straight vs curly); no "repair ran out of time" message; no accessibility audits yet on either platform.

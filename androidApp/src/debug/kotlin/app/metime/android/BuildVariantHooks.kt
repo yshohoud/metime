@@ -3,6 +3,7 @@ package app.metime.android
 import android.content.Context
 import androidx.compose.runtime.Composable
 import app.metime.android.debug.DebugMenuEntry
+import app.metime.android.debug.DebugResultDialog
 import app.metime.android.debug.DebugSettings
 import app.metime.android.debug.FailingMigrationSchema
 import app.metime.android.debug.SimulatedStartup
@@ -32,4 +33,8 @@ object BuildVariantHooks {
 
     @Composable
     fun DebugSettingsEntry() = DebugMenuEntry()
+
+    /** Shown over every screen: results of debug-menu actions. */
+    @Composable
+    fun DebugOverlay() = DebugResultDialog()
 }

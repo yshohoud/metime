@@ -11,7 +11,7 @@ MeTime is a save-for-later app for iOS/iPadOS and Android. The governing rules a
 | `androidApp/` | Android app, Jetpack Compose + Material 3. Package `app.metime.android`. |
 | `iosApp/` | iOS/iPadOS app, SwiftUI. `project.yml` is the source of truth for `MeTime.xcodeproj`. |
 | `design/` | Shared brand tokens and illustrations. |
-| `docs/` | Architecture notes, design reviews, store privacy notes. |
+| `docs/` | Architecture notes, review invariants, roadmap (`docs/roadmap.md`), design reviews. |
 | `specs/` | Spec Kit feature specs, plans and tasks. |
 
 ## Commands
@@ -35,6 +35,7 @@ Tools: JDK 21, Android SDK (compile SDK 37.2), Xcode 26+, `brew install gradle s
 - Work on a branch and merge to `main` through a pull request. Never commit to `main` directly.
 - Write tests first for core logic and see them fail (Constitution V).
 - Review changes with the code-reviewer agent before pushing; fix every medium or higher finding.
+  Check every change against `docs/REVIEW_INVARIANTS.md`.
 - Bugs, security issues or stale config found outside the current task go in `CLEANUP.md`
   (never include secret values).
 - No catch-all error swallowing (Constitution XI). Catch specific exceptions only.

@@ -23,4 +23,7 @@ object BuildVariantHooks {
 
     @Composable
     fun DebugSettingsEntry() = Unit
+
+    @Composable
+    fun DebugOverlay() = Unit
 }

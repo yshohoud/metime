@@ -11,7 +11,8 @@ enum AppLauncher {
         simulateStartup: String? = nil
     ) -> XCUIApplication {
         let app = XCUIApplication()
-        var arguments: [String] = []
+        // Pin language and locale so text and number formatting match the assertions.
+        var arguments: [String] = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         if freshInstall { arguments += ["-metime-reset", "YES"] }
         arguments += ["-metime-clock-offset-hours", String(clockOffsetHours)]
         arguments += ["-metime-simulate-startup", simulateStartup ?? "none"]

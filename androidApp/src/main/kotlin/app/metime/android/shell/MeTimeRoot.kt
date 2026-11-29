@@ -5,6 +5,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
+import app.metime.android.BuildVariantHooks
 import app.metime.android.MeTimeApplication
 import app.metime.core.StartupState
 import app.metime.core.navigation.Area
@@ -31,4 +32,5 @@ fun MeTimeRoot(app: MeTimeApplication) {
             }
         }
     }
+    BuildVariantHooks.DebugOverlay()
 }

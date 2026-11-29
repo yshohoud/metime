@@ -85,6 +85,44 @@ class AppCore(
         navigationStore = NavigationStateStore(settings, platform.clock)
     }
 
+    /** How many rows each table of the open library holds (used by the debug menu and export progress). */
+    suspend fun libraryCounts(): TableCounts =
+        withContext(Dispatchers.Default) {
+            val db = connection.database
+            TableCounts(
+                items =
+                    db.contentItemQueries
+                        .count()
+                        .executeAsOne()
+                        .toInt(),
+                notes =
+                    db.noteQueries
+                        .count()
+                        .executeAsOne()
+                        .toInt(),
+                playlists =
+                    db.playlistQueries
+                        .countPlaylists()
+                        .executeAsOne()
+                        .toInt(),
+                playlistEntries =
+                    db.playlistQueries
+                        .countEntries()
+                        .executeAsOne()
+                        .toInt(),
+                engagementEvents =
+                    db.engagementEventQueries
+                        .count()
+                        .executeAsOne()
+                        .toInt(),
+                settings =
+                    db.settingQueries
+                        .count()
+                        .executeAsOne()
+                        .toInt(),
+            )
+        }
+
     override fun close() {
         library?.close()
         library = null
