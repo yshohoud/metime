@@ -122,7 +122,8 @@ internal class FeedItemMapper(
         return when {
             !usable -> null
             keepHttp -> "http://$authority$rest"
-            else -> "https://$authority$rest"
+            // An explicit http port would point https at the wrong port.
+            else -> "https://${authority.removeSuffix(":80")}$rest"
         }
     }
 

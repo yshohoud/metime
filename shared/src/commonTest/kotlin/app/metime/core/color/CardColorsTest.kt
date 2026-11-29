@@ -2,7 +2,11 @@ package app.metime.core.color
 
 import app.metime.core.fakes.TestPlatformServices
 import app.metime.core.library.model.ItemKind
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -104,6 +108,38 @@ class CardColorsTest {
         assertEquals(kinds.size, kinds.map { c.forKind(it) }.toSet().size)
         assertNotNull(c.forKind(ItemKind.Unknown("hologram")))
     }
+
+    @Test
+    fun colourWorkStillRunningWhenEraseClearsIsDiscarded() =
+        runTest {
+            val reached = CompletableDeferred<Unit>()
+            val gate = CompletableDeferred<Unit>()
+            val c =
+                CardColors(fs, dir, engine) { pixels, w, h ->
+                    reached.complete(Unit)
+                    gate.await()
+                    engine.paletteFromImage(pixels, w, h)
+                }
+            val learning = async(Dispatchers.Default) { c.learn("https://a.example/1.jpg", red, 16, 16) }
+            withContext(Dispatchers.Default) { reached.await() }
+            // What erase does: forget, then delete the cache folder.
+            c.clear()
+            fs.deleteRecursively(dir)
+            gate.complete(Unit)
+            learning.await()
+            assertTrue(!fs.exists(dir), "nothing written back after erase")
+            assertNull(c.known("https://a.example/1.jpg"))
+        }
+
+    @Test
+    fun hugeSizesThatOverflowAreRejectedNotRead() =
+        runTest {
+            val c = colors()
+            assertEquals(
+                c.forKind(ItemKind.Unknown("?")),
+                c.learn("https://a.example/x.jpg", IntArray(4), 65_536, 65_536),
+            )
+        }
 
     @Test
     fun clearForgetsColoursInMemory() =

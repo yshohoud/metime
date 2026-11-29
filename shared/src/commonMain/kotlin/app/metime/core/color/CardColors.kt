@@ -6,6 +6,9 @@ package app.metime.core.color
 import app.metime.core.library.model.ItemKind
 import app.metime.core.logging.coreLog
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -18,21 +21,35 @@ import okio.ByteString.Companion.encodeUtf8
 import okio.FileSystem
 import okio.IOException
 import okio.Path
+import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.AtomicReference
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.concurrent.atomics.incrementAndFetch
+import kotlin.uuid.Uuid
 
 /**
  * Card colours from pictures, worked out once per picture (research.md R6; data-model.md
  * CardColors cache entry.key, CardColors cache entry.palettes). Kept in memory (the
  * [MEMORY_ENTRIES] most recently learned or read) and as small files in [dir], named by the
  * SHA-256 of the picture address so the address itself is never written to disk as a name.
+ *
+ * Erase calls [clear] first: work that started before it is discarded, never remembered or written
+ * back into the emptied cache (FR-009a, FR-022).
  */
 @OptIn(ExperimentalAtomicApi::class)
 class CardColors internal constructor(
     private val fileSystem: FileSystem,
     private val dir: Path,
     private val engine: ContentColorEngine,
+    /** Test seam: works out palettes from pixels. */
+    private val compute: suspend (IntArray, Int, Int) -> ContentPalettes = engine::paletteFromImage,
 ) {
+    /** Bumped by [clear]; work that saw an older value is discarded. */
+    private val generation = AtomicInt(0)
+
+    /** Held while writing a file and while clearing, so no write lands after [clear] returns. */
+    private val fileLock = Mutex()
+
     /** Immutable map swapped atomically, so [known] is safe on any thread without locks. */
     private val memory = AtomicReference<Map<String, ContentPalettes>>(emptyMap())
 
@@ -48,11 +65,16 @@ class CardColors internal constructor(
     /** Colours already known for [pictureAddress] (memory, then disk), or null. Fast; any thread. */
     fun known(pictureAddress: String): ContentPalettes? {
         val key = key(pictureAddress)
-        memory.load()[key]?.let { return it }
+        inMemory(key)?.let { return it }
+        val started = generation.load()
         val fromDisk = read(key) ?: return null
-        remember(key, fromDisk)
+        // A read that raced an erase isn't put back into memory.
+        if (generation.load() == started) remember(key, fromDisk)
         return fromDisk
     }
+
+    /** Colours already in memory for [pictureAddress], or null; never touches the disk (for the UI thread). */
+    fun remembered(pictureAddress: String): ContentPalettes? = memory.load()[key(pictureAddress)]
 
     /**
      * Works out the colours from a downsampled picture (at most 128 × 128 ARGB, row by row),
@@ -67,21 +89,34 @@ class CardColors internal constructor(
         height: Int,
     ): ContentPalettes =
         withContext(Dispatchers.Default) {
-            val usable = width > 0 && height > 0 && width * height <= MAX_PIXELS && pixels.size >= width * height
+            // Each side checked on its own, so huge sizes can't overflow the product.
+            val usable = width in 1..MAX_SIDE && height in 1..MAX_SIDE && pixels.size >= width * height
             if (!usable) return@withContext forKind(ItemKind.Unknown(""))
-            val palettes = engine.paletteFromImage(pixels, width, height)
+            val started = generation.load()
+            val palettes = compute(pixels, width, height)
+            ensureActive()
             val key = key(pictureAddress)
-            remember(key, palettes)
-            write(key, palettes)
+            fileLock.withLock {
+                if (generation.load() == started) {
+                    remember(key, palettes)
+                    write(key, palettes)
+                }
+            }
             palettes
         }
 
     /** Placeholder colours for a kind (no picture, or not loaded yet). */
     fun forKind(kind: ItemKind): ContentPalettes = kindPalettes[kind] ?: engine.brand
 
-    /** Forgets every colour kept in memory. Called by erase before the cache folder goes. */
-    fun clear() {
-        memory.store(emptyMap())
+    /**
+     * Forgets every colour kept in memory and discards work still running. Called by erase before
+     * the cache folder goes; once it returns, nothing more is written until the next [learn].
+     */
+    internal suspend fun clear() {
+        fileLock.withLock {
+            generation.incrementAndFetch()
+            memory.store(emptyMap())
+        }
     }
 
     private fun remember(
@@ -99,6 +134,8 @@ class CardColors internal constructor(
         }
     }
 
+    private fun inMemory(key: String): ContentPalettes? = memory.load()[key]
+
     private fun key(pictureAddress: String): String = pictureAddress.encodeUtf8().sha256().hex()
 
     private fun file(key: String): Path = dir / "$key.json"
@@ -106,7 +143,7 @@ class CardColors internal constructor(
     private fun read(key: String): ContentPalettes? =
         try {
             if (!fileSystem.exists(file(key))) return null
-            decode(fileSystem.read(file(key)) { readUtf8() })
+            PaletteCodec.decode(fileSystem.read(file(key)) { readUtf8() })
         } catch (e: IOException) {
             coreLog.w { "Couldn't read card colours (${e::class.simpleName})" }
             null
@@ -119,8 +156,9 @@ class CardColors internal constructor(
     ) {
         try {
             fileSystem.createDirectories(dir)
-            val temp = dir / "$key.tmp"
-            fileSystem.write(temp) { writeUtf8(encode(palettes)) }
+            // Unique, so two pictures learned at once never share a temporary file.
+            val temp = dir / "$key.${Uuid.random()}.tmp"
+            fileSystem.write(temp) { writeUtf8(PaletteCodec.encode(palettes)) }
             fileSystem.atomicMove(temp, file(key))
         } catch (e: IOException) {
             // Colours are worked out again next time; nothing is lost.
@@ -128,12 +166,22 @@ class CardColors internal constructor(
         }
     }
 
-    private fun encode(palettes: ContentPalettes): String {
+    private companion object {
+        const val MEMORY_ENTRIES = 500
+        const val MAX_SIDE = 128
+    }
+}
+
+/** Card colours as a small JSON array: the light palette's 8 colours, then the dark one's. */
+private object PaletteCodec {
+    private const val PALETTE_SIZE = 8
+
+    fun encode(palettes: ContentPalettes): String {
         val values = palettes.light.values() + palettes.dark.values()
         return JsonArray(values.map(::JsonPrimitive)).toString()
     }
 
-    private fun decode(text: String): ContentPalettes? {
+    fun decode(text: String): ContentPalettes? {
         val values =
             try {
                 Json.parseToJsonElement(text).jsonArray.map { it.jsonPrimitive.int }
@@ -153,10 +201,4 @@ class CardColors internal constructor(
         listOf(background, onBackground, surface, onSurface, primary, onPrimary, container, onContainer)
 
     private fun palette(v: List<Int>) = Palette(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7])
-
-    private companion object {
-        const val MEMORY_ENTRIES = 500
-        const val MAX_PIXELS = 128 * 128
-        const val PALETTE_SIZE = 8
-    }
 }

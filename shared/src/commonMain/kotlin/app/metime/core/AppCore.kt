@@ -87,6 +87,11 @@ class AppCore(
      * R12). Only debug builds and tests set it, before [start]; release builds never do.
      */
     var allowsTestPictures: Boolean = false
+        set(value) {
+            // Read once when the library opens; a later change would be silently ignored.
+            check(state == null) { "Set allowsTestPictures before start()" }
+            field = value
+        }
 
     /** Library export, and "export what can be read" after a failed migration or a repair (T096). */
     val export: ExportService = ExportService(platform, libraryDispatcher, { library }, { state })

@@ -31,7 +31,7 @@ class LibraryFeed internal constructor(
     /** The first page, newest first. */
     @Throws(Exception::class)
     suspend fun firstPage(limit: Int = PAGE_SIZE): FeedPage =
-        read {
+        read(limit) {
             val items = queries.feedFirstPage(limit.toLong(), ::row).executeAsList().toFeed()
             FeedPage(items, next = items.nextIfFull(limit), previous = null)
         }
@@ -42,7 +42,7 @@ class LibraryFeed internal constructor(
         cursor: FeedCursor,
         limit: Int = PAGE_SIZE,
     ): FeedPage =
-        read {
+        read(limit) {
             val items = queries.feedPageAfter(cursor.savedAt, cursor.id, limit.toLong(), ::row).executeAsList().toFeed()
             FeedPage(items, next = items.nextIfFull(limit), previous = items.firstOrNull()?.cursor)
         }
@@ -53,7 +53,7 @@ class LibraryFeed internal constructor(
         cursor: FeedCursor,
         limit: Int = PAGE_SIZE,
     ): FeedPage =
-        read {
+        read(limit) {
             val items =
                 queries
                     .feedPageBefore(cursor.savedAt, cursor.id, limit.toLong(), ::row)
@@ -77,7 +77,7 @@ class LibraryFeed internal constructor(
         anchor: FeedCursor,
         limit: Int = PAGE_SIZE,
     ): FeedPage =
-        read {
+        read(limit) {
             val through = queries.feedThrough(anchor.savedAt, anchor.id, ::row).executeAsList()
             val after = queries.feedPageAfter(anchor.savedAt, anchor.id, limit.toLong(), ::row).executeAsList()
             val items = (through + after).toFeed()
@@ -93,7 +93,13 @@ class LibraryFeed internal constructor(
                 .drop(1)
                 .map { }
 
-    private suspend fun <T> read(block: () -> T): T = withContext(dispatcher) { block() }
+    private suspend fun <T> read(
+        limit: Int,
+        block: () -> T,
+    ): T {
+        require(limit > 0) { "limit must be at least 1" }
+        return withContext(dispatcher) { block() }
+    }
 
     private fun List<Row>.toFeed(): List<FeedItem> {
         val now = clock.now().toEpochMilliseconds()

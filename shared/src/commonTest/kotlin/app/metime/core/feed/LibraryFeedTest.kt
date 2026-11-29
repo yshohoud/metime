@@ -179,6 +179,17 @@ class LibraryFeedTest {
         }
 
     @Test
+    fun limitsBelowOneAreRejected() =
+        runTest {
+            val feed = open()
+            kotlin.test.assertFailsWith<IllegalArgumentException> { feed.firstPage(0) }
+            kotlin.test.assertFailsWith<IllegalArgumentException> { feed.firstPage(-1) }
+            kotlin.test.assertFailsWith<IllegalArgumentException> { feed.pageAfter(FeedCursor(0, "a"), 0) }
+            kotlin.test.assertFailsWith<IllegalArgumentException> { feed.pageBefore(FeedCursor(0, "a"), 0) }
+            kotlin.test.assertFailsWith<IllegalArgumentException> { feed.pagesThrough(FeedCursor(0, "a"), 0) }
+        }
+
+    @Test
     fun theNotesFlagReflectsNotes() =
         runTest {
             val feed = open()

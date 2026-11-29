@@ -97,3 +97,11 @@ Low findings from the Phase 10 review (T157):
 - [ ] The iOS launch-performance test has no committed baseline, so it can't fail on time.
 - [ ] iPad audit: an element-less system UILabel (probably in the sidebar) is reported as not supporting Dynamic Type. `AccessibilityAuditUITests` skips element-less Dynamic Type issues; identify the label and drop the skip.
 - [ ] iOS audit: the Dynamic Type check is skipped on iPad. CI's iPad Pro 13" simulator flagged every SwiftUI text style on Library in dark mode only. Re-enable it on iPad once a run passes reliably.
+
+### Feature 002 batch 1 review (lows)
+
+- [ ] `LibraryFeed.pagesThrough` reads every item above the anchor (≈8,000 rows when scrolled deep) on each change. Prefer a window (`pageBefore` + `pageAfter`) in the apps, or cap it; time it in the 10k benchmark (T038).
+- [ ] `LibraryFeed.changes` never completes when the library closes (erase, restart): collectors must re-read `core.libraryFeed` after each start (contract says so). Consider completing the flow on close.
+- [ ] `CardColors.known` checks the disk on every miss (no negative memo) and a memory hit doesn't refresh recency; leftover `.tmp` files after a crash are only removed by Erase.
+- [ ] `scripts/convert-illustrations.py` never removes outputs for renamed or deleted icons.
+- [ ] Once capture exists, reject private, link-local and `.local` picture hosts in release (LAN requests; iOS Local Network prompt).

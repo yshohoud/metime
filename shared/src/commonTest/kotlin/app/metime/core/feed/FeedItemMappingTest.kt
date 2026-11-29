@@ -161,6 +161,11 @@ class FeedItemMappingTest {
             "https://i.example.com/a.jpg",
             map(base.copy(thumbnailUrl = "HTTP://i.example.com/a.jpg")).pictureAddress,
         )
+        // The http port isn't carried over to https.
+        assertEquals(
+            "https://i.example.com/a.jpg",
+            map(base.copy(thumbnailUrl = "http://i.example.com:80/a.jpg")).pictureAddress,
+        )
     }
 
     @Test

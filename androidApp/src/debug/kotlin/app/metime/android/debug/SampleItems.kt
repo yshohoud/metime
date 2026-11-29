@@ -1,5 +1,6 @@
 package app.metime.android.debug
 
+import android.database.SQLException
 import app.metime.android.MeTimeApplication
 import app.metime.core.feed.NewItem
 import app.metime.core.library.model.ItemKind
@@ -49,7 +50,18 @@ internal fun addSampleItem(app: MeTimeApplication) {
         try {
             core.items.add(SampleItems.next())
         } catch (e: IllegalArgumentException) {
-            DebugResults.show("Debug action failed", e.message ?: e::class.simpleName.orEmpty())
+            report(e)
+        } catch (e: IllegalStateException) {
+            // The core restarted between the check and the call.
+            report(e)
+        } catch (e: SQLException) {
+            report(e)
         }
     }
 }
+
+private fun report(error: Exception) =
+    DebugResults.show(
+        "Debug action failed",
+        error.message ?: error::class.simpleName.orEmpty(),
+    )

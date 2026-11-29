@@ -5,9 +5,11 @@ Inputs: the shared core's library definitions (AboutLibraries export, Kotlin lib
 vendored native SDKs in iosApp/Vendor (scripts/fetch-sentry.sh), each with its licence file.
 Output: licenses.json in the app bundle, read by AboutView's licence list.
 
-Swift packages linked into the app (Nuke, feature 002) are read from Xcode's package checkouts.
+Swift packages linked into the app (Nuke, feature 002): the licence file is committed in
+iosApp/Licenses (stable for every build, including Archive) and the version comes from the
+project's Package.resolved, so it can't drift from what's linked.
 
-Usage: ios-licenses.py <aboutlibraries.json> <vendor dir> <output.json> [<package checkouts dir>]
+Usage: ios-licenses.py <aboutlibraries.json> <vendor dir> <output.json>
 """
 import json
 import pathlib
@@ -16,11 +18,12 @@ import sys
 # Native SDKs linked into the app: display name → licence file in the vendor folder.
 VENDORED = {"Sentry": "Sentry-LICENSE.md"}
 
-# Swift packages linked into the app: display name → (checkout folder, version in project.yml).
-PACKAGES = {"Nuke": ("Nuke", "13.2.3")}
+# Swift packages linked into the app: display name → (Package.resolved identity, licence file).
+PACKAGES = {"Nuke": ("nuke", "Nuke-LICENSE")}
+IOS = pathlib.Path(__file__).resolve().parent.parent / "iosApp"
+RESOLVED = IOS / "MeTime.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
 
 about, vendor, output = (pathlib.Path(a) for a in sys.argv[1:4])
-checkouts = pathlib.Path(sys.argv[4]) if len(sys.argv) > 4 else None
 
 entries = []
 data = json.loads(about.read_text())
@@ -48,11 +51,12 @@ for name, license_file in VENDORED.items():
         "text": text,
     })
 
-for name, (folder, version) in PACKAGES.items():
-    path = checkouts / folder / "LICENSE" if checkouts else None
-    if path is None or not path.exists():
-        raise SystemExit(f"No licence file for {name}: resolve Swift packages first ({path})")
-    text = path.read_text()
+pins = {p["identity"]: p["state"].get("version", "") for p in json.loads(RESOLVED.read_text())["pins"]}
+for name, (identity, license_file) in PACKAGES.items():
+    if identity not in pins:
+        raise SystemExit(f"{name} isn't in {RESOLVED}")
+    version = pins[identity]
+    text = (IOS / "Licenses" / license_file).read_text()
     entries.append({
         "name": name,
         "version": version,

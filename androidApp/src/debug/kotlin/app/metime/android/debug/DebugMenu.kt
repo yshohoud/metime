@@ -228,7 +228,9 @@ private fun runLibraryAction(
         val number = NumberFormat.getIntegerInstance()
         DebugResults.show(
             title,
-            "The library now holds ${number.format(counts.items)} items, ${number.format(counts.playlists)} playlists " +
+            "The library now holds ${number.format(
+                counts.items,
+            )} items, ${number.format(counts.playlists)} playlists " +
                 "and ${number.format(counts.notes)} notes.",
         )
     }

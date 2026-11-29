@@ -490,7 +490,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "cd \"$SRCROOT/..\"\n./gradlew :shared:exportLibraryDefinitions -q\npython3 scripts/ios-licenses.py \\\n  shared/build/generated/aboutLibraries/aboutlibraries.json \\\n  iosApp/Vendor \\\n  \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/licenses.json\" \\\n  \"$BUILD_DIR/../../SourcePackages/checkouts\"\n";
+			shellScript = "cd \"$SRCROOT/..\"\n./gradlew :shared:exportLibraryDefinitions -q\npython3 scripts/ios-licenses.py \\\n  shared/build/generated/aboutLibraries/aboutlibraries.json \\\n  iosApp/Vendor \\\n  \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/licenses.json\"\n";
 		};
 		9C0DEACB37F10DE1C9BED6AC /* Bundle sample library (Debug only) */ = {
 			isa = PBXShellScriptBuildPhase;

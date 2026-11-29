@@ -44,7 +44,11 @@ class LibraryFeed {
     @Throws(Exception::class)
     suspend fun pagesThrough(anchor: FeedCursor, limit: Int = PAGE_SIZE): FeedPage
 
-    /** Emits whenever items or notes change. Collect only while the Library is on screen. */
+    /**
+     * Emits whenever items or notes change. Collect only while the Library is on screen. It
+     * doesn't complete when the library closes: after erase or a restart, read `core.libraryFeed`
+     * again and collect the new one.
+     */
     val changes: Flow<Unit>
 
     companion object { const val PAGE_SIZE = 60 }
@@ -59,6 +63,7 @@ Rules:
 - Every item appears exactly once across pages, newest first; equal `savedAt` values are ordered
   by `id` descending (FR-001, FR-002).
 - All reads run on the core's library thread; callers never block (review invariant 17).
+- `limit` must be at least 1 (IllegalArgumentException otherwise).
 - Storage or corruption errors are thrown as exceptions (not empty pages); the UI shows them
   (research.md R11).
 - `FeedItem`, `SourceInfo`, `ItemLength`, `Progress`, `SavedAgo` and `Availability` are defined in
@@ -85,8 +90,11 @@ data class NewItem(val kind: ItemKind, val source: String, val url: String, val 
 
 ```kotlin
 class CardColors {
-    /** Colours already known for [pictureAddress] (memory, then disk), or null. Fast; safe on any thread. */
+    /** Colours already known for [pictureAddress] (memory, then disk), or null. Off the main thread. */
     fun known(pictureAddress: String): ContentPalettes?
+
+    /** Colours already in memory, or null; never touches the disk, so it's safe while composing. */
+    fun remembered(pictureAddress: String): ContentPalettes?
 
     /** Works out the colours from a downsampled picture (≤ 128 × 128 ARGB), remembers and returns them. Off the main thread. */
     @Throws(Exception::class)
@@ -95,8 +103,8 @@ class CardColors {
     /** Placeholder colours for a kind (no picture, or not loaded yet). */
     fun forKind(kind: ItemKind): ContentPalettes
 
-    /** Forgets every remembered colour (memory). Called by Erase before cache folders go. */
-    fun clear()
+    /** Core-internal: forgets every colour in memory and discards work still running. Erase calls it. */
+    internal suspend fun clear()
 }
 ```
 

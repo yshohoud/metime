@@ -95,8 +95,7 @@ targets:
           python3 scripts/ios-licenses.py \
             shared/build/generated/aboutLibraries/aboutlibraries.json \
             iosApp/Vendor \
-            "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/licenses.json" \
-            "$BUILD_DIR/../../SourcePackages/checkouts"
+            "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/licenses.json"
       - name: Bundle sample library (Debug only)
         basedOnDependencyAnalysis: false
         script: |
