@@ -33,7 +33,7 @@ python3 scripts/convert-illustrations.py  # after editing design/illustrations/*
 xcodebuild -project iosApp/MeTime.xcodeproj -scheme MeTime \
   -destination 'platform=iOS Simulator,name=iPhone 17' test
 swiftlint --strict                        # Swift static analysis
-SNAPSHOT_TESTING_RECORD=all xcodebuild ... -only-testing:MeTimeTests/SnapshotTests   # re-record iOS snapshots (iPhone 17)
+# iOS snapshot references come from CI: run the iOS workflow with record_snapshots, then commit the artifact
 ```
 
 Tools: JDK 21, Android SDK (compile SDK 37.2), Xcode 26+, `brew install gradle swiftlint xcodegen`.

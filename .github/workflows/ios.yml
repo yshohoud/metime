@@ -4,6 +4,12 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      record_snapshots:
+        description: "Re-record the iOS snapshot references on this runner (uploaded as an artifact)"
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -41,10 +47,23 @@ jobs:
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build/release -quiet
           ./scripts/check-release-ios.sh build/release/Build/Products/Release-iphonesimulator/MeTime.app
       - name: iPhone tests
+        # Snapshot references are recorded on this runner, so comparisons run here (T057).
+        env:
+          TEST_RUNNER_METIME_SNAPSHOTS: "1"
+          TEST_RUNNER_SNAPSHOT_TESTING_RECORD: ${{ inputs.record_snapshots && 'all' || 'never' }}
         run: >
           xcodebuild test -project iosApp/MeTime.xcodeproj -scheme MeTime
           -destination 'platform=iOS Simulator,name=iPhone 17' -quiet
+          ${{ inputs.record_snapshots && '-only-testing:MeTimeTests/SnapshotTests' || '' }}
+          ${{ inputs.record_snapshots && '|| true' || '' }}
+      - name: Recorded snapshot references
+        if: ${{ inputs.record_snapshots }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-snapshots
+          path: iosApp/MeTimeTests/__Snapshots__
       - name: iPad tests
+        if: ${{ !inputs.record_snapshots }}
         run: >
           xcodebuild test -project iosApp/MeTime.xcodeproj -scheme MeTime
           -destination 'platform=iOS Simulator,name=iPad Pro 13-inch (M5)' -quiet

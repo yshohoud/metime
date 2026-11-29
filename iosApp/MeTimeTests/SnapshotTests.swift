@@ -51,9 +51,12 @@ struct SnapshotTests {
         ("needs-space", { AnyView(RepairNeedsSpaceView(neededBytes: 120 * 1_024 * 1_024) {}) })
     ]
 
-    /// References are recorded on the iPhone 17 simulator (3x); other hosts render at another scale.
+    /// References are recorded on CI's iPhone 17 simulator, the one place they're compared: other
+    /// machines render text a little differently. CI sets METIME_SNAPSHOTS=1 (via TEST_RUNNER_); set
+    /// it locally to compare anyway. Re-record by running the iOS workflow with record_snapshots.
     nonisolated static var isReferenceHost: Bool {
-        ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"]?.hasPrefix("iPhone") ?? false
+        let env = ProcessInfo.processInfo.environment
+        return env["METIME_SNAPSHOTS"] == "1" && (env["SIMULATOR_MODEL_IDENTIFIER"]?.hasPrefix("iPhone") ?? false)
     }
 
     @Test(.enabled(if: isReferenceHost, "snapshots are compared on the iPhone simulator only"), arguments: variants)
