@@ -20,7 +20,9 @@ other tables are exercised through export, erase, migration and performance test
 - **Extensible details**: source-specific data lives in a `metadata` JSON text column, so adding a
   source never changes the schema (FR-011, Source support constraint).
 - **Foreign keys** are enforced (`PRAGMA foreign_keys = ON`).
-- **Schema version**: SQLite `user_version`. This feature ships **schema version 1**.
+- **Schema version**: stored in a `library_meta` table (`key = 'schema_version'`), not SQLite's
+  `user_version`, because the Android and iOS SQLite drivers manage `user_version` themselves.
+  This feature ships **schema version 1**.
 
 ## Entity relationships
 

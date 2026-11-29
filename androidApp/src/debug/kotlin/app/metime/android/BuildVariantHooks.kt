@@ -1,0 +1,45 @@
+package app.metime.android
+
+import android.content.Context
+import androidx.compose.runtime.Composable
+import app.metime.android.debug.DebugMenuEntry
+import app.metime.android.debug.DebugResultDialog
+import app.metime.android.debug.DebugSettings
+import app.metime.android.debug.FailingDrivers
+import app.metime.android.debug.FailingMigrationSchema
+import app.metime.android.debug.SimulatedStartup
+import app.metime.core.library.DefaultLibrarySchema
+import app.metime.core.platform.Clock
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Clock as KotlinClock
+
+/** Debug builds: the clock, schema and startup can be overridden from the debug menu and UI tests. */
+object BuildVariantHooks {
+    /**
+     * The overrides for one new session. Simulations that take over the whole screen (repairing,
+     * migration failed, couldn't start) and the failing-migration switch are one-shot: they are
+     * cleared as soon as a session uses them, so the next launch is always normal (T130).
+     */
+    fun takeOverrides(context: Context): SessionOverrides {
+        val app = context.applicationContext
+        val simulated = DebugSettings.simulatedStartup(app)
+        val failMigration = DebugSettings.simulateMigrationFailure(app)
+        if (simulated in SimulatedStartup.blocking) DebugSettings.setSimulatedStartup(app, null)
+        if (failMigration) DebugSettings.setSimulateMigrationFailure(app, false)
+        return SessionOverrides(
+            clock = Clock { KotlinClock.System.now() + DebugSettings.clockOffsetHours(app).hours },
+            schema = if (failMigration) FailingMigrationSchema else DefaultLibrarySchema,
+            // "Couldn't start" is simulated for real: the drivers throw, so the actual failure path runs.
+            databaseDrivers = { real -> if (simulated == SimulatedStartup.COULDNT_START) FailingDrivers else real },
+            simulatedStartup = SimulatedStartup.state(simulated),
+            simulatedProgress = SimulatedStartup.progress(simulated),
+        )
+    }
+
+    @Composable
+    fun DebugSettingsEntry() = DebugMenuEntry()
+
+    /** Shown over every screen: results of debug-menu actions. */
+    @Composable
+    fun DebugOverlay() = DebugResultDialog()
+}

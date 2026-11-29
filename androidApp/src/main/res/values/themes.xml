@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.MeTime" parent="android:Theme.Material.NoActionBar" />
+
+    <style name="Theme.MeTime.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/brand_seed</item>
+        <item name="postSplashScreenTheme">@style/Theme.MeTime</item>
+    </style>
+</resources>

@@ -1,0 +1,68 @@
+package app.metime.android.shell
+
+import androidx.test.core.app.ApplicationProvider
+import app.metime.android.MeTimeApplication
+import app.metime.android.debug.DebugResults
+import app.metime.android.debug.DebugSettings
+import app.metime.android.debug.copySampleLibrary
+import app.metime.android.debug.damagePages
+import app.metime.android.debug.destroyHeader
+import app.metime.android.debug.libraryFile
+import kotlinx.coroutines.runBlocking
+import java.io.File
+
+/** Helpers that put the app into a known state before each UI test (debug builds only). */
+object TestApp {
+    val app: MeTimeApplication get() = ApplicationProvider.getApplicationContext()
+
+    /** Equivalent to a fresh install: no library, no settings, no debug overrides. */
+    fun freshInstall() {
+        DebugSettings.reset(app)
+        DebugResults.clear()
+        runBlocking {
+            app.restartCore { File(app.filesDir, "metime").deleteRecursively() }.await()
+            app.session.value.awaitStarted()
+        }
+    }
+
+    /** Replaces the library with the sample, then damages it ("pages" or "header"), with the core closed. */
+    fun damagedSampleLibrary(kind: String) {
+        runBlocking {
+            app
+                .restartCore {
+                    copySampleLibrary(app)
+                    val db = libraryFile(app)
+                    if (kind == "header") destroyHeader(db) else damagePages(db)
+                }.await()
+        }
+    }
+
+    /** Replaces the library with the 10,000-item sample, with the core closed. */
+    fun sampleLibrary() {
+        runBlocking { app.restartCore { copySampleLibrary(app) }.await() }
+    }
+
+    fun simulateStartup(state: String?) {
+        DebugSettings.setSimulatedStartup(app, state)
+        runBlocking { app.restartCore().await() }
+    }
+
+    fun moveClockForward(hours: Long) {
+        DebugSettings.setClockOffsetHours(app, hours)
+    }
+
+    /**
+     * Waits for the app's "left the app" write: the process lifecycle reports stopping about 700 ms
+     * after the last activity stops, then the write is queued on the session.
+     */
+    fun awaitBackgroundWrites() {
+        Thread.sleep(PROCESS_STOP_DELAY_MS)
+        runBlocking {
+            app.session.value
+                .launch { }
+                .join()
+        }
+    }
+
+    private const val PROCESS_STOP_DELAY_MS = 1_200L
+}

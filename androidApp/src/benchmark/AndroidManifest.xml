@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Benchmark build only (T103): lets the startup benchmark profile the app and load the sample library. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <profileable android:shell="true" />
+        <activity
+            android:name=".benchmark.BenchmarkSetupActivity"
+            android:exported="true" />
+    </application>
+</manifest>

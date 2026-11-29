@@ -1,0 +1,77 @@
+name: iOS
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      record_snapshots:
+        description: "Re-record the iOS snapshot references on this runner (uploaded as an artifact)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install tools
+        run: brew install xcodegen swiftlint
+      - name: Fetch the Sentry framework (checksum-verified)
+        # Xcode resolves linked frameworks before running build scripts, so this can't wait for the build.
+        run: ./scripts/fetch-sentry.sh
+      - name: Check the Xcode project matches project.yml
+        run: |
+          (cd iosApp && xcodegen -q)
+          git diff --exit-code -- iosApp/MeTime.xcodeproj
+      - name: Shared core tests (iOS simulator)
+        run: ./gradlew :shared:iosSimulatorArm64Test
+      - name: SwiftLint
+        run: swiftlint --strict
+      - name: Release build has no debug code or fixtures (T105)
+        run: |
+          xcodebuild build -project iosApp/MeTime.xcodeproj -scheme MeTime -configuration Release \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build/release -quiet
+          ./scripts/check-release-ios.sh build/release/Build/Products/Release-iphonesimulator/MeTime.app
+      - name: iPhone tests
+        # Snapshot references are recorded on this runner, so comparisons run here (T057).
+        env:
+          TEST_RUNNER_METIME_SNAPSHOTS: "1"
+          TEST_RUNNER_SNAPSHOT_TESTING_RECORD: ${{ inputs.record_snapshots && 'all' || 'never' }}
+        run: >
+          xcodebuild test -project iosApp/MeTime.xcodeproj -scheme MeTime
+          -destination 'platform=iOS Simulator,name=iPhone 17' -quiet
+          -resultBundlePath build/results/iphone.xcresult
+          ${{ inputs.record_snapshots && '-only-testing:MeTimeTests/SnapshotTests' || '' }}
+          ${{ inputs.record_snapshots && '|| true' || '' }}
+      - name: Recorded snapshot references
+        if: ${{ inputs.record_snapshots }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-snapshots
+          path: iosApp/MeTimeTests/__Snapshots__
+      - name: iPad tests
+        if: ${{ !inputs.record_snapshots }}
+        run: >
+          xcodebuild test -project iosApp/MeTime.xcodeproj -scheme MeTime
+          -destination 'platform=iOS Simulator,name=iPad Pro 13-inch (M5)' -quiet
+          -resultBundlePath build/results/ipad.xcresult
+      - name: Test results (failures only)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-test-results
+          path: build/results

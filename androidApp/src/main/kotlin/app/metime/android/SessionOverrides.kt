@@ -1,0 +1,19 @@
+package app.metime.android
+
+import app.metime.core.StartupProgress
+import app.metime.core.StartupState
+import app.metime.core.library.LibrarySchema
+import app.metime.core.platform.Clock
+import app.metime.core.platform.DatabaseDriverFactory
+
+/**
+ * What a new core session uses, taken once when the session starts (BuildVariantHooks.takeOverrides).
+ * Release builds always get the real values; debug builds may override them for one session.
+ */
+class SessionOverrides(
+    val clock: Clock,
+    val schema: LibrarySchema,
+    val databaseDrivers: (real: DatabaseDriverFactory) -> DatabaseDriverFactory,
+    val simulatedStartup: StartupState?,
+    val simulatedProgress: StartupProgress?,
+)

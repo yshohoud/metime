@@ -1,0 +1,8 @@
+// Build settings for the MeTime app target.
+//
+// SENTRY_DSN is empty here, so a local build has no diagnostics SDK at all. To test diagnostics,
+// create the untracked Config/Secrets.xcconfig with (xcconfig treats // as a comment, hence $()):
+//   SENTRY_DSN = https:/$()/<key>@<host>/<project>
+// CI writes the same file from the SENTRY_DSN_IOS secret. Never commit a DSN (Constitution X).
+SENTRY_DSN =
+#include? "Secrets.xcconfig"

@@ -14,15 +14,16 @@ external one: changes to it are visible in pull requests and covered by the core
 ## Composition root
 
 ```kotlin
-class AppCore(platform: PlatformServices) {
+class AppCore(platform: PlatformServices, schema: LibrarySchema = DefaultLibrarySchema) {
     suspend fun start(): StartupState
+    suspend fun libraryCounts(): TableCounts            // rows per table in the open library
     val startupProgress: StateFlow<StartupProgress?>   // non-null only while a repair runs
     val settings: SettingsRepository
     val navigation: NavigationStateStore
     val export: ExportService
     val erase: EraseService
     val storage: StorageUsageService
-    val contentColor: ContentColorEngine
+    val colors: ContentColorEngine
     val diagnostics: DiagnosticsController
 }
 ```
@@ -153,7 +154,7 @@ data class StorageUsage(val totalBytes: Long, val isFinal: Boolean)
 ## Content color
 
 ```kotlin
-interface ContentColorEngine {
+class ContentColorEngine(val brandSeed: Int = BRAND_SEED) {   // AppCore.colors
     fun paletteFromImage(pixels: IntArray, width: Int, height: Int): ContentPalettes
     fun paletteFromSeed(argb: Int): ContentPalettes
     val brand: ContentPalettes
@@ -176,10 +177,22 @@ data class Palette(
 ## Diagnostics
 
 ```kotlin
-interface DiagnosticsController {
-    fun apply(settings: Settings)   // starts or stops crash/usage capture to match settings
+class DiagnosticsController {                 // AppCore.diagnostics
+    fun apply(settings: Settings)             // starts or stops capture to match settings
 }
+
+// Supplied by each app (PlatformServices.diagnostics); the SDK lives only behind it.
+interface DiagnosticsBridge {
+    fun start(config: DiagnosticsConfig)      // init the SDK, or change what it captures
+    fun stop()                                // stop, close, delete queued events
+}
+data class DiagnosticsConfig(val crashReports: Boolean, val usageDiagnostics: Boolean, val installId: String)
+
+object DiagnosticsScrubber { fun scrub(event: DiagnosticEvent): DiagnosticEvent }
 ```
+
+- The core applies the stored settings when the library opens and after every change, before the
+  change is reported to the UI's observers.
 
 - With both settings off, the diagnostics SDK MUST NOT be initialized and no network request may
   be made (FR-024, SC-008).

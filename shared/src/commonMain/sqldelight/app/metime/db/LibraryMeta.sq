@@ -1,0 +1,12 @@
+-- Library bookkeeping. The schema version lives here rather than in PRAGMA user_version,
+-- because the Android and iOS SQLite drivers manage user_version themselves.
+CREATE TABLE library_meta (
+    key TEXT NOT NULL PRIMARY KEY,
+    value TEXT NOT NULL
+);
+
+getValue:
+SELECT value FROM library_meta WHERE key = ?;
+
+setValue:
+INSERT OR REPLACE INTO library_meta (key, value) VALUES (?, ?);

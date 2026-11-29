@@ -39,3 +39,29 @@ google-services.json
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Kotlin Multiplatform / Xcode
+.kotlin/
+iosApp/build/
+xcuserdata/
+DerivedData/
+*.xcuserstate
+*.xcscmblueprint
+shared/build/
+
+# Local secrets (Sentry DSNs etc.): never committed (Constitution X)
+*.secrets.xcconfig
+secrets.properties
+.env*
+
+# Universal
+Thumbs.db
+*.tmp
+*.swp
+.vscode/
+
+# Local secrets (Sentry DSN), never committed
+iosApp/Config/Secrets.xcconfig
+iosApp/Vendor/
+sentry.properties
+.sentryclirc

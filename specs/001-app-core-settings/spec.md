@@ -23,9 +23,18 @@ navigation, library and Settings defined here.
 - Q: Should the Playlists and Insights tabs appear in the app before those features are built? → A: Yes. All four tabs are shown from the start, and Playlists and Insights show a designed empty state until their features ship.
 - Q: When a user turns on "usage diagnostics", what should MeTime be allowed to send? → A: Technical health only: handled errors and performance timings (launch, screen load). No feature or screen usage.
 - Q: Should MeTime offer an optional app lock (Face ID, Touch ID, fingerprint or device passcode)? → A: Out of scope for this feature; consider it as a later feature.
+- Q: Should the library move to a new phone? → A: Yes, through each platform's built-in phone-upgrade features (iCloud backup and Quick Start on iOS; Google backup and device-to-device transfer on Android). Caches, damaged and backup copies, and the diagnostics install ID are excluded.
 - Q: If the library on the device can't be read, what should MeTime do? → A: Try to repair it automatically, recovering what it can into a new library, and only if that fails start a new empty library. The damaged copy is always kept.
 
 ## User Scenarios & Testing *(mandatory)*
+
+
+### Session 2026-11-29
+
+- Q: Should crash reports and usage diagnostics be on by default, and where do their controls go?
+  → A: On by default (opt-out), with the controls at the bottom of Settings. Constitution III was
+  amended to 2.0.0 to allow this for crash reports and technical diagnostics only; product
+  analytics and experiments stay opt-in.
 
 ### User Story 1 - Open the app and find my way around (Priority: P1)
 
@@ -110,11 +119,12 @@ setting kept its value.
 
 **Acceptance Scenarios**:
 
-1. **Given** a new install, **When** the user opens Settings, **Then** every privacy option that
-   shares data off the device (usage diagnostics, crash reports) is off.
-2. **Given** an optional data-sharing setting, **When** the user turns it on, **Then** the app
-   first explains in plain language what is shared, with whom and why, and the setting is only
-   turned on after the user confirms.
+1. **Given** a new install, **When** the user opens Settings, **Then** crash reports and usage
+   diagnostics are on, the Privacy section at the end of Settings explains what each sends, to
+   whom and why, and either can be turned off; turning one off stops sending at once.
+2. **Given** a data-sharing setting the user turned off, **When** they turn it back on, **Then**
+   the app first explains in plain language what is shared, with whom and why, and the setting
+   is only turned on after the user confirms.
 3. **Given** the user changes any setting, **When** they force-quit and reopen the app, **Then**
    the setting keeps its new value.
 4. **Given** the user opens the Storage section, **When** it loads, **Then** it shows how much
@@ -249,9 +259,10 @@ first-launch state.
 **Settings**
 
 - **FR-016**: Settings MUST be organized into these sections:
-  - **Privacy**: usage diagnostics and crash reports. Each one is off by default, and turning it
-    on requires an explanation and confirmation (Constitution III, XI). Turning one off takes
-    effect immediately. **Crash reports** send crash details. **Usage diagnostics** send
+  - **Privacy** (the last section): usage diagnostics and crash reports. Both are **on by
+    default**; the section explains what each sends, to whom and why, and either can be turned
+    off, which takes effect immediately and deletes anything queued (Constitution III v2.0).
+    Turning one back on shows the explanation and asks for confirmation. **Crash reports** send crash details. **Usage diagnostics** send
     technical health data only: handled errors and performance timings (app launch and screen
     load times). Neither sends which features or screens the user uses, or anything about their
     content.
@@ -285,13 +296,26 @@ first-launch state.
 
 **Privacy, errors & diagnostics**
 
-- **FR-024**: The app MUST NOT send any data off the device in this feature unless the user has
-  turned on the matching privacy setting (Constitution III).
+- **FR-024**: The app MUST NOT send any data off the device in this feature except crash reports
+  and usage diagnostics while their settings are on (on by default). With both turned off,
+  nothing is sent (Constitution III).
 - **FR-025**: Crash and diagnostic reports, when enabled, MUST NOT include library contents, file
   names, paths, URLs the user saved or account identifiers (Constitution X, XI).
 - **FR-026**: Any failure in this feature (storage full, unreadable library, failed export,
   failed erase) MUST be shown to the user in plain language with a next step. Failures MUST NOT be
   silent or shown as success (Constitution XI).
+
+**Moving to a new phone**
+
+- **FR-027**: The library (items, notes, playlists, engagement history and settings) MUST be
+  included in the platform's built-in backup and phone-transfer features, so that setting up a new
+  phone from the old one's backup or transfer restores the same library. On iOS: iCloud backup,
+  encrypted computer backups and Quick Start. On Android: Google backup and device-to-device
+  transfer (Constitution III, "Moving to a new phone").
+- **FR-028**: Caches, working copies, quarantined and migration-backup copies, and the diagnostics
+  install ID MUST be excluded from those backups and transfers. Opt-in privacy settings are
+  restored as they were. Items that point to files in local folders arrive marked unavailable
+  until the user grants access again on the new phone (local folders feature).
 
 ### Key Entities
 
@@ -330,14 +354,18 @@ first-launch state.
   every item, playlist, event and setting.
 - **SC-007**: After Erase all data, a check of the app's storage finds no MeTime user data
   remaining.
-- **SC-008**: With all privacy settings at their defaults, network monitoring during a full walk
-  through this feature shows no data sent off the device.
+- **SC-008**: With both privacy settings turned off, network monitoring during a full walk
+  through this feature shows no data sent off the device; with the defaults, only crash reports
+  and usage diagnostics go to the diagnostics provider.
 - **SC-009**: In a design review against the reference apps for each platform, every screen in
   this feature is judged both native to its platform and visually distinctive (not a default
   system look), by the project owner and at least two test users.
 - **SC-010**: In usability testing, at least 80% of test users describe the app's look with
   positive, distinctive words (for example "beautiful", "warm", "fun") rather than neutral ones
   ("plain", "standard").
+- **SC-011**: After backing up the old phone (or transferring directly) and setting up a new phone
+  from it, the 10,000-item sample library opens on the new phone with every item, playlist, note
+  and setting, on both platforms, and none of the excluded files are present.
 
 ## Design Direction
 
@@ -423,7 +451,7 @@ How this feature's requirements meet the constitution (v1.5.0). The plan's
 |-----------|-----------------------|
 | I. Local-First, Account-Optional | FR-002, FR-008, SC-002: no account or network needed; the device library is the source of truth |
 | II. Effortless, Lossless Capture | Not in scope; FR-011 makes the library ready to hold every kind of item |
-| III. Privacy & User Data Ownership | FR-016, FR-020, FR-022–FR-025, SC-008: off-by-default opt-in diagnostics, export without local file locations, full erase, nothing sent by default |
+| III. Privacy & User Data Ownership | FR-016, FR-020, FR-022–FR-025, SC-008: on-by-default crash reports and diagnostics that can be turned off, export without local file locations, full erase, nothing sent with both turned off |
 | IV. Cross-Platform Parity | FR-001: same features on iOS and Android, phones and tablets |
 | V. Test-First for Core Logic | Every user story has independent tests; FR-009 and SC-005 require loss-free upgrades |
 | VI. Private, Honest Insights | Not in scope; Insights shows only its empty state |

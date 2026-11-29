@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <!-- A rising bar chart with a spark. One colour at several opacities, tinted from the active palette in each app (T064). -->
+  <path fill="#000" fill-opacity="0.12" d="M8,100A92,92 0 1 0 192,100A92,92 0 1 0 8,100Z"/>
+  <path fill="#000" fill-opacity="0.35" d="M48,112H56A8,8 0 0 1 64,120V152A8,8 0 0 1 56,160H48A8,8 0 0 1 40,152V120A8,8 0 0 1 48,112Z"/>
+  <path fill="#000" fill-opacity="0.55" d="M80,92H88A8,8 0 0 1 96,100V152A8,8 0 0 1 88,160H80A8,8 0 0 1 72,152V100A8,8 0 0 1 80,92Z"/>
+  <path fill="#000" fill-opacity="0.8" d="M112,72H120A8,8 0 0 1 128,80V152A8,8 0 0 1 120,160H112A8,8 0 0 1 104,152V80A8,8 0 0 1 112,72Z"/>
+  <path fill="#000" fill-opacity="1.0" d="M144,52H152A8,8 0 0 1 160,60V152A8,8 0 0 1 152,160H144A8,8 0 0 1 136,152V60A8,8 0 0 1 144,52Z"/>
+  <path fill="#000" fill-opacity="1.0" d="M148,14L152,25L163,30L152,35L148,46L144,35L133,30L144,25Z"/>
+</svg>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from design/illustrations/insights.svg by scripts/convert-illustrations.py. Don't edit. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp" android:height="200dp"
+    android:viewportWidth="200" android:viewportHeight="200"
+    android:autoMirrored="false">
+    <path android:fillColor="#FF000000" android:fillAlpha="0.12" android:pathData="M8,100A92,92 0 1 0 192,100A92,92 0 1 0 8,100Z" />
+    <path android:fillColor="#FF000000" android:fillAlpha="0.35" android:pathData="M48,112H56A8,8 0 0 1 64,120V152A8,8 0 0 1 56,160H48A8,8 0 0 1 40,152V120A8,8 0 0 1 48,112Z" />
+    <path android:fillColor="#FF000000" android:fillAlpha="0.55" android:pathData="M80,92H88A8,8 0 0 1 96,100V152A8,8 0 0 1 88,160H80A8,8 0 0 1 72,152V100A8,8 0 0 1 80,92Z" />
+    <path android:fillColor="#FF000000" android:fillAlpha="0.8" android:pathData="M112,72H120A8,8 0 0 1 128,80V152A8,8 0 0 1 120,160H112A8,8 0 0 1 104,152V80A8,8 0 0 1 112,72Z" />
+    <path android:fillColor="#FF000000" android:fillAlpha="1.0" android:pathData="M144,52H152A8,8 0 0 1 160,60V152A8,8 0 0 1 152,160H144A8,8 0 0 1 136,152V60A8,8 0 0 1 144,52Z" />
+    <path android:fillColor="#FF000000" android:fillAlpha="1.0" android:pathData="M148,14L152,25L163,30L152,35L148,46L144,35L133,30L144,25Z" />
+</vector>

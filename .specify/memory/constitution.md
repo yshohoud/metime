@@ -1,3 +1,11 @@
+<!--
+Sync Impact Report (2.0.0, 2026-11-29)
+- Changed: III. Privacy & User Data Ownership. Crash reports and technical diagnostics are now on
+  by default (opt-out in Settings); product analytics, experiments and everything else stay
+  opt-in. MAJOR: redefines the consent rule.
+- Affected: spec 001 FR-016, FR-024, SC-008 and User Story 3; research R11; docs/store-privacy.md;
+  the default settings and the no-network tests on both platforms. Updated in the same change.
+-->
 # MeTime Constitution
 
 ## Core Principles
@@ -42,13 +50,22 @@ save that is slow, fiddly or lost breaks the product's core promise.
   Crashlytics, Analytics, Remote Config and A/B Testing, Sentry, PostHog or TelemetryDeck) MAY
   be used under the third-party service rules below.
 - **Third-party service rules:**
-  - **Consent first:** each kind of collection (crash reports, diagnostics, product analytics,
-    experiments) MUST have its own setting, off by default, and the user MUST opt in after a
-    plain-language explanation that names the provider. The SDK MAY be included in the app, but
-    it MUST NOT collect, store for later sending, or send anything before consent. Automatic
-    collection and automatic initialization MUST be switched off (for Firebase: Analytics and
-    Crashlytics collection flags off in the manifest and `Info.plist`, automatic screen
-    reporting off).
+  - **Each kind has its own setting:** each kind of collection (crash reports, diagnostics,
+    product analytics, experiments) MUST have its own setting with a plain-language explanation
+    that names the provider.
+  - **Crash reports and technical diagnostics are on by default (opt-out):** crash reports and
+    technical health data (handled errors, performance timings) MAY be sent by default, so
+    problems can be found and fixed. The user MUST be able to turn each off in Settings, which
+    MUST stop collection at once and delete anything queued; the explanation MUST be shown in
+    Settings and in the privacy policy, and the store privacy declarations MUST list them.
+  - **Consent first for everything else:** product analytics, experiments and any other kind of
+    collection MUST be off by default, and the user MUST opt in after the explanation. Their SDK
+    MAY be included in the app, but it MUST NOT collect, store for later sending, or send
+    anything before consent.
+  - **No automatic SDK start:** automatic collection and automatic initialization MUST be
+    switched off (for Firebase: Analytics and Crashlytics collection flags off in the manifest
+    and `Info.plist`, automatic screen reporting off). The app starts each SDK itself, only for
+    the kinds that are on.
   - **No advertising use:** advertising features MUST be off: no Google Ads or other ad-network
     linking, no Google signals or ad personalization, no advertising IDs, no audience building
     for ads.
@@ -58,14 +75,15 @@ save that is slow, fiddly or lost breaks the product's core promise.
     URLs, notes, local file names and paths, engagement history, insights and account
     identifiers MUST NOT be sent.
   - **Experiments and feature flags** MUST NOT change how user data is stored, synced or shared,
-    and the app MUST behave correctly with safe defaults when the user hasn't opted in or the
-    service can't be reached.
+    and the app MUST behave correctly with safe defaults when collection is off or the service
+    can't be reached.
   - **Provider terms and disclosure:** a provider is used only under its data-processing terms,
     with the data-sharing options that allow use beyond providing the service switched off where
     the provider offers them. Every provider and what it receives MUST be listed in the privacy
     policy and in the App Store and Google Play privacy declarations.
   - **Replaceable and testable:** each provider is reached through one adapter (Principle VIII),
-    and automated tests MUST prove that nothing is sent with default settings.
+    and automated tests MUST prove that nothing is sent with every collection setting turned off,
+    and that nothing beyond crash reports and technical diagnostics is sent by default.
 - Saved items, playlists and viewing state belong to the user. The app MUST let users export
   their library in an open format and delete it, including deleting the account and all
   server-side data.
@@ -77,6 +95,13 @@ save that is slow, fiddly or lost breaks the product's core promise.
   explicit opt-in.
 - Files in a user's local folders, and their names and paths, MUST NOT be uploaded. Sync carries
   only references and user state (playlists, progress, notes) for local items, never the files.
+- **Moving to a new phone:** the library (items, notes, playlists, history and settings) MUST be
+  included in each platform's built-in backup and phone-transfer features (iCloud backup, encrypted
+  computer backups and Quick Start on iOS; Google backup and device-to-device transfer on Android),
+  so a new phone restored from the old one has the same library. These OS features are controlled
+  by the user and are the only exception to "never leaves the device" for library data, including
+  local-file references. Caches, working copies, quarantined and migration-backup copies, and the
+  diagnostics install ID MUST be excluded. Both platforms follow the same policy (Principle IV).
 
 Rationale: A personal library of what someone wants to watch, hear and read is sensitive, and
 users only trust a local-first app if it actually stays theirs.
@@ -345,4 +370,4 @@ app an unreported failure usually means a lost item.
   against the principles. Complexity or deviations MUST be documented and justified in the
   relevant plan. Compliance is reviewed again whenever this constitution is amended.
 
-**Version**: 1.5.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-11-28
+**Version**: 2.0.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-11-29

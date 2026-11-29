@@ -1,0 +1,40 @@
+# Builds on detekt's default rules (buildUponDefaultConfig = true).
+# Constitution XI: errors are never swallowed. These are errors, not warnings.
+exceptions:
+  active: true
+  SwallowedException:
+    active: true
+  TooGenericExceptionCaught:
+    active: true
+  TooGenericExceptionThrown:
+    active: true
+empty-blocks:
+  EmptyCatchBlock:
+    active: true
+    allowedExceptionNameRegex: "^$"
+naming:
+  FunctionNaming:
+    # Compose functions are PascalCase.
+    ignoreAnnotated: ["Composable"]
+  MatchingDeclarationName:
+    active: true
+complexity:
+  TooManyFunctions:
+    # Small, single-purpose private helpers read better than fewer long functions.
+    thresholdInClasses: 15
+    thresholdInObjects: 15
+  LongParameterList:
+    # Composition roots and platform adapters take their dependencies explicitly (no DI framework).
+    functionThreshold: 8
+    constructorThreshold: 10
+    ignoreAnnotated: ["Composable"]
+style:
+  MagicNumber:
+    excludes: ["**/test/**", "**/commonTest/**", "**/jvmTest/**", "**/androidTest/**", "**/theme/**", "**/src/debug/**"]
+  UnusedPrivateMember:
+    ignoreAnnotated: ["Preview"]
+  ReturnCount:
+    max: 4
+    excludeGuardClauses: true
+  UseCheckOrError:
+    excludes: ["**/commonTest/**", "**/jvmTest/**", "**/iosTest/**", "**/androidTest/**"]

@@ -274,8 +274,9 @@ translation and right-to-left languages work later without restructuring.
 
 ## R11. Crash reports and usage diagnostics (FR-016, FR-024, FR-025)
 
-**Decision**: **Sentry** (Kotlin Multiplatform SDK in the core, native SDKs for iOS and Android
-crash capture), **not initialized at all** until the user opts in.
+**Decision**: **Sentry** (native SDKs behind each app's bridge), **on by default** for crash
+reports and usage diagnostics (Constitution III v2.0, 2026-11-29), and **not initialized at all**
+once the user turns both off.
 
 - **Crash reports** setting → enables crash and unhandled-error capture.
 - **Usage diagnostics** setting → enables handled-error reports and performance timings
@@ -286,8 +287,9 @@ crash capture), **not initialized at all** until the user opts in.
 - Turning a setting off stops capture immediately and deletes any queued, unsent events.
 - Disclosure text in the confirmation dialog names Sentry as the recipient.
 
-**Rationale**: Constitution III allows third-party SDKs only with opt-in consent; not starting
-the SDK at all means no network traffic before consent (SC-008). Sentry supports KMP, has
+**Rationale**: Constitution III (v2.0) allows crash reports and technical diagnostics by default
+with an opt-out in Settings; not starting the SDK at all when both are off means no network
+traffic (SC-008). Sentry supports KMP, has
 client-side scrubbing hooks and can be self-hosted later if needed.
 
 **Provider decision** (project owner, 2026-11-28): **Sentry** for crash reports and diagnostics,

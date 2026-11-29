@@ -1,0 +1,29 @@
+-- data-model.md, engagement_event.
+CREATE TABLE engagement_event (
+    id TEXT NOT NULL PRIMARY KEY,
+    item_id TEXT NOT NULL REFERENCES content_item (id) ON DELETE CASCADE,
+    type TEXT NOT NULL,
+    occurred_at INTEGER NOT NULL,
+    duration_seconds INTEGER CHECK (duration_seconds IS NULL OR duration_seconds >= 0),
+    is_estimated INTEGER NOT NULL DEFAULT 0 CHECK (is_estimated IN (0, 1)),
+    created_at INTEGER NOT NULL,
+    CHECK (type <> 'time_spent' OR duration_seconds IS NOT NULL)
+);
+
+CREATE INDEX engagement_event_item_occurred ON engagement_event (item_id, occurred_at);
+CREATE INDEX engagement_event_occurred ON engagement_event (occurred_at);
+
+insert:
+INSERT INTO engagement_event (
+    id, item_id, type, occurred_at, duration_seconds, is_estimated, created_at
+) VALUES ?;
+
+listByItem:
+SELECT * FROM engagement_event WHERE item_id = ? ORDER BY occurred_at;
+
+count:
+SELECT count(*) FROM engagement_event;
+
+-- Export (T095): one page at a time, in a stable order.
+exportPage:
+SELECT * FROM engagement_event WHERE id > :after ORDER BY id LIMIT :limit;

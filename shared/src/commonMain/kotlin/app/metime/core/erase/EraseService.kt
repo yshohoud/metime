@@ -1,0 +1,41 @@
+package app.metime.core.erase
+
+import app.metime.core.platform.PlatformServices
+
+sealed interface EraseResult {
+    data object Completed : EraseResult
+
+    data class Failed(
+        val reason: String,
+    ) : EraseResult
+}
+
+/**
+ * Erase all data (T097, FR-022, FR-023, research.md R8). Deletes only inside app storage, so files
+ * in the user's own folders are never touched. Resumable: an `erase-pending` marker is written
+ * first and deleted last, and [finishPending] completes an interrupted erase at the next start.
+ */
+internal class EraseService(
+    private val platform: PlatformServices,
+) {
+    private val fs = platform.fileSystem
+    private val root = platform.locations.root
+    private val marker = platform.locations.erasePendingMarker
+
+    /** Call with the library closed and diagnostics stopped. */
+    fun eraseAll() {
+        fs.createDirectories(root)
+        fs.write(marker) { writeUtf8("1") }
+        deleteEverything()
+    }
+
+    /** Startup step: finishes an erase that was interrupted, before the library opens. */
+    fun finishPending() {
+        if (fs.exists(marker)) deleteEverything()
+    }
+
+    private fun deleteEverything() {
+        fs.list(root).filter { it != marker }.forEach { fs.deleteRecursively(it, mustExist = false) }
+        fs.delete(marker, mustExist = false)
+    }
+}
