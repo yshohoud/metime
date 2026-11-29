@@ -514,22 +514,22 @@ pull request (Constitution workflow: small PRs).
 
 Found by the four-slice review of d880d78..663d8d0. Each fix needs a test that fails first.
 
-- [ ] T140 [HIGH] Sentry transactions skip the scrubber, and Sentry's own install IDs persist through opt-out and Erase (both platforms). Android: `beforeSendTransaction` (drop unless usage is on; null user, request and server; scrub tags and extras; strip `contexts.device.id`), delete `filesDir/INSTALLATION` in `stop()` and erase, `transportGate`, `shutdownTimeoutMillis = 0`. iOS: turn off file I/O, network, Core Data and user-interaction tracing and failed-request capture; scrub in `beforeSendSpan`; strip `device_app_hash` and the device ID; `shutdownTimeInterval = 0`; strip paths in threads and `debugMeta` too.
-- [ ] T141 [HIGH] The iOS CI release step can't pass: add `EXCLUDED_ARCHS[sdk=iphonesimulator*]: x86_64`, and keep `SimulatedFailureDriverFactory` (shared/src/iosMain IosPlatformServices.kt) out of the release binary.
-- [ ] T142 [HIGH] Export and salvage throw on I/O or corruption outside the try (ExportService.kt `workingCopy`, `drivers.open`, directory prep, DatabaseSource): check space first, then emit `Failed(NOT_ENOUGH_SPACE / IO_ERROR / LIBRARY_UNREADABLE)` instead of crashing.
-- [ ] T143 [MED] Turning diagnostics off can still send queued events (both platforms: `close()` flushes). Covered by the T140 transport settings.
-- [ ] T144 [MED] A failed opt-out leaves capture running: in `setConsent(false)`, stop diagnostics before persisting. Show save failures in Settings on both platforms.
-- [ ] T145 [MED] Diagnostics I/O at startup fails start and leaks the open connection (AppCore.attach, DiagnosticsController.installId; a malformed DSN in `SentryAndroid.init`): catch named errors, stay stopped, set `library` only after `attach` succeeds. Also call `stop()` unconditionally when both settings are off, and in eraseAll.
-- [ ] T146 [MED] After MigrationFailed, salvage picks a possibly stale backup: prefer `library.db`. After a recovery, use the reported quarantine file.
-- [ ] T147 [MED] Salvage drops rows without saying so: count skipped and unreadable rows, report them in `Completed` and in both UIs, and emit `Failed(LIBRARY_UNREADABLE)` when no table can be read. Pass the real clock to TolerantReader: its budget never fires.
-- [ ] T148 [MED] The scrubber leaks parts of paths that contain spaces, and of non-ASCII file names and emails: use Unicode-aware patterns, and treat a path as running to the end of the line or a delimiter.
-- [ ] T149 [MED] Export only http(s) `thumbnailUrl` values: data-model allows local image references.
-- [ ] T150 [MED] Erase failures are never shown (Android drops the `Deferred`; iOS only logs). Show `erase_failed`, and don't claim "data hasn't been deleted" after a partial erase.
-- [ ] T151 [MED] Android: an export that finishes in the background is never shared. Share only once the screen is resumed, and keep the Completed state.
-- [ ] T152 [MED] Android: `ShellScreenshotTest` doesn't compile (`MigrationFailedScreen(onExport = {})`). Re-record the baselines; add the disclosure, export, erase and licences screens.
-- [ ] T153 [MED] The release and secret checks pass vacuously: fail when the binary or dex is missing, match DSNs without a scheme (the xcconfig form), and don't skip `*.md`.
-- [ ] T154 [MED] The no-network tests can't catch a start request when no DSN is set: record "start requested" before the DSN check (both platforms). Remove the no-op `URLSessionConfiguration.default` line.
-- [ ] T155 [MED] The iOS privacy manifest lacks Sentry's SystemBootTime (35F9.1) declaration: the static link doesn't bundle Sentry's manifest.
+- [X] T140 [HIGH] Sentry transactions skip the scrubber, and Sentry's own install IDs persist through opt-out and Erase (both platforms). Android: `beforeSendTransaction` (drop unless usage is on; null user, request and server; scrub tags and extras; strip `contexts.device.id`), delete `filesDir/INSTALLATION` in `stop()` and erase, `transportGate`, `shutdownTimeoutMillis = 0`. iOS: turn off file I/O, network, Core Data and user-interaction tracing and failed-request capture; scrub in `beforeSendSpan`; strip `device_app_hash` and the device ID; `shutdownTimeInterval = 0`; strip paths in threads and `debugMeta` too.
+- [X] T141 [HIGH] The iOS CI release step can't pass: add `EXCLUDED_ARCHS[sdk=iphonesimulator*]: x86_64`, and keep `SimulatedFailureDriverFactory` (shared/src/iosMain IosPlatformServices.kt) out of the release binary.
+- [X] T142 [HIGH] Export and salvage throw on I/O or corruption outside the try (ExportService.kt `workingCopy`, `drivers.open`, directory prep, DatabaseSource): check space first, then emit `Failed(NOT_ENOUGH_SPACE / IO_ERROR / LIBRARY_UNREADABLE)` instead of crashing.
+- [X] T143 [MED] Turning diagnostics off can still send queued events (both platforms: `close()` flushes). Covered by the T140 transport settings.
+- [X] T144 [MED] A failed opt-out leaves capture running: in `setConsent(false)`, stop diagnostics before persisting. Show save failures in Settings on both platforms.
+- [X] T145 [MED] Diagnostics I/O at startup fails start and leaks the open connection (AppCore.attach, DiagnosticsController.installId; a malformed DSN in `SentryAndroid.init`): catch named errors, stay stopped, set `library` only after `attach` succeeds. Also call `stop()` unconditionally when both settings are off, and in eraseAll.
+- [X] T146 [MED] After MigrationFailed, salvage picks a possibly stale backup: prefer `library.db`. After a recovery, use the reported quarantine file.
+- [X] T147 [MED] Salvage drops rows without saying so: count skipped and unreadable rows, report them in `Completed` and in both UIs, and emit `Failed(LIBRARY_UNREADABLE)` when no table can be read. Pass the real clock to TolerantReader: its budget never fires.
+- [X] T148 [MED] The scrubber leaks parts of paths that contain spaces, and of non-ASCII file names and emails: use Unicode-aware patterns, and treat a path as running to the end of the line or a delimiter.
+- [X] T149 [MED] Export only http(s) `thumbnailUrl` values: data-model allows local image references.
+- [X] T150 [MED] Erase failures are never shown (Android drops the `Deferred`; iOS only logs). Show `erase_failed`, and don't claim "data hasn't been deleted" after a partial erase.
+- [X] T151 [MED] Android: an export that finishes in the background is never shared. Share only once the screen is resumed, and keep the Completed state.
+- [X] T152 [MED] Android: `ShellScreenshotTest` doesn't compile (`MigrationFailedScreen(onExport = {})`). Re-record the baselines; add the disclosure, export, erase and licences screens.
+- [X] T153 [MED] The release and secret checks pass vacuously: fail when the binary or dex is missing, match DSNs without a scheme (the xcconfig form), and don't skip `*.md`.
+- [X] T154 [MED] The no-network tests can't catch a start request when no DSN is set: record "start requested" before the DSN check (both platforms). Remove the no-op `URLSessionConfiguration.default` line.
+- [X] T155 [MED] The iOS privacy manifest lacks Sentry's SystemBootTime (35F9.1) declaration: the static link doesn't bundle Sentry's manifest.
 - [ ] T156 Test follow-ups:
   - re-record the iOS Settings snapshots
   - the iPhone DebugMenu test: tap fixed by label; verify it
@@ -537,7 +537,7 @@ Found by the four-slice review of d880d78..663d8d0. Each fix needs a test that f
   - iPad: the Library audit reports "Dynamic Type partially unsupported" on an unnamed UILabel
   - the Settings snapshot should use a fixed SettingsModel
   - commit an XCTest launch baseline
-- [ ] T157 [LOW] Items to triage into CLEANUP.md:
+- [X] T157 [LOW] Items to triage into CLEANUP.md:
   - the Sentry licence download isn't checksummed
   - app-hang events are dropped when only crash reports are on
   - the usage disclosure promises handled errors that nothing captures yet
@@ -553,3 +553,8 @@ Found by the four-slice review of d880d78..663d8d0. Each fix needs a test that f
   - `prepareFolders` still has a broad catch
   - the iOS `erase-pending` marker isn't backup-excluded
   - `EmojiCompat` font download
+
+**Phase 10 notes**:
+- Android transactions keep only launch and screen-load spans: Sentry 8.65's span descriptions are read-only.
+- iOS transactions: `beforeSend` may not run for them in Sentry Cocoa. The device app hash is stripped from events; check a captured transaction envelope before release (CLEANUP.md).
+- `FailingDatabaseDriverFactory` (the old `SimulatedFailureDriverFactory`) still ships in the iOS framework because Swift can't throw Kotlin exceptions. Only `#if DEBUG` code can select it.

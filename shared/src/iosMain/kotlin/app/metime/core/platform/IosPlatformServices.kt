@@ -118,12 +118,13 @@ class NativeDatabaseDriverFactory : DatabaseDriverFactory {
 }
 
 /**
- * Drivers that fail to open, so a debug build can exercise the real "couldn't start" path. Swift
- * can't throw a Kotlin exception, so this lives here; release builds never construct it.
+ * Drivers that always fail to open: a fault double for the "couldn't start" path. Swift can't throw
+ * a Kotlin exception, so it lives here. Only debug builds can select it (BuildOverrides, under
+ * `#if DEBUG`); release code never references it.
  */
-class SimulatedFailureDriverFactory : DatabaseDriverFactory {
+class FailingDatabaseDriverFactory : DatabaseDriverFactory {
     override fun open(
         db: Path,
         foreignKeys: Boolean,
-    ): SqlDriver = error("Simulated startup failure (debug menu)")
+    ): SqlDriver = error("The library couldn't be opened")
 }

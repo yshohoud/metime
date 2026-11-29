@@ -23,7 +23,9 @@ class BenchmarkSetupActivity : Activity() {
                         val target = File(filesDir, "metime/library.db")
                         target.parentFile?.mkdirs()
                         listOf("", "-wal", "-shm").forEach { File(target.path + it).delete() }
-                        assets.open("sample-library-10k.db").use { input -> target.outputStream().use { input.copyTo(it) } }
+                        assets.open("sample-library-10k.db").use { input ->
+                            target.outputStream().use { input.copyTo(it) }
+                        }
                     }.await()
             }
         if (failure != null) Log.w("MeTime", "Benchmark setup failed: ${failure::class.simpleName}")

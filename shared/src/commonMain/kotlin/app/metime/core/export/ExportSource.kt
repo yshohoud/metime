@@ -1,5 +1,6 @@
 package app.metime.core.export
 
+import app.metime.core.library.model.Validation
 import app.metime.db.LibraryDatabase
 import kotlinx.serialization.json.JsonElement
 
@@ -7,6 +8,9 @@ import kotlinx.serialization.json.JsonElement
 internal interface ExportSource {
     val schemaVersion: Long
     val itemCount: Int
+
+    /** Rows that couldn't be read or that the format can't hold (salvage only). */
+    val skipped: Int get() = 0
 
     /** Items in pages, each with its notes. */
     fun itemPages(): Sequence<List<ItemDto>>
@@ -51,7 +55,8 @@ internal class DatabaseSource(
                     source = row.source,
                     url = row.url,
                     title = row.title,
-                    thumbnailUrl = row.thumbnail_url,
+                    // Only web addresses: a local image reference would reveal a file (FR-020, T149).
+                    thumbnailUrl = row.thumbnail_url?.takeIf(Validation::isAllowedUrl),
                     durationSeconds = row.duration_seconds,
                     state = row.state,
                     progressSeconds = row.progress_seconds,

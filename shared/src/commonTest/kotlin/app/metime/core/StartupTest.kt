@@ -44,8 +44,8 @@ class StartupTest {
             core.start()
             assertEquals(0, platform.diagnostics.networkAttempts)
             assertTrue(
-                platform.diagnostics.calls.isEmpty(),
-                "diagnostics untouched at startup: ${platform.diagnostics.calls}",
+                platform.diagnostics.calls.none { it.startsWith("start") },
+                "the SDK is never started at startup with default settings: ${platform.diagnostics.calls}",
             )
         }
 

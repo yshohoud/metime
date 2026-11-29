@@ -37,6 +37,11 @@ object TestApp {
         }
     }
 
+    /** Replaces the library with the 10,000-item sample, with the core closed. */
+    fun sampleLibrary() {
+        runBlocking { app.restartCore { copySampleLibrary(app) }.await() }
+    }
+
     fun simulateStartup(state: String?) {
         DebugSettings.setSimulatedStartup(app, state)
         runBlocking { app.restartCore().await() }

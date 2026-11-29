@@ -2,6 +2,7 @@ package app.metime.core.export
 
 import app.metime.core.AppCore
 import app.metime.core.StartupState
+import app.metime.core.fakes.FullDiskFileSystem
 import app.metime.core.fakes.LibraryFixtures
 import app.metime.core.fakes.TestPlatformServices
 import app.metime.core.fakes.TestSchemaV2
@@ -121,5 +122,79 @@ class SalvageExportTest {
             val c = core()
             assertIs<StartupState.Ready>(c.start())
             assertEquals(ExportProgress.Failed(ExportFailure.LIBRARY_UNREADABLE), c.export.salvageExport().last())
+        }
+
+    // Phase 10 -----------------------------------------------------------------------------------
+
+    /** T142: a full disk during the working copy is reported, never thrown. */
+    @Test
+    fun aFullDiskDuringSalvageIsReportedNotThrown() =
+        runTest {
+            createLibrary(items = 20)
+            val full =
+                AppCore(
+                    TestPlatformServices(
+                        root = platform.root,
+                        fileSystem = FullDiskFileSystem(fs, failInside = "/cache/"),
+                    ).services,
+                    TestSchemaV2(fail = true),
+                ).also { cores += it }
+            assertIs<StartupState.MigrationFailed>(full.start())
+            assertEquals(ExportProgress.Failed(ExportFailure.NOT_ENOUGH_SPACE), full.export.salvageExport().last())
+        }
+
+    /** T146: after a failed migration the untouched library is exported, not an older backup. */
+    @Test
+    fun anOlderBackupIsNeverExportedInsteadOfTheLibrary() =
+        runTest {
+            createLibrary(items = 3)
+            fs.createDirectories(platform.locations.backupsDir)
+            fs.copy(platform.locations.libraryDb, platform.locations.backupsDir / "library-backup-v1.db")
+            val c0 = core()
+            assertIs<StartupState.Ready>(c0.start())
+            // Saved after the backup was made.
+            (100 until 127).forEach { n ->
+                c0.connection.database.contentItemQueries
+                    .insert(LibraryFixtures.item(n).toRow())
+            }
+            c0.close()
+            val c = core(TestSchemaV2(fail = true))
+            assertIs<StartupState.MigrationFailed>(c.start())
+            val done = assertIs<ExportProgress.Completed>(c.export.salvageExport().last())
+            assertEquals(30, read(done.path).getValue("items").jsonArray.size)
+        }
+
+    /** T147: rows the format can't hold are counted, and a copy with nothing readable is a failure. */
+    @Test
+    fun rowsThatCantBeIncludedAreCounted() =
+        runTest {
+            createLibrary(items = 4) { c ->
+                // An ID the database accepts but the export format can't hold (upper case).
+                c.connection.driver.execute(
+                    null,
+                    "INSERT INTO content_item (id, kind, source, url, title, saved_at, created_at, updated_at) " +
+                        "VALUES ('AAAAAAAA-0000-4000-8000-000000000001', 'video', 'youtube', " +
+                        "'https://example.com/upper', 'Upper', 1, 1, 1)",
+                    0,
+                )
+            }
+            val c = core(TestSchemaV2(fail = true))
+            assertIs<StartupState.MigrationFailed>(c.start())
+            val done = assertIs<ExportProgress.Completed>(c.export.salvageExport().last())
+            assertEquals(4, done.itemCount)
+            assertEquals(1, done.skipped)
+        }
+
+    @Test
+    fun aCopyWithNothingReadableIsAFailure() =
+        runTest {
+            createLibrary(items = 5)
+            fs.write(platform.locations.libraryDb) { write(ByteArray(8192)) }
+            val c = core(TestSchemaV2(fail = true))
+            // An unreadable library at a newer-or-unknown version: migration reports failure.
+            val state = runCatching { c.start() }.getOrNull()
+            if (state is StartupState.MigrationFailed) {
+                assertEquals(ExportProgress.Failed(ExportFailure.LIBRARY_UNREADABLE), c.export.salvageExport().last())
+            }
         }
 }

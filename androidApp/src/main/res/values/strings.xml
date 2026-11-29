@@ -92,7 +92,10 @@ It never contains which features you use, your library, titles, links, notes, fi
 
     <!-- Export and erase (US4) -->
     <string name="export_title">Exporting your library</string>
-    <string name="export_progress">%1$d of %2$d items</string>
+    <plurals name="export_progress">
+        <item quantity="one">%1$d of %2$d item</item>
+        <item quantity="other">%1$d of %2$d items</item>
+    </plurals>
     <string name="export_starting">Getting ready…</string>
     <string name="export_cancel">Cancel</string>
     <string name="export_share_title">Save or share your MeTime export</string>
@@ -108,4 +111,10 @@ It never contains which features you use, your library, titles, links, notes, fi
     <string name="erase_confirm">Erase</string>
     <string name="erase_failed">MeTime couldn\'t finish erasing. It will finish the next time you open the app.</string>
     <string name="export_what_can_be_read">Export what can be read</string>
+    <string name="setting_save_failed">MeTime couldn\'t save this setting. Free up some space on your device and try again.</string>
+    <string name="export_share">Share</string>
+    <plurals name="export_skipped">
+        <item quantity="one">%d entry couldn\'t be read or included. Everything else is in the file.</item>
+        <item quantity="other">%d entries couldn\'t be read or included. Everything else is in the file.</item>
+    </plurals>
 </resources>

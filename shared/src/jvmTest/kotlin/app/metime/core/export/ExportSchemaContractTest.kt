@@ -119,7 +119,8 @@ class ExportSchemaContractTest {
                     url = null,
                     localRef = "content://com.android.externalstorage/tree/primary%3AMovies/secret-holiday.mp4",
                     title = "Holiday",
-                    thumbnailUrl = null,
+                    // T149: a local thumbnail reference must not leave either.
+                    thumbnailUrl = "file:///storage/emulated/0/Movies/secret-holiday.jpg",
                     durationSeconds = 60,
                     savedAt = 1,
                     createdAt = 1,
@@ -130,7 +131,14 @@ class ExportSchemaContractTest {
             val done = assertIs<ExportProgress.Completed>(core.export.export().last())
             val text = File(done.path).readText()
             assertTrue(schema.validate(mapper.readTree(text)).isEmpty())
-            for (secret in listOf("secret-holiday", "externalstorage", "content://", "local_ref", "localRef")) {
+            for (secret in listOf(
+                "secret-holiday",
+                "externalstorage",
+                "content://",
+                "file://",
+                "local_ref",
+                "localRef",
+            )) {
                 assertFalse(text.contains(secret), "\"$secret\" is in the export")
             }
             assertEquals("Holiday", mapper.readTree(text)["items"][0]["title"].asText())

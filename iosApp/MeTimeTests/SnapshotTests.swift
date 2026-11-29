@@ -42,7 +42,9 @@ struct SnapshotTests {
         ("library-low-storage", { AnyView(VStack(spacing: 0) { LowStorageBanner {}; LibraryEmptyState() }) }),
         ("playlists", { AnyView(PlaylistsEmptyState()) }),
         ("insights", { AnyView(InsightsEmptyState()) }),
-        ("settings", { AnyView(SettingsView().environment(AppModel())) }),
+        ("settings", {
+            AnyView(SettingsView(model: SettingsModel(storageBytes: 48_300_000), followsCore: false).environment(AppModel()))
+        }),
         ("repairing", { AnyView(RepairProgressView(processed: 1_200, total: 4_000)) }),
         ("migration-failed", { AnyView(MigrationFailedView()) }),
         ("could-not-start", { AnyView(UnexpectedErrorView {}) }),

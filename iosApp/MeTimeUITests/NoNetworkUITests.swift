@@ -18,6 +18,6 @@ final class NoNetworkUITests: XCTestCase {
         XCTAssertTrue(AppLauncher.openDebugMenu(in: app))
         XCTAssertTrue(app.staticTexts["debug_network_requests"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.staticTexts["debug_network_requests"].label, "Network requests: 0")
-        XCTAssertEqual(app.staticTexts["debug_diagnostics_state"].label, "Diagnostics: not started")
+        XCTAssertEqual(app.staticTexts["debug_diagnostics_state"].label, "Diagnostics: not requested")
     }
 }

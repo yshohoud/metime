@@ -56,6 +56,7 @@
 		DE98B1693CB2889F727455C0 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 927ACF4D072A31D204ED3AAD /* Assets.xcassets */; };
 		ED9614FAC502CFDA2C56A225 /* SecondaryText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F8ACA2D2510FCAE381B6893 /* SecondaryText.swift */; };
 		F6A32D68A1AAE15E3FB4338C /* Typography.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EEDBA0ED02368BEA7E1BA56 /* Typography.swift */; };
+		FCA6DA575D3438DDBA7D7B37 /* LaunchPerformanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E63693CD724B8E4FC061980 /* LaunchPerformanceTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -103,6 +104,7 @@
 		84DD165EAC38677074007AEC /* MotionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotionTests.swift; sourceTree = "<group>"; };
 		85852244048E83213E372AFA /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		8D5531AC5FB13D6B79A661A0 /* SectionHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SectionHeader.swift; sourceTree = "<group>"; };
+		8E63693CD724B8E4FC061980 /* LaunchPerformanceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchPerformanceTests.swift; sourceTree = "<group>"; };
 		927ACF4D072A31D204ED3AAD /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		9346B4B95DDEC226FD38BB7C /* ShellNavigationUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellNavigationUITests.swift; sourceTree = "<group>"; };
 		94851127D59480A469FD312D /* ReturnTrackerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReturnTrackerTests.swift; sourceTree = "<group>"; };
@@ -159,6 +161,7 @@
 				20AA213450BA6450A2119A1C /* AdaptiveLayoutUITests.swift */,
 				11F75C596BF1CB6E7E36BF2A /* AppLauncher.swift */,
 				7A0C3AD5101082FE3B03796C /* DebugMenuUITests.swift */,
+				8E63693CD724B8E4FC061980 /* LaunchPerformanceTests.swift */,
 				DDB84EDAC29B90D742BCBE43 /* NoNetworkUITests.swift */,
 				6105597BAE5CDFD76943F890 /* SettingsUITests.swift */,
 				9346B4B95DDEC226FD38BB7C /* ShellNavigationUITests.swift */,
@@ -552,6 +555,7 @@
 				27E3665AB2DC5C2C4325A11D /* AdaptiveLayoutUITests.swift in Sources */,
 				966AB43C46478199E693B2A2 /* AppLauncher.swift in Sources */,
 				9029F85F3B94274A6C35DA40 /* DebugMenuUITests.swift in Sources */,
+				FCA6DA575D3438DDBA7D7B37 /* LaunchPerformanceTests.swift in Sources */,
 				7D40C389650C4B8770235063 /* NoNetworkUITests.swift in Sources */,
 				BA6922C098DAA2B179DC5EBD /* SettingsUITests.swift in Sources */,
 				15766369D084D143005BEFD6 /* ShellNavigationUITests.swift in Sources */,
@@ -708,6 +712,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = MeTime/MeTime.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
 					"\"Vendor\"",
@@ -827,6 +832,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = MeTime/MeTime.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
 					"\"Vendor\"",

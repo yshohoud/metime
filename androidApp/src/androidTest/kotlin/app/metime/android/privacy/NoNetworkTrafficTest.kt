@@ -58,7 +58,8 @@ class NoNetworkTrafficTest {
         // Give anything asynchronous time to try.
         Thread.sleep(SETTLE_MS)
 
-        assertFalse("the diagnostics SDK was started", TestApp.app.diagnostics.isStarted)
+        // Checked even in builds with no DSN, which could never send anything (T154).
+        assertFalse("the diagnostics SDK was asked to start", TestApp.app.diagnostics.wasStartRequested)
         assertEquals("bytes sent by the app", 0L, TrafficStats.getUidTxBytes(uid) - before)
     }
 

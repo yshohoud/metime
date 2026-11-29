@@ -21,6 +21,11 @@ class DiagnosticsScrubberTest {
             "someone@example.com",
             "acct_93f2a7c1",
             "3f2504e0-4f89-11d3-9a0c-0305e82c3301",
+            // T148: paths with spaces, and non-ASCII names.
+            "Family Holiday Barcelona",
+            "Application Support",
+            "Café Noir",
+            "josé@example.com",
         )
 
     private val event =
@@ -49,6 +54,9 @@ class DiagnosticsScrubberTest {
                     "Note: \"remember to call mum\"",
                     "Visited www.example.org/article",
                     "Copied C:\\Users\\someone\\notes.txt",
+                    "Failed to open /var/mobile/Containers/Data/Application/X/Library/Application Support/metime/" +
+                        "downloads/Family Holiday Barcelona.mp4 (No such file)",
+                    "Couldn't open Café Noir.mp4 for josé@example.com",
                 ),
             tags = mapOf("screen" to "library", "item_title" to "Sunday Morning Jazz"),
             extras =

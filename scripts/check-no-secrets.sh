@@ -3,9 +3,10 @@
 set -eu
 cd "$(dirname "$0")/.."
 fail=0
-# Sentry DSNs: https://<32 hex>@<host>/<project>
-if git grep -nE 'https?://[0-9a-f]{32}@[^ "]+/[0-9]+' -- ':!*.md' >/dev/null; then
-  git grep -nE 'https?://[0-9a-f]{32}@' -- ':!*.md' | sed 's/[0-9a-f]\{32\}@/<redacted>@/'
+# Sentry DSNs: <32 hex>@<host>/<project>, with or without a scheme (xcconfig writes https:/$()/).
+# Docs are scanned too; examples must use a placeholder.
+if git grep -nE '[0-9a-f]{32}@[A-Za-z0-9.-]+/[0-9]+' >/dev/null; then
+  git grep -nE '[0-9a-f]{32}@[A-Za-z0-9.-]+/[0-9]+' | sed 's/[0-9a-f]\{32\}@/<redacted>@/'
   echo "a Sentry DSN is committed"; fail=1
 fi
 for pattern in 'sntrys_[A-Za-z0-9_]{20,}' 'sntryu_[A-Za-z0-9]{20,}' 'phc_[A-Za-z0-9]{30,}' \

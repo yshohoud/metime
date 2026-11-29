@@ -8,9 +8,9 @@ import app.cash.sqldelight.db.SqlDriver
 import app.metime.core.library.LibraryConnection
 import app.metime.core.library.TolerantReader
 import app.metime.core.library.model.Validation
+import app.metime.core.platform.Clock
 import kotlinx.serialization.json.JsonElement
 import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Instant
 
 /**
  * Everything that can still be read from a damaged or unmigrated library copy (T096, FR-010),
@@ -20,9 +20,17 @@ import kotlin.time.Instant
 internal class SalvageSource(
     driver: SqlDriver,
     isCorruption: (Throwable) -> Boolean,
-    now: Instant,
+    clock: Clock,
 ) : ExportSource {
-    private val reader = TolerantReader(driver, isCorruption, { now }, deadline = now + BUDGET)
+    // The real clock, so the time budget can actually run out (T147).
+    private val reader = TolerantReader(driver, isCorruption, clock, deadline = clock.now() + BUDGET)
+    private var skippedRows = 0
+    private var readableTables = 0
+
+    override val skipped: Int get() = skippedRows
+
+    /** True when no table could be read at all: there is nothing to export. */
+    val nothingReadable: Boolean get() = readableTables == 0
 
     // Drivers report damage with their own exception types; anything that isn't damage is rethrown.
     @Suppress("TooGenericExceptionCaught")
@@ -34,7 +42,7 @@ internal class SalvageSource(
             1
         }
 
-    private val items: List<Pair<ItemDto, Unit>>
+    private val items: List<ItemDto>
     private val playlists: List<PlaylistDto>
     private val events: List<EventDto>
     private val settings: Map<String, JsonElement>
@@ -60,7 +68,7 @@ internal class SalvageSource(
                     // local_ref (column 4) is never read (FR-020).
                     url = c.getString(3)?.takeIf(Validation::isAllowedUrl),
                     title = title,
-                    thumbnailUrl = c.getString(6),
+                    thumbnailUrl = c.getString(6)?.takeIf(Validation::isAllowedUrl),
                     durationSeconds = duration,
                     state = c.getString(8) ?: "unplayed",
                     progressSeconds = (c.getLong(9) ?: 0).coerceAtLeast(0),
@@ -70,8 +78,8 @@ internal class SalvageSource(
                     updatedAt = isoTime(c.getLong(14) ?: 0),
                     metadata = metadataObject(c.getString(11) ?: "{}"),
                     notes = emptyList(),
-                ) to Unit
-            }.map { (item, unit) -> item.copy(notes = notes[item.id].orEmpty()) to unit }
+                )
+            }.map { item -> item.copy(notes = notes[item.id].orEmpty()) }
 
         val entries =
             read("playlist_entry", listOf("playlist_id", "item_id", "position")) { c ->
@@ -119,7 +127,7 @@ internal class SalvageSource(
 
     override val itemCount: Int get() = items.size
 
-    override fun itemPages(): Sequence<List<ItemDto>> = items.map { it.first }.chunked(PAGE).asSequence()
+    override fun itemPages(): Sequence<List<ItemDto>> = items.chunked(PAGE).asSequence()
 
     override fun playlists(): List<PlaylistDto> = playlists
 
@@ -133,7 +141,13 @@ internal class SalvageSource(
         row: (SqlCursor) -> T?,
     ): List<T> {
         val out = mutableListOf<T>()
-        reader.readTable(table, columns, row) { rows -> rows.filterNotNullTo(out) }
+        val result =
+            reader.readTable(table, columns, row) { rows ->
+                rows.filterNotNullTo(out)
+                skippedRows += rows.count { it == null }
+            }
+        skippedRows += result.unreadableRows + result.unreadRows
+        if (result.complete || out.isNotEmpty()) readableTables++
         return out
     }
 

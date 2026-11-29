@@ -12,8 +12,6 @@ import app.metime.core.library.LibrarySchema
 import app.metime.core.logging.coreLog
 import app.metime.core.navigation.NavigationStateStore
 import app.metime.core.platform.PlatformServices
-import app.metime.core.settings.Consent
-import app.metime.core.settings.Settings
 import app.metime.core.settings.SettingsRepository
 import app.metime.core.storage.StorageUsageService
 import kotlinx.coroutines.Dispatchers
@@ -129,14 +127,23 @@ class AppCore(
         }
     }
 
+    /** The library counts as open only once everything is attached; otherwise it's closed (T145). */
+    @Suppress("TooGenericExceptionCaught") // Closes the connection, then rethrows.
     private fun attach(connection: LibraryConnection) {
-        library = connection
-        val settings = SettingsRepository(connection.database, platform.clock, libraryDispatcher)
-        // A saved opt-in starts capture at launch; each change applies at once (FR-016).
-        settings.onChanged = diagnostics::apply
-        diagnostics.apply(settings.current.value)
-        settingsRepository = settings
-        navigationStore = NavigationStateStore(settings, platform.clock, libraryDispatcher)
+        try {
+            val settings = SettingsRepository(connection.database, platform.clock, libraryDispatcher)
+            // A saved opt-in starts capture at launch; each change applies at once (FR-016).
+            settings.onChanged = diagnostics::apply
+            diagnostics.apply(settings.current.value)
+            settingsRepository = settings
+            navigationStore = NavigationStateStore(settings, platform.clock, libraryDispatcher)
+            library = connection
+        } catch (e: Exception) {
+            settingsRepository = null
+            navigationStore = null
+            connection.close()
+            throw e
+        }
     }
 
     /** How many rows each table of the open library holds (used by the debug menu and export progress). */
@@ -198,7 +205,7 @@ class AppCore(
     suspend fun eraseAll(): EraseResult =
         mutex.withLock {
             withContext(libraryDispatcher + NonCancellable) {
-                diagnostics.apply(Settings(Consent(false, null), Consent(false, null)))
+                diagnostics.stopAll()
                 close()
                 try {
                     EraseService(platform).eraseAll()

@@ -68,8 +68,8 @@ enum AppLauncher {
     static func isUnderTabBar(_ element: XCUIElement?, in app: XCUIApplication) -> Bool {
         let bar = app.tabBars.firstMatch
         guard let element, bar.exists else { return false }
-        // The glass's soft edge starts well above the bar itself.
-        return element.frame.maxY > bar.frame.minY - 64
+        // Rows that reach the bar or its soft blurred top edge, about 44 points tall in iOS 26.
+        return element.frame.intersects(bar.frame.insetBy(dx: 0, dy: -44))
     }
 
     /// Waits until the main navigation (tab bar on iPhone, sidebar on iPad) is on screen.

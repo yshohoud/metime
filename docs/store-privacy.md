@@ -35,7 +35,8 @@ Privacy manifest (`PrivacyInfo.xcprivacy`):
   tracking, purpose app functionality.
 - Required-reason APIs: disk space (`E174.1`, checking space before writing files), file
   timestamps (`C617.1`, the app's own files), user defaults (`CA92.1`, the app's own settings).
-- The Sentry SDK (Swift package) includes its own privacy manifest.
+- Sentry is linked statically, so its own manifest isn't bundled; its declarations (user defaults,
+  file timestamps and system boot time `35F9.1`) are merged into the app's manifest.
 
 ## Google Play Data safety
 

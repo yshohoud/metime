@@ -1,3 +1,4 @@
+@preconcurrency import MeTimeCore
 import Foundation
 
 /// What one core session uses, taken once when the core is created. Release builds always get the
@@ -17,6 +18,16 @@ enum BuildOverrides {
     static func beforeCoreStarts(storageRoot: String) {
         #if DEBUG
         DebugOverrides.beforeCoreStarts(storageRoot: storageRoot)
+        #endif
+    }
+
+    /// The database drivers for one session: always the real ones in release builds (T141).
+    static func databaseDrivers(_ overrides: SessionOverrides) -> DatabaseDriverFactory {
+        #if DEBUG
+        if overrides.failStartup { return FailingDatabaseDriverFactory() }
+        return NativeDatabaseDriverFactory()
+        #else
+        return NativeDatabaseDriverFactory()
         #endif
     }
 

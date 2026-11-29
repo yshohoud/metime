@@ -12,6 +12,7 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.intent.Intents
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasAction
@@ -82,6 +83,28 @@ class YourDataTest {
         assertEquals(0, compose.onAllNodes(hasTestTag("dialog_export")).fetchSemanticsNodes().size)
     }
 
+    /** T151: an export that finishes while MeTime is in the background is shared when the user returns. */
+    @Test
+    fun anExportFinishedInTheBackgroundIsSharedOnReturn() {
+        TestApp.sampleLibrary()
+        openSettingsAt("row_export")
+        compose.onNodeWithTag("row_export").performClick()
+        scenario!!.moveToState(Lifecycle.State.CREATED)
+        val exports = java.io.File(TestApp.app.filesDir, "metime/cache/exports")
+        compose.waitUntil(EXPORT_TIMEOUT_MS) { exports.listFiles().orEmpty().any { it.name.endsWith(".json") } }
+        Thread.sleep(SETTLE_MS)
+        assertEquals(
+            "no share sheet while in the background",
+            0,
+            Intents.getIntents().count {
+                it.action ==
+                    Intent.ACTION_CHOOSER
+            },
+        )
+        scenario!!.moveToState(Lifecycle.State.RESUMED)
+        compose.waitUntil(TIMEOUT_MS) { Intents.getIntents().any { it.action == Intent.ACTION_CHOOSER } }
+    }
+
     @Test
     fun eraseTakesTwoStepsAndLeavesAFirstLaunchState() {
         runBlocking {
@@ -113,5 +136,7 @@ class YourDataTest {
 
     private companion object {
         const val TIMEOUT_MS = 10_000L
+        const val EXPORT_TIMEOUT_MS = 60_000L
+        const val SETTLE_MS = 1_000L
     }
 }

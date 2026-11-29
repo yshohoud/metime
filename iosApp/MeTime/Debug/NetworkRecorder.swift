@@ -14,9 +14,8 @@ final class NetworkRecorder: URLProtocol {
     static var count: Int { lock.withLock { recorded } }
 
     static func install() {
+        // Sees the shared session only; the no-network test also checks the SDK was never requested.
         URLProtocol.registerClass(NetworkRecorder.self)
-        // Sessions built from the default configurations pick it up too.
-        URLSessionConfiguration.default.protocolClasses?.insert(NetworkRecorder.self, at: 0)
     }
 
     override static func canInit(with request: URLRequest) -> Bool {

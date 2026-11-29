@@ -134,7 +134,7 @@ class ShellScreenshotTest(
         }
 
     @Test
-    fun migrationFailed() = capture("migration_failed") { MigrationFailedScreen() }
+    fun migrationFailed() = capture("migration_failed") { MigrationFailedScreen(onExport = {}) }
 
     @Test
     fun couldNotStart() = capture("could_not_start") { UnexpectedErrorScreen(onTryAgain = {}) }

@@ -24,16 +24,33 @@ class DiagnosticsController internal constructor(
         val crash = settings.crashReports.enabled
         val usage = settings.usageDiagnostics.enabled
         if (!crash && !usage) {
-            if (applied != null) platform.diagnostics.stop()
-            applied = null
-            deleteInstallId()
+            stopAll()
             return
         }
-        val config = DiagnosticsConfig(crashReports = crash, usageDiagnostics = usage, installId = installId())
+        val id =
+            try {
+                installId()
+            } catch (e: IOException) {
+                // Fail closed: an optional feature never stops the app opening (T145).
+                coreLog.w { "Diagnostics stay off: no install ID (${e::class.simpleName})" }
+                stopAll()
+                return
+            }
+        val config = DiagnosticsConfig(crashReports = crash, usageDiagnostics = usage, installId = id)
         if (config != applied) {
             platform.diagnostics.start(config)
             applied = config
         }
+    }
+
+    /**
+     * Stops capture and deletes the install ID. Always tells the bridge, which is idempotent: the
+     * SDK may have been started by an earlier core in the same process (T145).
+     */
+    fun stopAll() {
+        platform.diagnostics.stop()
+        applied = null
+        deleteInstallId()
     }
 
     private fun installId(): String {

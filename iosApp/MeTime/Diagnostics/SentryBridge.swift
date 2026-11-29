@@ -23,10 +23,17 @@ final class SentryBridge: DiagnosticsBridge, @unchecked Sendable {
         self.dsn = dsn.trimmingCharacters(in: .whitespaces)
     }
 
-    /// True while the SDK is running (used by the no-network test, T076).
+    private var requested = false
+
+    /// True while the SDK is running.
     var isStarted: Bool { lock.withLock { running } }
 
+    /// True once the core asked to start, even when this build has no DSN, so the no-network test
+    /// catches a start request in builds that couldn't send anything (T154).
+    var wasStartRequested: Bool { lock.withLock { requested } }
+
     func start(config: DiagnosticsConfig) {
+        lock.withLock { requested = true }
         guard !dsn.isEmpty else { return }
         let crash = config.crashReports
         let usage = config.usageDiagnostics
@@ -48,20 +55,40 @@ final class SentryBridge: DiagnosticsBridge, @unchecked Sendable {
             options.attachViewHierarchy = false
             // Breadcrumbs from the system and the UI can carry content; none are collected.
             options.maxBreadcrumbs = 0
+            // Closing never uploads what's queued: turning diagnostics off deletes it instead (T143).
+            options.shutdownTimeInterval = 0
+            // Only launch and screen-load timings (what the disclosure names). File, network, Core Data
+            // and interaction tracing could describe files or requests (T140).
+            options.enableFileIOTracing = false
+            options.enableNetworkTracking = false
+            options.enableNetworkBreadcrumbs = false
+            options.enableCoreDataTracing = false
+            options.enableUserInteractionTracing = false
+            options.enableCaptureFailedRequests = false
+            options.beforeSendSpan = { span in
+                guard usage, SentryBridge.keptSpanOperations.contains(where: { span.operation.hasPrefix($0) }) else { return nil }
+                span.spanDescription = span.spanDescription.map { DiagnosticsScrubber.shared.scrubText(text: $0) }
+                return span
+            }
             options.beforeSend = { event in
                 SentryBridge.filter(event, crash: crash, usage: usage, installId: installId)
             }
         }
     }
 
+    static let keptSpanOperations = ["app.start", "ui.load"]
+
     func stop() {
         let wasRunning = lock.withLock {
-            defer { running = false }
+            defer {
+                running = false
+                requested = false
+            }
             return running
         }
-        guard wasRunning else { return }
-        SentrySDK.close()
-        // Delete events that were queued but not yet sent.
+        if wasRunning { SentrySDK.close() }
+        // Delete events that were queued but not yet sent, and Sentry's own install ID kept in the
+        // same folder, so a later opt-in can't be linked to this one (T140, T143). Also after Erase.
         if let outbox = Self.cacheDirectory {
             do {
                 if FileManager.default.fileExists(atPath: outbox.path) {
@@ -81,6 +108,7 @@ final class SentryBridge: DiagnosticsBridge, @unchecked Sendable {
         guard crashed ? crash : usage else { return nil }
         let clean = DiagnosticsScrubber.shared.scrub(event: event.diagnosticEvent)
         event.apply(clean)
+        event.stripIdentity()
         // The random install ID is added after scrubbing (it looks like an ID, which the scrubber removes).
         var tags = event.tags ?? [:]
         tags["install_id"] = installId
@@ -124,5 +152,24 @@ private extension Event {
         user = nil
         request = nil
         serverName = nil
+    }
+}
+
+private extension Event {
+    /// Removes identifiers Sentry adds itself: the device ID and the app's device hash, and binary
+    /// paths in threads and loaded images, which contain the install's container ID (T140).
+    func stripIdentity() {
+        user = nil
+        if var contexts = context {
+            contexts["device"]?["id"] = nil
+            contexts["app"]?["device_app_hash"] = nil
+            context = contexts
+        }
+        threads?.forEach { thread in
+            thread.stacktrace?.frames.forEach { $0.package = $0.package.map { ($0 as NSString).lastPathComponent } }
+        }
+        debugMeta?.forEach { image in
+            image.codeFile = image.codeFile.map { ($0 as NSString).lastPathComponent }
+        }
     }
 }

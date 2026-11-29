@@ -6,6 +6,7 @@ APK="$1"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 unzip -o -q "$APK" -d "$WORK"
+ls "$WORK"/classes*.dex >/dev/null 2>&1 || { echo "no dex files in $APK"; exit 2; }
 
 fail=0
 if find "$WORK" -name "sample-library-10k.db" | grep -q .; then

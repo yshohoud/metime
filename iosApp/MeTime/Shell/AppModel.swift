@@ -19,6 +19,8 @@ final class AppModel {
     }
 
     private(set) var phase: Phase = .loading
+    /// True when the last erase didn't finish; the app says so until dismissed (T150).
+    var eraseFailed = false
     private(set) var core: AppCore
     private var overrides: SessionOverrides
     private var startTask: Task<Void, Never>?
@@ -42,8 +44,7 @@ final class AppModel {
         BuildOverrides.beforeCoreStarts(storageRoot: storageRoot)
         let overrides = BuildOverrides.takeOverrides()
         let info = Bundle.main.infoDictionary
-        let drivers: DatabaseDriverFactory =
-            overrides.failStartup ? SimulatedFailureDriverFactory() : NativeDatabaseDriverFactory()
+        let drivers = BuildOverrides.databaseDrivers(overrides)
         let platform = IosPlatformServicesKt.iosPlatformServices(
             root: storageRoot,
             version: info?["CFBundleShortVersionString"] as? String ?? "0",
@@ -181,9 +182,11 @@ final class AppModel {
                 let result = try await core.eraseAll()
                 if case .failed = onEnum(of: result) {
                     AppModel.log.error("Erase will finish at the next start")
+                    eraseFailed = true
                 }
             } catch {
                 AppModel.log.error("Erase failed: \(String(describing: type(of: error)), privacy: .public)")
+                eraseFailed = true
             }
             (core, overrides) = AppModel.makeCore()
             startTask = nil

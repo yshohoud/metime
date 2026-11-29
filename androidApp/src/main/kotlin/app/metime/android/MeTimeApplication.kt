@@ -112,6 +112,7 @@ class MeTimeApplication : Application() {
      * Erases all data (T098, FR-022) and starts a fresh session, which is the first-launch state.
      * If erasing stops partway, the new session's start finishes it (the erase-pending marker).
      */
+    @Suppress("TooGenericExceptionCaught") // Recorded for the user, then rethrown.
     fun eraseAll(): Deferred<EraseResult> =
         appScope.async(Dispatchers.IO) {
             restartLock.withLock {
@@ -121,18 +122,29 @@ class MeTimeApplication : Application() {
                     old.closeAndWait()
                     old.core.eraseAll().also { result ->
                         if (result is EraseResult.Failed) {
-                            Log.w(
-                                TAG,
-                                "Erase will finish at the next start: ${result.reason}",
-                            )
+                            Log.w(TAG, "Erase will finish at the next start: ${result.reason}")
+                            eraseFailedState.value = true
                         }
                     }
+                } catch (e: Exception) {
+                    // Shown to the user (T150), then rethrown into the Deferred.
+                    eraseFailedState.value = true
+                    throw e
                 } finally {
                     sessions.value = newSession()
                     restartingState.value = false
                 }
             }
         }
+
+    private val eraseFailedState = MutableStateFlow(false)
+
+    /** True when the last erase didn't finish; the UI says so until dismissed (T150). */
+    val eraseFailed: StateFlow<Boolean> = eraseFailedState.asStateFlow()
+
+    fun dismissEraseFailure() {
+        eraseFailedState.value = false
+    }
 
     /** One bridge for the whole process: restarting the core mustn't start a second SDK. */
     val diagnostics: SentryBridge by lazy { SentryBridge(this, BuildConfig.SENTRY_DSN) }

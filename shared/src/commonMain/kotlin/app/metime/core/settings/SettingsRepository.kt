@@ -55,6 +55,9 @@ class SettingsRepository internal constructor(
         require(!enabled || consentedAt != null) { "Enabling $key requires consentedAt" }
         val value = ConsentValue(enabled, if (enabled) consentedAt?.toEpochMilliseconds() else null)
         withContext(libraryContext) {
+            // Fail closed (T144): an opt-out takes effect before it is saved, so a failed save
+            // can't leave capture running.
+            if (!enabled) onChanged?.invoke(withConsent(state.value, key, Consent(false, null)))
             val update = settingsJson.encodeToJsonElement(ConsentValue.serializer(), value).jsonObject
             writeRaw(key, mergeJson(storedRaw(key), update, consentFields))
             state.value = load()
@@ -82,6 +85,17 @@ class SettingsRepository internal constructor(
     ) {
         database.settingQueries.upsert(key, json, clock.now().toEpochMilliseconds())
     }
+
+    private fun withConsent(
+        settings: Settings,
+        key: String,
+        consent: Consent,
+    ): Settings =
+        when (key) {
+            SettingKeys.CRASH_REPORTS -> settings.copy(crashReports = consent)
+            SettingKeys.USAGE_DIAGNOSTICS -> settings.copy(usageDiagnostics = consent)
+            else -> settings
+        }
 
     private fun load(): Settings =
         Settings(

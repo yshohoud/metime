@@ -21,12 +21,25 @@ struct ExportSheet: View {
     @State private var written = 0
     @State private var total = 0
     @State private var finished: URL?
+    @State private var skipped = 0
+    @State private var acknowledged = false
     @State private var failure: ExportFailure?
 
     var body: some View {
         NavigationStack {
             Group {
-                if let finished {
+                if finished != nil, skipped > 0, !acknowledged {
+                    // Salvage: say what couldn't be included before sharing (T147).
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text(String(localized: "\(skipped) entries couldn’t be read or included. Everything else is in the file."))
+                        Button(String(localized: "Share")) { acknowledged = true }
+                            .buttonStyle(.borderedProminent)
+                            .accessibilityIdentifier("button_export_share")
+                    }
+                    .padding()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityIdentifier("dialog_export_skipped")
+                } else if let finished {
                     ActivityView(url: finished, onComplete: onDone)
                         .accessibilityIdentifier("sheet_share")
                 } else if let failure {
@@ -93,6 +106,7 @@ struct ExportSheet: View {
                 written = Int(writing.itemsWritten)
                 total = Int(writing.totalItems)
             case .completed(let completed):
+                skipped = Int(completed.skipped)
                 finished = URL(fileURLWithPath: completed.path)
             case .failed(let failed):
                 failure = failed.reason

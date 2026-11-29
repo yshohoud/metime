@@ -78,3 +78,20 @@ T131–T139.
 
 - [ ] Before release: replace the placeholder privacy policy and support links in `design/tokens.json` (example.com) with the real pages.
 - [ ] iOS accessibility audit on Settings reports 1–3 contrast failures on unnamed `SwiftUI.AccessibilityNode`s (light and dark, at the top and the end of the list) that it can't attribute to an element. Every text colour on the screen is set to an AA-safe value (`readableSecondary`, `readableDestructive`, label-coloured headers), and named elements pass. `AccessibilityAuditUITests` skips element-less contrast issues on Settings only; find the nodes (for example by removing rows one at a time) and drop the skip.
+
+Low findings from the Phase 10 review (T157):
+
+- [ ] Before release, check a captured iOS transaction envelope for `device_app_hash` and device IDs. Sentry Cocoa may not run `beforeSend` on transactions.
+- [ ] The usage-diagnostics disclosure promises "errors the app recovered from", but nothing calls `captureException` yet. Add a bridge call for handled errors, or reword.
+- [ ] Sentry's licence file (scripts/fetch-sentry.sh) is downloaded without a checksum, and the stamp skips re-verifying the zip.
+- [ ] Android: `LinkRow` crashes when no browser is installed (catch `ActivityNotFoundException`). `rememberReduceMotion` is read once. `storageFinal` is unused.
+- [ ] Give the benchmark build an `applicationIdSuffix` so it can't overwrite a real install. Add a baseline-profile generator.
+- [ ] StorageUsageService: guard `fs.list` against folders deleted mid-count.
+- [ ] Export reads aren't in one transaction: a slow collector could see a library that changes mid-export.
+- [ ] Swift catch-alls that only log (SettingsModel, AppModel, SentryBridge, AboutView). `LibraryOpener.prepareFolders` still has a broad catch.
+- [ ] The iOS `erase-pending` marker at the storage root isn't excluded from backup.
+- [ ] `EmojiCompatInitializer` may ask Play services to download a font. Check SC-008 on a device without the emoji font.
+- [ ] Android screenshots don't cover the new dialogs (disclosure, export, erase, licences).
+- [ ] App-hang events on iOS are dropped when only crash reports are on: classify by the `AppHang` mechanism.
+- [ ] The iOS launch-performance test has no committed baseline, so it can't fail on time.
+- [ ] iPad audit: an element-less system UILabel (probably in the sidebar) is reported as not supporting Dynamic Type. `AccessibilityAuditUITests` skips element-less Dynamic Type issues; identify the label and drop the skip.

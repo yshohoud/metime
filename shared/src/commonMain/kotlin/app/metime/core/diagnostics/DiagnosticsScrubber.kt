@@ -31,23 +31,26 @@ object DiagnosticsScrubber {
             "content",
         )
 
+    private const val WORD = """[\p{L}\p{N}_.%+-]"""
+
     private val patterns =
         listOf(
             // URLs with a scheme, and bare www. addresses.
             Regex("""\b[a-zA-Z][a-zA-Z0-9+.-]*://\S+"""),
             Regex("""\bwww\.\S+"""),
-            Regex("""[\w.+-]+@[\w-]+(\.[\w-]+)+"""),
+            Regex("""$WORD+@[\p{L}\p{N}-]+(\.[\p{L}\p{N}-]+)+"""),
             // UUIDs, long hex IDs and prefixed IDs such as acct_93f2a7c1.
             Regex("""\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b"""),
             Regex("""\b[A-Za-z]+[_-][0-9a-fA-F]{6,}\b"""),
             Regex("""\b[0-9a-fA-F]{12,}\b"""),
-            // Absolute paths (Unix and Windows).
-            Regex("""(?:/[^\s/'"]+){2,}/?"""),
-            Regex("""\b[A-Za-z]:\\\S+"""),
-            // File names of the kinds a library holds.
+            // Absolute paths, spaces included (iOS paths contain "Application Support"); a path runs
+            // to the end of the line or a quote or bracket (T148).
+            Regex("""(?:/[^/\n"'()\[\]]+){2,}/?"""),
+            Regex("""\b[A-Za-z]:\\[^\n"'()]+"""),
+            // File names of the kinds a library holds, with up to four words before the extension.
             Regex(
-                """\b[\w.-]+\.(?:mp4|m4v|mov|mkv|webm|mp3|m4a|aac|wav|flac|ogg|pdf|epub|txt|md|html?|json|csv|zip|""" +
-                    """db|sqlite|jpe?g|png|gif|heic|webp|docx?|xlsx?|pptx?)\b""",
+                """(?:$WORD+ ){0,4}$WORD+\.(?:mp4|m4v|mov|mkv|webm|mp3|m4a|aac|wav|flac|ogg|pdf|epub|""" +
+                    """txt|md|html?|json|csv|zip|db|sqlite|jpe?g|png|gif|heic|webp|docx?|xlsx?|pptx?)\b""",
                 RegexOption.IGNORE_CASE,
             ),
         )

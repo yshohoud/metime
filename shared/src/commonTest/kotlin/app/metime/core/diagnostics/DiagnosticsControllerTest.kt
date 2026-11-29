@@ -2,12 +2,16 @@ package app.metime.core.diagnostics
 
 import app.metime.core.AppCore
 import app.metime.core.StartupState
+import app.metime.core.fakes.FaultyDriverFactory
+import app.metime.core.fakes.FullDiskFileSystem
 import app.metime.core.fakes.TestPlatformServices
+import app.metime.core.fakes.testDriverFactory
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 import kotlin.time.Instant
@@ -30,7 +34,7 @@ class DiagnosticsControllerTest {
     fun withBothSettingsOffTheSdkIsNeverStarted() =
         runTest {
             started()
-            assertEquals(emptyList(), bridge.calls)
+            assertTrue(bridge.calls.none { it.startsWith("start") }, "${bridge.calls}")
             assertFalse(fs.exists(idFile))
         }
 
@@ -39,7 +43,7 @@ class DiagnosticsControllerTest {
         runTest {
             started()
             core.settings.setCrashReports(true, now)
-            assertEquals(listOf("start(crash=true, usage=false)"), bridge.calls)
+            assertEquals(listOf("start(crash=true, usage=false)"), bridge.calls.filter { it.startsWith("start") })
             assertTrue(fs.exists(idFile), "the install ID is created on first opt-in")
         }
 
@@ -48,7 +52,7 @@ class DiagnosticsControllerTest {
         runTest {
             started()
             core.settings.setUsageDiagnostics(true, now)
-            assertEquals(listOf("start(crash=false, usage=true)"), bridge.calls)
+            assertEquals(listOf("start(crash=false, usage=true)"), bridge.calls.filter { it.startsWith("start") })
         }
 
     @Test
@@ -64,7 +68,7 @@ class DiagnosticsControllerTest {
                     "start(crash=true, usage=true)",
                     "start(crash=true, usage=false)",
                 ),
-                bridge.calls,
+                bridge.calls.filter { it.startsWith("start") },
             )
         }
 
@@ -103,9 +107,70 @@ class DiagnosticsControllerTest {
             try {
                 bridge.calls.clear()
                 assertTrue(again.start() !is StartupState.MigrationFailed)
-                assertEquals(listOf("start(crash=true, usage=false)"), bridge.calls)
+                assertEquals(listOf("start(crash=true, usage=false)"), bridge.calls.filter { it.startsWith("start") })
             } finally {
                 again.close()
             }
+        }
+
+    // Phase 10 -----------------------------------------------------------------------------------
+
+    /** T145: an install ID that can't be written never stops the library opening; capture stays off. */
+    @Test
+    fun anInstallIdThatCantBeWrittenLeavesDiagnosticsOffAndTheAppOpen() =
+        runTest {
+            started()
+            core.settings.setCrashReports(true, now)
+            core.close()
+            fs.delete(idFile)
+            bridge.calls.clear()
+            val full =
+                TestPlatformServices(
+                    root = platform.root,
+                    fileSystem = FullDiskFileSystem(fs, failInside = "/diagnostics/"),
+                    diagnostics = bridge,
+                )
+            val again = AppCore(full.services)
+            try {
+                assertIs<StartupState.Ready>(again.start())
+                assertEquals(emptyList(), bridge.calls.filter { it.startsWith("start") })
+            } finally {
+                again.close()
+            }
+        }
+
+    /** T144: turning a setting off stops capture even if saving the choice fails. */
+    @Test
+    fun turningOffStopsCaptureEvenWhenTheSaveFails() =
+        runTest {
+            var failSettingWrites = false
+            val faulty =
+                TestPlatformServices(
+                    root = platform.root,
+                    diagnostics = bridge,
+                    drivers =
+                        FaultyDriverFactory(testDriverFactory(), pathMarker = "library", failWrite = { sql, _ ->
+                            failSettingWrites && sql.contains("setting")
+                        }),
+                )
+            val c = AppCore(faulty.services)
+            try {
+                assertTrue(c.start() !is StartupState.MigrationFailed)
+                c.settings.setCrashReports(true, now)
+                failSettingWrites = true
+                runCatching { c.settings.setCrashReports(false, null) }
+                assertEquals("stop", bridge.calls.last())
+            } finally {
+                c.close()
+            }
+        }
+
+    /** T145: erase always stops the SDK, even from a core that never started it. */
+    @Test
+    fun eraseAlwaysStopsDiagnostics() =
+        runTest {
+            started()
+            core.eraseAll()
+            assertEquals("stop", bridge.calls.last())
         }
 }

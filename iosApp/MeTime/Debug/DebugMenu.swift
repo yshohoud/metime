@@ -43,7 +43,7 @@ private struct DebugMenu: View {
             Section(String("Privacy check")) {
                 Text(String("Network requests: \(NetworkRecorder.count)"))
                     .accessibilityIdentifier("debug_network_requests")
-                Text(String("Diagnostics: \(SentryBridge.shared.isStarted ? "started" : "not started")"))
+                Text(String("Diagnostics: \(SentryBridge.shared.wasStartRequested ? "requested" : "not requested")"))
                     .accessibilityIdentifier("debug_diagnostics_state")
             }
             Section(String("Library")) {

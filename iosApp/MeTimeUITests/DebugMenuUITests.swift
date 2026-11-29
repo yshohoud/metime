@@ -13,13 +13,14 @@ final class DebugMenuUITests: XCTestCase {
         AppLauncher.open("Settings", in: app)
         XCTAssertTrue(AppLauncher.element("empty_settings", in: app).waitForExistence(timeout: 5))
         XCTAssertTrue(AppLauncher.openDebugMenu(in: app))
+        // Rows further down the menu aren't created until they scroll into view.
         let load = app.buttons["Load sample library (10,000 items)"]
-        XCTAssertTrue(load.waitForExistence(timeout: 5))
         var swipes = 0
-        while !load.isHittable && swipes < 5 {
+        while !(load.exists && load.isHittable) && swipes < 6 {
             app.swipeUp()
             swipes += 1
         }
+        XCTAssertTrue(load.waitForExistence(timeout: 5))
         load.tap()
 
         let alert = app.alerts["Sample library loaded"]

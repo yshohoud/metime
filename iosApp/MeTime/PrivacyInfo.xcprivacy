@@ -3,7 +3,8 @@
 <!--
   MeTime privacy manifest (T086). Store answers and reasoning: docs/store-privacy.md.
   Crash, performance and diagnostic data are collected only after the user opts in (FR-016),
-  are not linked to the user and are never used for tracking. The Sentry SDK ships its own manifest.
+  are not linked to the user and are never used for tracking. Sentry is linked statically, so its
+  own manifest isn't bundled: its declarations are merged here (system boot time, T155).
 -->
 <plist version="1.0">
 <dict>
@@ -68,6 +69,15 @@
 			<key>NSPrivacyAccessedAPITypeReasons</key>
 			<array>
 				<string>C617.1</string>
+			</array>
+		</dict>
+		<dict>
+			<!-- Sentry (opt-in diagnostics) measures durations from system uptime. -->
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategorySystemBootTime</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>35F9.1</string>
 			</array>
 		</dict>
 		<dict>

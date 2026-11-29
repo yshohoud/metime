@@ -14,8 +14,14 @@ final class SettingsModel {
     /// The privacy disclosure being shown, if any. Presented from the Form itself: sheets attached
     /// inside a Form section don't present reliably.
     var disclosure: Disclosure?
+    /// Set when a choice couldn't be saved; Settings says so (FR-026, T144).
+    var saveFailed = false
 
     private static let log = Logger(subsystem: "com.shohoud.metime", category: "settings")
+
+    init(storageBytes: Int64? = nil) {
+        self.storageBytes = storageBytes
+    }
 
     /// Follows the saved settings until the view goes away.
     func observeSettings(of core: AppCore) async {
@@ -43,6 +49,7 @@ final class SettingsModel {
             try await core.settings.setCrashReports(enabled: enabled, consentedAt: instant)
         } catch {
             Self.log.error("Couldn't save crash reports: \(String(describing: type(of: error)), privacy: .public)")
+            saveFailed = true
         }
     }
 
@@ -53,6 +60,7 @@ final class SettingsModel {
             try await core.settings.setUsageDiagnostics(enabled: enabled, consentedAt: instant)
         } catch {
             Self.log.error("Couldn't save usage diagnostics: \(String(describing: type(of: error)), privacy: .public)")
+            saveFailed = true
         }
     }
 
