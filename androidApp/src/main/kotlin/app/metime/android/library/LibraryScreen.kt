@@ -131,7 +131,7 @@ private fun FeedGrid(
     onUnavailable: (String) -> Unit,
 ) {
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(MIN_CARD_WIDTH),
+        columns = LibraryColumns,
         state = state.grid,
         contentPadding = PaddingValues(Tokens.Spacing.m),
         horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.m),
@@ -182,5 +182,5 @@ private const val LABEL_TICK_MS = 60_000L
 /** Trace section measured by LibraryScrollBenchmark (SC-001). */
 const val FIRST_PAGE_TRACE = "LibraryFirstPage"
 
-/** Cards are at least this wide; a phone gets one column, wider windows more (research.md R4). */
-private val MIN_CARD_WIDTH = 320.dp
+/** Cards are at least 320 dp wide: a phone gets one column, wider windows more (research.md R4). */
+val LibraryColumns = GridCells.Adaptive(320.dp)

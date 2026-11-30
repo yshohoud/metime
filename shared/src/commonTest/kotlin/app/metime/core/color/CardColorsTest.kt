@@ -142,6 +142,21 @@ class CardColorsTest {
         }
 
     @Test
+    fun darkCardsAreDarkAndLightCardsAreLight() {
+        val c = colors()
+        val kinds =
+            listOf(ItemKind.Video, ItemKind.PodcastEpisode, ItemKind.Article, ItemKind.Link, ItemKind.LocalMedia)
+        kinds.forEach { kind ->
+            val p = c.forKind(kind)
+            val light = Contrast.luminance(p.light.container)
+            val dark = Contrast.luminance(p.dark.container)
+            println("${kind.raw}: light container $light, dark container $dark")
+            assertTrue(dark < 0.2, "${kind.raw} dark container luminance $dark")
+            assertTrue(light > 0.4, "${kind.raw} light container luminance $light")
+        }
+    }
+
+    @Test
     fun clearForgetsColoursInMemory() =
         runTest {
             val c = colors()

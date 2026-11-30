@@ -13,6 +13,25 @@ final class AdaptiveLayoutUITests: XCTestCase {
             app.collectionViews.cells.staticTexts["Library"].exists
     }
 
+    /// T043, FR-016: one column of cards on iPhone, several on iPad (both orientations).
+    @MainActor
+    func testTheLibraryUsesTheWidth() throws {
+        let app = AppLauncher.launch(freshInstall: true, loadSample: true)
+        let first = AppLauncher.element("feed_item_\(LibraryUITests.sampleId(0))", in: app)
+        let second = AppLauncher.element("feed_item_\(LibraryUITests.sampleId(1))", in: app)
+        XCTAssertTrue(first.waitForExistence(timeout: 10))
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            for orientation in [UIDeviceOrientation.portrait, .landscapeLeft] {
+                XCUIDevice.shared.orientation = orientation
+                XCTAssertTrue(second.waitForExistence(timeout: 5))
+                XCTAssertEqual(first.frame.minY, second.frame.minY, accuracy: 1, "side by side in \(orientation.rawValue)")
+            }
+        } else {
+            XCTAssertTrue(AppLauncher.scrollLibrary(to: second, in: app))
+            XCTAssertGreaterThan(second.frame.minY, first.frame.maxY - 1, "one column on iPhone")
+        }
+    }
+
     @MainActor
     func testNavigationMatchesTheDevice() throws {
         let app = AppLauncher.launch(freshInstall: true)

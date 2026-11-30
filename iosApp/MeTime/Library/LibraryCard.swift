@@ -16,6 +16,8 @@ struct LibraryCard: View {
     let onUnavailable: () -> Void
 
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var palettes: ThemePalettes?
     @State private var needsColours = false
     @State private var shown = false
@@ -29,11 +31,14 @@ struct LibraryCard: View {
     }
 
     var body: some View {
-        let palette = (palettes ?? ThemePalettes(colors.forKind(kind: item.kind))).resolved(for: scheme)
+        let both = palettes ?? ThemePalettes(colors.forKind(kind: item.kind))
+        let palette = both.resolved(for: scheme)
         VStack(alignment: .leading, spacing: 0) {
             CardPicture(
                 item: item,
                 palette: palette,
+                // The light palette's primary pair is vivid and meets AA; the dark one's is pale.
+                placeholder: both.light,
                 pipeline: pipeline,
                 isUnavailable: isUnavailable,
                 onShown: { image in
@@ -51,7 +56,8 @@ struct LibraryCard: View {
                 VStack(alignment: .leading, spacing: Tokens.Spacing.xxs) {
                     Text(item.title)
                         .font(.headline)
-                        .lineLimit(3)
+                        // Three lines, then an ellipsis; at accessibility sizes the whole title.
+                        .lineLimit(typeSize.isAccessibilitySize ? nil : 3)
                         .multilineTextAlignment(.leading)
                     Text(String(localized: "\(CardText.kind(item.kind)) · \(CardText.saved(saved))"))
                         .font(.footnote)
@@ -66,6 +72,8 @@ struct LibraryCard: View {
             .padding(Tokens.Spacing.s)
         }
         .background(palette.container)
+        // From the kind's colours to the picture's when they arrive (FR-015); at once with reduced motion.
+        .animation(reduceMotion ? nil : .easeInOut(duration: Tokens.Motion.medium), value: palettes)
         .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.m, style: .continuous))
         .contentShape(RoundedRectangle(cornerRadius: Tokens.Radius.m, style: .continuous))
         .accessibilityElement(children: .ignore)
@@ -117,6 +125,8 @@ struct LibraryCard: View {
 private struct CardPicture: View {
     let item: FeedItem
     let palette: ThemePalette
+    /// Behind the kind's glyph when there's no picture: vivid in light and dark, like artwork.
+    let placeholder: ThemePalette
     let pipeline: ImagePipeline
     let isUnavailable: Bool
     let onShown: (UIImage) -> Void
@@ -124,13 +134,13 @@ private struct CardPicture: View {
 
     var body: some View {
         ZStack {
-            palette.primary
+            placeholder.primary
             // The kind's glyph stays underneath, so a missing or slow picture never leaves a hole.
             Image(CardText.kindAsset(item.kind))
                 .renderingMode(.template)
                 .resizable()
                 .frame(width: 48, height: 48)
-                .foregroundStyle(palette.onPrimary)
+                .foregroundStyle(placeholder.onPrimary)
             if let address = item.pictureAddress, let request = Pictures.request(address) {
                 LazyImage(request: request) { state in
                     if let image = state.image {

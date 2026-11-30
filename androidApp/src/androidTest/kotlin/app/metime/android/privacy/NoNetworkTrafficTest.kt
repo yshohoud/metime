@@ -10,6 +10,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.metime.android.MainActivity
@@ -84,8 +86,35 @@ class NoNetworkTrafficTest {
         assertEquals("bytes sent by the app", 0L, TrafficStats.getUidTxBytes(uid) - before)
     }
 
+    /** SC-005: the sample library's pictures are bundled, so walking the Library sends nothing. */
+    @Test
+    fun walkingTheSampleLibraryWithBothOffSendsNothing() {
+        // The sample replaces the library and its settings, so turn both off afterwards.
+        TestApp.sampleLibrary()
+        runBlocking {
+            TestApp.app.session.value
+                .awaitStarted()
+            TestApp.app.session.value.core.settings.run {
+                setCrashReports(false, null)
+                setUsageDiagnostics(false, null)
+            }
+            TestApp.app.restartCore().await()
+        }
+        val uid = Process.myUid()
+        val before = TrafficStats.getUidTxBytes(uid)
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        compose.waitUntil(
+            TIMEOUT_MS,
+        ) { compose.onAllNodes(hasTestTag("library_feed")).fetchSemanticsNodes().isNotEmpty() }
+        repeat(SWIPES) { compose.onNodeWithTag("library_feed").performTouchInput { swipeUp() } }
+        Thread.sleep(SETTLE_MS)
+        assertFalse("the diagnostics SDK was asked to start", TestApp.app.diagnostics.wasStartRequested)
+        assertEquals("bytes sent by the app", 0L, TrafficStats.getUidTxBytes(uid) - before)
+    }
+
     private companion object {
         const val TIMEOUT_MS = 10_000L
         const val SETTLE_MS = 3_000L
+        const val SWIPES = 6
     }
 }

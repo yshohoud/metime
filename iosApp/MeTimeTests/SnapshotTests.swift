@@ -1,3 +1,4 @@
+@preconcurrency import MeTimeCore
 import SnapshotTesting
 import SwiftUI
 import Testing
@@ -48,7 +49,9 @@ struct SnapshotTests {
         ("repairing", { AnyView(RepairProgressView(processed: 1_200, total: 4_000)) }),
         ("migration-failed", { AnyView(MigrationFailedView()) }),
         ("could-not-start", { AnyView(UnexpectedErrorView {}) }),
-        ("needs-space", { AnyView(RepairNeedsSpaceView(neededBytes: 120 * 1_024 * 1_024) {}) })
+        ("needs-space", { AnyView(RepairNeedsSpaceView(neededBytes: 120 * 1_024 * 1_024) {}) }),
+        // T042: Library cards of every kind and state, with placeholder pictures so images are stable.
+        ("library-cards", { AnyView(LibraryCardsPreview()) })
     ]
 
     /// References are recorded on CI's iPhone 17 simulator, the one place they're compared: other
@@ -73,6 +76,68 @@ struct SnapshotTests {
                 as: .image(on: variant.device, precision: 0.99, perceptualPrecision: 0.98, traits: variant.traits),
                 named: "\(name)-\(variant.name)"
             )
+        }
+    }
+}
+
+/// Fixed cards for the snapshots (T042): every kind and progress state, notes, unavailable, an
+/// unknown kind, a right-to-left title and a title long enough to wrap.
+@MainActor
+private struct LibraryCardsPreview: View {
+    private let model = AppModel()
+    private static let now: Int64 = 1_764_000_000_000
+    private static let hour: Int64 = 3_600_000
+
+    private static func item(
+        _ number: Int64,
+        _ title: String,
+        _ kind: ItemKind,
+        _ source: String,
+        length: ItemLength? = nil,
+        progress: MeTimeCore.Progress = ProgressNone.shared
+    ) -> FeedItem {
+        FeedItem(
+            id: "item-\(number)",
+            title: title,
+            kind: kind,
+            source: SourceCatalog.shared.lookup(source: source, kind: kind),
+            pictureAddress: nil,
+            length: length,
+            progress: progress,
+            savedAt: now - number * hour,
+            savedAgo: SavedAgoJustNow.shared,
+            hasNotes: number == 0,
+            availability: number == 4
+                ? FeedAvailabilityUnavailable(reason: .fileMissing)
+                : FeedAvailabilityAvailable.shared,
+            cursor: FeedCursor(savedAt: now - number * hour, id: "item-\(number)")
+        )
+    }
+
+    private static let items: [FeedItem] = [
+        item(0, "How to brew pour-over coffee", ItemKindVideo.shared, "youtube",
+             length: ItemLengthDuration(seconds: 754), progress: ProgressPartial(fraction: 0.4)),
+        item(1, "Episode 214: The economics of attention", ItemKindPodcastEpisode.shared, "podcast",
+             length: ItemLengthDuration(seconds: 3_725), progress: ProgressFinished.shared),
+        item(2, "Why cities are planting tiny forests", ItemKindArticle.shared, "web",
+             length: ItemLengthReadingTime(minutes: 6)),
+        item(3, "كيف تبدأ الزراعة المنزلية في مساحة صغيرة", ItemKindLink.shared, "threads",
+             progress: ProgressPartial(fraction: nil)),
+        item(4, "Holiday clip from the beach", ItemKindLocalMedia.shared, "local_folder",
+             length: ItemLengthDuration(seconds: 42)),
+        item(5, "A saved thing from a newer version of MeTime with a title long enough to wrap onto a third line and then end",
+             ItemKindUnknown(raw: "hologram"), "future")
+    ]
+
+    var body: some View {
+        ScrollView {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 320), spacing: Tokens.Spacing.m, alignment: .top)],
+                      spacing: Tokens.Spacing.m) {
+                ForEach(Self.items, id: \.id) { item in
+                    LibraryCard(item: item, now: Self.now, pipeline: model.pictures, colors: model.core.cardColors) {}
+                }
+            }
+            .padding(Tokens.Spacing.m)
         }
     }
 }

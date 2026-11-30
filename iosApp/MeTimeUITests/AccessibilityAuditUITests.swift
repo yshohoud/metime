@@ -79,6 +79,22 @@ final class AccessibilityAuditUITests: XCTestCase {
         }
     }
 
+    /// T041, SC-004: the Library with the sample library, at the top and further down.
+    @MainActor
+    func testTheLibraryPassesTheAudit() throws {
+        for appearance in [XCUIDevice.Appearance.light, .dark] {
+            XCUIDevice.shared.appearance = appearance
+            let name = appearance == .dark ? "dark" : "light"
+            let app = AppLauncher.launch(freshInstall: true, loadSample: true)
+            let feed = AppLauncher.element("library_feed", in: app)
+            XCTAssertTrue(feed.waitForExistence(timeout: 10))
+            try audit("Library (feed)", in: app, appearance: name)
+            for _ in 0..<6 { feed.swipeUp() }
+            try audit("Library (feed end)", in: app, appearance: name)
+            app.terminate()
+        }
+    }
+
     @MainActor
     func testEveryStartupScreenPassesTheAudit() throws {
         let screens = [

@@ -27,6 +27,20 @@ contents, titles, URLs, notes, file names, paths, email addresses, account IDs, 
 IDs. The install ID is random, isn't derived from the device, and is deleted when both options are
 turned off and by Erase all data.
 
+## Privacy policy text: Library pictures
+
+To publish with the privacy policy (Constitution III v2.1, feature 002 T049; CLAUDE.md release
+item in CLEANUP.md):
+
+> **Pictures in your Library.** To show a picture for something you saved, MeTime downloads it
+> straight from the address that item gave for its picture (for example, a video's thumbnail from
+> the video site), only while that item is on or near your screen. The request carries no cookies,
+> no account or device identifier and nothing about the rest of your library, and MeTime receives
+> none of it. The site you saved from can see that a device at your internet address asked for that
+> picture, as it would if you opened the link. Downloaded pictures are kept on your device (up to
+> about 100 MB), are counted in Settings → Storage, are deleted by Erase all data, and are never
+> included in backups.
+
 ## Apple App Privacy labels
 
 - **Data used to track you**: none.

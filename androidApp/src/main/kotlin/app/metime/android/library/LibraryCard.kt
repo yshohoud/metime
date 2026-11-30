@@ -1,6 +1,9 @@
 package app.metime.android.library
 
 import android.graphics.Bitmap
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -38,6 +41,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -50,10 +54,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.metime.android.R
 import app.metime.android.theme.LocalDarkTheme
+import app.metime.android.theme.LocalReduceMotion
 import app.metime.android.theme.Tokens
 import app.metime.core.color.CardColors
 import app.metime.core.color.ContentPalettes
-import app.metime.core.color.Palette
 import app.metime.core.feed.FeedAvailability
 import app.metime.core.feed.FeedItem
 import app.metime.core.feed.Progress
@@ -91,7 +95,7 @@ fun LibraryCard(
 ) {
     val res = LocalResources.current
     val colours = rememberCardColours(item, colors)
-    val palette = if (LocalDarkTheme.current) colours.palettes.dark else colours.palettes.light
+    val palette = animatedTint(colours.palettes, LocalDarkTheme.current)
     var shown by remember(item.id, item.pictureAddress) { mutableStateOf(false) }
     // Saved time from the ticking clock, so it stays true without re-reading (FR-005).
     val saved = savedAgo(item.savedAt, now)
@@ -107,7 +111,7 @@ fun LibraryCard(
     Column(
         modifier
             .clip(RoundedCornerShape(Tokens.Radius.m))
-            .background(Color(palette.container))
+            .background(palette.container)
             .then(tappable)
             .clearAndSetSemantics {
                 contentDescription = label
@@ -155,7 +159,7 @@ private fun rememberCardColours(
 @Composable
 private fun CardPicture(
     item: FeedItem,
-    palette: Palette,
+    palette: CardTint,
     pictures: ImageLoader,
     colors: CardColors,
     colours: CardColours,
@@ -165,13 +169,13 @@ private fun CardPicture(
         Modifier
             .fillMaxWidth()
             .aspectRatio(PICTURE_RATIO)
-            .background(Color(palette.primary)),
+            .background(palette.placeholder),
     ) {
         // The kind's glyph stays underneath, so a missing or slow picture never leaves a hole.
         Icon(
             painterResource(CardText.kindIcon(item.kind)),
             contentDescription = null,
-            tint = Color(palette.onPrimary),
+            tint = palette.onPlaceholder,
             modifier = Modifier.align(Alignment.Center).size(PLACEHOLDER_ICON),
         )
         item.pictureAddress?.let { address -> Picture(item, address, pictures, colors, colours, onShown) }
@@ -231,7 +235,7 @@ private fun Picture(
 @Composable
 private fun BoxScope.PictureMarks(
     item: FeedItem,
-    palette: Palette,
+    palette: CardTint,
 ) {
     val res = LocalResources.current
     item.length?.let { length ->
@@ -252,7 +256,7 @@ private fun BoxScope.PictureMarks(
         )
     }
     (item.progress as? Progress.Partial)?.fraction?.let { fraction ->
-        ProgressBar(fraction.toFloat(), Color(palette.primary), Modifier.align(Alignment.BottomStart))
+        ProgressBar(fraction.toFloat(), palette.primary, Modifier.align(Alignment.BottomStart))
     }
     if (item.availability is FeedAvailability.Unavailable) {
         Badge(res.getString(R.string.unavailable), Modifier.align(Alignment.TopStart).padding(Tokens.Spacing.xs))
@@ -264,10 +268,10 @@ private fun BoxScope.PictureMarks(
 private fun CardDetails(
     item: FeedItem,
     saved: SavedAgo,
-    palette: Palette,
+    palette: CardTint,
 ) {
     val res = LocalResources.current
-    val onCard = Color(palette.onContainer)
+    val onCard = palette.onContainer
     Row(
         Modifier.padding(Tokens.Spacing.s),
         horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s),
@@ -283,7 +287,8 @@ private fun CardDetails(
                 item.title,
                 style = MaterialTheme.typography.titleMedium,
                 color = onCard,
-                maxLines = TITLE_LINES,
+                // Three lines, then an ellipsis; at large text sizes the whole title (as on iOS).
+                maxLines = if (LocalDensity.current.fontScale >= LARGE_TEXT) Int.MAX_VALUE else TITLE_LINES,
                 overflow = TextOverflow.Ellipsis,
             )
             val details =
@@ -330,6 +335,36 @@ private fun ProgressBar(
     Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).height(PROGRESS_HEIGHT).background(colour))
 }
 
+/** The colours a card is drawn with. */
+private class CardTint(
+    val container: Color,
+    val onContainer: Color,
+    val primary: Color,
+    /** Behind the kind's glyph when there's no picture: vivid in light and dark, like artwork. */
+    val placeholder: Color,
+    val onPlaceholder: Color,
+)
+
+/**
+ * The card's colours, fading from the kind's to the picture's when those arrive (FR-015); they
+ * switch at once when reduced motion is on.
+ */
+@Composable
+private fun animatedTint(
+    palettes: ContentPalettes,
+    dark: Boolean,
+): CardTint {
+    val palette = if (dark) palettes.dark else palettes.light
+    val spec = if (LocalReduceMotion.current) snap<Color>() else tween(Tokens.Motion.MEDIUM_MS)
+    val container by animateColorAsState(Color(palette.container), spec, label = "container")
+    val onContainer by animateColorAsState(Color(palette.onContainer), spec, label = "onContainer")
+    val primary by animateColorAsState(Color(palette.primary), spec, label = "primary")
+    // The light palette's primary pair is vivid and meets AA; the dark one's is pale.
+    val placeholder by animateColorAsState(Color(palettes.light.primary), spec, label = "placeholder")
+    val onPlaceholder by animateColorAsState(Color(palettes.light.onPrimary), spec, label = "onPlaceholder")
+    return CardTint(container, onContainer, primary, placeholder, onPlaceholder)
+}
+
 /** At most 128 px a side, ARGB row by row, for CardColors.learn. */
 private fun downsample(bitmap: Bitmap): Triple<IntArray, Int, Int> {
     val scale = minOf(1f, MAX_COLOUR_SIDE.toFloat() / max(bitmap.width, bitmap.height))
@@ -347,6 +382,9 @@ private val Scrim = Color.Black.copy(alpha = 0.7f)
 private val Grayscale = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
 private const val PICTURE_RATIO = 16f / 9f
 private const val TITLE_LINES = 3
+
+/** Font scale from which titles aren't cut short (the largest system sizes). */
+private const val LARGE_TEXT = 1.5f
 private const val MAX_COLOUR_SIDE = 128
 private val SOURCE_ICON = 20.dp
 private val NOTE_ICON = 18.dp
