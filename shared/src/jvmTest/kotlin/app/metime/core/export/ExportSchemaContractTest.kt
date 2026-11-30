@@ -7,15 +7,15 @@ import app.metime.core.fakes.TestPlatformServices
 import app.metime.core.library.model.ContentItem
 import app.metime.core.library.model.ItemKind
 import app.metime.core.library.model.toRow
-import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.networknt.schema.JsonSchemaFactory
-import com.networknt.schema.SchemaValidatorsConfig
-import com.networknt.schema.SpecVersion
+import com.networknt.schema.SchemaRegistry
+import com.networknt.schema.SchemaRegistryConfig
+import com.networknt.schema.SpecificationVersion
 import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.test.runTest
 import okio.FileSystem
 import okio.Path.Companion.toPath
+import tools.jackson.databind.JsonNode
+import tools.jackson.databind.ObjectMapper
 import java.io.File
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -93,7 +93,9 @@ class ExportSchemaContractTest {
                         .listEntries(playlist["id"].asText())
                         .executeAsList()
                         .map { it.item_id }
-                assertEquals(expected, playlist["itemIds"].map { it.asText() })
+                // Jackson 3's JsonNode has its own map(); iterate it as a list of nodes.
+                val ids: Iterable<JsonNode> = playlist["itemIds"]
+                assertEquals(expected, ids.map { it.asString() })
             }
         }
 
@@ -155,11 +157,9 @@ class ExportSchemaContractTest {
 
     private companion object {
         val schema =
-            JsonSchemaFactory
-                .getInstance(SpecVersion.VersionFlag.V202012)
-                .getSchema(
-                    File("../specs/001-app-core-settings/contracts/library-export.schema.json").inputStream(),
-                    SchemaValidatorsConfig.builder().formatAssertionsEnabled(true).build(),
-                )
+            SchemaRegistry
+                .withDefaultDialect(SpecificationVersion.DRAFT_2020_12) { registry ->
+                    registry.schemaRegistryConfig(SchemaRegistryConfig.builder().formatAssertionsEnabled(true).build())
+                }.getSchema(File("../specs/001-app-core-settings/contracts/library-export.schema.json").inputStream())
     }
 }
