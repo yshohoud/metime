@@ -46,6 +46,9 @@ class EraseServiceTest {
             at.workDir / "repair.db",
             at.exportsTmpDir / "MeTime-Export-2026-01-01.json",
             at.downloadsDir / "episode.mp3",
+            // Feature 002 (FR-009a): picture cache and card colours.
+            at.imageCacheDir / "3f2a.1",
+            at.paletteCacheDir / "ab12.json",
         ).forEach(::write)
         write(userFile)
         return c
@@ -65,6 +68,16 @@ class EraseServiceTest {
             assertEquals(emptyList(), everythingUnderRoot(), "nothing left under app storage")
             assertTrue(fs.exists(userFile), "files in the user's folders are never touched")
             assertEquals("stop", platform.diagnostics.calls.last(), "diagnostics stopped and queued events deleted")
+        }
+
+    @Test
+    fun eraseForgetsCardColoursKeptInMemory() =
+        runTest {
+            val c = populatedCore()
+            val red = IntArray(16 * 16) { 0xFFD03030.toInt() }
+            c.cardColors.learn("https://a.example/1.jpg", red, 16, 16)
+            assertEquals(EraseResult.Completed, c.eraseAll())
+            assertNull(c.cardColors.known("https://a.example/1.jpg"))
         }
 
     @Test

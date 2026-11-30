@@ -9,7 +9,13 @@ agree with it.
 
 Crash reports and usage diagnostics, which are **on by default**; the user can turn either off in
 Settings → Privacy, at the end of Settings (FR-016, FR-024, SC-008, Constitution III v2.0). With
-both off, nothing leaves the device.
+both off, nothing leaves the device except requests needed for app functionality (Constitution III
+v2.1): the Library loads each item's picture from that item's own address, only for items on or
+near the screen, with no cookies, referrer or identifiers. MeTime receives none of this:
+each request goes straight from the device to the host the picture comes from, so for the App
+Store and Google Play declarations it isn't data collected by MeTime or its partners (Constitution
+III lists such requests in the declarations only where they count as collection). The privacy
+policy still lists them.
 
 | Setting (on by default; can be turned off) | Sent to | What | Why |
 |--------------------------|---------|------|-----|
@@ -20,6 +26,20 @@ Never sent (FR-025, scrubbed on the device and again by Sentry's server-side scr
 contents, titles, URLs, notes, file names, paths, email addresses, account IDs, IP address, user
 IDs. The install ID is random, isn't derived from the device, and is deleted when both options are
 turned off and by Erase all data.
+
+## Privacy policy text: Library pictures
+
+To publish with the privacy policy (Constitution III v2.1, feature 002 T049; CLAUDE.md release
+item in CLEANUP.md):
+
+> **Pictures in your Library.** To show a picture for something you saved, MeTime downloads it
+> straight from the address that item gave for its picture (for example, a video's thumbnail from
+> the video site, which may send the request on to its own picture servers), only while that item is on or near your screen. The request carries no cookies,
+> no account or device identifier and nothing about the rest of your library, and MeTime receives
+> none of it. The site you saved from can see that a device at your internet address asked for that
+> picture, as it would if you opened the link. Downloaded pictures are kept on your device (up to
+> about 100 MB), are counted in Settings → Storage, are deleted by Erase all data, and are never
+> included in backups.
 
 ## Apple App Privacy labels
 

@@ -11,7 +11,11 @@ enum AppLauncher {
         simulateStartup: String? = nil,
         loadSample: Bool = false,
         damageLibrary: String? = nil,
-        recordNetwork: Bool = false
+        recordNetwork: Bool = false,
+        keepSidebar: Bool = true,
+        pictureTestLibrary: String? = nil,
+        testMarkers: Bool = false,
+        simulateFeedError: String? = nil
     ) -> XCUIApplication {
         let app = XCUIApplication()
         // Pin language and locale so text and number formatting match the assertions.
@@ -23,9 +27,28 @@ enum AppLauncher {
         if loadSample { arguments += ["-metime-load-sample", "YES"] }
         if let damageLibrary { arguments += ["-metime-damage-library", damageLibrary] }
         if recordNetwork { arguments += ["-metime-record-network", "YES"] }
+        if let pictureTestLibrary { arguments += ["-metime-picture-test-library", pictureTestLibrary] }
+        if testMarkers { arguments += ["-metime-test-markers", "YES"] }
+        if let simulateFeedError { arguments += ["-metime-simulate-feed-error", simulateFeedError] }
         app.launchArguments = arguments
         app.launch()
+        if !keepSidebar { closeSidebarOverlay(in: app) }
         return app
+    }
+
+    /// On iPad in portrait the app opens with the sidebar over the content, dimming it (feature
+    /// 001 FR-015); the first tap would only close it, and audits would measure the dimmed screen.
+    /// Library tests launch with `keepSidebar: false` to close it.
+    /// Choosing the area that's already selected closes it. No-op on iPhone and in landscape.
+    @MainActor
+    static func closeSidebarOverlay(in app: XCUIApplication) {
+        guard isPad else { return }
+        let row = app.collectionViews.cells.containing(.staticText, identifier: "Library").firstMatch
+        guard row.waitForExistence(timeout: 3), app.windows.firstMatch.frame.width < app.windows.firstMatch.frame.height else {
+            return
+        }
+        let selected = app.collectionViews.cells.matching(NSPredicate(format: "isSelected == true")).firstMatch
+        (selected.exists ? selected : row).tap()
     }
 
     /// Taps a main area in the tab bar (iPhone) or the sidebar (iPad).
@@ -33,9 +56,11 @@ enum AppLauncher {
     static func open(_ area: String, in app: XCUIApplication) {
         let tab = app.tabBars.buttons[area]
         let sidebarRow = app.collectionViews.cells.containing(.staticText, identifier: area).firstMatch
-        if tab.exists {
+        // Whichever is on screen: the tab bar (iPhone), the sidebar, or the floating bar at the
+        // top (iPad with the sidebar closed, where the hidden sidebar's rows still exist).
+        if tab.exists && tab.isHittable {
             tab.tap()
-        } else if sidebarRow.exists {
+        } else if sidebarRow.exists && sidebarRow.isHittable {
             sidebarRow.tap()
         } else {
             app.buttons[area].firstMatch.tap()
@@ -141,5 +166,38 @@ enum AppLauncher {
     @MainActor
     static func element(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
         app.descendants(matching: .any)[identifier].firstMatch
+    }
+
+    /// A button by identifier, for tapping.
+    @MainActor
+    static func button(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
+        app.buttons[identifier].firstMatch
+    }
+
+    /// True on iPad, where the Library shows several cards per row.
+    @MainActor
+    static var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
+
+    /// The card nearest the top of the Library on screen (its identifier), if any.
+    @MainActor
+    static func topCard(in app: XCUIApplication) -> String? {
+        let feed = element("library_feed", in: app)
+        let cards = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier BEGINSWITH 'feed_item_'"))
+            .allElementsBoundByIndex
+            .filter { $0.exists && $0.frame.maxY > feed.frame.minY + 40 && $0.frame.minY < feed.frame.maxY }
+        return cards.min { $0.frame.minY < $1.frame.minY }?.identifier
+    }
+
+    /// Swipes the Library up until `element` is on screen and tappable (or gives up after `limit`).
+    @MainActor
+    @discardableResult
+    static func scrollLibrary(to element: XCUIElement, in app: XCUIApplication, limit: Int = 12) -> Bool {
+        var swipes = 0
+        while !(element.exists && element.isHittable) && swipes < limit {
+            AppLauncher.element("library_feed", in: app).swipeUp(velocity: .slow)
+            swipes += 1
+        }
+        return element.exists && element.isHittable
     }
 }

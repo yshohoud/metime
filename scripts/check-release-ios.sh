@@ -8,8 +8,17 @@ fail=0
 if [ -e "$APP/sample-library-10k.db" ]; then
   echo "release app contains the 10,000-item sample library"; fail=1
 fi
+# Feature 002: the sample pictures and any App Transport Security exception are debug-only.
+if [ -e "$APP/sample-pictures" ]; then
+  echo "release app contains the sample pictures"; fail=1
+fi
+if plutil -convert xml1 -o - "$APP/Info.plist" | grep -q "NSAppTransportSecurity"; then
+  echo "release app has an App Transport Security exception"; fail=1
+fi
 for marker in "metime-simulate-startup" "metime-clock-offset-hours" "metime-record-network" \
-              "NetworkRecorder" "DebugMenu" "SimulatedFailureDriverFactory" "Simulated startup failure" "Debug menu"; do
+              "NetworkRecorder" "DebugMenu" "SimulatedFailureDriverFactory" "Simulated startup failure" "Debug menu" \
+              "SamplePictureLoader" "metime-picture-test-library" "metime-test-markers" \
+              "metime-simulate-feed-error" "metime-sample" "DebugTestPictures"; do
   if LC_ALL=C grep -a -q "$marker" "$APP/MeTime"; then
     echo "release app contains debug-only code: \"$marker\""; fail=1
   fi

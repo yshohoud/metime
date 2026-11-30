@@ -4,8 +4,10 @@ package app.metime.android
 
 import android.content.Context
 import androidx.compose.runtime.Composable
+import app.metime.android.library.BuildSamples
 import app.metime.core.library.DefaultLibrarySchema
 import app.metime.core.platform.Clock
+import coil3.ComponentRegistry
 import kotlin.time.Clock as KotlinClock
 
 /** Release builds: real clock, real schema, real drivers, no simulations, no debug menu (Constitution X). */
@@ -17,7 +19,12 @@ object BuildVariantHooks {
             databaseDrivers = { it },
             simulatedStartup = null,
             simulatedProgress = null,
+            testPictures = BuildSamples.testPictures,
         )
+
+    /** Release: only the item's own web address (feature 002 R5). Benchmark: plus the sample pictures. */
+    fun pictureComponents(context: Context): ComponentRegistry.Builder.() -> Unit =
+        BuildSamples.pictureComponents(context)
 
     @Composable
     fun DebugSettingsEntry() = Unit

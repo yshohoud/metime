@@ -28,7 +28,7 @@ final class DebugMenuUITests: XCTestCase {
         let message = alert.staticTexts.containing(NSPredicate(format: "label CONTAINS '10,000 items'")).firstMatch
         XCTAssertTrue(message.exists)
         XCTAssertTrue(message.label.contains("2 playlists"))
-        XCTAssertTrue(message.label.contains("10,000 notes"))
+        XCTAssertTrue(message.label.contains("910 notes"))
         alert.buttons["OK"].tap()
     }
 

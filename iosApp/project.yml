@@ -7,6 +7,10 @@ options:
   developmentLanguage: en
   createIntermediateGroups: true
 packages:
+  # Library pictures (feature 002, research.md R5): source package, no binary download.
+  Nuke:
+    url: https://github.com/kean/Nuke
+    exactVersion: 13.2.3
   SnapshotTesting:
     url: https://github.com/pointfreeco/swift-snapshot-testing
     exactVersion: 1.19.7
@@ -27,6 +31,10 @@ targets:
       Debug: Config/MeTime.xcconfig
       Release: Config/MeTime.xcconfig
     dependencies:
+      - package: Nuke
+        product: Nuke
+      - package: Nuke
+        product: NukeUI
       # Official Sentry static xcframework, fetched and checksum-verified by scripts/fetch-sentry.sh.
       - framework: Vendor/Sentry.xcframework
         embed: false
@@ -92,12 +100,23 @@ targets:
             "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/licenses.json"
       - name: Bundle sample library (Debug only)
         basedOnDependencyAnalysis: false
+        # Declared so this runs after the Info.plist is processed (it edits it in Debug).
+        inputFiles:
+          - $(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)
         script: |
           # The 10,000-item sample library is for the debug menu only; release builds never include it.
           if [ "$CONFIGURATION" = "Debug" ]; then
             cd "$SRCROOT/.."
             ./gradlew :shared:generateSampleLibrary -q
             cp shared/build/fixtures/sample-library-10k.db "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/"
+            # Its pictures, served from the bundle for metime-sample: addresses (feature 002 R12).
+            mkdir -p "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/sample-pictures"
+            cp design/sample-pictures/*.jpg "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/sample-pictures/"
+            # Plain http to this device for the picture tests' local server; the shared Info.plist
+            # never has it, so release builds don't either (feature 002 R5, T023).
+            PLIST="$TARGET_BUILD_DIR/$INFOPLIST_PATH"
+            /usr/libexec/PlistBuddy -c "Delete :NSAppTransportSecurity" "$PLIST" 2>/dev/null || true
+            /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true" "$PLIST"
           fi
   MeTimeTests:
     type: bundle.unit-test
@@ -106,6 +125,8 @@ targets:
       - path: MeTimeTests
         # Snapshot references are read from disk by path, not bundled.
         excludes: ["__Snapshots__/**"]
+      # The picture tests' local server, shared with the UI tests (feature 002 T021).
+      - path: MeTimeUITests/LocalPictureServer.swift
     dependencies:
       - target: MeTime
       - package: SnapshotTesting

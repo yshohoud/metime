@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Debug builds only (feature 002 research.md R5): plain http to this device, for the picture tests'
+  local server. Release builds have no network security config, so the platform default (no
+  cleartext anywhere) applies; scripts/check-release-android.sh fails if one appears.
+-->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>

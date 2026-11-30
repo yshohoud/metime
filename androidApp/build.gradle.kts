@@ -61,8 +61,12 @@ android {
     }
 
     sourceSets {
-        // The benchmark build uses the release hooks (no debug menu) plus its own setup screen.
+        // The benchmark build uses the release hooks (no debug menu) plus its own setup screen, and
+        // the sample pictures, so scrolling is measured with pictures (feature 002 T038).
         getByName("benchmark").kotlin.srcDir("src/release/kotlin")
+        getByName("benchmark").kotlin.srcDir("src/samplePictures/kotlin")
+        getByName("debug").kotlin.srcDir("src/samplePictures/kotlin")
+        getByName("release").kotlin.srcDir("src/releaseOnly/kotlin")
     }
 
     buildFeatures {
@@ -96,6 +100,10 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.sentry.android.core)
     implementation(libs.aboutlibraries.compose.m3)
+    implementation(libs.paging.compose)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
+    implementation(libs.okhttp)
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
     testImplementation(platform(libs.compose.bom))
@@ -113,15 +121,20 @@ dependencies {
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.core)
+    androidTestImplementation(libs.mockwebserver)
 }
 
 /**
- * Debug builds bundle the 10,000-item sample library for the debug menu and performance checks
- * (T034, T051). Release builds never include it (Constitution X; T105 checks).
+ * Debug builds bundle the 10,000-item sample library and its pictures (feature 002 R12) for the
+ * debug menu and performance checks (T034, T051). Release builds never include them (Constitution X;
+ * T105 checks).
  */
 abstract class SampleLibraryAssetsTask : DefaultTask() {
     @get:InputFile
     abstract val sample: RegularFileProperty
+
+    @get:InputDirectory
+    abstract val pictures: DirectoryProperty
 
     @get:OutputDirectory
     abstract val outputDir: DirectoryProperty
@@ -130,6 +143,10 @@ abstract class SampleLibraryAssetsTask : DefaultTask() {
     fun copy() {
         val out = outputDir.get().asFile.apply { mkdirs() }
         sample.get().asFile.copyTo(File(out, "sample-library-10k.db"), overwrite = true)
+        val pictureDir = File(out, "sample-pictures").apply { mkdirs() }
+        pictures.get().asFile.listFiles { f -> f.extension == "jpg" }.orEmpty().forEach {
+            it.copyTo(File(pictureDir, it.name), overwrite = true)
+        }
     }
 }
 
@@ -137,6 +154,7 @@ val sampleLibraryAssets =
     tasks.register<SampleLibraryAssetsTask>("sampleLibraryAssets") {
         dependsOn(":shared:generateSampleLibrary")
         sample.set(rootProject.layout.projectDirectory.file("shared/build/fixtures/sample-library-10k.db"))
+        pictures.set(rootProject.layout.projectDirectory.dir("design/sample-pictures"))
     }
 
 androidComponents {

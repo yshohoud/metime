@@ -90,6 +90,12 @@ class AppStorageLocations(val root: Path) {
     val cacheDir: Path = root / "cache"
     val exportsTmpDir: Path = cacheDir / "exports"
     val workDir: Path = cacheDir / "work"
+
+    /** Library pictures (feature 002, FR-009a): the apps' image loaders keep at most 100 MB here. */
+    val imageCacheDir: Path = cacheDir / "images"
+
+    /** Card colours worked out from pictures, one small file each (research.md R6). */
+    val paletteCacheDir: Path = cacheDir / "palettes"
     val downloadsDir: Path = root / "downloads"
     val erasePendingMarker: Path = root / "erase-pending"
     val diagnosticsDir: Path = root / "diagnostics"

@@ -42,6 +42,11 @@ object TestApp {
         runBlocking { app.restartCore { copySampleLibrary(app) }.await() }
     }
 
+    /** Starts a new session, picking up debug settings changed since. */
+    fun restart() {
+        runBlocking { app.restartCore().await() }
+    }
+
     fun simulateStartup(state: String?) {
         DebugSettings.setSimulatedStartup(app, state)
         runBlocking { app.restartCore().await() }

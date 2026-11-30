@@ -17,7 +17,9 @@ final class LaunchPerformanceTests: XCTestCase {
             let app = XCUIApplication()
             app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
             app.launch()
-            XCTAssertTrue(AppLauncher.waitForShell(in: app))
+            // Only checks the app came up; the launch time itself is the metric above. CI's
+            // simulator is slow to answer queries once the Library shows a screen of cards.
+            XCTAssertTrue(AppLauncher.waitForShell(in: app, timeout: 30))
             app.terminate()
         }
     }

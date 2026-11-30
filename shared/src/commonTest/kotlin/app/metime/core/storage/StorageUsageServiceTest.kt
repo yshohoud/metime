@@ -31,7 +31,11 @@ class StorageUsageServiceTest {
         write(at.workDir / "repair.db", 500)
         write(at.exportsTmpDir / "export.zip", 700)
         write(at.diagnosticsDir / "install-id", 36)
-        return 4_096L + 1_000 + 32_768 + 2_048 + 3_000 + 500 + 700 + 36
+        // Feature 002 (FR-009a): the picture cache and card colours are counted too.
+        write(at.imageCacheDir / "journal", 64)
+        write(at.imageCacheDir / "3f2a.1", 20_000)
+        write(at.paletteCacheDir / "ab12.json", 300)
+        return 4_096L + 1_000 + 32_768 + 2_048 + 3_000 + 500 + 700 + 36 + 64 + 20_000 + 300
     }
 
     @Test

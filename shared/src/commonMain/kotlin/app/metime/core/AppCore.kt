@@ -1,10 +1,15 @@
 package app.metime.core
 
+import app.metime.core.color.CardColors
 import app.metime.core.color.ContentColorEngine
 import app.metime.core.diagnostics.DiagnosticsController
 import app.metime.core.erase.EraseResult
 import app.metime.core.erase.EraseService
 import app.metime.core.export.ExportService
+import app.metime.core.feed.FeedItemMapper
+import app.metime.core.feed.LibraryFeed
+import app.metime.core.feed.LibraryItems
+import app.metime.core.feed.TestPictureAddresses
 import app.metime.core.library.DefaultLibrarySchema
 import app.metime.core.library.LibraryConnection
 import app.metime.core.library.LibraryOpener
@@ -56,6 +61,10 @@ class AppCore(
 
     @Volatile private var navigationStore: NavigationStateStore? = null
 
+    @Volatile private var feed: LibraryFeed? = null
+
+    @Volatile private var itemStore: LibraryItems? = null
+
     /** Steps run before the library opens, in order. Later features register theirs here. */
     internal val startupSteps: MutableList<StartupStep> = mutableListOf()
 
@@ -70,6 +79,21 @@ class AppCore(
 
     /** Starts and stops opt-in diagnostics to match the privacy settings (T077). */
     val diagnostics: DiagnosticsController = DiagnosticsController(platform)
+
+    /** Card colours from pictures, worked out once each (feature 002, research.md R6). Needs no library. */
+    val cardColors: CardColors = CardColors(platform.fileSystem, platform.locations.paletteCacheDir, colors)
+
+    /**
+     * Picture addresses the feed keeps as they are (bundled sample pictures, a local test server;
+     * research.md R12). Only debug builds and tests set it, before [start]; release builds never do,
+     * and the core knows no such address itself.
+     */
+    var testPictures: TestPictureAddresses? = null
+        set(value) {
+            // Read once when the library opens; a later change would be silently ignored.
+            check(state == null) { "Set testPictures before start()" }
+            field = value
+        }
 
     /** Library export, and "export what can be read" after a failed migration or a repair (T096). */
     val export: ExportService = ExportService(platform, libraryDispatcher, { library }, { state })
@@ -88,6 +112,17 @@ class AppCore(
     /** Available once the library is open, like [settings]. */
     val navigation: NavigationStateStore
         get() = checkNotNull(navigationStore) { "The library isn't open; call start() first" }
+
+    /** The Library feed (feature 002). Available once the library is open, like [settings]. */
+    val libraryFeed: LibraryFeed
+        get() = checkNotNull(feed) { "The library isn't open; call start() first" }
+
+    /** Adds items (debug menu and tests now, capture later). Available once the library is open. */
+    val items: LibraryItems
+        get() = checkNotNull(itemStore) { "The library isn't open; call start() first" }
+
+    /** The time by the core's clock (debug builds may move it), for labels like "Saved 2 min ago". */
+    fun nowMillis(): Long = platform.clock.now().toEpochMilliseconds()
 
     /** True once [start] opened the library (false after [StartupState.MigrationFailed]). */
     val isLibraryOpen: Boolean get() = library != null
@@ -137,10 +172,14 @@ class AppCore(
             diagnostics.apply(settings.current.value)
             settingsRepository = settings
             navigationStore = NavigationStateStore(settings, platform.clock, libraryDispatcher)
+            feed = LibraryFeed(connection, libraryDispatcher, platform.clock, FeedItemMapper(testPictures))
+            itemStore = LibraryItems(connection, libraryDispatcher, platform.clock)
             library = connection
         } catch (e: Exception) {
             settingsRepository = null
             navigationStore = null
+            feed = null
+            itemStore = null
             connection.close()
             throw e
         }
@@ -207,6 +246,8 @@ class AppCore(
             withContext(libraryDispatcher + NonCancellable) {
                 diagnostics.stopAll()
                 close()
+                // Remembered colours go with the cache folder (FR-009a).
+                cardColors.clear()
                 try {
                     EraseService(platform).eraseAll()
                     EraseResult.Completed
@@ -223,6 +264,8 @@ class AppCore(
         library = null
         settingsRepository = null
         navigationStore = null
+        feed = null
+        itemStore = null
         state = null
     }
 

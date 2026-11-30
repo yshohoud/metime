@@ -1,5 +1,6 @@
 #if DEBUG
 import Foundation
+@preconcurrency import MeTimeCore
 
 /// Debug-only overrides, read from launch arguments (UI tests) or set from the debug menu (T052).
 /// Launch arguments such as `-metime-simulate-startup recovered` land in UserDefaults' argument
@@ -13,6 +14,48 @@ enum DebugOverrides {
         static let loadSample = "metime-load-sample"
         static let damageLibrary = "metime-damage-library"
         static let recordNetwork = "metime-record-network"
+        static let testMarkers = "metime-test-markers"
+        static let pictureTestLibrary = "metime-picture-test-library"
+        static let simulateFeedError = "metime-simulate-feed-error"
+    }
+
+    struct SimulatedReadFailure: Error {}
+
+    private static var usedFeedError = false
+
+    /// `-metime-simulate-feed-error first|later`: the first matching Library read fails, once per process.
+    static func simulatedFeedFailure(firstPage: Bool) throws {
+        guard !usedFeedError, let which = defaults.string(forKey: Key.simulateFeedError) else { return }
+        guard (which == "first") == firstPage else { return }
+        usedFeedError = true
+        throw SimulatedReadFailure()
+    }
+
+    static var showsTestMarkers: Bool { defaults.bool(forKey: Key.testMarkers) }
+
+    private static var filledPictureTestLibrary = false
+
+    /// `-metime-picture-test-library <base address>` (feature 002 T021): fills an empty library with
+    /// items whose pictures point at the UI test's local server: `<base>/ok/<n>.jpg` for 120 items,
+    /// then one each of `/missing/`, `/big/` and `/slow/`. Once per process.
+    static func afterCoreStarted(_ core: AppCore) async {
+        guard !filledPictureTestLibrary, let base = defaults.string(forKey: Key.pictureTestLibrary) else { return }
+        filledPictureTestLibrary = true
+        let paths = (0..<120).map { "ok/\($0).jpg" } + ["missing/0.jpg", "big/0.jpg", "slow/0.jpg"]
+        do {
+            for (index, path) in paths.enumerated() {
+                _ = try await core.items.add(item: NewItem(
+                    kind: ItemKindVideo.shared,
+                    source: "youtube",
+                    url: "https://example.com/watch/\(index)",
+                    title: "Picture test \(index)",
+                    thumbnailUrl: "\(base)/\(path)",
+                    durationSeconds: KotlinLong(value: 60)
+                ))
+            }
+        } catch {
+            preconditionFailure("Picture test library failed: \(String(describing: type(of: error)))")
+        }
     }
 
     static let simulations = [
@@ -72,7 +115,8 @@ enum DebugOverrides {
             failStartup: simulated == "couldnt-start",
             notice: notice(for: simulated),
             progress: simulated == "repairing" ? (1_200, 4_000) : nil,
-            needsSpace: simulated == "needs-space" ? 120 * 1_024 * 1_024 : nil
+            needsSpace: simulated == "needs-space" ? 120 * 1_024 * 1_024 : nil,
+            testPictures: DebugTestPictures()
         )
     }
 
@@ -97,6 +141,13 @@ enum DebugOverrides {
         case "recovered-empty": .startedFresh
         default: nil
         }
+    }
+}
+/// Debug builds keep the bundled sample pictures and the picture tests' local server as they are.
+final class DebugTestPictures: TestPictureAddresses {
+    func allows(address: String) -> Bool {
+        address.wholeMatch(of: /metime-sample:\/\/p[0-9]{2}/) != nil
+            || address.wholeMatch(of: /http:\/\/(127\.0\.0\.1|localhost)(:[0-9]+)?\/.*/) != nil
     }
 }
 #endif

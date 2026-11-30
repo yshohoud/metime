@@ -6,6 +6,7 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import app.metime.android.diagnostics.SentryBridge
+import app.metime.android.library.Pictures
 import app.metime.android.shell.AppSession
 import app.metime.core.AppCore
 import app.metime.core.erase.EraseResult
@@ -119,7 +120,7 @@ class MeTimeApplication : Application() {
                 restartingState.value = true
                 try {
                     val old = sessions.value
-                    old.closeAndWait()
+                    old.closeAndWait(clearPictures = true)
                     old.core.eraseAll().also { result ->
                         if (result is EraseResult.Failed) {
                             Log.w(TAG, "Erase will finish at the next start: ${result.reason}")
@@ -161,11 +162,19 @@ class MeTimeApplication : Application() {
                 diagnostics = diagnostics,
             )
         val core = AppCore(platform, overrides.schema)
+        core.testPictures = overrides.testPictures
         return AppSession(
             core = core,
+            pictures =
+                Pictures.loader(
+                    this,
+                    platform.locations.imageCacheDir,
+                    BuildVariantHooks.pictureComponents(this),
+                ),
             scope = appScope,
             simulatedStartup = overrides.simulatedStartup,
             simulatedProgress = overrides.simulatedProgress,
+            feedReadFailure = overrides.feedReadFailure,
         )
     }
 

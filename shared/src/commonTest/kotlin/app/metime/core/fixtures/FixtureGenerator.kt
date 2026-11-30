@@ -27,6 +27,27 @@ object FixtureGenerator {
         LibraryFixtures.populate(core.connection, items, longTitles = false)
         core.settings.setCrashReports(enabled = false, consentedAt = null)
         core.close()
+        copyOut(platform, target)
+    }
+
+    /** The varied sample library (feature 002 research.md R12), saved relative to [newestSavedAt]. */
+    suspend fun generateSample(
+        target: Path,
+        newestSavedAt: Long,
+    ) {
+        val platform = TestPlatformServices()
+        val core = AppCore(platform.services)
+        check(core.start() is StartupState.Ready)
+        SampleLibrary.populate(core.connection, SAMPLE_ITEMS, newestSavedAt)
+        core.settings.setCrashReports(enabled = false, consentedAt = null)
+        core.close()
+        copyOut(platform, target)
+    }
+
+    private fun copyOut(
+        platform: TestPlatformServices,
+        target: Path,
+    ) {
         val fs = platform.services.fileSystem
         target.parent?.let { fs.createDirectories(it) }
         fs.delete(target, mustExist = false)

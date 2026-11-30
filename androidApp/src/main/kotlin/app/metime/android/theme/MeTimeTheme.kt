@@ -20,6 +20,9 @@ val BrandPalettes: ContentPalettes by lazy { ContentColorEngine(Tokens.BRAND_SEE
 /** The palette in use, for content-tinted surfaces such as empty-state backdrops. */
 val LocalPalette = staticCompositionLocalOf { BrandPalettes.light }
 
+/** Whether the theme in use is dark; content-coloured cards pick their palette by it. */
+val LocalDarkTheme = staticCompositionLocalOf { false }
+
 /**
  * Follows the system light/dark theme (FR-012) and maps the content-colour engine's palettes,
  * which meet WCAG AA by construction (FR-015b), onto Material 3 (T062). Motion follows the
@@ -34,7 +37,11 @@ fun MeTimeTheme(
     val palette = if (dark) palettes.dark else palettes.light
     val scheme = remember(palette, dark) { palette.toColorScheme(dark) }
     val reduceMotion = rememberReduceMotion()
-    CompositionLocalProvider(LocalPalette provides palette, LocalReduceMotion provides reduceMotion) {
+    CompositionLocalProvider(
+        LocalPalette provides palette,
+        LocalDarkTheme provides dark,
+        LocalReduceMotion provides reduceMotion,
+    ) {
         MaterialTheme(
             colorScheme = scheme,
             typography = MeTimeTypography,

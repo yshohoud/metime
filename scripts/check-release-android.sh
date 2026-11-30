@@ -12,9 +12,20 @@ fail=0
 if find "$WORK" -name "sample-library-10k.db" | grep -q .; then
   echo "release APK contains the 10,000-item sample library"; fail=1
 fi
+# Feature 002: the sample pictures and any cleartext network config are debug-only.
+if find "$WORK" -path "*sample-pictures*" | grep -q .; then
+  echo "release APK contains the sample pictures"; fail=1
+fi
+# The release manifest must not allow cleartext or point at a network security config.
+AAPT2="$(ls -d "${ANDROID_HOME:-$HOME/Library/Android/sdk}"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1)"
+[ -x "$AAPT2" ] || { echo "aapt2 not found: set ANDROID_HOME"; exit 2; }
+if "$AAPT2" dump xmltree --file AndroidManifest.xml "$APK" | grep -E -q "networkSecurityConfig|usesCleartextTraffic\(.*\)=true"; then
+  echo "release manifest allows cleartext or sets a network security config (debug-only)"; fail=1
+fi
 # R8 renames classes, so look for strings that only debug code contains.
 for marker in "metime-debug" "simulated_startup" "clock_offset_hours" "simulate_migration_failure" \
-              "Debug menu" "SimulatedFailure" "FailingMigrationSchema"; do
+              "Debug menu" "SimulatedFailure" "FailingMigrationSchema" "metime-sample" "sample-pictures/" \
+              "simulate_feed_error" "Simulated read failure"; do
   if cat "$WORK"/classes*.dex | LC_ALL=C grep -a -q "$marker"; then
     echo "release APK contains debug-only code: \"$marker\""; fail=1
   fi

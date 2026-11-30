@@ -1,5 +1,6 @@
 @preconcurrency import MeTimeCore
 import Foundation
+import Nuke
 import Observation
 import os
 
@@ -22,6 +23,10 @@ final class AppModel {
     /// True when the last erase didn't finish; the app says so until dismissed (T150).
     var eraseFailed = false
     private(set) var core: AppCore
+    /// Library pictures for this core session; shut down before the core closes (feature 002).
+    private(set) var pictures: ImagePipeline
+    /// The Library's items for this core session, once the library is open (feature 002).
+    private(set) var library: LibraryFeedModel?
     private var overrides: SessionOverrides
     private var startTask: Task<Void, Never>?
     private var progressTask: Task<Void, Never>?
@@ -36,11 +41,24 @@ final class AppModel {
 
     static var storageRoot: String { IosPlatformServicesKt.iosStorageRoot(appGroupId: appGroupId) }
 
-    init() {
-        (core, overrides) = AppModel.makeCore()
+    /// What one core session is made of: the core, its overrides and its picture pipeline.
+    private struct CoreSession {
+        let core: AppCore
+        let overrides: SessionOverrides
+        let pictures: ImagePipeline
     }
 
-    private static func makeCore() -> (AppCore, SessionOverrides) {
+    init() {
+        let session = AppModel.makeCore()
+        (core, overrides, pictures) = (session.core, session.overrides, session.pictures)
+    }
+
+    private func useNewCore() {
+        let session = AppModel.makeCore()
+        (core, overrides, pictures) = (session.core, session.overrides, session.pictures)
+    }
+
+    private static func makeCore() -> CoreSession {
         BuildOverrides.beforeCoreStarts(storageRoot: storageRoot)
         let overrides = BuildOverrides.takeOverrides()
         let info = Bundle.main.infoDictionary
@@ -53,7 +71,10 @@ final class AppModel {
             diagnostics: SentryBridge.shared,
             databaseDrivers: drivers
         )
-        return (AppCore(platform: platform, schema: DefaultLibrarySchema.shared), overrides)
+        let core = AppCore(platform: platform, schema: DefaultLibrarySchema.shared)
+        core.testPictures = overrides.testPictures
+        let imageCache = URL(fileURLWithPath: platform.locations.imageCacheDir.description())
+        return CoreSession(core: core, overrides: overrides, pictures: Pictures.pipeline(cacheDirectory: imageCache))
     }
 
     /// Starts the core once. Every window's `.task` awaits the same start, which isn't tied to any
@@ -80,6 +101,7 @@ final class AppModel {
         do {
             let state = try await core.start()
             progress.cancel()
+            await openLibrary(core)
             if case .migrationFailed = overrides.notice {
                 phase = .migrationFailed
                 return
@@ -106,6 +128,13 @@ final class AppModel {
             AppModel.log.error("Startup failed: \(String(describing: type(of: error)), privacy: .public)")
             phase = .unexpectedError
         }
+    }
+
+    /// The Library's model for this session, once the library is open (feature 002).
+    private func openLibrary(_ core: AppCore) async {
+        guard core.isLibraryOpen else { return }
+        library = LibraryFeedModel(feed: core.libraryFeed)
+        await BuildOverrides.afterCoreStarted(core)
     }
 
     private func watchProgress(_ core: AppCore) -> Task<Void, Never> {
@@ -150,6 +179,9 @@ final class AppModel {
         await startTask?.value
         progressTask?.cancel()
         phase = .loading
+        // Downloads stop before the core closes, so none outlives this session; the cache is kept.
+        Pictures.stop(pictures)
+        library = nil
         do {
             try await core.shutdown()
         } catch {
@@ -163,7 +195,7 @@ final class AppModel {
                 return error
             }
         }.value
-        (core, overrides) = AppModel.makeCore()
+        useNewCore()
         startTask = nil
         await start()
         return failure
@@ -178,6 +210,9 @@ final class AppModel {
             await startTask?.value
             progressTask?.cancel()
             phase = .loading
+            // No download may land in the picture cache once the erase has started (FR-009a).
+            await Pictures.stopAndClear(pictures)
+            library = nil
             do {
                 let result = try await core.eraseAll()
                 if case .failed = onEnum(of: result) {
@@ -188,7 +223,7 @@ final class AppModel {
                 AppModel.log.error("Erase failed: \(String(describing: type(of: error)), privacy: .public)")
                 eraseFailed = true
             }
-            (core, overrides) = AppModel.makeCore()
+            useNewCore()
             startTask = nil
             await start()
             return nil

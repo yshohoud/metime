@@ -1,7 +1,6 @@
 package app.metime.benchmark
 
 import androidx.benchmark.macro.CompilationMode
-import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.benchmark.macro.StartupMode
 import androidx.benchmark.macro.StartupTimingMetric
 import androidx.benchmark.macro.junit4.MacrobenchmarkRule
@@ -30,32 +29,20 @@ class StartupBenchmark {
 
     private fun startup(mode: StartupMode) =
         rule.measureRepeated(
-            packageName = PACKAGE,
+            packageName = SampleLibrary.PACKAGE,
             metrics = listOf(StartupTimingMetric()),
             compilationMode = CompilationMode.Partial(),
             startupMode = mode,
             iterations = ITERATIONS,
-            setupBlock = { loadSampleLibraryOnce() },
+            setupBlock = { SampleLibrary.loadOnce(this) },
         ) {
             startActivityAndWait()
             // Ready means the main navigation is on screen, not just the first frame.
             device.wait(Until.hasObject(By.text("Library")), READY_TIMEOUT_MS)
         }
 
-    private fun MacrobenchmarkScope.loadSampleLibraryOnce() {
-        if (loaded) return
-        // The setup screen draws nothing and finishes once the library is in place; `am start -W`
-        // returns when it has.
-        device.executeShellCommand("am start -W -n $PACKAGE/$PACKAGE_CODE.benchmark.BenchmarkSetupActivity")
-        killProcess()
-        loaded = true
-    }
-
     private companion object {
-        const val PACKAGE = "com.shohoud.metime"
-        const val PACKAGE_CODE = "app.metime.android"
         const val ITERATIONS = 5
         const val READY_TIMEOUT_MS = 10_000L
-        var loaded = false
     }
 }

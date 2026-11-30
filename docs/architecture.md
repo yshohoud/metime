@@ -81,10 +81,18 @@ ships it (FR-017). Privacy settings need a disclosure and a `consentedAt`.
 `MigrationFixturesTest` migrates every fixture and checks every row survives;
 `verifySqlDelightMigration` checks the migrations match the schema.
 
-**Add something that sends data off the device**: it needs its own setting with a disclosure,
-off by default unless it's crash reports or technical diagnostics (Constitution III v2.0), must
-go through a platform bridge, and must keep `NoNetworkTrafficTest` / `NoNetworkUITests` passing
-(nothing sent with every setting off; only diagnostics requested by default). Update
+**Add something that sends data off the device** (Constitution III v2.1). Two kinds:
+
+- *Collection* (crash reports, diagnostics, analytics, experiments): its own setting with a
+  disclosure, off by default unless it's crash reports or technical diagnostics, through a
+  platform bridge.
+- *Needed for app functionality* (for example the Library loading an item's picture from its own
+  address, or later its details): no setting, but only what the feature needs, only to where the
+  content comes from, only when needed, with no cookies, referrer or identifiers, never notes or
+  local file names, and listed in the privacy policy (review invariant 20 shows how pictures do it).
+
+Either way, keep `NoNetworkTrafficTest` / `NoNetworkUITests` passing (nothing sent with every
+setting off and no such feature in use; only diagnostics requested by default), and update
 `docs/store-privacy.md` and the privacy manifest.
 
 ## Tests

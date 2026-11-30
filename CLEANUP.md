@@ -77,6 +77,7 @@ T131–T139.
 - [ ] Parity: no iOS counterparts for `AppSessionTest`/`RestartCoreTest`; iOS fakes the migration-failure path; T128's Android `bmgr` round trip is a manual check only.
 
 - [ ] Before release: replace the placeholder privacy policy and support links in `design/tokens.json` (example.com) with the real pages.
+- [ ] Before release: the published privacy policy must describe the Library's picture requests (each item's picture loaded from its own address, no identifiers; Constitution III v2.1, feature 002 T049).
 - [ ] iOS accessibility audit on Settings reports 1–3 contrast failures on unnamed `SwiftUI.AccessibilityNode`s (light and dark, at the top and the end of the list) that it can't attribute to an element. Every text colour on the screen is set to an AA-safe value (`readableSecondary`, `readableDestructive`, label-coloured headers), and named elements pass. `AccessibilityAuditUITests` skips element-less contrast issues on Settings only; find the nodes (for example by removing rows one at a time) and drop the skip.
 
 Low findings from the Phase 10 review (T157):
@@ -96,3 +97,40 @@ Low findings from the Phase 10 review (T157):
 - [ ] The iOS launch-performance test has no committed baseline, so it can't fail on time.
 - [ ] iPad audit: an element-less system UILabel (probably in the sidebar) is reported as not supporting Dynamic Type. `AccessibilityAuditUITests` skips element-less Dynamic Type issues; identify the label and drop the skip.
 - [ ] iOS audit: the Dynamic Type check is skipped on iPad. CI's iPad Pro 13" simulator flagged every SwiftUI text style on Library in dark mode only. Re-enable it on iPad once a run passes reliably.
+
+### Feature 002 batch 1 review (lows)
+
+- [ ] `LibraryFeed.pagesThrough` reads every item above the anchor (≈8,000 rows when scrolled deep) on each change. Prefer a window (`pageBefore` + `pageAfter`) in the apps, or cap it; time it in the 10k benchmark (T038).
+- [ ] `LibraryFeed.changes` never completes when the library closes (erase, restart): collectors must re-read `core.libraryFeed` after each start (contract says so). Consider completing the flow on close.
+- [ ] `CardColors.known` checks the disk on every miss (no negative memo) and a memory hit doesn't refresh recency; leftover `.tmp` files after a crash are only removed by Erase.
+- [ ] `scripts/convert-illustrations.py` never removes outputs for renamed or deleted icons.
+- [ ] Once capture exists, reject private, link-local and `.local` picture hosts in release (LAN requests; iOS Local Network prompt).
+- [ ] iOS audit (intermittent, local and CI since 2026-11-29): "Settings (end)" fails contrast on the Erase row's explanation ("Delete your library and settings from this device."), light and dark. Fails the same on the commit before feature 002's UI (checked 2026-11-29); CI passed. Same colours as the Export row, which passes, and it passes on some runs: likely the row still coasting under a bar's soft edge. The test now waits for the list to settle and reports the row's and the bars' frames on failure; tighten `isUnderBars` from those numbers if it recurs.
+
+### Feature 002 batch 2 review (lows)
+
+- [ ] Android `GridCells.Adaptive(320.dp)` has no 480 dp maximum: a 600–639 dp window gets one card over 600 dp wide (R4). Decide in the US3 design pass (T047).
+- [ ] The Android benchmark build bundles the sample pictures but has no `SamplePictureFetcher` (debug only), so T038's scroll numbers would be measured without pictures; give the benchmark variant the fetcher and test-picture rule.
+- [ ] iOS sends `Accept-Language` with picture requests (URLSession adds it); Android doesn't. Consider overriding it to a neutral value.
+- [ ] iOS scroll cost (T038): `PixelSample` draws and sets 16k `KotlinIntArray` values on the main actor per new picture; `CardText.label` builds a `DateComponentsFormatter` and the source-name dictionary per body; `loadMore` searches `items` by id (bridged strings) on every card appearance; a deep `reload` bridges thousands of items on the main actor.
+- [ ] iOS `LibraryFeedModel`: a change between a read finishing and `watchChanges` subscribing is missed (the flow drops its first emission). Subscribe first, or reload once after subscribing.
+- [ ] iOS load errors leave a blank Library (logged only): fixed by T037 (banner and screen with Try again), which must land before this branch merges. Same on Android (LoadResult.Error is shown as nothing until T037).
+
+### Feature 002 batch 3 review (lows)
+
+- [ ] Tests not yet written: removing the first visible item keeps the place on its neighbours (T030/T031 listed it); loading more resumes after Try again on the banner; a label changes as the clock ticks; the iOS shared-model reload keeps another window's place (needs a fake feed or a two-window UI test).
+- [ ] The "later" read-failure simulation fails different reads on each platform (Android: any non-first load, including reloads; iOS: only "load more"). Pass the load kind and match it the same way.
+- [ ] Load-error banner: shifts the cards down when it appears (overlay or a full-span first item would not); on Android a persistent append error makes it flicker on each reload; iOS shows a blank moment on Try again from the error screen. Settle in the US3 design pass.
+- [ ] iOS `LibraryFeedModel.windowTops` keeps a closed window's last position, so reloads may read deeper than needed until the session ends.
+
+### Feature 002 final reviews (lows)
+
+- [ ] Android ships the test-only `PictureShownKey` semantics property in release (iOS keeps its marker under `#if DEBUG`). Move it behind a `BuildVariantHooks` modifier, then add "PictureShown" to the release dex markers.
+- [ ] iOS keeps watching `changes` while the app is in the background and doesn't reload on returning (Android stops on STOP and reloads on START). Harmless until another process writes (capture from the share extension); fix before then. Also one watcher per model instead of one per window.
+- [ ] Android reloads on every return to STARTED, including configuration changes (rotation, window resize); skip it when nothing changed while stopped (a dirty flag).
+- [ ] `CardColors.learn` takes its erase generation when called, not when the picture arrived: a picture finishing just before erase can still write one palette file. Pass a token taken at load time.
+- [ ] Android animates five colours per card (`animateColorAsState` ×5); one 0→1 animation with `lerp`, or animating only when the source changes, would be cheaper while scrolling (T038).
+- [ ] Picture requests follow https redirects to other hosts (both platforms); the policy text now says so. Consider refusing cross-host redirects.
+- [ ] `LibraryAccessibilityTest` runs the Android checks in light mode only (iOS runs light and dark).
+- [ ] The "playable" rule (available video, episode or media file) is written in both apps' `CardText` with no test; move it into the shared core or add a table test on each platform.
+- [ ] The Library accessibility audit is skipped on iPad (the simulator's audit misreads the three-column lazy grid: off-screen frames, white-on-black badges failing contrast, titles flagged clipped). Check the iPad Library by hand with Accessibility Inspector and VoiceOver on a real iPad, and re-enable it when the audit is reliable.

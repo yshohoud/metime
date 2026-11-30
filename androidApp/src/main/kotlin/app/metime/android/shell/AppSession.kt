@@ -2,6 +2,9 @@ package app.metime.android.shell
 
 import android.database.sqlite.SQLiteException
 import android.util.Log
+import app.metime.android.library.FeedReadFailure
+import app.metime.android.library.LibraryState
+import app.metime.android.library.PictureLoader
 import app.metime.core.AppCore
 import app.metime.core.StartupProgress
 import app.metime.core.StartupState
@@ -12,6 +15,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -27,9 +31,12 @@ import java.io.IOException
  */
 class AppSession(
     val core: AppCore,
+    /** Library pictures for this session; shut down with it, so no download outlives it (feature 002). */
+    val pictures: PictureLoader,
     private val scope: CoroutineScope,
     simulatedStartup: StartupState?,
     simulatedProgress: StartupProgress?,
+    private val feedReadFailure: FeedReadFailure? = null,
 ) {
     /** This session's work; completing it lets [closeAndWait] wait for writes already queued. */
     private val sessionJob = SupervisorJob(scope.coroutineContext[Job])
@@ -94,6 +101,19 @@ class AppSession(
             }
         }
 
+    /**
+     * The Library's pages and scroll position, kept for the whole session so switching areas and
+     * back keeps the place (FR-012). Created on first use, once the library is open.
+     */
+    val library: LibraryState by lazy { LibraryState(core.libraryFeed, libraryScope, feedReadFailure) }
+
+    /**
+     * Holds the Library's cached pages. Separate from [sessionScope] because paging keeps a
+     * collector running for as long as the scope lives: [closeAndWait] cancels it first, otherwise
+     * waiting for the session's work would never finish.
+     */
+    private val libraryScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
     /** Waits until startup has finished. */
     suspend fun awaitStarted() = startJob.join()
 
@@ -101,7 +121,11 @@ class AppSession(
      * Stops taking new work, waits for startup and every write already queued to finish, then
      * closes the core (T123), so the database is never closed under a running query.
      */
-    suspend fun closeAndWait() {
+    suspend fun closeAndWait(clearPictures: Boolean = false) {
+        // Cancels every picture download first, so none lands in the cache after an erase; before
+        // an erase the picture cache is emptied too (contract, Erase).
+        pictures.shutdown(clear = clearPictures)
+        libraryScope.cancel()
         sessionJob.complete()
         sessionJob.join()
         core.shutdown()

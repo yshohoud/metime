@@ -95,3 +95,29 @@ they're on it; then Insights, then Settings, then back to Library. Don't help; s
 **Share finding every area within 10 s**: _ / _ = _ %. **Verdict**: pass if ≥ 90%.
 
 Participants are recorded by number only; don't write down names or contact details here.
+
+## Feature 002: Library screen (T051, SC-003, SC-006)
+
+**Automated (2026-11-29):**
+
+- Every quickstart scenario has automated coverage on both platforms: newest first, card details and
+  spoken label order, unavailable items, empty state, keeping the place, live updates, load errors,
+  pictures (own address only, no identifiers, size limit, offline, erase), no-network walks,
+  accessibility audits and checks, one column on phones and several on tablets.
+- Android screenshots: `androidApp/src/test/screenshots/library_cards_*.png` (light, dark, font
+  scale 2.0, right-to-left, phone, tablet). iOS snapshots: `library-cards-*` (recorded on CI with
+  `record_snapshots`).
+- Changes from the review of the screenshots: in dark mode the placeholder behind the kind's glyph
+  uses the vivid (light-palette) colour, like artwork, instead of the pale dark-mode primary; at
+  accessibility text sizes titles wrap fully instead of stopping at three lines (the audit reported
+  them as clipped).
+
+**Still to do with people (not automatable):**
+
+- [ ] SC-006 design review against the Design references (YouTube, Apple Podcasts/Pocket Casts,
+  Pocket, Apple TV/Netflix) and feature 001's references, on a phone and a tablet, light and dark:
+  familiar, native to each platform, distinctive. Record the verdict and any changes here.
+- [ ] SC-003 recognition test: 90 % of test users tell, for 5 items each, what kind it is, where it
+  came from and whether they've started it, within 5 seconds per item.
+- [ ] Walk quickstart.md §1–§4 by hand on a real phone and tablet on both platforms.
+
