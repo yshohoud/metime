@@ -121,9 +121,10 @@ class AppSession(
      * Stops taking new work, waits for startup and every write already queued to finish, then
      * closes the core (T123), so the database is never closed under a running query.
      */
-    suspend fun closeAndWait() {
-        // Cancels every picture download first, so none lands in the cache after an erase.
-        pictures.shutdown()
+    suspend fun closeAndWait(clearPictures: Boolean = false) {
+        // Cancels every picture download first, so none lands in the cache after an erase; before
+        // an erase the picture cache is emptied too (contract, Erase).
+        pictures.shutdown(clear = clearPictures)
         libraryScope.cancel()
         sessionJob.complete()
         sessionJob.join()

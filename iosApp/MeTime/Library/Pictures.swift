@@ -20,7 +20,8 @@ enum Pictures {
         session.httpCookieStorage = nil
         session.httpShouldSetCookies = false
         session.urlCache = nil
-        session.httpAdditionalHeaders = ["User-Agent": "MeTime"]
+        // A neutral language too: the user's language list would help tell devices apart.
+        session.httpAdditionalHeaders = ["User-Agent": "MeTime", "Accept-Language": "*"]
         // Debug builds count these requests too, for the no-network tests (SC-005, SC-008).
         session.protocolClasses = BuildOverrides.recordingProtocols + (session.protocolClasses ?? [])
         var configuration = ImagePipeline.Configuration()

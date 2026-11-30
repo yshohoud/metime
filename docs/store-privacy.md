@@ -34,7 +34,7 @@ item in CLEANUP.md):
 
 > **Pictures in your Library.** To show a picture for something you saved, MeTime downloads it
 > straight from the address that item gave for its picture (for example, a video's thumbnail from
-> the video site), only while that item is on or near your screen. The request carries no cookies,
+> the video site, which may send the request on to its own picture servers), only while that item is on or near your screen. The request carries no cookies,
 > no account or device identifier and nothing about the rest of your library, and MeTime receives
 > none of it. The site you saved from can see that a device at your internet address asked for that
 > picture, as it would if you opened the link. Downloaded pictures are kept on your device (up to

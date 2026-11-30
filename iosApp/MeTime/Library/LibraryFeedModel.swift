@@ -25,8 +25,9 @@ final class LibraryFeedModel {
     private(set) var error: ReadError?
     private var next: FeedCursor?
     private var loadingMore = false
-    /// The item at the top of each window showing the Library.
-    private var windowTops: [UUID: String] = [:]
+    /// The position of the item at the top of each window showing the Library. A position, not an
+    /// id, so a window whose top item is removed keeps its place.
+    private var windowTops: [UUID: FeedCursor] = [:]
 
     static let pageSize: Int32 = 60
     /// Load the next page when an item this close to the end appears.
@@ -76,13 +77,15 @@ final class LibraryFeedModel {
 
     /// Records the item at the top of a window, so reloads keep that window's place too.
     func setTop(_ itemID: String?, window: UUID) {
-        windowTops[window] = itemID
+        guard let itemID else { return }
+        if let cursor = items.last(where: { $0.id == itemID })?.cursor { windowTops[window] = cursor }
     }
 
-    /// The deepest place any window is at: reloads must reach it.
+    /// The deepest place any window is at (the oldest position): reloads must reach it.
     private var deepestAnchor: FeedCursor? {
-        let wanted = Set(windowTops.values)
-        return items.lastIndex { wanted.contains($0.id) }.map { items[$0].cursor }
+        windowTops.values.min { lhs, rhs in
+            lhs.savedAt != rhs.savedAt ? lhs.savedAt < rhs.savedAt : lhs.id < rhs.id
+        }
     }
 
     /// Reloads everything down to the deepest window's top item (and a page more), keeping every

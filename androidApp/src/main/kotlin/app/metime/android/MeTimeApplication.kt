@@ -120,7 +120,7 @@ class MeTimeApplication : Application() {
                 restartingState.value = true
                 try {
                     val old = sessions.value
-                    old.closeAndWait()
+                    old.closeAndWait(clearPictures = true)
                     old.core.eraseAll().also { result ->
                         if (result is EraseResult.Failed) {
                             Log.w(TAG, "Erase will finish at the next start: ${result.reason}")

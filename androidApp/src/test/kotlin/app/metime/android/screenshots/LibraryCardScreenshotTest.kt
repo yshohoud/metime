@@ -18,6 +18,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.then
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
@@ -71,6 +72,7 @@ class LibraryCardScreenshotTest(
         source: String,
         length: ItemLength?,
         progress: Progress = Progress.None,
+        ago: Long = 0,
     ) = FeedItem(
         id = "item-$n",
         title = title,
@@ -79,11 +81,11 @@ class LibraryCardScreenshotTest(
         pictureAddress = null,
         length = length,
         progress = progress,
-        savedAt = now - n * HOUR,
+        savedAt = now - ago,
         savedAgo = SavedAgo.JustNow,
         hasNotes = false,
         availability = FeedAvailability.Available,
-        cursor = FeedCursor(now - n * HOUR, "item-$n"),
+        cursor = FeedCursor(now - ago, "item-$n"),
     )
 
     private val items =
@@ -95,27 +97,28 @@ class LibraryCardScreenshotTest(
                 "youtube",
                 ItemLength.Duration(754),
                 Progress.Partial(0.4),
-            ).copy(savedAgo = SavedAgo.Minutes(2), hasNotes = true),
+            ).copy(savedAt = now - 2 * MINUTE, hasNotes = true),
             item(
                 1,
                 "Episode 214: The economics of attention",
                 ItemKind.PodcastEpisode,
                 "podcast",
                 ItemLength.Duration(3_725),
-            ).copy(progress = Progress.Finished, savedAgo = SavedAgo.Hours(3)),
+            ).copy(progress = Progress.Finished, savedAt = now - 3 * HOUR),
             item(2, "Why cities are planting tiny forests", ItemKind.Article, "web", ItemLength.ReadingTime(6))
-                .copy(savedAgo = SavedAgo.Days(2)),
+                .copy(savedAt = now - 2 * DAY),
             item(3, "كيف تبدأ الزراعة المنزلية في مساحة صغيرة", ItemKind.Link, "threads", null, Progress.Partial(null))
-                .copy(savedAgo = SavedAgo.Date(now - 20 * DAY)),
+                .copy(savedAt = now - 20 * DAY),
             item(4, "Holiday clip from the beach", ItemKind.LocalMedia, "local_folder", ItemLength.Duration(42))
                 .copy(availability = FeedAvailability.Unavailable(UnavailableReason.FILE_MISSING)),
-            item(5, LONG_TITLE, ItemKind.Unknown("hologram"), "future", null).copy(savedAgo = SavedAgo.Days(6)),
+            item(5, LONG_TITLE, ItemKind.Unknown("hologram"), "future", null).copy(savedAt = now - 6 * DAY),
         )
 
     private fun show() {
         compose.setContent {
             val config =
-                DeviceConfigurationOverride.ForcedSize(variant.size) then
+                // Tall enough for every card, so each kind and state is in the image.
+                DeviceConfigurationOverride.ForcedSize(DpSize(variant.size.width, CANVAS_HEIGHT)) then
                     DeviceConfigurationOverride.FontScale(variant.fontScale) then
                     DeviceConfigurationOverride.LayoutDirection(
                         if (variant.rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
@@ -169,7 +172,9 @@ class LibraryCardScreenshotTest(
 
     companion object {
         private val TABLET_WIDTH = 800.dp
-        private const val HOUR = 3_600_000L
+        private val CANVAS_HEIGHT = 3_000.dp
+        private const val MINUTE = 60_000L
+        private const val HOUR = 60 * MINUTE
         private const val DAY = 24 * HOUR
         private const val LONG_TITLE =
             "A saved thing from a newer version of MeTime with a title long enough " +

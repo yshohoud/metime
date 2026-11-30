@@ -122,3 +122,13 @@ Low findings from the Phase 10 review (T157):
 - [ ] The "later" read-failure simulation fails different reads on each platform (Android: any non-first load, including reloads; iOS: only "load more"). Pass the load kind and match it the same way.
 - [ ] Load-error banner: shifts the cards down when it appears (overlay or a full-span first item would not); on Android a persistent append error makes it flicker on each reload; iOS shows a blank moment on Try again from the error screen. Settle in the US3 design pass.
 - [ ] iOS `LibraryFeedModel.windowTops` keeps a closed window's last position, so reloads may read deeper than needed until the session ends.
+
+### Feature 002 final reviews (lows)
+
+- [ ] Android ships the test-only `PictureShownKey` semantics property in release (iOS keeps its marker under `#if DEBUG`). Move it behind a `BuildVariantHooks` modifier, then add "PictureShown" to the release dex markers.
+- [ ] iOS keeps watching `changes` while the app is in the background and doesn't reload on returning (Android stops on STOP and reloads on START). Harmless until another process writes (capture from the share extension); fix before then. Also one watcher per model instead of one per window.
+- [ ] Android reloads on every return to STARTED, including configuration changes (rotation, window resize); skip it when nothing changed while stopped (a dirty flag).
+- [ ] `CardColors.learn` takes its erase generation when called, not when the picture arrived: a picture finishing just before erase can still write one palette file. Pass a token taken at load time.
+- [ ] Android animates five colours per card (`animateColorAsState` ×5); one 0→1 animation with `lerp`, or animating only when the source changes, would be cheaper while scrolling (T038).
+- [ ] Picture requests follow https redirects to other hosts (both platforms); the policy text now says so. Consider refusing cross-host redirects.
+- [ ] `LibraryAccessibilityTest` runs the Android checks in light mode only (iOS runs light and dark).

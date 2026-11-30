@@ -5,7 +5,8 @@ Sync Impact Report (2.1.0, 2026-11-29)
   own address), within the limits listed under "Needed for app functionality". MINOR: adds an
   exception with its own rules; nothing allowed before is now forbidden.
 - Affected: spec 002 FR-018 and SC-005, plan 002 (Constitution Check, Complexity Tracking),
-  docs/REVIEW_INVARIANTS.md 7, docs/store-privacy.md, CLAUDE.md. Updated in the same change.
+  docs/REVIEW_INVARIANTS.md 7 and 20, docs/store-privacy.md, docs/architecture.md (how-to),
+  CLAUDE.md. Updated with feature 002.
 
 Previous: 2.0.0, 2026-11-29
 - Changed: III. Privacy & User Data Ownership. Crash reports and technical diagnostics are now on

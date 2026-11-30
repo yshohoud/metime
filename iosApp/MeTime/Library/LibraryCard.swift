@@ -31,7 +31,10 @@ struct LibraryCard: View {
     }
 
     var body: some View {
-        let both = palettes ?? ThemePalettes(colors.forKind(kind: item.kind))
+        // Colours already worked out show at once: no fade for something that didn't just arrive.
+        let both = palettes
+            ?? item.pictureAddress.flatMap { colors.remembered(pictureAddress: $0) }.map(ThemePalettes.init)
+            ?? ThemePalettes(colors.forKind(kind: item.kind))
         let palette = both.resolved(for: scheme)
         VStack(alignment: .leading, spacing: 0) {
             CardPicture(
@@ -88,11 +91,10 @@ struct LibraryCard: View {
 
     /// Colours already worked out for this picture: memory at once, then disk off the main thread.
     private func loadKnownColours() async {
-        // A new address for the same card starts over.
-        palettes = nil
-        shown = false
-        needsColours = false
-        guard let address = item.pictureAddress else { return }
+        guard let address = item.pictureAddress else {
+            palettes = nil
+            return
+        }
         if let remembered = colors.remembered(pictureAddress: address) {
             palettes = ThemePalettes(remembered)
             return

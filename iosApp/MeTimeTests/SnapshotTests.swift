@@ -94,7 +94,8 @@ private struct LibraryCardsPreview: View {
         _ kind: ItemKind,
         _ source: String,
         length: ItemLength? = nil,
-        progress: MeTimeCore.Progress = ProgressNone.shared
+        progress: MeTimeCore.Progress = ProgressNone.shared,
+        ago: Int64 = 0
     ) -> FeedItem {
         FeedItem(
             id: "item-\(number)",
@@ -104,25 +105,25 @@ private struct LibraryCardsPreview: View {
             pictureAddress: nil,
             length: length,
             progress: progress,
-            savedAt: now - number * hour,
+            savedAt: now - ago,
             savedAgo: SavedAgoJustNow.shared,
             hasNotes: number == 0,
             availability: number == 4
                 ? FeedAvailabilityUnavailable(reason: .fileMissing)
                 : FeedAvailabilityAvailable.shared,
-            cursor: FeedCursor(savedAt: now - number * hour, id: "item-\(number)")
+            cursor: FeedCursor(savedAt: now - ago, id: "item-\(number)")
         )
     }
 
     private static let items: [FeedItem] = [
         item(0, "How to brew pour-over coffee", ItemKindVideo.shared, "youtube",
-             length: ItemLengthDuration(seconds: 754), progress: ProgressPartial(fraction: 0.4)),
+             length: ItemLengthDuration(seconds: 754), progress: ProgressPartial(fraction: 0.4), ago: 2 * 60_000),
         item(1, "Episode 214: The economics of attention", ItemKindPodcastEpisode.shared, "podcast",
-             length: ItemLengthDuration(seconds: 3_725), progress: ProgressFinished.shared),
+             length: ItemLengthDuration(seconds: 3_725), progress: ProgressFinished.shared, ago: 3 * hour),
         item(2, "Why cities are planting tiny forests", ItemKindArticle.shared, "web",
-             length: ItemLengthReadingTime(minutes: 6)),
+             length: ItemLengthReadingTime(minutes: 6), ago: 48 * hour),
         item(3, "كيف تبدأ الزراعة المنزلية في مساحة صغيرة", ItemKindLink.shared, "threads",
-             progress: ProgressPartial(fraction: nil)),
+             progress: ProgressPartial(fraction: nil), ago: 20 * 24 * hour),
         item(4, "Holiday clip from the beach", ItemKindLocalMedia.shared, "local_folder",
              length: ItemLengthDuration(seconds: 42)),
         item(5, "A saved thing from a newer version of MeTime with a title long enough to wrap onto a third line and then end",

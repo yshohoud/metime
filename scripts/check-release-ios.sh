@@ -18,7 +18,7 @@ fi
 for marker in "metime-simulate-startup" "metime-clock-offset-hours" "metime-record-network" \
               "NetworkRecorder" "DebugMenu" "SimulatedFailureDriverFactory" "Simulated startup failure" "Debug menu" \
               "SamplePictureLoader" "metime-picture-test-library" "metime-test-markers" \
-              "metime-simulate-feed-error"; do
+              "metime-simulate-feed-error" "metime-sample" "DebugTestPictures"; do
   if LC_ALL=C grep -a -q "$marker" "$APP/MeTime"; then
     echo "release app contains debug-only code: \"$marker\""; fail=1
   fi

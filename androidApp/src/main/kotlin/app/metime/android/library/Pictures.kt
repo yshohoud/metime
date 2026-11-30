@@ -24,7 +24,12 @@ class PictureLoader(
     val imageLoader: ImageLoader,
     private val client: OkHttpClient,
 ) {
-    fun shutdown() {
+    /** Stops every download; with [clear] (before Erase) also empties the caches, as on iOS. */
+    fun shutdown(clear: Boolean = false) {
+        if (clear) {
+            imageLoader.memoryCache?.clear()
+            imageLoader.diskCache?.clear()
+        }
         imageLoader.shutdown()
         // Coil cancels its coroutines, but a body already streaming only stops when its call does.
         client.dispatcher.cancelAll()
