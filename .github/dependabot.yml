@@ -1,5 +1,7 @@
 # Constitution X: security releases are applied within 14 days. Dependabot opens security
-# update PRs as soon as an advisory is published; these entries add weekly version updates.
+# update PRs as soon as an advisory is published (one per advisory, never grouped, so they can be
+# merged on their own); these entries add weekly version updates, grouped so a week brings a few
+# PRs rather than one per library.
 version: 2
 updates:
   - package-ecosystem: gradle
@@ -7,13 +9,34 @@ updates:
     schedule:
       interval: weekly
     groups:
+      # The toolchain moves together: Kotlin, Compose and the Android Gradle plugin.
       kotlin-and-compose:
+        applies-to: version-updates
         patterns: ["org.jetbrains.kotlin*", "androidx.compose*", "com.android*"]
+      # Everything else in one PR, minor and patch releases only.
+      gradle-minor-and-patch:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+      # Major releases of the rest still come together, but separately from the safe updates,
+      # since they can change APIs.
+      gradle-major:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: ["major"]
   - package-ecosystem: swift
     directory: /iosApp
     schedule:
       interval: weekly
+    groups:
+      swift-packages:
+        applies-to: version-updates
+        patterns: ["*"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    groups:
+      github-actions:
+        applies-to: version-updates
+        patterns: ["*"]
