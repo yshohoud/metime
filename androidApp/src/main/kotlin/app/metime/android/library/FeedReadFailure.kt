@@ -5,6 +5,6 @@ package app.metime.android.library
  * (feature 002 T037). Release builds never supply one.
  */
 fun interface FeedReadFailure {
-    /** True when this read should fail; [firstPage] says whether it's the first page. */
-    fun failNow(firstPage: Boolean): Boolean
+    /** Throws an IOException when this read should fail; [firstPage] says whether it's the first page. */
+    fun check(firstPage: Boolean)
 }

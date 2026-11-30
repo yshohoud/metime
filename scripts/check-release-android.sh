@@ -24,7 +24,8 @@ if "$AAPT2" dump xmltree --file AndroidManifest.xml "$APK" | grep -E -q "network
 fi
 # R8 renames classes, so look for strings that only debug code contains.
 for marker in "metime-debug" "simulated_startup" "clock_offset_hours" "simulate_migration_failure" \
-              "Debug menu" "SimulatedFailure" "FailingMigrationSchema" "metime-sample" "sample-pictures/"; do
+              "Debug menu" "SimulatedFailure" "FailingMigrationSchema" "metime-sample" "sample-pictures/" \
+              "simulate_feed_error" "Simulated read failure"; do
   if cat "$WORK"/classes*.dex | LC_ALL=C grep -a -q "$marker"; then
     echo "release APK contains debug-only code: \"$marker\""; fail=1
   fi

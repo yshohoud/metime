@@ -9,6 +9,8 @@ import SwiftUI
 /// Only unavailable items react to a tap (FR-013, FR-014).
 struct LibraryCard: View {
     let item: FeedItem
+    /// The core's time; saved-time labels are worked out from it (FR-005).
+    let now: Int64
     let pipeline: ImagePipeline
     let colors: CardColors
     let onUnavailable: () -> Void
@@ -17,6 +19,10 @@ struct LibraryCard: View {
     @State private var palettes: ThemePalettes?
     @State private var needsColours = false
     @State private var shown = false
+
+    private var saved: SavedAgo {
+        now > 0 ? FeedItemMapperKt.savedAgo(savedAt: item.savedAt, now: now) : item.savedAgo
+    }
 
     private var isUnavailable: Bool {
         if case .unavailable = onEnum(of: item.availability) { true } else { false }
@@ -47,7 +53,7 @@ struct LibraryCard: View {
                         .font(.headline)
                         .lineLimit(3)
                         .multilineTextAlignment(.leading)
-                    Text(String(localized: "\(CardText.kind(item.kind)) · \(CardText.saved(item.savedAgo))"))
+                    Text(String(localized: "\(CardText.kind(item.kind)) · \(CardText.saved(saved))"))
                         .font(.footnote)
                 }
                 Spacer(minLength: 0)
@@ -63,7 +69,7 @@ struct LibraryCard: View {
         .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.m, style: .continuous))
         .contentShape(RoundedRectangle(cornerRadius: Tokens.Radius.m, style: .continuous))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(CardText.label(item))
+        .accessibilityLabel(CardText.label(item, saved: saved))
         .accessibilityIdentifier("feed_item_\(item.id)")
         .modifier(ExplainsWhenUnavailable(isUnavailable: isUnavailable, explain: onUnavailable))
         #if DEBUG

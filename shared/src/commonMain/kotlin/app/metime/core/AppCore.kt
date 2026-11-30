@@ -121,6 +121,9 @@ class AppCore(
     val items: LibraryItems
         get() = checkNotNull(itemStore) { "The library isn't open; call start() first" }
 
+    /** The time by the core's clock (debug builds may move it), for labels like "Saved 2 min ago". */
+    fun nowMillis(): Long = platform.clock.now().toEpochMilliseconds()
+
     /** True once [start] opened the library (false after [StartupState.MigrationFailed]). */
     val isLibraryOpen: Boolean get() = library != null
 

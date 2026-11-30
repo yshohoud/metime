@@ -48,7 +48,8 @@ class LibraryState(
     /** True once the Library has been on screen this session; coming back reloads it. */
     var wasShown = false
 
-    /** True once the first cards were shown this session (the SC-001 trace ends there). */
+    /** The SC-001 trace: begun once per session, ended when the first cards are shown. */
+    var firstPageTraceStarted = false
     var firstPageShown = false
 
     /**
@@ -89,11 +90,7 @@ class FeedPagingSource(
 ) : PagingSource<FeedKey, FeedItem>() {
     override suspend fun load(params: LoadParams<FeedKey>): LoadResult<FeedKey, FeedItem> =
         try {
-            if (readFailure?.failNow(firstPage = params.key == null) ==
-                true
-            ) {
-                throw IOException("Simulated read failure")
-            }
+            readFailure?.check(firstPage = params.key == null)
             val page: FeedPage =
                 when (val key = params.key) {
                     null -> feed.firstPage(params.loadSize)

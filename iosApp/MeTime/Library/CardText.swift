@@ -116,7 +116,7 @@ enum CardText {
 
     /// The card as one VoiceOver entry (FR-017): title, kind, source, length, progress, saved time,
     /// then "has notes" and "unavailable" when they apply.
-    static func label(_ item: FeedItem) -> String {
+    static func label(_ item: FeedItem, saved savedAgo: SavedAgo? = nil) -> String {
         let unavailable: Bool = if case .unavailable = onEnum(of: item.availability) { true } else { false }
         return [
             item.title,
@@ -124,7 +124,7 @@ enum CardText {
             source(item.source.icon),
             item.length.map(spokenLength),
             progress(item.progress, kind: item.kind),
-            saved(item.savedAgo),
+            saved(savedAgo ?? item.savedAgo),
             item.hasNotes ? String(localized: "Has notes") : nil,
             unavailable ? String(localized: "Unavailable") : nil
         ]

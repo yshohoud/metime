@@ -19,6 +19,12 @@ Both use the 10,000-item sample library with its bundled pictures.
 | Android emulator (Pixel, API 33, Apple-silicon host), benchmark build, partial compilation | median 42 ms (30–63) | 8–22 % per iteration; 5–18 % with full compilation, so dominated by emulator noise |
 | iOS simulator (iPhone 17), debug build | 30 ms average | scroll-and-decelerate duration 2.57 s (baseline only) |
 
+What these measure: Android's trace runs from the Library's first composition to its first cards
+(the app's own startup isn't included; the startup benchmark covers it); iOS's signpost runs from
+the first read to the data being set (not the first drawn frame), in a Debug build. Both understate
+"1 s from opening the Library" a little; for T038, also measure from opening the app to the first
+drawn card on a reference device.
+
 First cards are well inside the target. Frame drops can't be judged on the emulator: run
 `./gradlew :benchmark:connectedBenchmarkAndroidTest` and the iOS performance tests on reference
 devices before release (T038). Likely tuning, if real devices miss: a baseline profile (CLEANUP.md),

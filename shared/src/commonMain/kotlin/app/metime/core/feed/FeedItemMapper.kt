@@ -84,20 +84,6 @@ internal class FeedItemMapper(
             ItemState.Unplayed, is ItemState.Unknown -> Progress.None
         }
 
-    private fun savedAgo(
-        savedAt: Long,
-        now: Long,
-    ): SavedAgo {
-        val ago = now - savedAt
-        return when {
-            ago < MINUTE -> SavedAgo.JustNow
-            ago < HOUR -> SavedAgo.Minutes((ago / MINUTE).toInt())
-            ago < DAY -> SavedAgo.Hours((ago / HOUR).toInt())
-            ago < WEEK -> SavedAgo.Days((ago / DAY).toInt())
-            else -> SavedAgo.Date(savedAt)
-        }
-    }
-
     private fun availability(item: ContentItem): FeedAvailability =
         when (item.availability) {
             Availability.Unavailable -> {
@@ -130,10 +116,30 @@ internal class FeedItemMapper(
         const val WORDS_PER_MINUTE = 225.0
         const val SECONDS_PER_MINUTE = 60L
         const val MAX_SECONDS = 100L * 60 * 60
-        const val MINUTE = 60_000L
-        const val HOUR = 60 * MINUTE
-        const val DAY = 24 * HOUR
-        const val WEEK = 7 * DAY
         val webPattern = Regex("^(https?)://([^/?#\\s]+)([^\\s]*)$", RegexOption.IGNORE_CASE)
     }
 }
+
+/**
+ * When something saved at [savedAt] was saved, seen at [now]: relative for a week, then a date;
+ * a time in the future counts as just now (data-model.md FeedItem.savedAgo). Pages carry it as of
+ * their read; the apps call this with a ticking clock to keep labels current without re-reading.
+ */
+fun savedAgo(
+    savedAt: Long,
+    now: Long,
+): SavedAgo {
+    val ago = now - savedAt
+    return when {
+        ago < MINUTE -> SavedAgo.JustNow
+        ago < HOUR -> SavedAgo.Minutes((ago / MINUTE).toInt())
+        ago < DAY -> SavedAgo.Hours((ago / HOUR).toInt())
+        ago < WEEK -> SavedAgo.Days((ago / DAY).toInt())
+        else -> SavedAgo.Date(savedAt)
+    }
+}
+
+private const val MINUTE = 60_000L
+private const val HOUR = 60 * MINUTE
+private const val DAY = 24 * HOUR
+private const val WEEK = 7 * DAY

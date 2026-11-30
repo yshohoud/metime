@@ -115,3 +115,10 @@ Low findings from the Phase 10 review (T157):
 - [ ] iOS scroll cost (T038): `PixelSample` draws and sets 16k `KotlinIntArray` values on the main actor per new picture; `CardText.label` builds a `DateComponentsFormatter` and the source-name dictionary per body; `loadMore` searches `items` by id (bridged strings) on every card appearance; a deep `reload` bridges thousands of items on the main actor.
 - [ ] iOS `LibraryFeedModel`: a change between a read finishing and `watchChanges` subscribing is missed (the flow drops its first emission). Subscribe first, or reload once after subscribing.
 - [ ] iOS load errors leave a blank Library (logged only): fixed by T037 (banner and screen with Try again), which must land before this branch merges. Same on Android (LoadResult.Error is shown as nothing until T037).
+
+### Feature 002 batch 3 review (lows)
+
+- [ ] Tests not yet written: removing the first visible item keeps the place on its neighbours (T030/T031 listed it); loading more resumes after Try again on the banner; a label changes as the clock ticks; the iOS shared-model reload keeps another window's place (needs a fake feed or a two-window UI test).
+- [ ] The "later" read-failure simulation fails different reads on each platform (Android: any non-first load, including reloads; iOS: only "load more"). Pass the load kind and match it the same way.
+- [ ] Load-error banner: shifts the cards down when it appears (overlay or a full-span first item would not); on Android a persistent append error makes it flicker on each reload; iOS shows a blank moment on Try again from the error screen. Settle in the US3 design pass.
+- [ ] iOS `LibraryFeedModel.windowTops` keeps a closed window's last position, so reloads may read deeper than needed until the session ends.

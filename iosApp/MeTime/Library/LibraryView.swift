@@ -12,11 +12,26 @@ struct LibraryView: View {
     @State private var unavailable: FeedItem?
     /// This window's place: each window keeps its own, the tab keeps it while switching areas.
     @State private var topItemID: String?
+    @State private var windowID = UUID()
+    /// The core's time, ticking each minute, so "Saved 2 min ago" stays true without re-reading.
+    @State private var now: Int64 = 0
+
+    private func tickClock() async {
+        while true {
+            now = app.core.nowMillis()
+            do {
+                try await Task.sleep(for: .seconds(60))
+            } catch {
+                // Only cancellation: the Library left the screen.
+                return
+            }
+        }
+    }
 
     var body: some View {
         Group {
             if model.error == .firstPage && model.items.isEmpty {
-                FeedErrorScreen { Task { await model.retry(keeping: topItemID) } }
+                FeedErrorScreen { Task { await model.retry() } }
             } else if model.loaded && model.items.isEmpty {
                 LibraryEmptyState()
             } else {
@@ -26,7 +41,7 @@ struct LibraryView: View {
                         spacing: Tokens.Spacing.m
                     ) {
                         ForEach(model.items, id: \.id) { item in
-                            LibraryCard(item: item, pipeline: app.pictures, colors: app.core.cardColors) {
+                            LibraryCard(item: item, now: now, pipeline: app.pictures, colors: app.core.cardColors) {
                                 unavailable = item
                             }
                             .task { await model.loadMore(after: item) }
@@ -36,25 +51,26 @@ struct LibraryView: View {
                     .padding(Tokens.Spacing.m)
                 }
                 .scrollPosition(id: $topItemID, anchor: .top)
+                .onChange(of: topItemID) { _, top in model.setTop(top, window: windowID) }
                 .accessibilityIdentifier("library_feed")
                 // Errors are shown, never a blank or silently short list (R11, Constitution XI).
                 .safeAreaInset(edge: .top, spacing: 0) {
                     if model.error != nil {
-                        FeedErrorBanner { Task { await model.retry(keeping: topItemID) } }
+                        FeedErrorBanner { Task { await model.retry() } }
                     }
                 }
             }
         }
         .task(id: ObjectIdentifier(model)) {
             // Coming back reloads: changes made while another area was showing weren't watched.
-            if model.loaded { await model.reload(keeping: topItemID) } else { await model.loadFirst() }
+            if model.loaded { await model.reload() } else { await model.loadFirst() }
             // Only while the Library is on screen (contract): the task ends when it goes away.
-            await model.watchChanges { topItemID }
+            await model.watchChanges()
         }
-        .task(id: ObjectIdentifier(model)) { await model.refreshLabels { topItemID } }
-        // Back in the app: "Saved 2 min ago" may be stale.
+        .task(id: ObjectIdentifier(model)) { await tickClock() }
+        // Back in the app: labels catch up at once.
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active, model.loaded { Task { await model.reload(keeping: topItemID) } }
+            if phase == .active { now = app.core.nowMillis() }
         }
         .alert(
             String(localized: "This item is unavailable"),

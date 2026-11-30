@@ -13,6 +13,7 @@ import app.metime.android.library.FeedReadFailure
 import app.metime.core.library.DefaultLibrarySchema
 import app.metime.core.platform.Clock
 import coil3.ComponentRegistry
+import java.io.IOException
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Clock as KotlinClock
@@ -49,7 +50,7 @@ object BuildVariantHooks {
         val pending = AtomicBoolean(true)
         return FeedReadFailure { firstPage ->
             val matches = firstPage == (which == DebugSettings.FEED_ERROR_FIRST)
-            matches && pending.compareAndSet(true, false)
+            if (matches && pending.compareAndSet(true, false)) throw IOException("Simulated read failure")
         }
     }
 

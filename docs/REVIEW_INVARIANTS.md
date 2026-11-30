@@ -34,7 +34,7 @@ How to check an invariant: list every code path that touches the state it names,
 
 ## Build variants and secrets
 
-15. **Debug code never reaches a release build.** Test controls, debug menus, simulated states, clock overrides and the sample library live only in Android's `src/debug` (reached from main code only through `BuildVariantHooks`, whose release version does nothing) and in iOS code under `#if DEBUG` (reached only through `BuildOverrides`). Nothing debug-only goes in `shared/src/commonMain`. The release-build check (T105) must keep passing.
+15. **Debug code never reaches a release build.** Test controls, debug menus, simulated states, clock overrides and the sample library live only in Android's `src/debug` (reached from main code only through `BuildVariantHooks`, whose release version does nothing), apart from the sample pictures, which live in `src/samplePictures` (debug and benchmark builds; release builds get the no-op `src/releaseOnly`) and in iOS code under `#if DEBUG` (reached only through `BuildOverrides`). Nothing debug-only goes in `shared/src/commonMain`. The release-build check (T105) must keep passing.
 16. **No secrets in the repository.** Sentry DSNs and any other keys come from CI secrets or local untracked config. They never appear in code, config fallbacks, URLs, logs, docs or commit messages.
 
 ## Moving to a new phone

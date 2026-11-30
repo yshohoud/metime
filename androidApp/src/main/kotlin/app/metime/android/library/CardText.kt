@@ -198,6 +198,7 @@ internal object CardText {
     fun label(
         res: Resources,
         item: FeedItem,
+        saved: SavedAgo = item.savedAgo,
     ): String =
         listOfNotNull(
             item.title,
@@ -205,7 +206,7 @@ internal object CardText {
             source(res, item.source.icon),
             item.length?.let { spokenLength(res, it) },
             progress(res, item.kind, item.progress),
-            saved(res, item.savedAgo),
+            saved(res, saved),
             res.getString(R.string.has_notes).takeIf { item.hasNotes },
             res.getString(R.string.unavailable).takeIf { item.availability is FeedAvailability.Unavailable },
         ).joinToString(", ")

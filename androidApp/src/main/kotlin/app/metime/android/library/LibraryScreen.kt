@@ -13,6 +13,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -23,7 +24,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -35,6 +37,7 @@ import app.metime.android.theme.Tokens
 import app.metime.core.feed.FeedAvailability
 import app.metime.core.feed.FeedItem
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * The Library (feature 002, US1): everything saved, newest first, as artwork-forward cards in an
@@ -47,7 +50,7 @@ fun LibraryScreen(session: AppSession) {
     val state = session.library
     val items = state.pages.collectAsLazyPagingItems()
 
-    LibraryRefreshes(state, items)
+    val now = LibraryRefreshes(session, state, items)
     var unavailableId by rememberSaveable { mutableStateOf<String?>(null) }
 
     val states = items.loadState
@@ -64,49 +67,59 @@ fun LibraryScreen(session: AppSession) {
     val partlyFailed = listOf(states.refresh, states.append, states.prepend).any { it is LoadState.Error }
     Column(Modifier.fillMaxSize()) {
         if (partlyFailed) FeedErrorBanner(onRetry = items::retry)
-        FeedGrid(session, state, items) { unavailableId = it }
+        FeedGrid(session, state, items, now) { unavailableId = it }
     }
     UnavailableDialog(unavailableId, items) { unavailableId = null }
 }
 
 /**
- * Keeps the list current without moving it (FR-004, FR-012): reloads on changes to items or notes
- * while the Library is on screen (contract), on coming back (changes made meanwhile weren't
- * watched), once a minute and on returning to the app (so "Saved 2 min ago" stays true). Every
- * reload keeps the item at the top of the screen at the top.
+ * Keeps the list current without moving it (FR-004, FR-012), only while the app is in the
+ * foreground and the Library on screen (contract): reloads on changes to items or notes, and on
+ * coming back (to the Library or the app), since changes made meanwhile weren't watched. Every
+ * reload keeps the item at the top of the screen at the top. Returns the time by the core's clock,
+ * ticking each minute, so labels like "Saved 2 min ago" stay true without re-reading anything.
  */
 @Composable
 private fun LibraryRefreshes(
+    session: AppSession,
     state: LibraryState,
     items: LazyPagingItems<FeedItem>,
-) {
+): Long {
     fun firstVisible() =
         state.grid.firstVisibleItemIndex
             .takeIf { it < items.itemCount }
             ?.let { items.peek(it)?.cursor }
-    LaunchedEffect(state) {
-        if (state.wasShown) state.refresh(firstVisible())
-        state.wasShown = true
-        state.feed.changes.collect { state.refresh(firstVisible()) }
-    }
-    // "Saved 2 min ago" stays true: re-read once a minute while visible and on returning to the app.
-    LaunchedEffect(state) {
-        while (true) {
-            delay(LABEL_REFRESH_MS)
-            state.refresh(firstVisible())
+    var now by remember { mutableLongStateOf(session.core.nowMillis()) }
+    val lifecycle = LocalLifecycleOwner.current
+    LaunchedEffect(state, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            if (state.wasShown) state.refresh(firstVisible())
+            state.wasShown = true
+            launch {
+                while (true) {
+                    now = session.core.nowMillis()
+                    delay(LABEL_TICK_MS)
+                }
+            }
+            state.feed.changes.collect { state.refresh(firstVisible()) }
         }
     }
-    var resumedOnce by remember { mutableStateOf(false) }
-    LifecycleEventEffect(Lifecycle.Event.ON_START) {
-        if (resumedOnce) state.refresh(firstVisible())
-        resumedOnce = true
-    }
     // SC-001: time from opening the Library to its first cards, for the scroll benchmark (T032).
-    LaunchedEffect(state) { if (!state.firstPageShown) Trace.beginAsyncSection(FIRST_PAGE_TRACE, 0) }
-    if (!state.firstPageShown && items.itemCount > 0) {
-        state.firstPageShown = true
-        Trace.endAsyncSection(FIRST_PAGE_TRACE, 0)
+    // Begun once per session, ended when the first cards are composed.
+    LaunchedEffect(state) {
+        if (!state.firstPageTraceStarted) {
+            state.firstPageTraceStarted = true
+            Trace.beginAsyncSection(FIRST_PAGE_TRACE, 0)
+        }
     }
+    val shown = items.itemCount > 0
+    LaunchedEffect(state, shown) {
+        if (shown && !state.firstPageShown) {
+            state.firstPageShown = true
+            Trace.endAsyncSection(FIRST_PAGE_TRACE, 0)
+        }
+    }
+    return now
 }
 
 @Composable
@@ -114,6 +127,7 @@ private fun FeedGrid(
     session: AppSession,
     state: LibraryState,
     items: LazyPagingItems<FeedItem>,
+    now: Long,
     onUnavailable: (String) -> Unit,
 ) {
     LazyVerticalGrid(
@@ -134,6 +148,7 @@ private fun FeedGrid(
                     item = item,
                     pictures = session.pictures.imageLoader,
                     colors = session.core.cardColors,
+                    now = now,
                     onUnavailable = { onUnavailable(it.id) },
                 )
             }
@@ -162,7 +177,7 @@ private fun UnavailableDialog(
     }
 }
 
-private const val LABEL_REFRESH_MS = 60_000L
+private const val LABEL_TICK_MS = 60_000L
 
 /** Trace section measured by LibraryScrollBenchmark (SC-001). */
 const val FIRST_PAGE_TRACE = "LibraryFirstPage"

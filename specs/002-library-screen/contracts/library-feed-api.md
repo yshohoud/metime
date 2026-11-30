@@ -68,8 +68,9 @@ Rules:
   (research.md R11).
 - `FeedItem`, `SourceInfo`, `ItemLength`, `Progress`, `SavedAgo` and `Availability` are defined in
   [data-model.md](../data-model.md).
-- `savedAgo` is computed when the page is read; apps re-read on `changes`, when the app returns to
-  the foreground, and once a minute while the Library is visible, so labels don't go stale.
+- `savedAgo` is computed when the page is read. To keep labels current without re-reading, apps
+  call the core's `savedAgo(savedAt, now)` with `AppCore.nowMillis()` ticking once a minute (and on
+  returning to the app). Pages are re-read only on `changes` and on coming back to the Library.
 - `FeedCursor` is created by the core for every item (`FeedItem.cursor`), so the apps can anchor on
   any visible item.
 

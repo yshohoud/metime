@@ -216,3 +216,27 @@ class FeedItemMappingTest {
         assertEquals(SourceIcon.YOUTUBE, item.source.icon)
     }
 }
+
+/** The saved-time rule the apps use to keep labels current without re-reading (FR-005). */
+class SavedAgoRuleTest {
+    @Test
+    fun theRuleMatchesWhatPagesCarry() {
+        val now = 1_764_000_000_000L
+        assertEquals(SavedAgo.JustNow, savedAgo(now - 10_000, now))
+        assertEquals(SavedAgo.Minutes(2), savedAgo(now - 120_000, now))
+        assertEquals(SavedAgo.Hours(3), savedAgo(now - 3 * 3_600_000L, now))
+        assertEquals(SavedAgo.Days(2), savedAgo(now - 2 * 86_400_000L, now))
+        assertEquals(SavedAgo.Date(now - 8 * 86_400_000L), savedAgo(now - 8 * 86_400_000L, now))
+    }
+
+    @Test
+    fun theCoreTellsTheTimeByItsOwnClock() =
+        kotlinx.coroutines.test.runTest {
+            val platform =
+                app.metime.core.fakes
+                    .TestPlatformServices()
+            val core = app.metime.core.AppCore(platform.services)
+            assertEquals(platform.clock.current.toEpochMilliseconds(), core.nowMillis())
+            core.close()
+        }
+}

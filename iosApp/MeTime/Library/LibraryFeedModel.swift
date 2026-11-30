@@ -4,8 +4,9 @@ import Observation
 import os
 
 /// The Library's loaded items for one core session (research.md R3, R10, R11): pages from the core
-/// feed, the next page loaded as the end comes into view, and reloads that keep the item at the top
-/// of the asking window at the top (FR-004, FR-012). Read errors are kept and shown, never dropped.
+/// feed, the next page loaded as the end comes into view, and reloads down to the deepest place any
+/// window is at, so no window's place is cut off (FR-004, FR-012; several iPad windows share this
+/// model). Read errors are kept and shown, never dropped.
 @MainActor
 @Observable
 final class LibraryFeedModel {
@@ -24,12 +25,12 @@ final class LibraryFeedModel {
     private(set) var error: ReadError?
     private var next: FeedCursor?
     private var loadingMore = false
+    /// The item at the top of each window showing the Library.
+    private var windowTops: [UUID: String] = [:]
 
     static let pageSize: Int32 = 60
     /// Load the next page when an item this close to the end appears.
     private static let prefetch = 20
-    /// "Saved 2 min ago" stays true: re-read this often while the Library is visible.
-    static let labelRefresh: Duration = .seconds(60)
 
     /// SC-001: time from opening the Library to its first cards (LibraryPerformanceTests, T033).
     nonisolated static let signposter = OSSignposter(subsystem: "com.shohoud.metime", category: "library")
@@ -73,10 +74,21 @@ final class LibraryFeedModel {
         }
     }
 
-    /// Reloads everything down to `topItemID` (the item at the top of the window asking), keeping
-    /// the place. The position belongs to each window, not to this shared model.
-    func reload(keeping topItemID: String?) async {
-        let anchor = topItemID.flatMap { id in items.first { $0.id == id } }?.cursor
+    /// Records the item at the top of a window, so reloads keep that window's place too.
+    func setTop(_ itemID: String?, window: UUID) {
+        windowTops[window] = itemID
+    }
+
+    /// The deepest place any window is at: reloads must reach it.
+    private var deepestAnchor: FeedCursor? {
+        let wanted = Set(windowTops.values)
+        return items.lastIndex { wanted.contains($0.id) }.map { items[$0].cursor }
+    }
+
+    /// Reloads everything down to the deepest window's top item (and a page more), keeping every
+    /// window's place.
+    func reload() async {
+        let anchor = deepestAnchor
         do {
             let page = if let anchor {
                 try await feed.pagesThrough(anchor: anchor, limit: Self.pageSize)
@@ -93,28 +105,19 @@ final class LibraryFeedModel {
     }
 
     /// Try again after an error: a full read if nothing loaded, else a reload that keeps the place.
-    func retry(keeping topItemID: String?) async {
-        error = nil
-        if loaded { await reload(keeping: topItemID) } else { await loadFirst() }
-    }
-
-    /// Reloads on every change to items or notes while the Library is on screen.
-    func watchChanges(topItemID: @escaping @MainActor () -> String?) async {
-        for await _ in feed.changes {
-            await reload(keeping: topItemID())
+    func retry() async {
+        if loaded {
+            await reload()
+        } else {
+            error = nil
+            await loadFirst()
         }
     }
 
-    /// Reloads once a minute while the Library is on screen, so "Saved 2 min ago" stays true.
-    func refreshLabels(topItemID: @escaping @MainActor () -> String?) async {
-        while true {
-            do {
-                try await Task.sleep(for: Self.labelRefresh)
-            } catch {
-                // Only cancellation: the Library left the screen.
-                return
-            }
-            await reload(keeping: topItemID())
+    /// Reloads on every change to items or notes while the Library is on screen.
+    func watchChanges() async {
+        for await _ in feed.changes {
+            await reload()
         }
     }
 

@@ -57,6 +57,8 @@ import app.metime.core.color.Palette
 import app.metime.core.feed.FeedAvailability
 import app.metime.core.feed.FeedItem
 import app.metime.core.feed.Progress
+import app.metime.core.feed.SavedAgo
+import app.metime.core.feed.savedAgo
 import coil3.ImageLoader
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
@@ -83,6 +85,7 @@ fun LibraryCard(
     item: FeedItem,
     pictures: ImageLoader,
     colors: CardColors,
+    now: Long,
     onUnavailable: (FeedItem) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -90,7 +93,9 @@ fun LibraryCard(
     val colours = rememberCardColours(item, colors)
     val palette = if (LocalDarkTheme.current) colours.palettes.dark else colours.palettes.light
     var shown by remember(item.id, item.pictureAddress) { mutableStateOf(false) }
-    val label = remember(item, res) { CardText.label(res, item) }
+    // Saved time from the ticking clock, so it stays true without re-reading (FR-005).
+    val saved = savedAgo(item.savedAt, now)
+    val label = remember(item, res, saved) { CardText.label(res, item, saved) }
     val tappable =
         if (item.availability is FeedAvailability.Unavailable) {
             Modifier.clickable(onClickLabel = res.getString(R.string.unavailable_action), role = Role.Button) {
@@ -111,7 +116,7 @@ fun LibraryCard(
             },
     ) {
         CardPicture(item, palette, pictures, colors, colours, onShown = { shown = it })
-        CardDetails(item, palette)
+        CardDetails(item, saved, palette)
     }
 }
 
@@ -258,6 +263,7 @@ private fun BoxScope.PictureMarks(
 @Composable
 private fun CardDetails(
     item: FeedItem,
+    saved: SavedAgo,
     palette: Palette,
 ) {
     val res = LocalResources.current
@@ -284,7 +290,7 @@ private fun CardDetails(
                 res.getString(
                     R.string.card_details,
                     CardText.kind(res, item.kind),
-                    CardText.saved(res, item.savedAgo),
+                    CardText.saved(res, saved),
                 )
             Text(details, style = MaterialTheme.typography.bodySmall, color = onCard)
         }
