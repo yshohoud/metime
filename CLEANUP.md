@@ -133,4 +133,3 @@ Low findings from the Phase 10 review (T157):
 - [ ] Picture requests follow https redirects to other hosts (both platforms); the policy text now says so. Consider refusing cross-host redirects.
 - [ ] `LibraryAccessibilityTest` runs the Android checks in light mode only (iOS runs light and dark).
 - [ ] The "playable" rule (available video, episode or media file) is written in both apps' `CardText` with no test; move it into the shared core or add a table test on each platform.
-- [ ] iOS `library-cards` snapshot references aren't recorded yet: run the iOS workflow with `record_snapshots` and commit them (until then that snapshot test fails on CI).
