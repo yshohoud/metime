@@ -51,7 +51,10 @@ final class AccessibilityAuditUITests: XCTestCase {
             // their text it runs off the screen, which it reports as unsupported or clipped. Dynamic
             // Type and clipping are checked at the top of every screen; the other checks still run here.
             if issue.auditType == .dynamicType || issue.auditType == .textClipped, screen.hasSuffix("(end)") { return true }
-            let element = issue.element.map { "\($0.elementType.rawValue) '\($0.label)' id=\($0.identifier)" }
+            let element = issue.element.map {
+                "\($0.elementType.rawValue) '\($0.label)' id=\($0.identifier) at \($0.frame); " +
+                    "tab bar \(app.tabBars.firstMatch.frame), nav bar \(app.navigationBars.firstMatch.frame)"
+            }
                 ?? "no element: \(issue.detailedDescription)"
             XCTFail("\(screen) \(appearance): \(issue.compactDescription) — \(element)")
             return true
@@ -72,6 +75,9 @@ final class AccessibilityAuditUITests: XCTestCase {
                 if area == "Settings" {
                     // Again at the end of the list, so the rows that were under the tab bar are clear of it.
                     for _ in 0..<4 { app.swipeUp() }
+                    // Let the list come to rest: a row still coasting can sit under a bar's soft
+                    // edge, where the glass overlays it by design (an intermittent CI failure).
+                    _ = XCTWaiter.wait(for: [XCTestExpectation(description: "scroll settles")], timeout: 2)
                     try audit("Settings (end)", in: app, appearance: name)
                 }
             }
