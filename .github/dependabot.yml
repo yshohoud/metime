@@ -1,19 +1,19 @@
 # Constitution X: security releases are applied within 14 days. Dependabot opens security
-# update PRs as soon as an advisory is published; these entries add weekly version updates.
+# update PRs as soon as an advisory is published; these entries add monthly version updates (weekly while CI is kept minimal would cost runs).
 version: 2
 updates:
   - package-ecosystem: gradle
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     groups:
       kotlin-and-compose:
         patterns: ["org.jetbrains.kotlin*", "androidx.compose*", "com.android*"]
   - package-ecosystem: swift
     directory: /iosApp
     schedule:
-      interval: weekly
+      interval: monthly
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly

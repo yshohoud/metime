@@ -1,13 +1,16 @@
 name: iOS
 
+# macOS runners are the most expensive: kept to manual runs while the app is being built (owner,
+# 2026-11-30). Start it from Actions → iOS → Run workflow before merging iOS changes.
 on:
-  pull_request:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       record_snapshots:
         description: "Re-record the iOS snapshot references on this runner (uploaded as an artifact)"
+        type: boolean
+        default: false
+      ipad:
+        description: "Also run the tests on the iPad simulator"
         type: boolean
         default: false
 
@@ -64,7 +67,7 @@ jobs:
           name: ios-snapshots
           path: iosApp/MeTimeTests/__Snapshots__
       - name: iPad tests
-        if: ${{ !inputs.record_snapshots }}
+        if: ${{ !inputs.record_snapshots && inputs.ipad }}
         run: >
           xcodebuild test -project iosApp/MeTime.xcodeproj -scheme MeTime
           -destination 'platform=iOS Simulator,name=iPad Pro 13-inch (M5)' -quiet
