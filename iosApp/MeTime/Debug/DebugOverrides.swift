@@ -16,6 +16,19 @@ enum DebugOverrides {
         static let recordNetwork = "metime-record-network"
         static let testMarkers = "metime-test-markers"
         static let pictureTestLibrary = "metime-picture-test-library"
+        static let simulateFeedError = "metime-simulate-feed-error"
+    }
+
+    struct SimulatedReadFailure: Error {}
+
+    private static var usedFeedError = false
+
+    /// `-metime-simulate-feed-error first|later`: the first matching Library read fails, once per process.
+    static func simulatedFeedFailure(firstPage: Bool) throws {
+        guard !usedFeedError, let which = defaults.string(forKey: Key.simulateFeedError) else { return }
+        guard (which == "first") == firstPage else { return }
+        usedFeedError = true
+        throw SimulatedReadFailure()
     }
 
     static var showsTestMarkers: Bool { defaults.bool(forKey: Key.testMarkers) }

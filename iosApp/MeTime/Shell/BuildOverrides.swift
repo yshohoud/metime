@@ -52,6 +52,14 @@ enum BuildOverrides {
         #endif
     }
 
+    /// Debug builds with `-metime-simulate-feed-error first|later`: one Library read fails, so the
+    /// error screen and banner can be tested (feature 002 T037). Never in release.
+    static func simulatedFeedFailure(firstPage: Bool) throws {
+        #if DEBUG
+        try DebugOverrides.simulatedFeedFailure(firstPage: firstPage)
+        #endif
+    }
+
     /// Runs once the core has started: debug builds may fill the library for UI tests (feature 002 T024).
     static func afterCoreStarted(_ core: AppCore) async {
         #if DEBUG

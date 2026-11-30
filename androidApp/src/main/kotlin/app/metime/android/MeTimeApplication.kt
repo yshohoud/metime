@@ -174,6 +174,7 @@ class MeTimeApplication : Application() {
             scope = appScope,
             simulatedStartup = overrides.simulatedStartup,
             simulatedProgress = overrides.simulatedProgress,
+            feedReadFailure = overrides.feedReadFailure,
         )
     }
 

@@ -184,5 +184,8 @@ It never contains which features you use, your library, titles, links, notes, fi
     <string name="unavailable_action">Why it\'s unavailable</string>
     <string name="unavailable_title">This item is unavailable</string>
     <string name="unavailable_file_missing">This file is no longer in its folder.</string>
+    <string name="feed_error_title">Your library couldn\'t be loaded</string>
+    <string name="feed_error_body">Your saved items are safe. Try again, and if it keeps happening, restart MeTime.</string>
+    <string name="feed_error_banner">Some of your library couldn\'t be loaded.</string>
     <string name="unavailable_removed">This item was removed from where it was saved.</string>
 </resources>

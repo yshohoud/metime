@@ -61,8 +61,12 @@ android {
     }
 
     sourceSets {
-        // The benchmark build uses the release hooks (no debug menu) plus its own setup screen.
+        // The benchmark build uses the release hooks (no debug menu) plus its own setup screen, and
+        // the sample pictures, so scrolling is measured with pictures (feature 002 T038).
         getByName("benchmark").kotlin.srcDir("src/release/kotlin")
+        getByName("benchmark").kotlin.srcDir("src/samplePictures/kotlin")
+        getByName("debug").kotlin.srcDir("src/samplePictures/kotlin")
+        getByName("release").kotlin.srcDir("src/releaseOnly/kotlin")
     }
 
     buildFeatures {

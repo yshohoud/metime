@@ -7,6 +7,7 @@ import SwiftUI
 /// item id (FR-004).
 struct LibraryView: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.scenePhase) private var scenePhase
     let model: LibraryFeedModel
     @State private var unavailable: FeedItem?
     /// This window's place: each window keeps its own, the tab keeps it while switching areas.
@@ -14,7 +15,9 @@ struct LibraryView: View {
 
     var body: some View {
         Group {
-            if model.loaded && model.items.isEmpty {
+            if model.error == .firstPage && model.items.isEmpty {
+                FeedErrorScreen { Task { await model.retry(keeping: topItemID) } }
+            } else if model.loaded && model.items.isEmpty {
                 LibraryEmptyState()
             } else {
                 ScrollView {
@@ -34,6 +37,12 @@ struct LibraryView: View {
                 }
                 .scrollPosition(id: $topItemID, anchor: .top)
                 .accessibilityIdentifier("library_feed")
+                // Errors are shown, never a blank or silently short list (R11, Constitution XI).
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    if model.error != nil {
+                        FeedErrorBanner { Task { await model.retry(keeping: topItemID) } }
+                    }
+                }
             }
         }
         .task(id: ObjectIdentifier(model)) {
@@ -41,6 +50,11 @@ struct LibraryView: View {
             if model.loaded { await model.reload(keeping: topItemID) } else { await model.loadFirst() }
             // Only while the Library is on screen (contract): the task ends when it goes away.
             await model.watchChanges { topItemID }
+        }
+        .task(id: ObjectIdentifier(model)) { await model.refreshLabels { topItemID } }
+        // Back in the app: "Saved 2 min ago" may be stale.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active, model.loaded { Task { await model.reload(keeping: topItemID) } }
         }
         .alert(
             String(localized: "This item is unavailable"),

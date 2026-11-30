@@ -24,6 +24,7 @@ import java.io.IOException
 class LibraryState(
     val feed: LibraryFeed,
     scope: CoroutineScope,
+    private val readFailure: FeedReadFailure? = null,
 ) {
     @Volatile private var source: FeedPagingSource? = null
 
@@ -38,7 +39,7 @@ class LibraryState(
                 initialLoadSize = LibraryFeed.PAGE_SIZE,
                 enablePlaceholders = false,
             ),
-        ) { FeedPagingSource(feed) { anchor }.also { source = it } }
+        ) { FeedPagingSource(feed, readFailure) { anchor }.also { source = it } }
             .flow
             .cachedIn(scope)
 
@@ -46,6 +47,9 @@ class LibraryState(
 
     /** True once the Library has been on screen this session; coming back reloads it. */
     var wasShown = false
+
+    /** True once the first cards were shown this session (the SC-001 trace ends there). */
+    var firstPageShown = false
 
     /**
      * Reloads everything down to [firstVisible] (the item at the top of the screen), so the grid,
@@ -80,10 +84,16 @@ sealed interface FeedKey {
 /** Paging 3 over [LibraryFeed]'s keyset pages. */
 class FeedPagingSource(
     private val feed: LibraryFeed,
+    private val readFailure: FeedReadFailure?,
     private val anchor: () -> FeedCursor?,
 ) : PagingSource<FeedKey, FeedItem>() {
     override suspend fun load(params: LoadParams<FeedKey>): LoadResult<FeedKey, FeedItem> =
         try {
+            if (readFailure?.failNow(firstPage = params.key == null) ==
+                true
+            ) {
+                throw IOException("Simulated read failure")
+            }
             val page: FeedPage =
                 when (val key = params.key) {
                     null -> feed.firstPage(params.loadSize)

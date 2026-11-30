@@ -8,10 +8,12 @@ import app.metime.android.debug.DebugSettings
 import app.metime.android.debug.FailingDrivers
 import app.metime.android.debug.FailingMigrationSchema
 import app.metime.android.debug.SimulatedStartup
-import app.metime.android.library.SamplePictureFetcher
+import app.metime.android.library.BuildSamples
+import app.metime.android.library.FeedReadFailure
 import app.metime.core.library.DefaultLibrarySchema
 import app.metime.core.platform.Clock
 import coil3.ComponentRegistry
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Clock as KotlinClock
 
@@ -35,13 +37,25 @@ object BuildVariantHooks {
             databaseDrivers = { real -> if (simulated == SimulatedStartup.COULDNT_START) FailingDrivers else real },
             simulatedStartup = SimulatedStartup.state(simulated),
             simulatedProgress = SimulatedStartup.progress(simulated),
-            testPictures = SamplePictureFetcher.testPictures,
+            testPictures = BuildSamples.testPictures,
+            feedReadFailure = takeFeedReadFailure(app),
         )
+    }
+
+    /** A one-shot simulated Library read failure from the debug settings, cleared once taken. */
+    private fun takeFeedReadFailure(context: Context): FeedReadFailure? {
+        val which = DebugSettings.simulatedFeedError(context) ?: return null
+        DebugSettings.setSimulatedFeedError(context, null)
+        val pending = AtomicBoolean(true)
+        return FeedReadFailure { firstPage ->
+            val matches = firstPage == (which == DebugSettings.FEED_ERROR_FIRST)
+            matches && pending.compareAndSet(true, false)
+        }
     }
 
     /** Bundled sample pictures for `metime-sample:` addresses (feature 002 R12). */
     fun pictureComponents(context: Context): ComponentRegistry.Builder.() -> Unit =
-        { add(SamplePictureFetcher.Factory(context.applicationContext)) }
+        BuildSamples.pictureComponents(context)
 
     @Composable
     fun DebugSettingsEntry() = DebugMenuEntry()

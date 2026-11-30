@@ -1,6 +1,8 @@
 package app.metime.android.library
 
+import android.os.Trace
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -12,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -19,7 +22,10 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.paging.LoadState
+import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
@@ -27,6 +33,8 @@ import app.metime.android.R
 import app.metime.android.shell.AppSession
 import app.metime.android.theme.Tokens
 import app.metime.core.feed.FeedAvailability
+import app.metime.core.feed.FeedItem
+import kotlinx.coroutines.delay
 
 /**
  * The Library (feature 002, US1): everything saved, newest first, as artwork-forward cards in an
@@ -39,9 +47,39 @@ fun LibraryScreen(session: AppSession) {
     val state = session.library
     val items = state.pages.collectAsLazyPagingItems()
 
-    // Reload when items or notes change, only while the Library is on screen (contract), and on
-    // coming back, since changes made meanwhile weren't watched.
-    // Reloads keep the item at the top of the screen at the top (FR-004, FR-012).
+    LibraryRefreshes(state, items)
+    var unavailableId by rememberSaveable { mutableStateOf<String?>(null) }
+
+    val states = items.loadState
+    val loaded = states.refresh is LoadState.NotLoading
+    if (loaded && items.itemCount == 0 && states.append.endOfPaginationReached) {
+        LibraryEmptyState()
+        return
+    }
+    // Errors are shown, never a blank or silently short list (research.md R11, Constitution XI).
+    if (states.refresh is LoadState.Error && items.itemCount == 0) {
+        FeedErrorScreen(onRetry = items::retry)
+        return
+    }
+    val partlyFailed = listOf(states.refresh, states.append, states.prepend).any { it is LoadState.Error }
+    Column(Modifier.fillMaxSize()) {
+        if (partlyFailed) FeedErrorBanner(onRetry = items::retry)
+        FeedGrid(session, state, items) { unavailableId = it }
+    }
+    UnavailableDialog(unavailableId, items) { unavailableId = null }
+}
+
+/**
+ * Keeps the list current without moving it (FR-004, FR-012): reloads on changes to items or notes
+ * while the Library is on screen (contract), on coming back (changes made meanwhile weren't
+ * watched), once a minute and on returning to the app (so "Saved 2 min ago" stays true). Every
+ * reload keeps the item at the top of the screen at the top.
+ */
+@Composable
+private fun LibraryRefreshes(
+    state: LibraryState,
+    items: LazyPagingItems<FeedItem>,
+) {
     fun firstVisible() =
         state.grid.firstVisibleItemIndex
             .takeIf { it < items.itemCount }
@@ -51,13 +89,33 @@ fun LibraryScreen(session: AppSession) {
         state.wasShown = true
         state.feed.changes.collect { state.refresh(firstVisible()) }
     }
-    var unavailableId by rememberSaveable { mutableStateOf<String?>(null) }
-
-    val loaded = items.loadState.refresh is LoadState.NotLoading
-    if (loaded && items.itemCount == 0 && items.loadState.append.endOfPaginationReached) {
-        LibraryEmptyState()
-        return
+    // "Saved 2 min ago" stays true: re-read once a minute while visible and on returning to the app.
+    LaunchedEffect(state) {
+        while (true) {
+            delay(LABEL_REFRESH_MS)
+            state.refresh(firstVisible())
+        }
     }
+    var resumedOnce by remember { mutableStateOf(false) }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) {
+        if (resumedOnce) state.refresh(firstVisible())
+        resumedOnce = true
+    }
+    // SC-001: time from opening the Library to its first cards, for the scroll benchmark (T032).
+    LaunchedEffect(state) { if (!state.firstPageShown) Trace.beginAsyncSection(FIRST_PAGE_TRACE, 0) }
+    if (!state.firstPageShown && items.itemCount > 0) {
+        state.firstPageShown = true
+        Trace.endAsyncSection(FIRST_PAGE_TRACE, 0)
+    }
+}
+
+@Composable
+private fun FeedGrid(
+    session: AppSession,
+    state: LibraryState,
+    items: LazyPagingItems<FeedItem>,
+    onUnavailable: (String) -> Unit,
+) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(MIN_CARD_WIDTH),
         state = state.grid,
@@ -76,26 +134,38 @@ fun LibraryScreen(session: AppSession) {
                     item = item,
                     pictures = session.pictures.imageLoader,
                     colors = session.core.cardColors,
-                    onUnavailable = { unavailableId = it.id },
+                    onUnavailable = { onUnavailable(it.id) },
                 )
             }
         }
     }
+}
 
+@Composable
+private fun UnavailableDialog(
+    unavailableId: String?,
+    items: LazyPagingItems<FeedItem>,
+    onDismiss: () -> Unit,
+) {
     val shownUnavailable =
         unavailableId?.let { id -> items.itemSnapshotList.items.firstOrNull { it.id == id } }
     val reason = (shownUnavailable?.availability as? FeedAvailability.Unavailable)?.reason
     if (reason != null) {
         val res = LocalResources.current
         AlertDialog(
-            onDismissRequest = { unavailableId = null },
-            confirmButton = { TextButton(onClick = { unavailableId = null }) { Text(stringResource(R.string.ok)) } },
+            onDismissRequest = onDismiss,
+            confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) } },
             title = { Text(stringResource(R.string.unavailable_title)) },
             text = { Text(CardText.unavailableReason(res, reason)) },
             modifier = Modifier.testTag("dialog_unavailable"),
         )
     }
 }
+
+private const val LABEL_REFRESH_MS = 60_000L
+
+/** Trace section measured by LibraryScrollBenchmark (SC-001). */
+const val FIRST_PAGE_TRACE = "LibraryFirstPage"
 
 /** Cards are at least this wide; a phone gets one column, wider windows more (research.md R4). */
 private val MIN_CARD_WIDTH = 320.dp

@@ -2,6 +2,7 @@ package app.metime.android.shell
 
 import android.database.sqlite.SQLiteException
 import android.util.Log
+import app.metime.android.library.FeedReadFailure
 import app.metime.android.library.LibraryState
 import app.metime.android.library.PictureLoader
 import app.metime.core.AppCore
@@ -35,6 +36,7 @@ class AppSession(
     private val scope: CoroutineScope,
     simulatedStartup: StartupState?,
     simulatedProgress: StartupProgress?,
+    private val feedReadFailure: FeedReadFailure? = null,
 ) {
     /** This session's work; completing it lets [closeAndWait] wait for writes already queued. */
     private val sessionJob = SupervisorJob(scope.coroutineContext[Job])
@@ -103,7 +105,7 @@ class AppSession(
      * The Library's pages and scroll position, kept for the whole session so switching areas and
      * back keeps the place (FR-012). Created on first use, once the library is open.
      */
-    val library: LibraryState by lazy { LibraryState(core.libraryFeed, libraryScope) }
+    val library: LibraryState by lazy { LibraryState(core.libraryFeed, libraryScope, feedReadFailure) }
 
     /**
      * Holds the Library's cached pages. Separate from [sessionScope] because paging keeps a

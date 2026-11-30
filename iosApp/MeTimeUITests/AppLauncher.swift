@@ -13,7 +13,8 @@ enum AppLauncher {
         damageLibrary: String? = nil,
         recordNetwork: Bool = false,
         pictureTestLibrary: String? = nil,
-        testMarkers: Bool = false
+        testMarkers: Bool = false,
+        simulateFeedError: String? = nil
     ) -> XCUIApplication {
         let app = XCUIApplication()
         // Pin language and locale so text and number formatting match the assertions.
@@ -27,6 +28,7 @@ enum AppLauncher {
         if recordNetwork { arguments += ["-metime-record-network", "YES"] }
         if let pictureTestLibrary { arguments += ["-metime-picture-test-library", pictureTestLibrary] }
         if testMarkers { arguments += ["-metime-test-markers", "YES"] }
+        if let simulateFeedError { arguments += ["-metime-simulate-feed-error", simulateFeedError] }
         app.launchArguments = arguments
         app.launch()
         return app
@@ -145,6 +147,17 @@ enum AppLauncher {
     @MainActor
     static func element(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
         app.descendants(matching: .any)[identifier].firstMatch
+    }
+
+    /// The card nearest the top of the Library on screen (its identifier), if any.
+    @MainActor
+    static func topCard(in app: XCUIApplication) -> String? {
+        let feed = element("library_feed", in: app)
+        let cards = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier BEGINSWITH 'feed_item_'"))
+            .allElementsBoundByIndex
+            .filter { $0.exists && $0.frame.maxY > feed.frame.minY + 40 && $0.frame.minY < feed.frame.maxY }
+        return cards.min { $0.frame.minY < $1.frame.minY }?.identifier
     }
 
     /// Swipes the Library up until `element` is on screen and tappable (or gives up after `limit`).

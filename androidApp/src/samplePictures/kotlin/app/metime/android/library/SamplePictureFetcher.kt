@@ -14,9 +14,9 @@ import okio.buffer
 import okio.source
 
 /**
- * Debug builds only (feature 002 research.md R12): resolves `metime-sample://<name>` from the
- * bundled sample pictures (assets/sample-pictures), so the sample library never touches the
- * network. Release builds don't contain this class or the pictures.
+ * Debug and benchmark builds only (feature 002 research.md R12): resolves `metime-sample://<name>`
+ * from the bundled sample pictures (assets/sample-pictures), so the sample library never touches
+ * the network. Release builds don't contain this class or the pictures.
  */
 class SamplePictureFetcher(
     private val context: Context,
