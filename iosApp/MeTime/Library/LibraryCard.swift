@@ -59,8 +59,9 @@ struct LibraryCard: View {
                 VStack(alignment: .leading, spacing: Tokens.Spacing.xxs) {
                     Text(item.title)
                         .font(.headline)
-                        // Three lines, then an ellipsis; at accessibility sizes the whole title.
-                        .lineLimit(typeSize.isAccessibilitySize ? nil : 3)
+                        // Three lines, then an ellipsis; from the largest standard text sizes up, the
+                        // whole title (narrow iPad columns otherwise cut it short).
+                        .lineLimit(typeSize >= .xxLarge ? nil : 3)
                         .multilineTextAlignment(.leading)
                     Text(String(localized: "\(CardText.kind(item.kind)) · \(CardText.saved(saved))"))
                         .font(.footnote)

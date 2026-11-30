@@ -16,7 +16,7 @@ final class AdaptiveLayoutUITests: XCTestCase {
     /// T043, FR-016: one column of cards on iPhone, several on iPad (both orientations).
     @MainActor
     func testTheLibraryUsesTheWidth() throws {
-        let app = AppLauncher.launch(freshInstall: true, loadSample: true)
+        let app = AppLauncher.launch(freshInstall: true, loadSample: true, keepSidebar: false)
         let first = AppLauncher.element("feed_item_\(LibraryUITests.sampleId(0))", in: app)
         let second = AppLauncher.element("feed_item_\(LibraryUITests.sampleId(1))", in: app)
         XCTAssertTrue(first.waitForExistence(timeout: 10))

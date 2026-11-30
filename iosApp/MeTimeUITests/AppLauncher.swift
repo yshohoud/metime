@@ -12,6 +12,7 @@ enum AppLauncher {
         loadSample: Bool = false,
         damageLibrary: String? = nil,
         recordNetwork: Bool = false,
+        keepSidebar: Bool = true,
         pictureTestLibrary: String? = nil,
         testMarkers: Bool = false,
         simulateFeedError: String? = nil
@@ -31,7 +32,23 @@ enum AppLauncher {
         if let simulateFeedError { arguments += ["-metime-simulate-feed-error", simulateFeedError] }
         app.launchArguments = arguments
         app.launch()
+        if !keepSidebar { closeSidebarOverlay(in: app) }
         return app
+    }
+
+    /// On iPad in portrait the app opens with the sidebar over the content, dimming it (feature
+    /// 001 FR-015); the first tap would only close it, and audits would measure the dimmed screen.
+    /// Library tests launch with `keepSidebar: false` to close it.
+    /// Choosing the area that's already selected closes it. No-op on iPhone and in landscape.
+    @MainActor
+    static func closeSidebarOverlay(in app: XCUIApplication) {
+        guard isPad else { return }
+        let row = app.collectionViews.cells.containing(.staticText, identifier: "Library").firstMatch
+        guard row.waitForExistence(timeout: 3), app.windows.firstMatch.frame.width < app.windows.firstMatch.frame.height else {
+            return
+        }
+        let selected = app.collectionViews.cells.matching(NSPredicate(format: "isSelected == true")).firstMatch
+        (selected.exists ? selected : row).tap()
     }
 
     /// Taps a main area in the tab bar (iPhone) or the sidebar (iPad).
@@ -39,9 +56,11 @@ enum AppLauncher {
     static func open(_ area: String, in app: XCUIApplication) {
         let tab = app.tabBars.buttons[area]
         let sidebarRow = app.collectionViews.cells.containing(.staticText, identifier: area).firstMatch
-        if tab.exists {
+        // Whichever is on screen: the tab bar (iPhone), the sidebar, or the floating bar at the
+        // top (iPad with the sidebar closed, where the hidden sidebar's rows still exist).
+        if tab.exists && tab.isHittable {
             tab.tap()
-        } else if sidebarRow.exists {
+        } else if sidebarRow.exists && sidebarRow.isHittable {
             sidebarRow.tap()
         } else {
             app.buttons[area].firstMatch.tap()
@@ -148,6 +167,16 @@ enum AppLauncher {
     static func element(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
         app.descendants(matching: .any)[identifier].firstMatch
     }
+
+    /// A button by identifier, for tapping.
+    @MainActor
+    static func button(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
+        app.buttons[identifier].firstMatch
+    }
+
+    /// True on iPad, where the Library shows several cards per row.
+    @MainActor
+    static var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
 
     /// The card nearest the top of the Library on screen (its identifier), if any.
     @MainActor

@@ -22,7 +22,7 @@ final class LibraryPicturesUITests: XCTestCase {
 
     @MainActor
     private func launchWithPictures() -> XCUIApplication {
-        AppLauncher.launch(freshInstall: true, pictureTestLibrary: server?.base, testMarkers: true)
+        AppLauncher.launch(freshInstall: true, keepSidebar: false, pictureTestLibrary: server?.base, testMarkers: true)
     }
 
     @MainActor
@@ -47,7 +47,9 @@ final class LibraryPicturesUITests: XCTestCase {
         XCTAssertTrue(anyPictureShown(in: app).waitForExistence(timeout: 15))
         sleep(2)
         let count = try XCTUnwrap(server).requests.count
-        XCTAssertTrue((1...20).contains(count), "requests: \(count) of 43 items")
+        // A screen or so of cards: a phone shows one column, an iPad several.
+        let bound = AppLauncher.isPad ? 60 : 20
+        XCTAssertTrue((1...bound).contains(count), "requests: \(count) of 123 items")
     }
 
     @MainActor
@@ -79,8 +81,8 @@ final class LibraryPicturesUITests: XCTestCase {
         let app = launchWithPictures()
         XCTAssertTrue(anyPictureShown(in: app).waitForExistence(timeout: 15))
         sleep(2)
-        // Items 40 (missing) and 41 (too big) are among the newest, so on screen.
-        for index in [40, 41] {
+        // Items 120 (missing) and 121 (too big) are among the newest, so on screen.
+        for index in [120, 121] {
             let (card, marker) = card(titled: index, in: app)
             XCTAssertTrue(card.exists, "card \(index)")
             XCTAssertFalse(marker.exists, "picture \(index) shouldn't show")
@@ -90,14 +92,14 @@ final class LibraryPicturesUITests: XCTestCase {
     @MainActor
     func testPicturesSeenOnceStillShowOffline() {
         let app = launchWithPictures()
-        let (_, marker) = card(titled: 39, in: app)
+        let (_, marker) = card(titled: 119, in: app)
         XCTAssertTrue(marker.waitForExistence(timeout: 15))
         // The disk cache writes about a second after a download; let it before quitting.
         sleep(3)
         app.terminate()
         server?.stop()
-        let again = AppLauncher.launch(testMarkers: true)
-        let (_, offline) = card(titled: 39, in: again)
+        let again = AppLauncher.launch(keepSidebar: false, testMarkers: true)
+        let (_, offline) = card(titled: 119, in: again)
         XCTAssertTrue(offline.waitForExistence(timeout: 15), "from the disk cache")
     }
 }

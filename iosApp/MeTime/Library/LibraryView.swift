@@ -1,4 +1,5 @@
 @preconcurrency import MeTimeCore
+import Nuke
 import SwiftUI
 
 /// The Library (feature 002, US1): everything saved, newest first, as artwork-forward cards in an
@@ -40,11 +41,19 @@ struct LibraryView: View {
                         columns: [GridItem(.adaptive(minimum: 320), spacing: Tokens.Spacing.m, alignment: .top)],
                         spacing: Tokens.Spacing.m
                     ) {
-                        ForEach(model.items, id: \.id) { item in
-                            LibraryCard(item: item, now: now, pipeline: app.pictures, colors: app.core.cardColors) {
-                                unavailable = item
-                            }
-                            .task { await model.loadMore(after: item) }
+                        // On iPad, SwiftUI builds a lazy grid's cells on a background renderer. This
+                        // closure therefore only stores values (captured here, on the main actor) in a
+                        // FeedCell, whose body runs on the main actor; reading main-actor state inside
+                        // it would trip Swift 6's isolation check and stop the app.
+                        let cell = FeedCell.Context(
+                            model: model,
+                            pipeline: app.pictures,
+                            colors: app.core.cardColors,
+                            now: now,
+                            onUnavailable: { unavailable = $0 }
+                        )
+                        ForEach(model.items, id: \.id) { @Sendable item in
+                            FeedCell(item: item, context: cell)
                         }
                     }
                     .scrollTargetLayout()
@@ -83,5 +92,33 @@ struct LibraryView: View {
                 Text(CardText.unavailableReason(gone.reason))
             }
         }
+    }
+}
+
+/// One grid cell: the card, and loading the next page when it appears. Its initializer is
+/// nonisolated so the grid can build cells off the main actor; its body runs on the main actor.
+private struct FeedCell: View {
+    /// What every cell needs, captured once on the main actor.
+    struct Context: @unchecked Sendable {
+        let model: LibraryFeedModel
+        let pipeline: ImagePipeline
+        let colors: CardColors
+        let now: Int64
+        let onUnavailable: @MainActor (FeedItem) -> Void
+    }
+
+    nonisolated(unsafe) let item: FeedItem
+    let context: Context
+
+    nonisolated init(item: FeedItem, context: Context) {
+        self.item = item
+        self.context = context
+    }
+
+    var body: some View {
+        LibraryCard(item: item, now: context.now, pipeline: context.pipeline, colors: context.colors) {
+            context.onUnavailable(item)
+        }
+        .task { await context.model.loadMore(after: item) }
     }
 }

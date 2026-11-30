@@ -19,24 +19,27 @@ final class LibraryUITests: XCTestCase {
 
     @MainActor
     func testAnEmptyLibraryShowsTheEmptyState() {
-        let app = AppLauncher.launch(freshInstall: true)
+        let app = AppLauncher.launch(freshInstall: true, keepSidebar: false)
         XCTAssertTrue(AppLauncher.element("empty_library", in: app).waitForExistence(timeout: 10))
     }
 
     @MainActor
     func testItemsAreListedNewestFirst() {
-        let app = AppLauncher.launch(freshInstall: true, loadSample: true)
+        let app = AppLauncher.launch(freshInstall: true, loadSample: true, keepSidebar: false)
         let newest = card(0, in: app)
         let next = card(1, in: app)
         XCTAssertTrue(newest.waitForExistence(timeout: 10))
         XCTAssertTrue(AppLauncher.scrollLibrary(to: next, in: app))
-        XCTAssertLessThan(newest.frame.minY, next.frame.minY)
+        // Reading order: above, or on the same row and first (several per row on iPad).
+        let sameRow = abs(newest.frame.minY - next.frame.minY) < 1
+        XCTAssertTrue(newest.frame.minY < next.frame.minY || (sameRow && newest.frame.minX < next.frame.minX),
+                      "\(newest.frame) before \(next.frame)")
     }
 
     /// FR-017: one VoiceOver entry per card, in order: title, kind, source, length, progress, saved, notes.
     @MainActor
     func testACardSaysWhatItIsWhereItCameFromAndHowFarAlongItIs() {
-        let app = AppLauncher.launch(freshInstall: true, loadSample: true)
+        let app = AppLauncher.launch(freshInstall: true, loadSample: true, keepSidebar: false)
         let newest = card(0, in: app)
         XCTAssertTrue(newest.waitForExistence(timeout: 10))
         let label = newest.label
@@ -52,19 +55,20 @@ final class LibraryUITests: XCTestCase {
 
     @MainActor
     func testAnUnavailableItemExplainsWhyWhenTapped() {
-        let app = AppLauncher.launch(freshInstall: true, loadSample: true)
+        let app = AppLauncher.launch(freshInstall: true, loadSample: true, keepSidebar: false)
         XCTAssertTrue(card(0, in: app).waitForExistence(timeout: 10))
         let unavailable = card(5, in: app)
         XCTAssertTrue(AppLauncher.scrollLibrary(to: unavailable, in: app))
         XCTAssertTrue(unavailable.label.contains("Unavailable"), unavailable.label)
-        unavailable.tap()
+        // Unavailable cards are buttons; tap through the typed query (see AppLauncher.button).
+        AppLauncher.button("feed_item_\(Self.sampleId(5))", in: app).tap()
         XCTAssertTrue(app.alerts["This item is unavailable"].waitForExistence(timeout: 5))
         app.alerts.buttons["OK"].tap()
     }
 
     @MainActor
     func testTappingAnAvailableItemDoesNothingYet() {
-        let app = AppLauncher.launch(freshInstall: true, loadSample: true)
+        let app = AppLauncher.launch(freshInstall: true, loadSample: true, keepSidebar: false)
         let newest = card(0, in: app)
         XCTAssertTrue(newest.waitForExistence(timeout: 10))
         newest.tap()

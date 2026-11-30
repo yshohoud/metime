@@ -364,7 +364,7 @@ private const val PICTURE_RATIO = 16f / 9f
 private const val TITLE_LINES = 3
 
 /** Font scale from which titles aren't cut short (the largest system sizes). */
-private const val LARGE_TEXT = 1.5f
+private const val LARGE_TEXT = 1.3f
 private const val MAX_COLOUR_SIDE = 128
 private val SOURCE_ICON = 20.dp
 private val NOTE_ICON = 18.dp

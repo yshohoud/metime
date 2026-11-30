@@ -6,7 +6,7 @@ import XCTest
 final class LibraryPerformanceTests: XCTestCase {
     @MainActor
     func testScrollingTheSampleLibrary() {
-        let app = AppLauncher.launch(freshInstall: true, loadSample: true)
+        let app = AppLauncher.launch(freshInstall: true, loadSample: true, keepSidebar: false)
         let feed = AppLauncher.element("library_feed", in: app)
         XCTAssertTrue(feed.waitForExistence(timeout: 30))
 
@@ -27,7 +27,7 @@ final class LibraryPerformanceTests: XCTestCase {
     /// The `LibraryFirstPage` signpost, from opening the Library to its first cards.
     @MainActor
     func testTimeToFirstCards() {
-        let setup = AppLauncher.launch(freshInstall: true, loadSample: true)
+        let setup = AppLauncher.launch(freshInstall: true, loadSample: true, keepSidebar: false)
         XCTAssertTrue(AppLauncher.element("library_feed", in: setup).waitForExistence(timeout: 30))
         setup.terminate()
 
@@ -35,7 +35,7 @@ final class LibraryPerformanceTests: XCTestCase {
         let options = XCTMeasureOptions()
         options.iterationCount = 5
         measure(metrics: [firstPage], options: options) {
-            let app = AppLauncher.launch()
+            let app = AppLauncher.launch(keepSidebar: false)
             XCTAssertTrue(AppLauncher.element("library_feed", in: app).waitForExistence(timeout: 10))
             app.terminate()
         }

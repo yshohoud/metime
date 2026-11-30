@@ -36,12 +36,12 @@ enum DebugOverrides {
     private static var filledPictureTestLibrary = false
 
     /// `-metime-picture-test-library <base address>` (feature 002 T021): fills an empty library with
-    /// items whose pictures point at the UI test's local server: `<base>/ok/<n>.jpg` for 40 items,
+    /// items whose pictures point at the UI test's local server: `<base>/ok/<n>.jpg` for 120 items,
     /// then one each of `/missing/`, `/big/` and `/slow/`. Once per process.
     static func afterCoreStarted(_ core: AppCore) async {
         guard !filledPictureTestLibrary, let base = defaults.string(forKey: Key.pictureTestLibrary) else { return }
         filledPictureTestLibrary = true
-        let paths = (0..<40).map { "ok/\($0).jpg" } + ["missing/0.jpg", "big/0.jpg", "slow/0.jpg"]
+        let paths = (0..<120).map { "ok/\($0).jpg" } + ["missing/0.jpg", "big/0.jpg", "slow/0.jpg"]
         do {
             for (index, path) in paths.enumerated() {
                 _ = try await core.items.add(item: NewItem(
