@@ -138,11 +138,14 @@ private struct CardPicture: View {
         ZStack {
             placeholder.primary
             // The kind's glyph stays underneath, so a missing or slow picture never leaves a hole.
-            Image(CardText.kindAsset(item.kind))
-                .renderingMode(.template)
-                .resizable()
-                .frame(width: 48, height: 48)
-                .foregroundStyle(placeholder.onPrimary)
+            // Media shows the play button there instead.
+            if !CardText.isPlayable(item) {
+                Image(CardText.kindAsset(item.kind))
+                    .renderingMode(.template)
+                    .resizable()
+                    .frame(width: 48, height: 48)
+                    .foregroundStyle(placeholder.onPrimary)
+            }
             if let address = item.pictureAddress, let request = Pictures.request(address) {
                 LazyImage(request: request) { state in
                     if let image = state.image {
@@ -158,6 +161,7 @@ private struct CardPicture: View {
                 }
                 .grayscale(isUnavailable ? 1 : 0)
             }
+            if CardText.isPlayable(item) { PlayButton() }
         }
         .frame(maxWidth: .infinity)
         .aspectRatio(16 / 9, contentMode: .fit)
@@ -183,6 +187,19 @@ private struct CardPicture: View {
                 ProgressBar(fraction: fraction, colour: palette.primary)
             }
         }
+    }
+}
+
+/// A play button over videos, episodes and media files, as in feed apps (decorative: the card's label
+/// already says what it is, and opening items comes later, FR-013).
+private struct PlayButton: View {
+    var body: some View {
+        Image(systemName: "play.fill")
+            .font(.system(size: 24, weight: .semibold))
+            .foregroundStyle(.white)
+            .frame(width: 56, height: 56)
+            .background(Badge.scrim, in: Circle())
+            .accessibilityHidden(true)
     }
 }
 

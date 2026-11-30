@@ -40,6 +40,15 @@ enum CardText {
         .genericLink: "generic-link", .genericFile: "generic-file", .generic: "generic"
     ]
 
+    /// Videos, episodes and media files get a play button; not when they're unavailable.
+    static func isPlayable(_ item: FeedItem) -> Bool {
+        guard case .available = onEnum(of: item.availability) else { return false }
+        switch onEnum(of: item.kind) {
+        case .video, .podcastEpisode, .localMedia: return true
+        default: return false
+        }
+    }
+
     /// The placeholder glyph for a card with no picture.
     static func kindAsset(_ kind: ItemKind) -> String {
         switch onEnum(of: kind) {

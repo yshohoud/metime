@@ -170,7 +170,7 @@ phone and a tablet, and run the accessibility audits and screenshot tests.
   "2 days ago"), switching to a short date ("Saved 12 Nov") after a week. Following the feed apps
   in Design references, the length sits as a badge on the picture's corner, progress is a thin bar
   along the picture's bottom edge, and the source icon sits beside the title with a one-line
-  details row below it (for example "Podcast · Saved 2 days ago"). A source with no icon of its own shows a generic icon for
+  details row below it (for example "Podcast · Saved 2 days ago"). Videos, podcast episodes and media files that are available show a play button over the middle of the picture (in place of the kind's glyph when there's no picture); it's a visual cue only until opening items arrives (FR-013). A source with no icon of its own shows a generic icon for
   the item's kind (video, podcast, web link). Every source icon MUST have a text name for screen
   readers.
 - **FR-006**: Each item MUST show its progress: nothing for unplayed, how far along for in

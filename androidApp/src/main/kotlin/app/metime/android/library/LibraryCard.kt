@@ -171,14 +171,19 @@ private fun CardPicture(
             .aspectRatio(PICTURE_RATIO)
             .background(palette.placeholder),
     ) {
-        // The kind's glyph stays underneath, so a missing or slow picture never leaves a hole.
-        Icon(
-            painterResource(CardText.kindIcon(item.kind)),
-            contentDescription = null,
-            tint = palette.onPlaceholder,
-            modifier = Modifier.align(Alignment.Center).size(PLACEHOLDER_ICON),
-        )
+        val playable = CardText.isPlayable(item)
+        // The kind's glyph stays underneath, so a missing or slow picture never leaves a hole. Media
+        // shows the play button there instead.
+        if (!playable) {
+            Icon(
+                painterResource(CardText.kindIcon(item.kind)),
+                contentDescription = null,
+                tint = palette.onPlaceholder,
+                modifier = Modifier.align(Alignment.Center).size(PLACEHOLDER_ICON),
+            )
+        }
         item.pictureAddress?.let { address -> Picture(item, address, pictures, colors, colours, onShown) }
+        if (playable) PlayButton(Modifier.align(Alignment.Center))
         PictureMarks(item, palette)
     }
 }
@@ -310,31 +315,6 @@ private fun CardDetails(
     }
 }
 
-/** Light text on a dark scrim: readable over any picture (white on 70 % black is at least 8:1). */
-@Composable
-private fun Badge(
-    text: String,
-    modifier: Modifier = Modifier,
-) = Text(
-    text,
-    style = MaterialTheme.typography.labelMedium,
-    color = Color.White,
-    modifier =
-        modifier
-            .background(Scrim, RoundedCornerShape(Tokens.Radius.s))
-            .padding(horizontal = Tokens.Spacing.xs, vertical = Tokens.Spacing.xxs / 2),
-)
-
-/** A thin bar along the picture's bottom edge; the track keeps it visible on light pictures. */
-@Composable
-private fun ProgressBar(
-    fraction: Float,
-    colour: Color,
-    modifier: Modifier = Modifier,
-) = Box(modifier.fillMaxWidth().height(PROGRESS_HEIGHT).background(Scrim)) {
-    Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).height(PROGRESS_HEIGHT).background(colour))
-}
-
 /** The colours a card is drawn with. */
 private class CardTint(
     val container: Color,
@@ -378,7 +358,7 @@ private fun downsample(bitmap: Bitmap): Triple<IntArray, Int, Int> {
 }
 
 /** Black at 70 %. */
-private val Scrim = Color.Black.copy(alpha = 0.7f)
+internal val Scrim = Color.Black.copy(alpha = 0.7f)
 private val Grayscale = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
 private const val PICTURE_RATIO = 16f / 9f
 private const val TITLE_LINES = 3
@@ -390,4 +370,3 @@ private val SOURCE_ICON = 20.dp
 private val NOTE_ICON = 18.dp
 private val FINISHED_ICON = 20.dp
 private val PLACEHOLDER_ICON = 48.dp
-private val PROGRESS_HEIGHT = 4.dp
