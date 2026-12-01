@@ -8,6 +8,7 @@ import app.metime.android.library.PictureLoader
 import app.metime.core.AppCore
 import app.metime.core.StartupProgress
 import app.metime.core.StartupState
+import app.metime.core.feed.FeedItem
 import app.metime.core.navigation.Area
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -113,6 +114,27 @@ class AppSession(
      * waiting for the session's work would never finish.
      */
     private val libraryScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /** Items whose shown picture was already handed over this session, so each is read once. */
+    private val keepRequested =
+        java.util.concurrent.ConcurrentHashMap
+            .newKeySet<String>()
+
+    /**
+     * Keeps the picture just shown for [item], whose picture isn't kept yet (feature 003, FR-015b):
+     * the bytes come from the picture cache, so nothing is downloaded again.
+     */
+    fun keepShownPicture(item: FeedItem) {
+        val address = item.pictureAddress ?: return
+        if (!keepRequested.add(item.id)) return
+        launch {
+            val bytes =
+                pictures.imageLoader.diskCache?.openSnapshot(address)?.use { snapshot ->
+                    okio.FileSystem.SYSTEM.read(snapshot.data) { readByteArray() }
+                } ?: return@launch
+            lookups.keepShownPicture(item.id, bytes)
+        }
+    }
 
     /** Waits until startup has finished. */
     suspend fun awaitStarted() = startJob.join()

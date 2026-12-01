@@ -17,6 +17,8 @@ enum DebugOverrides {
         static let testMarkers = "metime-test-markers"
         static let pictureTestLibrary = "metime-picture-test-library"
         static let simulateFeedError = "metime-simulate-feed-error"
+        static let shareLink = "metime-share-link"
+        static let setAsideShare = "metime-set-aside-share"
     }
 
     struct SimulatedReadFailure: Error {}
@@ -39,6 +41,7 @@ enum DebugOverrides {
     /// items whose pictures point at the UI test's local server: `<base>/ok/<n>.jpg` for 120 items,
     /// then one each of `/missing/`, `/big/` and `/slow/`. Once per process.
     static func afterCoreStarted(_ core: AppCore) async {
+        await shareTestLink(core)
         guard !filledPictureTestLibrary, let base = defaults.string(forKey: Key.pictureTestLibrary) else { return }
         filledPictureTestLibrary = true
         let paths = (0..<120).map { "ok/\($0).jpg" } + ["missing/0.jpg", "big/0.jpg", "slow/0.jpg"]
@@ -56,6 +59,24 @@ enum DebugOverrides {
         } catch {
             preconditionFailure("Picture test library failed: \(String(describing: type(of: error)))")
         }
+    }
+
+    private static var sharedTestLink = false
+
+    /// `-metime-share-link <address>` (feature 003 T037): saves the address as if it were shared
+    /// from another app, then runs its lookup. Once per process.
+    private static func shareTestLink(_ core: AppCore) async {
+        guard !sharedTestLink, let link = defaults.string(forKey: Key.shareLink) else { return }
+        sharedTestLink = true
+        do {
+            _ = try await core.capture.capture(
+                payload: SharePayload(url: link, text: nil, subject: nil, reportedApp: nil, preview: nil),
+                deadlineMillis: 2_000
+            )
+        } catch {
+            preconditionFailure("Sharing the test link failed: \(String(describing: type(of: error)))")
+        }
+        Task { @MainActor in await AppModel.current?.runDueLookups() }
     }
 
     static let simulations = [
@@ -88,6 +109,12 @@ enum DebugOverrides {
                 try FileManager.default.removeItem(at: root)
             }
             if defaults.bool(forKey: Key.loadSample) { try DebugFiles.copySampleLibrary(to: library) }
+            // `-metime-set-aside-share YES` (T076a): a share the inbox set aside, as after repeated failures.
+            if defaults.bool(forKey: Key.setAsideShare) {
+                let aside = root.appendingPathComponent("quarantine/inbox")
+                try FileManager.default.createDirectory(at: aside, withIntermediateDirectories: true)
+                try Data("{}".utf8).write(to: aside.appendingPathComponent("debug.json"))
+            }
             switch defaults.string(forKey: Key.damageLibrary) {
             case "pages": try DebugFiles.damagePages(of: library)
             case "header": try DebugFiles.destroyHeader(of: library)

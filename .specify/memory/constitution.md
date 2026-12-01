@@ -1,5 +1,23 @@
 <!--
-Sync Impact Report (2.1.0, 2026-11-29)
+Sync Impact Report (2.2.1, 2026-11-30)
+- Changed: Development Workflow, "Out-of-scope findings": recorded in `CLEANUP.md` (as CLAUDE.md
+  already says) instead of GitHub issues. PATCH: aligns the rule with the practice in use.
+- Affected: none beyond this file (CLAUDE.md and the review invariants already use CLEANUP.md).
+
+Previous: 2.2.0, 2026-11-30
+- Changed: III. Privacy & User Data Ownership, "Needed for app functionality". Requests MAY now
+  also go to the source's own public addresses for the item (for example its public embed page or
+  details service) and to the operating system's own services that fetch on the device (for
+  example iOS link previews); details the sharing app hands over with a share MAY be used. The
+  limits (no identifiers, only what's needed, disclosed, tested) are unchanged.
+- Added: Platform & Data Constraints, User Experience, "Complete, rich items": use every allowed
+  means before showing a placeholder; a poorer experience needs a stated reason in the spec.
+- MINOR: widens an exception and adds guidance; nothing allowed before is now forbidden.
+- Affected: spec 003 (FR-015, FR-017a, FR-019, SC-004, SC-007, Assumptions), plan 003, research
+  R6–R7, contracts/details-lookup.md, docs/REVIEW_INVARIANTS.md 7 and 21, docs/store-privacy.md,
+  docs/architecture.md (how-to), docs/roadmap.md (own embed service TODO). Updated with feature 003.
+
+Previous: 2.1.0, 2026-11-29
 - Changed: III. Privacy & User Data Ownership. New exception: data MAY leave the device when it is
   needed for app functionality the user is using (for example loading an item's picture from its
   own address), within the limits listed under "Needed for app functionality". MINOR: adds an
@@ -104,19 +122,29 @@ save that is slow, fiddly or lost breaks the product's core promise.
   users or target ads, and it MUST NOT leave the device except through the user's own sync, an
   explicit opt-in, or when needed for app functionality (below).
 - **Needed for app functionality:** the app MAY send what a feature the user is using needs in
-  order to work, without a separate setting (for example loading an item's picture, or later its
-  details, from the item's own address). Such requests MUST:
-  - send only what the feature needs, to the place the content comes from, and only when the
-    feature needs it (for example only for items on or near the screen);
+  order to work, without a separate setting (for example loading an item's picture, or its
+  details, from the item's own address). A good user experience is a legitimate need: when a
+  source restricts what its pages show, the app MAY use the other places listed here to get an
+  item's title and picture. Such requests MUST:
+  - send only what the feature needs, and only when the feature needs it (for example only for
+    items on or near the screen, or once after a save), and only to:
+    - the place the content comes from: the item's own address, or the source's own public
+      addresses for that item (for example the source's public embed page or details service);
+    - the operating system's own services that fetch on the user's behalf on the device (for
+      example iOS link previews), given nothing but the item's address;
   - carry no identifiers: no cookies, no referrer, no install or account ID, nothing that links
-    requests to the user or to each other;
+    requests to the user or to each other (for an operating-system service, the app passes
+    nothing but the item's address and uses no option that signs the request in);
   - never send content the user wrote or chose to keep private (notes, local file names and
     paths), and never be used for analytics, profiling or advertising;
   - be listed in the privacy policy (and in the store privacy declarations wherever they count as
     data collection), and be covered by the no-network tests (which check that only these
     requests are made).
-  This exception does not cover third-party analytics, crash or experiment services; those follow
-  the third-party service rules above.
+  Details the sharing app hands over with a share (for example a preview picture or title) MAY be
+  kept with the item; they arrive on the device and need no request.
+  This exception does not cover third-party analytics, crash or experiment services, other
+  companies' preview or metadata services, or MeTime's own servers; those follow the third-party
+  service rules above, and a MeTime server needs its own amendment (Simplicity).
 - Files in a user's local folders, and their names and paths, MUST NOT be uploaded. Sync carries
   only references and user state (playlists, progress, notes) for local items, never the files.
 - **Moving to a new phone:** the library (items, notes, playlists, history and settings) MUST be
@@ -329,6 +357,11 @@ app an unreported failure usually means a lost item.
     visual identity rather than a plain, default look. Color comes from the user's own content
     (thumbnails and artwork). Typography is large and confident, imagery is generous, motion
     carries meaning, and insights are presented visually rather than as tables.
+  - **Complete, rich items:** saved items MUST look complete, with a title and picture, wherever
+    any means this constitution allows can provide them. When a source restricts its details, the
+    app MUST try what the sharing app provided, the operating system's services and the source's
+    own public embed or details addresses before falling back to a placeholder. A poorer
+    experience is acceptable only where no allowed means exists, and the spec MUST say so.
   - **Accessibility still wins:** the visual identity MUST NOT break WCAG 2.1 AA contrast, system
     text sizes, screen readers or the system's reduce-motion and reduce-transparency settings.
   - **References:** the reference apps and visual ideas in the app-core spec
@@ -364,7 +397,8 @@ app an unreported failure usually means a lost item.
   is committed directly to `main`. Long-running branches are avoided in favor of small pull
   requests.
 - **Out-of-scope findings**: bugs, security issues and stale configuration found during other
-  work are recorded as GitHub issues (without secret values) instead of being fixed out of scope.
+  work are recorded in `CLEANUP.md` (without secret values) instead of being fixed out of scope,
+  and fixed when that area is next touched.
 - **Conventions**: project conventions and day-to-day commands are kept in `CLAUDE.md`.
 - **Documentation separation**: `spec.md` is technology-agnostic (user value, business outcomes).
   `plan.md` specifies architecture, data contracts, migrations and a **Constitution Check**
@@ -394,4 +428,4 @@ app an unreported failure usually means a lost item.
   against the principles. Complexity or deviations MUST be documented and justified in the
   relevant plan. Compliance is reviewed again whenever this constitution is amended.
 
-**Version**: 2.1.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-11-29
+**Version**: 2.2.1 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-11-30

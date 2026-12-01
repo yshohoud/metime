@@ -18,6 +18,26 @@ data class ContentItem(
     val savedAt: Long,
     val createdAt: Long,
     val updatedAt: Long,
+    /** When the user deleted it; null while it's live (feature 003). */
+    val deletedAt: Long? = null,
+    /** What makes two links the same item (feature 003, research.md R4); null only without a URL. */
+    val identityKey: String? = url,
+    /** Text that came with the share besides the link. Never leaves the device. */
+    val sharedText: String? = null,
+    /** The app it was shared from, when known (feature 003, research.md R8). */
+    val sharedFromApp: String? = null,
+    val sharedFromBasis: SharingBasis? = null,
+)
+
+/** data-model.md, details_lookup (feature 003): a lookup waiting to run or be retried. */
+data class DetailsLookup(
+    val itemId: String,
+    val purpose: LookupPurpose,
+    val attempts: Long,
+    val nextAttemptAt: Long,
+    val lastOutcome: String?,
+    val createdAt: Long,
+    val updatedAt: Long,
 )
 
 /** data-model.md, note. */

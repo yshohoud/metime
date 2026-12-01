@@ -1,5 +1,8 @@
 -- data-model.md, content_item. Enumerated columns are plain TEXT with no CHECK, so values
 -- written by a newer app version survive (they are mapped to Unknown in the domain).
+-- deleted_at to shared_from_basis are feature 003's columns (schema v2, added by 1.sqm).
+-- Comments stay outside CREATE statements: SQLite stores the statement text in the schema, which
+-- should fit the database's first page (a larger schema spans more pages, so damage hits it more).
 CREATE TABLE content_item (
     id TEXT NOT NULL PRIMARY KEY,
     kind TEXT NOT NULL,
@@ -17,6 +20,11 @@ CREATE TABLE content_item (
     saved_at INTEGER NOT NULL,
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    identity_key TEXT,
+    shared_text TEXT,
+    shared_from_app TEXT,
+    shared_from_basis TEXT,
     CHECK (url IS NOT NULL OR local_ref IS NOT NULL)
 );
 
@@ -24,17 +32,44 @@ CREATE INDEX content_item_saved_at ON content_item (saved_at DESC);
 CREATE INDEX content_item_kind ON content_item (kind);
 CREATE INDEX content_item_source ON content_item (source);
 CREATE INDEX content_item_state ON content_item (state);
-CREATE UNIQUE INDEX content_item_url_unique ON content_item (url) WHERE url IS NOT NULL;
+-- Duplicates are prevented among live items by what the link points to, not the exact URL, so a
+-- deleted item's link can be saved again (feature 003, research.md R9).
+CREATE UNIQUE INDEX content_item_identity_live ON content_item (identity_key)
+    WHERE deleted_at IS NULL AND identity_key IS NOT NULL;
+CREATE INDEX content_item_deleted_at ON content_item (deleted_at) WHERE deleted_at IS NOT NULL;
 CREATE UNIQUE INDEX content_item_local_ref_unique ON content_item (local_ref) WHERE local_ref IS NOT NULL;
 
 insert:
 INSERT INTO content_item (
     id, kind, source, url, local_ref, title, thumbnail_url, duration_seconds, state,
-    progress_seconds, availability, enrichment_status, metadata, saved_at, created_at, updated_at
+    progress_seconds, availability, enrichment_status, metadata, saved_at, created_at, updated_at,
+    deleted_at, identity_key, shared_text, shared_from_app, shared_from_basis
 ) VALUES ?;
 
 selectById:
 SELECT * FROM content_item WHERE id = ?;
+
+-- Feature 003 T084: the newest item saved by sharing, for the debug menus' "Last capture".
+lastShared:
+SELECT source, kind, shared_from_app, shared_from_basis, metadata FROM content_item
+WHERE shared_from_basis IS NOT NULL
+ORDER BY saved_at DESC, id DESC
+LIMIT 1;
+
+-- Feature 003 (research.md R9): items whose identity the first start after the upgrade refines,
+-- oldest first so the older of two that would collide gets the recognised identity.
+identityBackfillPage:
+SELECT id, url, identity_key FROM content_item
+WHERE url IS NOT NULL AND deleted_at IS NULL
+ORDER BY created_at, id
+LIMIT :limit OFFSET :offset;
+
+-- Feature 003 (research.md R5): a merged duplicate's playback carried to the item kept.
+setPlayback:
+UPDATE content_item SET state = :state, progress_seconds = :progressSeconds, updated_at = :updatedAt WHERE id = :id;
+
+setIdentityKey:
+UPDATE content_item SET identity_key = :identityKey WHERE id = :id;
 
 listBySavedAt:
 SELECT * FROM content_item ORDER BY saved_at DESC LIMIT :limit OFFSET :offset;
@@ -45,9 +80,15 @@ SELECT count(*) FROM content_item;
 deleteById:
 DELETE FROM content_item WHERE id = ?;
 
--- Export (T095): one page at a time, in a stable order.
+-- Export (T095): one page at a time, in a stable order. Items marked as deleted aren't exported as
+-- items (feature 003 FR-036); their history is, below.
 exportPage:
-SELECT * FROM content_item WHERE id > :after ORDER BY id LIMIT :limit;
+SELECT * FROM content_item WHERE deleted_at IS NULL AND id > :after ORDER BY id LIMIT :limit;
+
+-- Feature 003 (FR-036): deleted items' history, with nothing that identifies them.
+exportDeletedPage:
+SELECT id, kind, source, duration_seconds, deleted_at FROM content_item
+WHERE deleted_at IS NOT NULL AND id > :after ORDER BY id LIMIT :limit;
 
 -- Library feed (feature 002, research.md R1): keyset pages on (saved_at DESC, id DESC), served by
 -- content_item_saved_at; id only breaks ties. Read only: no schema change. The note flag is an
@@ -57,6 +98,7 @@ SELECT id, kind, source, title, thumbnail_url, duration_seconds, state, progress
        availability, metadata, saved_at,
        EXISTS (SELECT 1 FROM note WHERE note.item_id = content_item.id) AS has_notes
 FROM content_item
+WHERE deleted_at IS NULL
 ORDER BY saved_at DESC, id DESC
 LIMIT :limit;
 
@@ -66,7 +108,7 @@ SELECT id, kind, source, title, thumbnail_url, duration_seconds, state, progress
        availability, metadata, saved_at,
        EXISTS (SELECT 1 FROM note WHERE note.item_id = content_item.id) AS has_notes
 FROM content_item
-WHERE saved_at <= :savedAt AND (saved_at < :savedAt OR id < :id)
+WHERE deleted_at IS NULL AND saved_at <= :savedAt AND (saved_at < :savedAt OR id < :id)
 ORDER BY saved_at DESC, id DESC
 LIMIT :limit;
 
@@ -76,7 +118,7 @@ SELECT id, kind, source, title, thumbnail_url, duration_seconds, state, progress
        availability, metadata, saved_at,
        EXISTS (SELECT 1 FROM note WHERE note.item_id = content_item.id) AS has_notes
 FROM content_item
-WHERE saved_at >= :savedAt AND (saved_at > :savedAt OR id > :id)
+WHERE deleted_at IS NULL AND saved_at >= :savedAt AND (saved_at > :savedAt OR id > :id)
 ORDER BY saved_at ASC, id ASC
 LIMIT :limit;
 
@@ -86,9 +128,34 @@ SELECT id, kind, source, title, thumbnail_url, duration_seconds, state, progress
        availability, metadata, saved_at,
        EXISTS (SELECT 1 FROM note WHERE note.item_id = content_item.id) AS has_notes
 FROM content_item
-WHERE saved_at >= :savedAt AND (saved_at > :savedAt OR id >= :id)
+WHERE deleted_at IS NULL AND saved_at >= :savedAt AND (saved_at > :savedAt OR id >= :id)
 ORDER BY saved_at DESC, id DESC;
+
+-- Feature 003 (FR-028–FR-032, research.md R10): deleting marks the item; undo clears the mark.
+-- Everything else about the item stays.
+markDeleted:
+UPDATE content_item SET deleted_at = :deletedAt, updated_at = :updatedAt WHERE id = :id AND deleted_at IS NULL;
+
+restoreDeleted:
+UPDATE content_item SET deleted_at = NULL, identity_key = :identityKey, updated_at = :updatedAt WHERE id = :id;
+
+countLive:
+SELECT count(*) FROM content_item WHERE deleted_at IS NULL;
 
 -- Listened to by LibraryFeed.changes: reads both tables, so any write to either notifies it.
 feedChangeProbe:
 SELECT (SELECT count(*) FROM content_item) + (SELECT count(*) FROM note);
+
+-- Feature 003 (research.md R1, R5): the live item a link already is, and a repeat share.
+liveIdByIdentity:
+SELECT id FROM content_item WHERE identity_key = ? AND deleted_at IS NULL;
+
+bumpSaved:
+UPDATE content_item SET saved_at = :savedAt, shared_text = :sharedText, updated_at = :updatedAt WHERE id = :id;
+
+-- Feature 003 (research.md R6): details found by a lookup, kept with the item at once.
+updateDetails:
+UPDATE content_item SET kind = :kind, title = :title, thumbnail_url = :thumbnailUrl,
+    duration_seconds = :durationSeconds, metadata = :metadata, enrichment_status = :enrichmentStatus,
+    identity_key = :identityKey, updated_at = :updatedAt
+WHERE id = :id;

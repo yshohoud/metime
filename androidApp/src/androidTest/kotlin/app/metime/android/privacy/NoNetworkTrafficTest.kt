@@ -14,8 +14,13 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.work.testing.TestListenableWorkerBuilder
 import app.metime.android.MainActivity
+import app.metime.android.lookup.DetailsLookupWorker
+import app.metime.android.share.LibraryRows
+import app.metime.android.share.ShareTestServer
 import app.metime.android.shell.TestApp
+import app.metime.core.capture.SharePayload
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -28,7 +33,8 @@ import org.junit.runner.RunWith
 
 /**
  * T075, SC-008 (Constitution III v2.0): with both privacy settings off, walking every screen sends
- * nothing off the device; with the defaults, only the diagnostics SDK is asked to start.
+ * nothing off the device; with the defaults, only the diagnostics SDK is asked to start. A share
+ * asks only its own site (feature 003 T037).
  */
 @RunWith(AndroidJUnit4::class)
 class NoNetworkTrafficTest {
@@ -110,6 +116,34 @@ class NoNetworkTrafficTest {
         Thread.sleep(SETTLE_MS)
         assertFalse("the diagnostics SDK was asked to start", TestApp.app.diagnostics.wasStartRequested)
         assertEquals("bytes sent by the app", 0L, TrafficStats.getUidTxBytes(uid) - before)
+    }
+
+    /**
+     * Feature 003 T037 (SC-007, FR-020): with both off, a share's lookup asks only the share's own
+     * site, for its page and its picture, with no cookies or referrer.
+     */
+    @Test
+    fun aShareAsksOnlyItsOwnSite() {
+        val site = ShareTestServer().apply { start() }
+        try {
+            runBlocking {
+                TestApp.app.session.value.core.settings.run {
+                    setCrashReports(false, null)
+                    setUsageDiagnostics(false, null)
+                }
+                TestApp.app.restartCore().await()
+                TestApp.app.session.value.core.capture
+                    .capture(SharePayload(text = site.url("/article/a")))
+                TestListenableWorkerBuilder<DetailsLookupWorker>(TestApp.app).build().doWork()
+            }
+            assertEquals("Why Slow Mornings Matter", LibraryRows.items(TestApp.app).single().title)
+            val paths = site.requests.map { it.url.encodedPath }
+            assertTrue(paths.toString(), paths.all { it.startsWith("/article") || it == "/picture.jpg" })
+            assertTrue(site.requests.all { it.headers["Cookie"] == null && it.headers["Referer"] == null })
+            assertFalse("the diagnostics SDK was asked to start", TestApp.app.diagnostics.wasStartRequested)
+        } finally {
+            site.close()
+        }
     }
 
     private companion object {

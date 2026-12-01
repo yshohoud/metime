@@ -57,3 +57,21 @@ fun Throwable.isSqliteCorruption(): Boolean =
     }
 
 private const val MAX_CAUSE_DEPTH = 10
+
+/**
+ * How long a write waits for another connection's write to finish before failing. The iOS app and
+ * its Share Extension write the same library from two processes (feature 003, research.md R11).
+ */
+const val BUSY_TIMEOUT_MILLIS = 2_000
+
+/**
+ * True when [this] is another connection holding the library (SQLITE_BUSY, SQLITE_LOCKED or a stale
+ * snapshot): the work can simply be tried again (feature 003 review H1).
+ */
+fun Throwable.isSqliteBusy(): Boolean =
+    generateSequence(this) { it.cause }.take(MAX_CAUSE_DEPTH).any { error ->
+        val message = error.message.orEmpty()
+        listOf("SQLITE_BUSY", "SQLITE_LOCKED", "database is locked", "database table is locked")
+            .any { message.contains(it, ignoreCase = true) } ||
+            error::class.simpleName in setOf("SQLiteDatabaseLockedException", "SQLiteTableLockedException")
+    }

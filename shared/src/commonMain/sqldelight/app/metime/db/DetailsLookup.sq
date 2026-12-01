@@ -1,0 +1,61 @@
+-- data-model.md, details_lookup (feature 003): lookups waiting to run or be retried, one row per
+-- item and purpose. Removed when the lookup ends, or when the item is marked deleted.
+CREATE TABLE details_lookup (
+    item_id TEXT NOT NULL REFERENCES content_item (id) ON DELETE CASCADE,
+    purpose TEXT NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0 CHECK (attempts >= 0),
+    next_attempt_at INTEGER NOT NULL,
+    last_outcome TEXT,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (item_id, purpose)
+);
+
+CREATE INDEX details_lookup_next_attempt ON details_lookup (next_attempt_at);
+
+count:
+SELECT count(*) FROM details_lookup;
+
+insert:
+INSERT OR REPLACE INTO details_lookup (
+    item_id, purpose, attempts, next_attempt_at, last_outcome, created_at, updated_at
+) VALUES ?;
+
+forItem:
+SELECT * FROM details_lookup WHERE item_id = ? ORDER BY purpose;
+
+-- Lookups due now for live items, oldest first (research.md R7).
+due:
+SELECT details_lookup.item_id, details_lookup.purpose, details_lookup.attempts
+FROM details_lookup JOIN content_item ON content_item.id = details_lookup.item_id
+WHERE details_lookup.next_attempt_at <= :now AND content_item.deleted_at IS NULL AND content_item.url IS NOT NULL
+    AND details_lookup.purpose IN ('details', 'keep_picture')
+ORDER BY details_lookup.next_attempt_at, details_lookup.item_id
+LIMIT :limit;
+
+nextDue:
+SELECT min(details_lookup.next_attempt_at) AS next
+FROM details_lookup JOIN content_item ON content_item.id = details_lookup.item_id
+WHERE content_item.deleted_at IS NULL AND content_item.url IS NOT NULL
+    AND details_lookup.purpose IN ('details', 'keep_picture');
+
+-- Review M4: a lookup handed out is leased (counted, and not due again until the lease ends).
+lease:
+UPDATE details_lookup SET attempts = :attempts, next_attempt_at = :nextAttemptAt, updated_at = :updatedAt
+WHERE item_id = :itemId AND purpose = :purpose;
+
+removeForItem:
+DELETE FROM details_lookup WHERE item_id = ?;
+
+insertIfAbsent:
+INSERT OR IGNORE INTO details_lookup (
+    item_id, purpose, attempts, next_attempt_at, last_outcome, created_at, updated_at
+) VALUES ?;
+
+remove:
+DELETE FROM details_lookup WHERE item_id = ? AND purpose = ?;
+
+reschedule:
+UPDATE details_lookup SET attempts = :attempts, next_attempt_at = :nextAttemptAt, last_outcome = :lastOutcome,
+    updated_at = :updatedAt
+WHERE item_id = :itemId AND purpose = :purpose;

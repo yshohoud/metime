@@ -20,6 +20,13 @@ object Validation {
     const val NOTE_BODY_MAX = 20_000
     const val PLAYLIST_NAME_MAX = 100
 
+    // Feature 003 (data-model.md, schema v2).
+    const val IDENTITY_KEY_MAX = 2_100
+    const val SHARED_TEXT_MAX = 10_000
+    const val SHARED_FROM_APP_MAX = 200
+    const val LOOKUP_ATTEMPTS_MAX = 6L
+    const val LOOKUP_OUTCOME_MAX = 40
+
     private val urlPattern = Regex("^(https?)://([^/?#\\s]+)([^\\s]*)$", RegexOption.IGNORE_CASE)
     private val uuidPattern = Regex("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 
@@ -101,12 +108,41 @@ object Validation {
         rule("content_item.source", item.source.isNotEmpty(), "required")
         rule("content_item.duration_seconds", (item.durationSeconds ?: 0) >= 0, "must be ≥ 0")
         rule("content_item.progress_seconds", item.progressSeconds >= 0, "must be ≥ 0")
+        // Feature 003 columns: deletion, identity and what came with the share.
+        rule("content_item.deleted_at", (item.deletedAt ?: 0) >= 0, "must be ≥ 0")
+        rule(
+            "content_item.identity_key",
+            item.url == null || !item.identityKey.isNullOrEmpty(),
+            "required when url is set",
+        )
+        item.identityKey?.let { text("content_item.identity_key", it, IDENTITY_KEY_MAX) }
+        validateSharedText(item.sharedText)
+        item.sharedFromApp?.let { text("content_item.shared_from_app", it, SHARED_FROM_APP_MAX) }
+        rule(
+            "content_item.shared_from_basis",
+            item.sharedFromApp == null || item.sharedFromBasis != null,
+            "required when shared_from_app is set",
+        )
         rule(
             "content_item.progress_seconds",
             item.durationSeconds == null || item.progressSeconds <= item.durationSeconds,
             "must not exceed duration_seconds",
         )
         return item
+    }
+
+    /** content_item.shared_text alone, for writes that change only it (a repeat share). */
+    fun validateSharedText(sharedText: String?) {
+        sharedText?.let { text("content_item.shared_text", it, SHARED_TEXT_MAX) }
+    }
+
+    fun validate(lookup: DetailsLookup): DetailsLookup {
+        requireId("details_lookup.item_id", lookup.itemId)
+        rule("details_lookup.purpose", lookup.purpose.raw.isNotEmpty(), "required")
+        rule("details_lookup.attempts", lookup.attempts in 0..LOOKUP_ATTEMPTS_MAX, "must be 0–$LOOKUP_ATTEMPTS_MAX")
+        rule("details_lookup.next_attempt_at", lookup.nextAttemptAt >= 0, "must be ≥ 0")
+        lookup.lastOutcome?.let { text("details_lookup.last_outcome", it, LOOKUP_OUTCOME_MAX) }
+        return lookup
     }
 
     fun validate(note: Note): Note {

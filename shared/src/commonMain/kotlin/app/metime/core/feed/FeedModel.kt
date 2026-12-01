@@ -23,6 +23,12 @@ data class FeedItem(
     val availability: FeedAvailability,
     /** This item's position, to page after it or reload down to it. */
     val cursor: FeedCursor,
+    /**
+     * The picture kept with the item (feature 003, FR-015b), a file path, or null. The image loader
+     * reads it first; if the file is missing (after an Android cloud restore) it uses
+     * [pictureAddress] and hands the bytes back to be kept again.
+     */
+    val keptPicturePath: String? = null,
 )
 
 /** A position in the feed: (savedAt, id). Still valid after the item there is removed. */

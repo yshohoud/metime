@@ -146,6 +146,54 @@ class ExportSchemaContractTest {
             assertEquals("Holiday", mapper.readTree(text)["items"][0]["title"].asText())
         }
 
+    /**
+     * T093 (FR-036, feature 003 data-model.md Export): deleted items leave `items` and appear only as
+     * history, with nothing that identifies them; live items carry what came with the share.
+     */
+    @Test
+    fun deletedItemsAreExportedOnlyAsHistory() =
+        runTest {
+            val core = started()
+            val kept =
+                assertIs<app.metime.core.capture.CaptureOutcome.Saved>(
+                    core.capture.capture(
+                        app.metime.core.capture.SharePayload(
+                            text = "Kept text https://example.com/kept",
+                            reportedApp = "com.android.chrome",
+                        ),
+                    ),
+                ).itemId
+            val gone =
+                assertIs<app.metime.core.capture.CaptureOutcome.Saved>(
+                    core.capture.capture(
+                        app.metime.core.capture
+                            .SharePayload(text = "Secret text https://example.com/secret-link"),
+                    ),
+                ).itemId
+            core.connection.database.noteQueries
+                .insert(LibraryFixtures.note(1, gone).toRow())
+            core.items.delete(gone)
+
+            val json = core.exported()
+            val items = json["items"].toList()
+            assertEquals(listOf(kept), items.map { it["id"].asString() })
+            val live = items.single()
+            assertEquals("Kept text", live["sharedText"].asString())
+            assertEquals("chrome", live["sharedFromApp"].asString())
+            assertEquals("reported", live["sharedFromBasis"].asString())
+
+            val history = json["deletedItemHistory"].toList().single()
+            assertEquals(gone, history["id"].asString())
+            assertEquals("web", history["source"].asString())
+            assertTrue(history.has("deletedAt") && history.has("kind") && history.has("durationSeconds"))
+            assertEquals(listOf("saved"), history["events"].toList().map { it["type"].asString() })
+            val names = history.propertyNames().toSet()
+            assertEquals(setOf("id", "kind", "source", "durationSeconds", "deletedAt", "events"), names)
+            val text = json.toString()
+            assertFalse("secret-link" in text || "Secret text" in text || "Note 1" in text, "nothing identifying")
+            assertTrue(json["engagementEvents"].toList().none { it["itemId"].asString() == gone })
+        }
+
     /** T101: the example in docs/export-format.md stays a valid export. */
     @Test
     fun theDocumentedExampleIsValid() {

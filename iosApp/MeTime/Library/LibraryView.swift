@@ -16,6 +16,9 @@ struct LibraryView: View {
     @State private var windowID = UUID()
     /// The core's time, ticking each minute, so "Saved 2 min ago" stays true without re-reading.
     @State private var now: Int64 = 0
+    /// Deleting and undoing (feature 003 US6).
+    @State private var deletes: DeleteUndo?
+    @Environment(\.undoManager) private var undoManager
 
     private func tickClock() async {
         while true {
@@ -50,7 +53,11 @@ struct LibraryView: View {
                             pipeline: app.pictures,
                             colors: app.core.cardColors,
                             now: now,
-                            onUnavailable: { unavailable = $0 }
+                            onUnavailable: { unavailable = $0 },
+                            onPictureNotKept: { [app] in app.keepShownPicture($0) },
+                            onDelete: { [deletes, undoManager] item in
+                                Task { await deletes?.delete(item, undoManager: undoManager) }
+                            }
                         )
                         ForEach(model.items, id: \.id) { @Sendable item in
                             FeedCell(item: item, context: cell)
@@ -77,6 +84,20 @@ struct LibraryView: View {
             await model.watchChanges()
         }
         .task(id: ObjectIdentifier(model)) { await tickClock() }
+        .task { if deletes == nil { deletes = DeleteUndo(items: app.core.items) } }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if let offer = deletes?.offer {
+                UndoCapsule(title: offer.title) { Task { await deletes?.undo(offer) } }
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(.easeInOut(duration: Tokens.Motion.medium), value: deletes?.offer)
+        .alert(
+            deletes?.failure ?? "",
+            isPresented: Binding(get: { deletes?.failure != nil }, set: { if !$0 { deletes?.clearFailure() } })
+        ) {
+            Button(String(localized: "OK"), role: .cancel) { deletes?.clearFailure() }
+        }
         // Back in the app: labels catch up at once.
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { now = app.core.nowMillis() }
@@ -105,6 +126,8 @@ private struct FeedCell: View {
         let colors: CardColors
         let now: Int64
         let onUnavailable: @MainActor (FeedItem) -> Void
+        let onPictureNotKept: @MainActor (FeedItem) -> Void
+        let onDelete: @MainActor (FeedItem) -> Void
     }
 
     nonisolated(unsafe) let item: FeedItem
@@ -116,9 +139,15 @@ private struct FeedCell: View {
     }
 
     var body: some View {
-        LibraryCard(item: item, now: context.now, pipeline: context.pipeline, colors: context.colors) {
-            context.onUnavailable(item)
-        }
+        LibraryCard(
+            item: item,
+            now: context.now,
+            pipeline: context.pipeline,
+            colors: context.colors,
+            onUnavailable: { context.onUnavailable(item) },
+            onPictureNotKept: { context.onPictureNotKept(item) },
+            onDelete: { context.onDelete(item) }
+        )
         .task { await context.model.loadMore(after: item) }
     }
 }

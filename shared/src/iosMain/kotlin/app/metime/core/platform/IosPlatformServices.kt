@@ -8,34 +8,34 @@ import kotlinx.cinterop.ExperimentalForeignApi
 import okio.FileSystem
 import okio.Path
 import okio.Path.Companion.toPath
-import platform.Foundation.NSApplicationSupportDirectory
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSFileSystemFreeSize
 import platform.Foundation.NSNumber
-import platform.Foundation.NSSearchPathForDirectoriesInDomains
 import platform.Foundation.NSURL
 import platform.Foundation.NSURLIsExcludedFromBackupKey
-import platform.Foundation.NSUserDomainMask
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Clock as KotlinClock
 
 /**
- * Where MeTime keeps its data on iOS (T032): the App Group container, so future extensions (Share
- * Extension, widgets) share the library. Falls back to Application Support when the App Group
- * isn't available, for example in unsigned simulator builds.
+ * Where MeTime keeps its data on iOS (T032): the App Group container, shared with the Share
+ * Extension (feature 003). Null when the container isn't available (a signing or entitlement
+ * problem): the app then reports that it couldn't start instead of quietly keeping the library
+ * somewhere the extension can't see (CLEANUP.md, feature 003 T018).
  */
 @OptIn(ExperimentalForeignApi::class)
-fun iosStorageRoot(appGroupId: String): String {
+fun iosStorageRoot(appGroupId: String): String? {
     val container =
         NSFileManager.defaultManager.containerURLForSecurityApplicationGroupIdentifier(appGroupId)?.path
-            ?: (
-                NSSearchPathForDirectoriesInDomains(
-                    NSApplicationSupportDirectory,
-                    NSUserDomainMask,
-                    true,
-                ).first() as String
-            )
+            ?: return null
     return (container.toPath() / "metime").toString()
+}
+
+/** Drivers used when the App Group container is missing: opening the library always fails (see [iosStorageRoot]). */
+class MissingAppGroupDriverFactory : DatabaseDriverFactory {
+    override fun open(
+        db: Path,
+        foreignKeys: Boolean,
+    ): SqlDriver = error("The App Group container isn't available")
 }
 
 /** The system clock shifted by [offsetMillis] (0 in release builds; the debug menu can move it). */
@@ -49,10 +49,20 @@ fun iosPlatformServices(
     clock: Clock,
     diagnostics: DiagnosticsBridge,
     databaseDrivers: DatabaseDriverFactory,
+    lookup: LookupPlatform,
 ): PlatformServices =
-    iosPlatformServicesAt(root.toPath(), version, build, diagnostics, clock, databaseDrivers = databaseDrivers)
+    iosPlatformServicesAt(
+        root.toPath(),
+        version,
+        build,
+        diagnostics,
+        clock,
+        databaseDrivers = databaseDrivers,
+        lookup = lookup,
+    )
 
 /** Same as [iosPlatformServices] with an okio path (used by tests). */
+@Suppress("LongParameterList") // One parameter per platform adapter; tests override some.
 fun iosPlatformServicesAt(
     root: Path,
     version: String,
@@ -61,6 +71,7 @@ fun iosPlatformServicesAt(
     clock: Clock = Clock { KotlinClock.System.now() },
     imagePixels: ImagePixelSource = ImagePixelSource { _, _ -> null },
     databaseDrivers: DatabaseDriverFactory = NativeDatabaseDriverFactory(),
+    lookup: LookupPlatform = LookupPlatform(),
 ): PlatformServices =
     PlatformServices(
         fileSystem = FileSystem.SYSTEM,
@@ -77,6 +88,9 @@ fun iosPlatformServicesAt(
         imagePixels = imagePixels,
         diagnostics = diagnostics,
         backupExclusion = BackupExclusion { dir -> excludeFromBackup(dir) },
+        lookup = lookup,
+        // Shared with the Share Extension, which runs in its own process (feature 003 review M6).
+        libraryLock = FileLibraryLock(root / "library.lock"),
     )
 
 /** Sets `isExcludedFromBackup` on [dir] (iCloud and computer backups, Quick Start). */
@@ -112,6 +126,7 @@ class NativeDatabaseDriverFactory : DatabaseDriverFactory {
                     DatabaseConfiguration.Extended(
                         foreignKeyConstraints = foreignKeys,
                         basePath = db.parent.toString(),
+                        busyTimeout = BUSY_TIMEOUT_MILLIS,
                     ),
             ),
         )

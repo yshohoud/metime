@@ -37,9 +37,41 @@ directly (Constitution VIII).
 | `color` | Palettes from artwork or a seed with guaranteed WCAG AA contrast (`ContentColorEngine`, `Contrast`). |
 | `storage` | Storage used by MeTime (`StorageUsageService`). |
 | `diagnostics` | Starts and stops opt-in diagnostics to match the settings, and scrubs every event (`DiagnosticsController`, `DiagnosticsScrubber`). |
+| `capture` | Feature 003: saving shared links. `ShareParser` (finds and normalises the link, unwraps outgoing-link wrappers with `Wrappers`), `SourceRecognizer` (source, kind and identity key), `SharingAppDetector`, the durable `CaptureInbox`, `CaptureService` (inbox first, then one transaction; repeat shares bump), `CaptureCore` (the iOS Share Extension's small entry point), `IdentityBackfill`. |
+| `lookup` | Feature 003: details lookups (`LookupPlanner` plans the steps, `DetailsLookupService` runs the queue with leases and `RetrySchedule`, `DetailsParser`/`Html` parse untrusted pages linearly, `LookupStore`, `KeptPictures` keeps each item's picture in `pictures/`, `DuplicateMerge` merges a short link into an item already saved). The apps only fetch, exactly as `contracts/details-lookup.md` says. |
+| `feed` | The Library's pages and changes (`LibraryFeed`), and adding, deleting and undoing items (`LibraryItems`; deleting only marks the item). |
 | `platform` | Interfaces each app implements: files and locations, clock, free space, database drivers, backup exclusion, diagnostics bridge. |
 
 All database work runs on one library thread inside `AppCore`; callers never block on it.
+
+## Saving from other apps (feature 003)
+
+```text
+Share sheet ─> Android ShareActivity / iOS Share Extension (CaptureCore)
+                 │  SharePayload (link, text, subject, reported app, preview)
+                 v
+           CaptureService.capture ── inbox/<id>.json (durable first) ──> apply: one transaction
+                 │                                                     (item + saved event + lookup row)
+                 └─ Saved / AlreadySaved / Queued (≤ 0.7 s) ─> confirmation
+           Library open? ─ the feed re-reads (same process: query notifications;
+                           iOS extension: Darwin notification → AppCore.libraryChangedElsewhere)
+           Lookups: DetailsLookupService.due ─> the app's fetcher (OkHttp / URLSession, or the iOS
+                    extension's background download) ─> complete: details + kept picture, retries
+```
+
+- **Inbox first.** A share is written to `inbox/` before anything else, so a share is never lost:
+  a library that's closed, busy, full or being repaired leaves it waiting (`Queued`), and the app
+  applies it at its next start or return (`drainInbox`). Applying is idempotent (the saved event
+  carries the entry's id); an entry that keeps failing is set aside in `quarantine/inbox/` and the
+  Library says so.
+- **One library, two processes (iOS).** The extension opens the library only at the current
+  schema, under a shared `flock` (`FileLibraryLock`); the app takes it exclusively to open, repair,
+  migrate or erase, waiting at most 5 s. The extension lets go as soon as its save (and a quick first
+  lookup) is done.
+- **Lookups** run only online (Android: a `CONNECTED` WorkManager constraint; iOS:
+  `ConnectionMonitor`), are leased while running, and being offline never uses up an attempt.
+- **Deleting** marks the item (`deleted_at`); it's hidden from the feed, counts, playlists and the
+  export's items at once, keeps its history for Insights, and Undo restores it exactly.
 
 ## Startup
 
@@ -80,6 +112,18 @@ ships it (FR-017). Privacy settings need a disclosure and a `consentedAt`.
 `shared/src/commonTest/resources/fixtures/` (`./gradlew :shared:generateFixtures`).
 `MigrationFixturesTest` migrates every fixture and checks every row survives;
 `verifySqlDelightMigration` checks the migrations match the schema.
+
+**Recognise a new source or link form** (feature 003): add the host and its rules to
+`SourceRecognizer` (source, kind, identity key), any tracking parameters to `LinkNormalizer`, a
+wrapper to `Wrappers` when the real link is readable from it, the share shape to `ShareFixtures`,
+and tests in `SourceRecognizerTest`. If the source has a public oEmbed or embed address, add it as
+step 2 in `LookupPlanner` and `contracts/details-lookup.md`, with a recorded response in
+`shared/src/commonTest/resources/lookup/` and a `DetailsParserTest` case.
+
+**Add a lookup step** (feature 003): plan it in `LookupPlanner` (address, accept header, byte cap),
+parse it in `DetailsParser` (linear scans only, every value cleaned and validated), list it in
+`contracts/details-lookup.md` and review invariant 21, and check both apps' fetchers still only
+make the requests the contract lists (the no-network tests).
 
 **Add something that sends data off the device** (Constitution III v2.1). Two kinds:
 

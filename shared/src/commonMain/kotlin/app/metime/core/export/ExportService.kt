@@ -195,6 +195,14 @@ class ExportService internal constructor(
                     sink.writeUtf8(exportJson.encodeToString(EventDto.serializer(), event))
                 }
             }
+            sink.writeUtf8("\n],\n\"deletedItemHistory\": [")
+            var deleted = 0
+            for (page in source.deletedItemPages()) {
+                page.forEach { item ->
+                    sink.writeUtf8(if (deleted++ == 0) "\n" else ",\n")
+                    sink.writeUtf8(exportJson.encodeToString(DeletedItemDto.serializer(), item))
+                }
+            }
             val settings = exportJson.encodeToString(JsonObject.serializer(), JsonObject(source.settings()))
             sink.writeUtf8("\n],\n\"settings\": $settings\n}\n")
             sink.flush()

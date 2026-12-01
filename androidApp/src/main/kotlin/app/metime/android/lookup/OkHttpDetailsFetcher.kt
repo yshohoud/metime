@@ -1,0 +1,192 @@
+package app.metime.android.lookup
+
+import android.util.Log
+import app.metime.core.capture.LinkNormalizer
+import app.metime.core.lookup.FetchFailure
+import app.metime.core.lookup.FetchResponse
+import app.metime.core.lookup.LookupRequest
+import app.metime.core.lookup.LookupStep
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.Dns
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okio.Buffer
+import java.io.IOException
+import java.io.InterruptedIOException
+import java.net.Inet6Address
+import java.net.InetAddress
+import java.net.UnknownHostException
+import java.util.Locale
+import java.util.concurrent.TimeUnit
+
+/**
+ * Performs details lookups exactly as contracts/details-lookup.md says, and nothing else: no
+ * cookies, no cache, no referrer, a neutral user agent, https-only redirects to public addresses,
+ * a 10-second limit and a byte cap. It makes no decisions; the core does (Constitution VIII).
+ */
+class OkHttpDetailsFetcher(
+    private val appVersion: String,
+    private val allowLocalAddresses: Boolean,
+) {
+    private val client: OkHttpClient =
+        OkHttpClient
+            .Builder()
+            .followRedirects(false)
+            .followSslRedirects(false)
+            .callTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .dns(PublicOnlyDns(allowLocalAddresses))
+            // No cookie jar and no cache: OkHttp keeps neither unless given one.
+            .build()
+
+    suspend fun fetch(request: LookupRequest): FetchResponse =
+        withContext(Dispatchers.IO) {
+            try {
+                // One 10-second limit for the whole step, redirects included (batch 3 review M8).
+                val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(TIMEOUT_SECONDS)
+                follow(request, request.url, redirectsLeft = MAX_REDIRECTS, deadline = deadline)
+            } catch (e: BlockedAddress) {
+                Log.i(TAG, "Lookup blocked: ${e::class.simpleName}")
+                FetchResponse.Failure(FetchFailure.BLOCKED_REDIRECT)
+            } catch (e: InterruptedIOException) {
+                Log.i(TAG, "Lookup timed out: ${e::class.simpleName}")
+                FetchResponse.Failure(FetchFailure.TIMEOUT)
+            } catch (e: IOException) {
+                Log.i(TAG, "Lookup failed: ${e::class.simpleName}")
+                FetchResponse.Failure(FetchFailure.NETWORK)
+            }
+        }
+
+    /** Requests [url], following up to [redirectsLeft] https redirects by hand. */
+    private fun follow(
+        request: LookupRequest,
+        url: String,
+        redirectsLeft: Int,
+        deadline: Long,
+    ): FetchResponse {
+        val httpUrl = url.toHttpUrlOrNull()?.takeIf(::isAllowed)
+        val call = httpUrl?.let { client.newCall(httpRequest(request, it)) } ?: return blocked
+        val remaining = deadline - System.nanoTime()
+        if (remaining <= 0) throw InterruptedIOException("lookup deadline")
+        call.timeout().timeout(remaining, TimeUnit.NANOSECONDS)
+        return call.execute().use { response ->
+            val next = if (response.isRedirect) response.header("Location")?.let(httpUrl::resolve) else null
+            when {
+                !response.isRedirect -> read(request, httpUrl.toString(), response)
+                next == null || redirectsLeft == 0 -> blocked
+                else -> follow(request, next.toString(), redirectsLeft - 1, deadline)
+            }
+        }
+    }
+
+    /**
+     * https to a public host only. Address literals are checked here because OkHttp connects to
+     * them without asking [PublicOnlyDns] (batch 3 review M3); names are checked when resolved.
+     */
+    private fun isAllowed(url: okhttp3.HttpUrl): Boolean =
+        if (allowLocalAddresses && url.host in LOCAL_HOSTS) {
+            true
+        } else {
+            url.isHttps && LinkNormalizer.isPublicHost(url.host)
+        }
+
+    private fun httpRequest(
+        request: LookupRequest,
+        url: okhttp3.HttpUrl,
+    ): Request =
+        Request
+            .Builder()
+            .url(url)
+            .header("User-Agent", "MeTime/$appVersion")
+            .header("Accept", request.accept)
+            .header("Accept-Language", acceptLanguage())
+            .header("Accept-Encoding", "identity")
+            .build()
+
+    /** The body within the request's limits, or why it wasn't read. */
+    private fun read(
+        request: LookupRequest,
+        url: String,
+        response: okhttp3.Response,
+    ): FetchResponse {
+        val type = response.header("Content-Type")
+        val picture = request.step == LookupStep.KEEP_PICTURE
+        val wanted = if (picture) type?.startsWith("image/") == true else isText(type)
+        val tooBig = picture && response.body.contentLength() > request.maxBytes
+        val failure =
+            when {
+                response.isSuccessful && !wanted -> FetchFailure.NOT_TEXT
+                tooBig -> FetchFailure.TOO_LARGE
+                else -> null
+            }
+        if (failure != null) return FetchResponse.Failure(failure)
+        val (bytes, truncated) = readCapped(response.body.source(), request.maxBytes)
+        return if (picture && truncated) {
+            FetchResponse.Failure(FetchFailure.TOO_LARGE)
+        } else {
+            FetchResponse.Body(url, response.code, type, bytes, truncated)
+        }
+    }
+
+    private fun isText(type: String?): Boolean =
+        type == null || type.startsWith("text/") || "json" in type || "xml" in type
+
+    /** Reads up to [max] bytes; stops and reports truncation beyond that (the connection is closed). */
+    private fun readCapped(
+        source: okio.BufferedSource,
+        max: Long,
+    ): Pair<ByteArray, Boolean> {
+        val buffer = Buffer()
+        while (buffer.size <= max) {
+            if (source.read(buffer, CHUNK) == -1L) return buffer.readByteArray() to false
+        }
+        return buffer.readByteArray(max) to true
+    }
+
+    private fun acceptLanguage(): String =
+        Locale
+            .getDefault()
+            .toLanguageTag()
+            .let { "$it,*;q=0.5" }
+
+    /** Resolves only to public addresses (contracts/details-lookup.md), except a local test server in debug builds. */
+    private class PublicOnlyDns(
+        private val allowLocal: Boolean,
+    ) : Dns {
+        override fun lookup(hostname: String): List<InetAddress> {
+            val addresses = Dns.SYSTEM.lookup(hostname)
+            if (allowLocal) return addresses
+            val public = addresses.filterNot(Addresses::isPrivate)
+            if (public.isEmpty()) throw BlockedAddress(hostname)
+            return public
+        }
+    }
+
+    /** Loopback, private (including IPv6 unique-local fc00::/7), link-local or unspecified. */
+    private object Addresses {
+        fun isPrivate(address: InetAddress): Boolean =
+            address.isLoopbackAddress ||
+                address.isSiteLocalAddress ||
+                address.isLinkLocalAddress ||
+                address.isAnyLocalAddress ||
+                (address is Inet6Address && (address.address[0].toInt() and UNIQUE_LOCAL_MASK) == UNIQUE_LOCAL_PREFIX)
+
+        const val UNIQUE_LOCAL_MASK = 0xFE
+        const val UNIQUE_LOCAL_PREFIX = 0xFC
+    }
+
+    /** A host that resolves only to non-public addresses. */
+    private class BlockedAddress(
+        host: String,
+    ) : UnknownHostException("Not a public address (${host.length} characters)")
+
+    private companion object {
+        const val TIMEOUT_SECONDS = 10L
+        const val MAX_REDIRECTS = 5
+        const val CHUNK = 8_192L
+        const val TAG = "MeTime"
+        val blocked = FetchResponse.Failure(FetchFailure.BLOCKED_REDIRECT)
+        val LOCAL_HOSTS = setOf("localhost", "127.0.0.1", "10.0.2.2")
+    }
+}

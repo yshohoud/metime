@@ -4,11 +4,13 @@ import app.metime.core.library.model.Availability
 import app.metime.core.library.model.ContentItem
 import app.metime.core.library.model.ItemKind
 import app.metime.core.library.model.ItemState
+import app.metime.core.lookup.Metadata
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.longOrNull
+import okio.Path
 import kotlin.math.roundToLong
 
 /**
@@ -22,6 +24,7 @@ import kotlin.math.roundToLong
  */
 internal class FeedItemMapper(
     private val testPictures: TestPictureAddresses?,
+    private val picturesDir: Path? = null,
 ) {
     fun map(
         item: ContentItem,
@@ -42,6 +45,13 @@ internal class FeedItemMapper(
             hasNotes = hasNotes,
             availability = availability(item),
             cursor = FeedCursor(item.savedAt, item.id),
+            keptPicturePath =
+                picturesDir
+                    ?.takeIf {
+                        Metadata.isPictureKept(
+                            item.metadata,
+                        )
+                    }?.let { (it / "${item.id}.jpg").toString() },
         )
     }
 

@@ -9,6 +9,8 @@ struct EmptyStateView: View {
     let headline: String
     let message: String
     let nextStep: String
+    /// A smaller line under the next step, for example how to keep MeTime handy in the share sheet.
+    var tip: String?
 
     @Environment(\.palette) private var palette
 
@@ -38,6 +40,12 @@ struct EmptyStateView: View {
                     .padding(.vertical, Tokens.Spacing.s)
                     .background(palette.container, in: .rect(cornerRadius: Tokens.Radius.l))
                     .entrance(3)
+                if let tip {
+                    Text(tip)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .entrance(4)
+                }
             }
             .multilineTextAlignment(.center)
             .padding(.horizontal, Tokens.Spacing.l)

@@ -12,6 +12,8 @@
     <string name="empty_library_headline">Your me time starts here</string>
     <string name="empty_library_body">Save videos, podcasts and articles for later by sharing them to MeTime from any app.</string>
     <string name="empty_library_next">In another app, tap Share, then choose MeTime.</string>
+    <string name="empty_library_tip">Tip: In the share list, touch and hold MeTime and tap Pin to keep it at the front.</string>
+    <string name="share_shortcut_label">Save to MeTime</string>
     <string name="empty_playlists_headline">Playlists for every mood</string>
     <string name="empty_playlists_body">Group what you\'ve saved into playlists, like Sunday morning or Long reads.</string>
     <string name="empty_playlists_next">Start by saving something you\'d like to enjoy later.</string>
@@ -41,6 +43,17 @@
     <string name="recovered_skipped">%1$d couldn\'t be recovered.</string>
     <string name="recovered_empty_title">We started a fresh library</string>
     <string name="recovered_empty_body">Your library was damaged and couldn\'t be repaired, so MeTime started a new, empty one. A copy of the damaged library was kept.</string>
+    <!-- Feature 003, US6: deleting an item (FR-028–FR-031) -->
+    <string name="delete_item">Delete</string>
+    <string name="item_deleted">Deleted \u201C%1$s\u201D</string>
+    <string name="undo">Undo</string>
+    <string name="delete_failed">Couldn\'t delete this item. Try again.</string>
+    <string name="undo_failed">Couldn\'t bring the item back. Try again.</string>
+    <string name="delete_out_of_space">Couldn\'t delete: your device is out of storage. Free up some space and try again.</string>
+    <plurals name="set_aside_shares">
+        <item quantity="one">%d share couldn\'t be saved. Please share it again.</item>
+        <item quantity="other">%d shares couldn\'t be saved. Please share them again.</item>
+    </plurals>
     <plurals name="count_items">
         <item quantity="one">%d item</item>
         <item quantity="other">%d items</item>
@@ -188,4 +201,12 @@ It never contains which features you use, your library, titles, links, notes, fi
     <string name="feed_error_body">Your saved items are safe. Try again, and if it keeps happening, restart MeTime.</string>
     <string name="feed_error_banner">Some of your library couldn\'t be loaded.</string>
     <string name="unavailable_removed">This item was removed from where it was saved.</string>
+
+    <!-- Feature 003: after sharing to MeTime (contracts/share-entry.md). -->
+    <string name="share_saved">Saved to MeTime</string>
+    <string name="share_already_saved">Item was already in MeTime</string>
+    <string name="share_no_link">MeTime can only save links for now. There\'s no link in what was shared.</string>
+    <string name="share_unsupported_link">MeTime can\'t save this link. It needs to be a web address (starting with https).</string>
+    <string name="share_out_of_space">Not saved. Your device is out of storage. Free up some space and share again.</string>
+    <string name="share_storage_error">Not saved. MeTime couldn\'t write to its library. Try sharing again.</string>
 </resources>

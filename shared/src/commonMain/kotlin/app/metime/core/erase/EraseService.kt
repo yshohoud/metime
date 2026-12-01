@@ -35,7 +35,17 @@ internal class EraseService(
     }
 
     private fun deleteEverything() {
-        fs.list(root).filter { it != marker }.forEach { fs.deleteRecursively(it, mustExist = false) }
+        // The lock file stays: deleting it while held would let the Share Extension lock a new one
+        // and save mid-erase (feature 003 re-review L1). It holds nothing.
+        fs
+            .list(
+                root,
+            ).filter { it != marker && it.name != LOCK_FILE }
+            .forEach { fs.deleteRecursively(it, mustExist = false) }
         fs.delete(marker, mustExist = false)
+    }
+
+    private companion object {
+        const val LOCK_FILE = "library.lock"
     }
 }

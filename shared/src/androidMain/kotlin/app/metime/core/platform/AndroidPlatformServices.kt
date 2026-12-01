@@ -36,6 +36,8 @@ fun androidPlatformServices(
         databaseDrivers = databaseDrivers,
         imagePixels = ImagePixelSource { _, _ -> null },
         diagnostics = diagnostics,
+        // Android has no system link-preview service (research.md R6b).
+        lookup = LookupPlatform(AndroidPictureProcessor(), hasSystemLinkPreview = false),
     )
 }
 

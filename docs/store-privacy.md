@@ -10,12 +10,16 @@ agree with it.
 Crash reports and usage diagnostics, which are **on by default**; the user can turn either off in
 Settings → Privacy, at the end of Settings (FR-016, FR-024, SC-008, Constitution III v2.0). With
 both off, nothing leaves the device except requests needed for app functionality (Constitution III
-v2.1): the Library loads each item's picture from that item's own address, only for items on or
-near the screen, with no cookies, referrer or identifiers. MeTime receives none of this:
-each request goes straight from the device to the host the picture comes from, so for the App
+v2.1 and v2.2): the Library loads each item's picture from that item's own address, only for
+items on or near the screen; and when you share something to MeTime, it looks up that item's
+details (title, picture, length) from the item's own site or that site's public embed or oEmbed
+address, and on iOS through the system's link-preview service (feature 003, contracts/details-
+lookup.md). All of these carry no cookies, referrer or identifiers, and MeTime receives none of
+them: each request goes straight from the device to the site the item comes from, so for the App
 Store and Google Play declarations it isn't data collected by MeTime or its partners (Constitution
 III lists such requests in the declarations only where they count as collection). The privacy
-policy still lists them.
+policy still lists them. The app the item was shared from, when known, is stored only in the
+library on the device, like the rest of it (feature 003 FR-027c).
 
 | Setting (on by default; can be turned off) | Sent to | What | Why |
 |--------------------------|---------|------|-----|
@@ -41,6 +45,22 @@ item in CLEANUP.md):
 > about 100 MB), are counted in Settings → Storage, are deleted by Erase all data, and are never
 > included in backups.
 
+## Privacy policy text: Saving from other apps
+
+To publish with the privacy policy (Constitution III v2.2, feature 003 T102):
+
+> **Sharing to MeTime.** When you share a link to MeTime from another app, MeTime saves it on your
+> device, with any text you shared and, when your device says or the link shows it, the app you
+> shared from. To fill in the item's title, picture and length, MeTime then asks the item's own
+> site for them: the site's public page or its public embed or preview address (for example
+> YouTube's or TikTok's), and on iPhone and iPad also Apple's link-preview service. If your device
+> is offline, it asks later, when you're back online. These requests carry no cookies, no account or
+> device identifier and nothing about the rest of your library, and MeTime receives none of them;
+> the site can see that a device at your internet address asked about that item, as it would if you
+> opened the link. The picture is kept on your device with the item. Deleted items are hidden at
+> once; their viewing history is kept on your device for your statistics and is in your export
+> without their titles or links. Erase all data removes everything.
+
 ## Apple App Privacy labels
 
 - **Data used to track you**: none.
@@ -58,6 +78,9 @@ Privacy manifest (`PrivacyInfo.xcprivacy`):
   timestamps (`C617.1`, the app's own files), user defaults (`CA92.1`, the app's own settings).
 - Sentry is linked statically, so its own manifest isn't bundled; its declarations (user defaults,
   file timestamps and system boot time `35F9.1`) are merged into the app's manifest.
+- The Share Extension has its own manifest (`iosApp/MeTimeShare/PrivacyInfo.xcprivacy`, feature
+  003): no tracking, no collected data, and the shared core's disk space (`E174.1`) and file
+  timestamp (`C617.1`) reasons. It doesn't link Sentry.
 
 ## Google Play Data safety
 
@@ -74,7 +97,10 @@ Privacy manifest (`PrivacyInfo.xcprivacy`):
   - Not processed ephemerally. Purpose: **App functionality**.
 - **Shared with third parties**: none. Sentry processes data on MeTime's behalf as a service
   provider, which Play doesn't count as sharing. Nothing is shared for advertising or marketing.
-- The app requests the `INTERNET` permission only for these reports.
+- The app requests the `INTERNET` permission for these reports and for requests needed for app
+  functionality: Library pictures and, since feature 003, details lookups for shared items (no
+  identifiers; not collection). Nothing new is collected or shared, so the Data safety answers
+  don't change. Share-to-save itself sends nothing anywhere: the share is saved on the device.
 
 ## Before release
 

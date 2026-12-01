@@ -34,6 +34,7 @@ import app.metime.android.library.LibraryScreen
 import app.metime.android.playlists.PlaylistsEmptyState
 import app.metime.android.settings.ExportDialog
 import app.metime.android.settings.SettingsRoute
+import app.metime.android.share.SetAsideSharesNotice
 import app.metime.core.StartupState
 import app.metime.core.navigation.Area
 
@@ -91,6 +92,7 @@ fun MeTimeShell(
     ) {
         Column(Modifier.fillMaxSize()) {
             if (showLowStorage) LowStorageBanner(onDismiss = { showLowStorage = false })
+            if (area == Area.LIBRARY) SetAsideSharesNotice(session)
             when (area) {
                 Area.LIBRARY -> LibraryScreen(session)
                 Area.PLAYLISTS -> PlaylistsEmptyState()

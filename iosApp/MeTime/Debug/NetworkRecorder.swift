@@ -11,10 +11,13 @@ import Foundation
 final class NetworkRecorder: URLProtocol {
     nonisolated(unsafe) private static var recorded = 0
     nonisolated(unsafe) private static var installed = false
+    /// Hosts only (never full addresses), for the feature 003 no-network test (T037).
+    nonisolated(unsafe) private static var recordedHosts = Set<String>()
     private static let lock = NSLock()
 
     static var count: Int { lock.withLock { recorded } }
     static var isInstalled: Bool { lock.withLock { installed } }
+    static var hosts: [String] { lock.withLock { recordedHosts.sorted() } }
 
     static func install() {
         lock.withLock { installed = true }
@@ -22,7 +25,10 @@ final class NetworkRecorder: URLProtocol {
     }
 
     override static func canInit(with request: URLRequest) -> Bool {
-        lock.withLock { recorded += 1 }
+        lock.withLock {
+            recorded += 1
+            if let host = request.url?.host() { recordedHosts.insert(host) }
+        }
         return false
     }
 }

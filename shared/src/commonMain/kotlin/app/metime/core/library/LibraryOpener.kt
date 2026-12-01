@@ -8,6 +8,7 @@ import app.metime.core.TableCounts
 import app.metime.core.logging.coreLog
 import app.metime.core.platform.PlatformServices
 import app.metime.core.platform.isStorageFailure
+import okio.IOException
 import okio.Path
 import kotlin.time.Instant
 
@@ -60,7 +61,17 @@ internal class LibraryOpener(
         val db = locations.libraryDb
         val driver =
             if (fs.exists(db)) {
-                openChecked() ?: return recover()
+                openChecked() ?: run {
+                    // Damaged: until it's repaired, nothing else writes into it (CaptureCore checks).
+                    try {
+                        fs.createDirectories(locations.quarantineDir)
+                        fs.write(locations.needsRepairMarker) { writeUtf8("1") }
+                    } catch (e: IOException) {
+                        // A completely full disk: still report "needs space", not "couldn't start".
+                        coreLog.w { "The needs-repair marker couldn't be written (${e::class.simpleName})" }
+                    }
+                    return recover()
+                }
             } else {
                 quarantine.moveStraySidecars(db)
                 platform.databaseDrivers.open(db)
@@ -342,7 +353,7 @@ internal class RepairMarker(
         val attempts: Int,
     )
 
-    private val path: Path get() = platform.locations.quarantineDir / "repair-pending"
+    private val path: Path get() = platform.locations.repairPendingMarker
 
     fun read(): Pending? {
         val fs = platform.fileSystem

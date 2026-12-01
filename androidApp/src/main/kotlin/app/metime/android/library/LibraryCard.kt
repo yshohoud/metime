@@ -5,7 +5,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -44,11 +44,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -71,6 +75,7 @@ import coil3.toBitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -92,37 +97,95 @@ fun LibraryCard(
     now: Long,
     onUnavailable: (FeedItem) -> Unit,
     modifier: Modifier = Modifier,
+    /** A web picture was shown for an item whose picture isn't kept yet (feature 003, FR-015b). */
+    onPictureNotKept: (FeedItem) -> Unit = {},
+    /** Feature 003 US6: long press (or the screen reader's action) offers Delete (FR-028). */
+    onDelete: ((FeedItem) -> Unit)? = null,
 ) {
     val res = LocalResources.current
-    val colours = rememberCardColours(item, colors)
+    val picture = rememberCardPicture(item)
+    val colours = rememberCardColours(item, picture?.key, colors)
     val palette = animatedTint(colours.palettes, LocalDarkTheme.current)
-    var shown by remember(item.id, item.pictureAddress) { mutableStateOf(false) }
+    var shown by remember(item.id, picture?.key) { mutableStateOf(false) }
     // Saved time from the ticking clock, so it stays true without re-reading (FR-005).
     val saved = savedAgo(item.savedAt, now)
     val label = remember(item, res, saved) { CardText.label(res, item, saved) }
+    val unavailable = item.availability is FeedAvailability.Unavailable
+    var menuOpen by remember(item.id) { mutableStateOf(false) }
+    val deleteLabel = res.getString(R.string.delete_item)
     val tappable =
-        if (item.availability is FeedAvailability.Unavailable) {
-            Modifier.clickable(onClickLabel = res.getString(R.string.unavailable_action), role = Role.Button) {
-                onUnavailable(item)
-            }
-        } else {
-            Modifier
+        cardTaps(
+            unavailableLabel = res.getString(R.string.unavailable_action).takeIf { unavailable },
+            deleteLabel = deleteLabel.takeIf { onDelete != null },
+            onTap = { onUnavailable(item) },
+            onLongPress = { menuOpen = true },
+        )
+    Box {
+        Column(
+            modifier
+                .clip(RoundedCornerShape(Tokens.Radius.m))
+                .background(palette.container)
+                // A hairline edge on top, so a white picture doesn't run into the feed's background.
+                .border(
+                    0.5.dp,
+                    MaterialTheme.colorScheme.onBackground.copy(alpha = CARD_EDGE_ALPHA),
+                    RoundedCornerShape(Tokens.Radius.m),
+                ).then(tappable)
+                .clearAndSetSemantics {
+                    contentDescription = label
+                    testTag = "feed_item_${item.id}"
+                    pictureShown = shown
+                    if (unavailable) {
+                        role = Role.Button
+                        onClick(res.getString(R.string.unavailable_action)) {
+                            onUnavailable(item)
+                            true
+                        }
+                    }
+                    // TalkBack: Delete without a long press (FR-028, research.md R10).
+                    if (onDelete != null) {
+                        customActions =
+                            listOf(
+                                CustomAccessibilityAction(deleteLabel) {
+                                    onDelete(item)
+                                    true
+                                },
+                            )
+                    }
+                },
+        ) {
+            CardPicture(item, picture, palette, pictures, colors, colours, onShown = { shown = it }, onPictureNotKept)
+            CardDetails(item, saved, palette)
         }
-    Column(
-        modifier
-            .clip(RoundedCornerShape(Tokens.Radius.m))
-            .background(palette.container)
-            .then(tappable)
-            .clearAndSetSemantics {
-                contentDescription = label
-                testTag = "feed_item_${item.id}"
-                pictureShown = shown
-            },
-    ) {
-        CardPicture(item, palette, pictures, colors, colours, onShown = { shown = it })
-        CardDetails(item, saved, palette)
+        if (onDelete != null) DeleteMenu(menuOpen, deleteLabel, onDismiss = { menuOpen = false }) { onDelete(item) }
     }
 }
+
+private const val CARD_EDGE_ALPHA = 0.12f
+
+/**
+ * Where a card's picture comes from (feature 003, FR-015b): the picture kept with the item when its
+ * file is there, else the web address. [key] names the picture for its remembered colours.
+ */
+private class CardPictureSource(
+    val data: Any,
+    val key: String,
+    val kept: Boolean,
+)
+
+@Composable
+private fun rememberCardPicture(item: FeedItem): CardPictureSource? =
+    remember(item.keptPicturePath, item.pictureAddress) {
+        // A kept file can be missing after an Android cloud restore: then the web address is used
+        // and the picture is kept again.
+        val kept = item.keptPicturePath?.let(::File)?.takeIf(File::exists)
+        val address = item.pictureAddress
+        when {
+            kept != null -> CardPictureSource(kept, address ?: kept.path, kept = true)
+            address != null -> CardPictureSource(address, address, kept = false)
+            else -> null
+        }
+    }
 
 /** A card's colours: the kind's until the picture's are known, worked out once (research.md R6). */
 @Stable
@@ -137,9 +200,9 @@ private class CardColours(
 @Composable
 private fun rememberCardColours(
     item: FeedItem,
+    address: String?,
     colors: CardColors,
 ): CardColours {
-    val address = item.pictureAddress
     val colours =
         remember(item.id, address) {
             val remembered = address?.let(colors::remembered)
@@ -159,11 +222,13 @@ private fun rememberCardColours(
 @Composable
 private fun CardPicture(
     item: FeedItem,
+    picture: CardPictureSource?,
     palette: CardTint,
     pictures: ImageLoader,
     colors: CardColors,
     colours: CardColours,
     onShown: (Boolean) -> Unit,
+    onPictureNotKept: (FeedItem) -> Unit,
 ) {
     Box(
         Modifier
@@ -182,7 +247,7 @@ private fun CardPicture(
                 modifier = Modifier.align(Alignment.Center).size(PLACEHOLDER_ICON),
             )
         }
-        item.pictureAddress?.let { address -> Picture(item, address, pictures, colors, colours, onShown) }
+        picture?.let { Picture(item, it, pictures, colors, colours, onShown, onPictureNotKept) }
         if (playable) PlayButton(Modifier.align(Alignment.Center))
         PictureMarks(item, palette)
     }
@@ -192,12 +257,14 @@ private fun CardPicture(
 @Composable
 private fun Picture(
     item: FeedItem,
-    address: String,
+    source: CardPictureSource,
     pictures: ImageLoader,
     colors: CardColors,
     colours: CardColours,
     onShown: (Boolean) -> Unit,
+    onPictureNotKept: (FeedItem) -> Unit,
 ) {
+    val address = source.key
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     // Keyed on the address only: switching to hardware pixels once the colours are known would
@@ -207,7 +274,7 @@ private fun Picture(
         remember(address) {
             ImageRequest
                 .Builder(context)
-                .data(address)
+                .data(source.data)
                 // Software pixels only while the colours still have to be worked out.
                 .allowHardware(!softwarePixels)
                 .build()
@@ -221,6 +288,7 @@ private fun Picture(
         modifier = Modifier.fillMaxSize(),
         onSuccess = { state ->
             onShown(true)
+            if (!source.kept) onPictureNotKept(item)
             if (colours.needed && softwarePixels) {
                 val bitmap = state.result.image.toBitmap()
                 scope.launch {

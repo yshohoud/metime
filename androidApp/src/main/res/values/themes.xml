@@ -2,6 +2,16 @@
 <resources>
     <style name="Theme.MeTime" parent="android:Theme.Material.NoActionBar" />
 
+    <!-- The share target: no window of its own, no animation, nothing dimmed (FR-006a). -->
+    <style name="Theme.MeTime.Share" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
     <style name="Theme.MeTime.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/brand_seed</item>
         <item name="postSplashScreenTheme">@style/Theme.MeTime</item>

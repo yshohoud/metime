@@ -1,0 +1,34 @@
+package app.metime.core.lookup
+
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
+
+/** Reading and updating an item's metadata JSON (data-model.md content_item.metadata). */
+internal object Metadata {
+    fun read(metadata: String): JsonObject =
+        try {
+            Json.parseToJsonElement(metadata) as? JsonObject ?: JsonObject(emptyMap())
+        } catch (_: SerializationException) {
+            JsonObject(emptyMap())
+        }
+
+    /** [metadata] with [updates] applied; null values leave a key as it is. Unknown keys are kept (invariant 5). */
+    fun with(
+        metadata: String,
+        updates: Map<String, JsonElement?>,
+    ): String {
+        val merged = read(metadata).toMutableMap()
+        updates.forEach { (key, value) -> if (value != null) merged[key] = value }
+        return JsonObject(merged).toString()
+    }
+
+    fun pictureStep(metadata: String): String? =
+        (read(metadata)["picture_step"] as? JsonPrimitive)?.takeIf { it.isString }?.content
+
+    fun isPictureKept(metadata: String): Boolean =
+        (read(metadata)["picture_kept"] as? JsonPrimitive)?.booleanOrNull == true
+}

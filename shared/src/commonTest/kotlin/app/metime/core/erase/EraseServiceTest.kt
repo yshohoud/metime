@@ -49,6 +49,9 @@ class EraseServiceTest {
             // Feature 002 (FR-009a): picture cache and card colours.
             at.imageCacheDir / "3f2a.1",
             at.paletteCacheDir / "ab12.json",
+            // Feature 003: the share inbox and kept pictures.
+            at.inboxDir / "0b8f.json",
+            at.picturesDir / "0b8f.jpg",
         ).forEach(::write)
         write(userFile)
         return c

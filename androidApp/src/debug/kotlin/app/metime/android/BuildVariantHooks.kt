@@ -58,6 +58,9 @@ object BuildVariantHooks {
     fun pictureComponents(context: Context): ComponentRegistry.Builder.() -> Unit =
         BuildSamples.pictureComponents(context)
 
+    /** Debug builds: lookups may reach a local test server (MockWebServer) as well. */
+    const val LOOKUP_ALLOWS_LOCAL_ADDRESSES: Boolean = true
+
     @Composable
     fun DebugSettingsEntry() = DebugMenuEntry()
 

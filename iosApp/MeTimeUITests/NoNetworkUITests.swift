@@ -41,10 +41,10 @@ final class NoNetworkUITests: XCTestCase {
         XCTAssertNotEqual(privacyState(in: app).requests, "Network requests: 0")
     }
 
+    /// Turns both privacy settings off in a fresh install and closes the app.
     @MainActor
-    func testAFullWalkWithBothOffSendsNothing() {
-        // Turn both off, then start again so the session begins with them off.
-        var app = AppLauncher.launch(freshInstall: true)
+    private func turnBothOff() {
+        let app = AppLauncher.launch(freshInstall: true)
         XCTAssertTrue(AppLauncher.waitForShell(in: app))
         AppLauncher.open("Settings", in: app)
         for identifier in ["switch_crash_reports", "switch_usage_diagnostics"] {
@@ -56,8 +56,47 @@ final class NoNetworkUITests: XCTestCase {
             XCTAssertTrue(AppLauncher.setSwitch(toggle, on: false, in: app), identifier)
         }
         app.terminate()
+    }
 
-        app = AppLauncher.launch(recordNetwork: true)
+    /// Feature 003 T037 (SC-007, FR-020): with both off, a share's lookup asks only the share's own
+    /// site, for its page and its picture.
+    @MainActor
+    func testAShareAsksOnlyItsOwnSite() throws {
+        let server = try LocalPictureServer()
+        defer { server.stop() }
+        turnBothOff()
+        var app = AppLauncher.launch(recordNetwork: true, shareLink: "\(server.base)/article/a")
+        XCTAssertTrue(AppLauncher.waitForShell(in: app))
+        _ = XCTWaiter.wait(for: [XCTestExpectation(description: "lookup")], timeout: 8)
+        AppLauncher.open("Settings", in: app)
+        XCTAssertTrue(AppLauncher.openDebugMenu(in: app))
+        let diagnostics = AppLauncher.element("debug_diagnostics_state", in: app)
+        XCTAssertTrue(diagnostics.waitForExistence(timeout: 5))
+        XCTAssertEqual(diagnostics.label, "Diagnostics: not requested")
+        // The app's own sessions asked the share's site and nothing else. Step 3, the system link
+        // preview (LPMetadataProvider), runs outside them, so the server's log is checked too: it
+        // may also ask the site for its icons, which the contract allows.
+        let hosts = AppLauncher.element("debug_network_hosts", in: app)
+        XCTAssertTrue(hosts.exists || AppLauncher.scrollTo(hosts, in: app))
+        XCTAssertTrue(["Hosts: ", "Hosts: 127.0.0.1"].contains(hosts.label), hosts.label)
+        XCTAssertTrue(server.requests.contains { $0.path == "/article/a" })
+        XCTAssertTrue(server.requests.allSatisfy { $0.headers["cookie"] == nil && $0.headers["referer"] == nil })
+
+        // The Library refreshes when details arrive in US3 (T074); a new launch shows them now.
+        app.terminate()
+        app = AppLauncher.launch()
+        XCTAssertTrue(AppLauncher.waitForShell(in: app))
+        AppLauncher.open("Library", in: app)
+        let card = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier BEGINSWITH 'feed_item_' AND label BEGINSWITH %@", "Why Slow Mornings Matter,"))
+            .firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 10), "the lookup found the title")
+    }
+
+    @MainActor
+    func testAFullWalkWithBothOffSendsNothing() {
+        turnBothOff()
+        let app = AppLauncher.launch(recordNetwork: true)
         XCTAssertTrue(AppLauncher.waitForShell(in: app))
         for area in AppLauncher.areas + ["Library", "Settings"] {
             AppLauncher.open(area, in: app)

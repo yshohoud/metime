@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import app.metime.android.lookup.LookupScheduler
 import app.metime.android.shell.MeTimeRoot
 import app.metime.android.theme.MeTimeTheme
 
@@ -13,6 +14,8 @@ class MainActivity : ComponentActivity() {
         val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
         val app = application as MeTimeApplication
+        // Lookups that came due while MeTime wasn't open (feature 003, research.md R7).
+        LookupScheduler.now(this)
         // Keep the splash screen up until startup finishes or a repair starts showing progress.
         splash.setKeepOnScreenCondition {
             val session = app.session.value

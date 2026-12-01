@@ -5,6 +5,7 @@ import app.metime.core.library.model.Availability
 import app.metime.core.library.model.ContentItem
 import app.metime.core.library.model.ItemKind
 import app.metime.core.library.model.ItemState
+import okio.Path.Companion.toPath
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -239,4 +240,17 @@ class SavedAgoRuleTest {
             assertEquals(platform.clock.current.toEpochMilliseconds(), core.nowMillis())
             core.close()
         }
+
+    /** Feature 003 T050: a kept picture is offered to the loader as a file. */
+    @Test
+    fun aKeptPictureIsOfferedAsAFile() {
+        val item = LibraryFixtures.item(1)
+        val dir = "/data/metime/pictures".toPath()
+        val kept = item.copy(metadata = """{"picture_kept":true}""")
+        assertEquals(
+            "/data/metime/pictures/${item.id}.jpg",
+            FeedItemMapper(null, dir).map(kept, false, 0).keptPicturePath,
+        )
+        assertNull(FeedItemMapper(null, dir).map(item, false, 0).keptPicturePath)
+    }
 }

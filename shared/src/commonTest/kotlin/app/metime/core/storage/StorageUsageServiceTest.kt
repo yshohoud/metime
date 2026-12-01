@@ -35,7 +35,11 @@ class StorageUsageServiceTest {
         write(at.imageCacheDir / "journal", 64)
         write(at.imageCacheDir / "3f2a.1", 20_000)
         write(at.paletteCacheDir / "ab12.json", 300)
-        return 4_096L + 1_000 + 32_768 + 2_048 + 3_000 + 500 + 700 + 36 + 64 + 20_000 + 300
+        // Feature 003: shares waiting in the inbox and pictures kept with their items.
+        write(at.inboxDir / "0b8f.json", 400)
+        write(at.inboxDir / "0b8f.img", 9_000)
+        write(at.picturesDir / "0b8f.jpg", 80_000)
+        return 4_096L + 1_000 + 32_768 + 2_048 + 3_000 + 500 + 700 + 36 + 64 + 20_000 + 300 + 400 + 9_000 + 80_000
     }
 
     @Test

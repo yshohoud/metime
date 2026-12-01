@@ -30,6 +30,7 @@ struct ShellView: View {
                         LibraryEmptyState()
                     }
                 }
+                .setAsideSharesNotice()
                 .lowStorageBanner($showLowStorage)
             }
             Tab(String(localized: "Playlists"), systemImage: "music.note.list", value: Area.playlists) {

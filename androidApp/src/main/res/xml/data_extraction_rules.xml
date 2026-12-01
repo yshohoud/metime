@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Moving to a new phone (FR-027, FR-028, invariant 19), Android 12 and later: the library moves
-  with the phone through Google backup and device-to-device transfer. Only the library files are
-  included; caches, working copies, quarantined and migration-backup copies, downloads and the
+  with the phone through Google backup and device-to-device transfer. Only the library files and
+  shares not yet saved (inbox/) are included, plus, in device-to-device transfer only, the pictures
+  kept with items (pictures/, feature 003). Cloud backup leaves pictures out: Android stops backing
+  up an app entirely above 25 MB, which pictures would reach, and they're looked up again after a
+  restore. Caches, working copies, quarantined and migration-backup copies, downloads and the
   diagnostics install ID are left behind.
 -->
 <data-extraction-rules>
@@ -10,10 +13,13 @@
         <include domain="file" path="metime/library.db" />
         <include domain="file" path="metime/library.db-wal" />
         <include domain="file" path="metime/library.db-shm" />
+        <include domain="file" path="metime/inbox/" />
     </cloud-backup>
     <device-transfer>
         <include domain="file" path="metime/library.db" />
         <include domain="file" path="metime/library.db-wal" />
         <include domain="file" path="metime/library.db-shm" />
+        <include domain="file" path="metime/inbox/" />
+        <include domain="file" path="metime/pictures/" />
     </device-transfer>
 </data-extraction-rules>

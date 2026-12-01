@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The library glyph (design/illustrations/library.svg) in white, inside an adaptive icon's safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.3" android:scaleY="0.3" android:translateX="24" android:translateY="22">
+        <path android:fillColor="#FFFFFFFF" android:fillAlpha="0.45" android:pathData="M62,40H126A16,16 0 0 1 142,56V64A16,16 0 0 1 126,80H62A16,16 0 0 1 46,64V56A16,16 0 0 1 62,40Z" />
+        <path android:fillColor="#FFFFFFFF" android:fillAlpha="0.7" android:pathData="M52,56H136A14,14 0 0 1 150,70V72A14,14 0 0 1 136,86H52A14,14 0 0 1 38,72V70A14,14 0 0 1 52,56Z" />
+        <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M50,74H150A20,20 0 0 1 170,94V146A20,20 0 0 1 150,166H50A20,20 0 0 1 30,146V94A20,20 0 0 1 50,74ZM52,148H104A4,4 0 0 1 108,152V152A4,4 0 0 1 104,156H52A4,4 0 0 1 48,152V152A4,4 0 0 1 52,148ZM76,120A24,24 0 1 0 124,120A24,24 0 1 0 76,120Z" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M92,108L114,120L92,132Z" />
+    </group>
+</vector>

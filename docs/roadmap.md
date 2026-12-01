@@ -48,6 +48,35 @@ Save the page, video or podcast you're viewing on a computer, without your phone
 - Shared code: the extension is TypeScript; URL parsing and source detection should match the
   core's rules (a Kotlin/JS or Kotlin/Wasm build of the shared core, or shared contract tests).
 
+### Insights: TODO carried from feature 003
+
+- **Remove items marked as deleted.** Feature 003 (spec FR-037) marks deleted items instead of
+  removing them, so their history still counts in Insights. The Insights feature decides when
+  they are removed from the library for good: only after their history has been aggregated, so
+  removal never changes any Insights figure. Also build spec 003 FR-035: where Insights list the
+  items behind a figure, a deleted item shows as "Deleted item" with its kind and source. Until then they stay on the device, complete
+  (title, address, notes, history), and are removed only by Erase all data. Decide too whether a
+  "recently deleted" view should come first.
+
+### MeTime embed service: TODO carried from feature 003
+
+Richer, more reliable titles and pictures for items from apps that restrict their details
+(Instagram, Facebook, X, Threads, and later others), so cards never look poor.
+
+- A MeTime service that, given an item's link, calls each app's official API with MeTime's own
+  app keys (for example Meta's oEmbed with an app token, X's API) and returns title, picture and
+  length (also YouTube length, which oEmbed lacks).
+- Replaces or sits in front of feature 003's public embed pages, which are undocumented and can
+  change without notice (spec 003 Assumptions).
+- **Constraints**: needs a constitution amendment (servers exist only for sync today, and III
+  limits where requests go); keys stay on the server, never in the apps; the service receives only
+  the item's link, keeps no log of links beyond what abuse protection needs, and is listed in the
+  privacy policy and store declarations; the apps keep working, with the feature 003 fallbacks,
+  when it's unreachable (Constitution I, XI). Each provider's terms decide whether pictures may be
+  cached or must be loaded from the provider.
+- **Depends on**: the sync backend's hosting and operations (accounts and sync), to avoid running
+  a second backend.
+
 ### Other agreed later features
 
 - **Product analytics and experiments** with PostHog (EU cloud), behind its own opt-in setting

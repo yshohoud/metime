@@ -43,6 +43,15 @@ enum BuildOverrides {
         #endif
     }
 
+    /// Debug builds: details lookups may reach a local test server over http too (feature 003).
+    nonisolated static var lookupAllowsLocalAddresses: Bool {
+        #if DEBUG
+        true
+        #else
+        false
+        #endif
+    }
+
     /// Debug builds with `-metime-record-network`: the recorder sees the picture session too.
     nonisolated static var recordingProtocols: [AnyClass] {
         #if DEBUG

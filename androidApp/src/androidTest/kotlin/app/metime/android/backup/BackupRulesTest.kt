@@ -16,7 +16,17 @@ import org.xmlpull.v1.XmlPullParser
 class BackupRulesTest {
     private val context = ApplicationProvider.getApplicationContext<android.content.Context>()
 
-    private val library = setOf("metime/library.db", "metime/library.db-wal", "metime/library.db-shm")
+    /** The library and shares not yet saved (feature 003, invariant 19). */
+    private val library =
+        setOf(
+            "metime/library.db",
+            "metime/library.db-wal",
+            "metime/library.db-shm",
+            "metime/inbox/",
+        )
+
+    /** Device-to-device transfer also takes the kept pictures; cloud backup can't (25 MB limit). */
+    private val transfer = library + "metime/pictures/"
 
     /** Paths of every `<include>` element in a rules file, per section. */
     private fun includes(resource: Int): Map<String, Set<String>> {
@@ -42,7 +52,7 @@ class BackupRulesTest {
     fun cloudBackupAndDeviceTransferIncludeOnlyTheLibrary() {
         val rules = includes(R.xml.data_extraction_rules)
         assertEquals(library, rules["cloud-backup"])
-        assertEquals(library, rules["device-transfer"])
+        assertEquals(transfer, rules["device-transfer"])
     }
 
     @Test
