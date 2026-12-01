@@ -28,9 +28,9 @@ class MigrationSafetyTest {
                 it
         }
 
-    /** Version 2 of the schema used only by these tests. */
+    /** The next schema version after the app's, used only by these tests. */
     private class TestSchemaV2(private val fail: Boolean) : LibrarySchema {
-        override val version: Long = 2
+        override val version: Long = NEXT
 
         override fun create(driver: SqlDriver) {
             DefaultLibrarySchema.create(driver)
@@ -54,7 +54,7 @@ class MigrationSafetyTest {
         v1.close()
     }
 
-    private fun backup() = platform.locations.backupsDir / "library-backup-v1.db"
+    private fun backup() = platform.locations.backupsDir / "library-backup-v$CURRENT.db"
 
     @Test
     fun failedMigrationRollsBackAndKeepsBackup() =
@@ -64,11 +64,11 @@ class MigrationSafetyTest {
             val state = core(TestSchemaV2(fail = true)).start()
 
             val failed = assertIs<StartupState.MigrationFailed>(state)
-            assertEquals(1, failed.fromVersion)
-            assertEquals(2, failed.toVersion)
+            assertEquals(CURRENT, failed.fromVersion.toLong())
+            assertEquals(NEXT, failed.toVersion.toLong())
             assertTrue(fs.exists(backup()), "backup must be kept after a failed migration")
 
-            // Previous data is intact and still at version 1.
+            // Previous data is intact and still at the app's version.
             val check = core()
             assertIs<StartupState.Ready>(check.start())
             assertEquals(
@@ -77,7 +77,7 @@ class MigrationSafetyTest {
                     .count()
                     .executeAsOne(),
             )
-            assertEquals(1L, LibraryConnection.schemaVersion(check.connection.driver))
+            assertEquals(CURRENT, LibraryConnection.schemaVersion(check.connection.driver))
         }
 
     @Test
@@ -87,7 +87,7 @@ class MigrationSafetyTest {
 
             val migrating = core(TestSchemaV2(fail = false))
             assertIs<StartupState.Ready>(migrating.start())
-            assertEquals(2L, LibraryConnection.schemaVersion(migrating.connection.driver))
+            assertEquals(NEXT, LibraryConnection.schemaVersion(migrating.connection.driver))
             assertTrue(fs.exists(backup()), "backup is taken before migrating")
             migrating.close()
 
@@ -112,7 +112,13 @@ class MigrationSafetyTest {
 
             val older = core(DefaultLibrarySchema)
             val failed = assertIs<StartupState.MigrationFailed>(older.start())
-            assertEquals(2, failed.fromVersion)
-            assertEquals(1, failed.toVersion)
+            assertEquals(NEXT, failed.fromVersion.toLong())
+            assertEquals(CURRENT, failed.toVersion.toLong())
         }
+
+    private companion object {
+        /** The app's schema version ("v1" in these tests' names) and the test-only next one. */
+        val CURRENT = DefaultLibrarySchema.version
+        val NEXT = CURRENT + 1
+    }
 }

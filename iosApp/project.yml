@@ -31,6 +31,8 @@ targets:
       Debug: Config/MeTime.xcconfig
       Release: Config/MeTime.xcconfig
     dependencies:
+      # The Share Extension (feature 003), embedded in the app.
+      - target: MeTimeShare
       - package: Nuke
         product: Nuke
       - package: Nuke
@@ -40,12 +42,15 @@ targets:
         embed: false
     sources:
       - path: MeTime
+      # Code the app and its Share Extension both use (feature 003).
+      - path: Shared
     entitlements:
       path: MeTime/MeTime.entitlements
       properties:
         com.apple.security.application-groups:
-          # Interim App Group; changes before the first store release (plan.md Open Decisions).
-          - group.com.shohoud.metime
+          # Interim App Group, set per configuration in Config/MeTime.xcconfig (debug builds get
+          # their own); changes before the first store release (plan.md Open Decisions).
+          - $(METIME_APP_GROUP)
     info:
       path: MeTime/Info.plist
       properties:
@@ -63,14 +68,19 @@ targets:
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
-        MeTimeAppGroup: group.com.shohoud.metime
+        MeTimeAppGroup: $(METIME_APP_GROUP)
         MeTimeSentryDSN: $(SENTRY_DSN)
+        # Details lookups after a share (feature 003, research.md R7).
+        UIBackgroundModes:
+          - fetch
+        BGTaskSchedulerPermittedIdentifiers:
+          - app.metime.details-lookup
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleDevelopmentRegion: en
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.shohoud.metime
+        PRODUCT_BUNDLE_IDENTIFIER: $(METIME_BUNDLE_ID)
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: NO
         FRAMEWORK_SEARCH_PATHS: "$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
@@ -88,7 +98,9 @@ targets:
           cd "$SRCROOT/.."
           ./scripts/fetch-sentry.sh
           ./gradlew generateTokens :shared:embedAndSignAppleFrameworkForXcode
-    postCompileScripts:
+    # After the build phases (not post-compile), so embedding the Share Extension doesn't depend on
+    # these scripts' edits to the bundle (a dependency cycle otherwise). Signing still comes last.
+    postBuildScripts:
       - name: Bundle open-source licences
         basedOnDependencyAnalysis: false
         script: |
@@ -118,6 +130,55 @@ targets:
             /usr/libexec/PlistBuddy -c "Delete :NSAppTransportSecurity" "$PLIST" 2>/dev/null || true
             /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true" "$PLIST"
           fi
+  MeTimeShare:
+    # Share Extension (feature 003, contracts/share-entry.md). Saves through CaptureCore only.
+    type: app-extension
+    platform: iOS
+    configFiles:
+      Debug: Config/MeTime.xcconfig
+      Release: Config/MeTime.xcconfig
+    sources:
+      - path: MeTimeShare
+      - path: Shared
+    entitlements:
+      path: MeTimeShare/MeTimeShare.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - $(METIME_APP_GROUP)
+    info:
+      path: MeTimeShare/Info.plist
+      properties:
+        CFBundleDisplayName: MeTime
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleDevelopmentRegion: en
+        MeTimeAppGroup: $(METIME_APP_GROUP)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+              NSExtensionActivationSupportsText: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(METIME_BUNDLE_ID).share
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: NO
+        APPLICATION_EXTENSION_API_ONLY: YES
+        FRAMEWORK_SEARCH_PATHS: "$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
+        OTHER_LDFLAGS: ["$(inherited)", "-framework", "MeTimeCore", "-lsqlite3", "-lc++", "-lz"]
+        EXCLUDED_ARCHS[sdk=iphonesimulator*]: x86_64
+        SWIFT_EMIT_LOC_STRINGS: YES
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    preBuildScripts:
+      # The extension builds before the app that embeds it, so it builds the shared core too
+      # (Gradle skips the work when the app's own script already did it).
+      - name: Build shared Kotlin core
+        basedOnDependencyAnalysis: false
+        script: |
+          cd "$SRCROOT/.."
+          ./gradlew :shared:embedAndSignAppleFrameworkForXcode
   MeTimeTests:
     type: bundle.unit-test
     platform: iOS

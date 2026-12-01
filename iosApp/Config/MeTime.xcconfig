@@ -5,4 +5,12 @@
 //   SENTRY_DSN = https:/$()/<key>@<host>/<project>
 // CI writes the same file from the SENTRY_DSN_IOS secret. Never commit a DSN (Constitution X).
 SENTRY_DSN =
+
+// Bundle ids and the App Group shared by the app and its Share Extension (feature 003). Debug builds
+// have their own of each, so a development build installs beside a release build and never opens
+// its library (CLEANUP.md, T018). Register both sets for the team before building for a device.
+METIME_BUNDLE_ID = com.shohoud.metime
+METIME_BUNDLE_ID[config=Debug] = com.shohoud.metime.debug
+METIME_APP_GROUP = group.com.shohoud.metime
+METIME_APP_GROUP[config=Debug] = group.com.shohoud.metime.debug
 #include? "Secrets.xcconfig"

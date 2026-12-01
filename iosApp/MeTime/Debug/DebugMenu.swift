@@ -19,6 +19,19 @@ private struct DebugMenu: View {
     @Environment(\.dismiss) private var dismiss
     @State private var movedClock = DebugOverrides.clockOffsetHours != 0
     @State private var simulated = DebugOverrides.simulatedStartup
+    @State private var lastCapture = String("None yet")
+
+    private func loadLastCapture() async {
+        do {
+            guard let last = try await model.core.capture.lastCapture() else { return }
+            lastCapture = String(
+                "Source \(last.source), kind \(last.kind), shared from \(last.sharingApp ?? "unknown") "
+                    + "(\(last.basis ?? "-")), picture from \(last.pictureStep ?? "none yet")"
+            )
+        } catch {
+            lastCapture = String("Couldn't read: \(Swift.type(of: error))")
+        }
+    }
 
     var body: some View {
         Form {
@@ -40,11 +53,20 @@ private struct DebugMenu: View {
                     restart()
                 }
             }
+            // Feature 003 T084 (quickstart scenario 7): what the last share was recognised as;
+            // never its link or title.
+            Section(String("Last capture")) {
+                Text(lastCapture)
+                    .accessibilityIdentifier("debug_last_capture")
+                    .task { await loadLastCapture() }
+            }
             Section(String("Privacy check")) {
                 Text(String("Network requests: \(NetworkRecorder.count)"))
                     .accessibilityIdentifier("debug_network_requests")
                 Text(String("Diagnostics: \(SentryBridge.shared.wasStartRequested ? "requested" : "not requested")"))
                     .accessibilityIdentifier("debug_diagnostics_state")
+                Text(String("Hosts: \(NetworkRecorder.hosts.joined(separator: ","))"))
+                    .accessibilityIdentifier("debug_network_hosts")
             }
             Section(String("Library")) {
                 Button(String("Load sample library (10,000 items)")) {
@@ -89,7 +111,11 @@ private struct DebugMenu: View {
     /// library's counts. Damage actions show the app's own repair message instead. Failures are always
     /// reported (Constitution XI).
     private func restart(reporting title: String? = nil, then action: @escaping @Sendable (URL) throws -> Void = { _ in }) {
-        let library = URL(fileURLWithPath: AppModel.storageRoot).appendingPathComponent("library.db")
+        guard let root = AppModel.storageRoot else {
+            DebugResults.shared.show(String("Debug action failed"), String("The App Group container isn't available"))
+            return
+        }
+        let library = URL(fileURLWithPath: root).appendingPathComponent("library.db")
         let model = model
         dismiss()
         Task {

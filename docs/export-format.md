@@ -19,6 +19,8 @@ by people and by other software. The machine-readable definition is the JSON Sch
 ## What's included, and what isn't
 
 Included: every saved item with its notes, playlists in order, engagement history, and settings.
+Items you deleted aren't included as items; their history is, without anything that identifies
+them (`deletedItemHistory`, below), so viewing and listening totals stay complete.
 
 Not included (FR-020, Constitution III):
 
@@ -40,7 +42,8 @@ Not included (FR-020, Constitution III):
 | `salvage` | boolean | `true` for "Export what can be read" after a library couldn't be opened or was repaired. Such a file may be incomplete. Absent or `false` otherwise. |
 | `items` | array of items | Your saved items. |
 | `playlists` | array of playlists | Your playlists. |
-| `engagementEvents` | array of events | Your viewing and listening history. |
+| `engagementEvents` | array of events | Your viewing and listening history, for the items in `items`. |
+| `deletedItemHistory` | array of deleted items | The history of items you deleted (see below). Absent in files from versions before it was added. |
 | `settings` | object | Setting name → value, exactly as stored. Unknown settings are kept. |
 
 All times are UTC in ISO 8601 (`2026-11-28T09:30:00Z`). All IDs are lower-case UUIDs.
@@ -62,6 +65,9 @@ All times are UTC in ISO 8601 (`2026-11-28T09:30:00Z`). All IDs are lower-case U
 | `savedAt`, `createdAt`, `updatedAt` | date-time | When it was saved, created and last changed. |
 | `metadata` | object | Source-specific details. Text that wasn't valid JSON is kept under `_unparsedText`. |
 | `notes` | array of notes | Your notes on this item, oldest first. |
+| `sharedText` | string or null | Text that came with the link when you shared it to MeTime. |
+| `sharedFromApp` | string or null | The app you shared it from, when known: a name such as `youtube` or `chrome`, or `android:<package>`. |
+| `sharedFromBasis` | string or null | How that was known: `reported` (the system said), `inferred` (from the link or text) or `unknown`. |
 
 ## Note
 
@@ -91,6 +97,19 @@ All times are UTC in ISO 8601 (`2026-11-28T09:30:00Z`). All IDs are lower-case U
 | `occurredAt` | date-time | When it happened. |
 | `durationSeconds` | integer ≥ 0 or null | Time spent (for `time_spent`). |
 | `isEstimated` | boolean | True when the time was estimated rather than measured. |
+
+## Deleted item history
+
+For each item you deleted: no title, link, picture, shared text or notes.
+
+| Field | Type | Meaning |
+|-------|------|---------|
+| `id` | UUID | Item ID. |
+| `kind` | string | As for items. |
+| `source` | string | As for items. |
+| `durationSeconds` | integer ≥ 0 or null | Length, when known. |
+| `deletedAt` | date-time | When you deleted it. |
+| `events` | array of engagement events | Its history, oldest first. |
 
 ## Example
 

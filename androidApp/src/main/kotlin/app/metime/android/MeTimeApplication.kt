@@ -7,6 +7,9 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import app.metime.android.diagnostics.SentryBridge
 import app.metime.android.library.Pictures
+import app.metime.android.lookup.LookupScheduler
+import app.metime.android.share.ShareShortcut
+import app.metime.android.share.drainShares
 import app.metime.android.shell.AppSession
 import app.metime.core.AppCore
 import app.metime.core.erase.EraseResult
@@ -20,6 +23,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -43,6 +47,8 @@ class MeTimeApplication : Application() {
         sessions = MutableStateFlow(newSession())
         session = sessions.asStateFlow()
         ProcessLifecycleOwner.get().lifecycle.addObserver(AppLifecycle())
+        // Off the main thread: it's a call into the system, and startup is measured (benchmark).
+        appScope.launch(Dispatchers.IO) { ShareShortcut.publish(this@MeTimeApplication) }
     }
 
     /**
@@ -74,6 +80,12 @@ class MeTimeApplication : Application() {
             if (retry) {
                 restartCore()
                 return
+            }
+            // Shares that couldn't be applied when made (Queued) are applied on every return, as on
+            // iOS (batch 3 review M6, invariant 6); their lookups follow.
+            current.launch {
+                drainShares()
+                LookupScheduler.now(this@MeTimeApplication)
             }
             val area = current.shownArea.value ?: return
             current.launch {

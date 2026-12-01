@@ -51,7 +51,16 @@ struct SnapshotTests {
         ("could-not-start", { AnyView(UnexpectedErrorView {}) }),
         ("needs-space", { AnyView(RepairNeedsSpaceView(neededBytes: 120 * 1_024 * 1_024) {}) }),
         // T042: Library cards of every kind and state, with placeholder pictures so images are stable.
-        ("library-cards", { AnyView(LibraryCardsPreview()) })
+        ("library-cards", { AnyView(LibraryCardsPreview()) }),
+        // Feature 003 T062: the Share Extension's confirmation and failure cards over a page.
+        ("share-saved", { AnyView(ConfirmationCard(message: .saved) {}.background(Color(.systemBackground))) }),
+        ("share-problem", { AnyView(ConfirmationCard(message: .outOfSpace) {}.background(Color(.systemBackground))) }),
+        // Feature 003 T096: the Undo capsule after a delete, over the Library.
+        ("undo-capsule", {
+            AnyView(LibraryEmptyState().safeAreaInset(edge: .bottom) {
+                UndoCapsule(title: "How to brew pour-over coffee") {}
+            })
+        })
     ]
 
     /// References are recorded on CI's iPhone 17 simulator, the one place they're compared: other
@@ -111,7 +120,8 @@ private struct LibraryCardsPreview: View {
             availability: number == 4
                 ? FeedAvailabilityUnavailable(reason: .fileMissing)
                 : FeedAvailabilityAvailable.shared,
-            cursor: FeedCursor(savedAt: now - ago, id: "item-\(number)")
+            cursor: FeedCursor(savedAt: now - ago, id: "item-\(number)"),
+            keptPicturePath: nil
         )
     }
 

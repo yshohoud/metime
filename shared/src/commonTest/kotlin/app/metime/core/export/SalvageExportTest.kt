@@ -6,6 +6,7 @@ import app.metime.core.fakes.FullDiskFileSystem
 import app.metime.core.fakes.LibraryFixtures
 import app.metime.core.fakes.TestPlatformServices
 import app.metime.core.fakes.TestSchemaV2
+import app.metime.core.library.DefaultLibrarySchema
 import app.metime.core.library.model.toRow
 import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.test.runTest
@@ -64,7 +65,7 @@ class SalvageExportTest {
             assertTrue(json.getValue("salvage").jsonPrimitive.boolean)
             assertEquals(30, json.getValue("items").jsonArray.size)
             assertEquals(
-                1,
+                DefaultLibrarySchema.version.toInt(),
                 json
                     .getValue("app")
                     .jsonObject

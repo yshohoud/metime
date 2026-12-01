@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  "Save to MeTime" in the share sheet's top row (Direct Share). The shortcut itself is published at
+  start by ShareShortcut.kt with this category; choosing it opens ShareActivity like any share.
+-->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <share-target android:targetClass="app.metime.android.share.ShareActivity">
+        <data android:mimeType="text/plain" />
+        <category android:name="app.metime.android.category.SAVE_SHARE_TARGET" />
+    </share-target>
+</shortcuts>

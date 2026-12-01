@@ -14,6 +14,10 @@ struct LibraryCard: View {
     let pipeline: ImagePipeline
     let colors: CardColors
     let onUnavailable: () -> Void
+    /// A web picture was shown for an item whose picture isn't kept yet (feature 003, FR-015b).
+    var onPictureNotKept: () -> Void = {}
+    /// Feature 003 US6: Delete from the context menu or VoiceOver's actions (FR-028).
+    var onDelete: (() -> Void)?
 
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -33,7 +37,7 @@ struct LibraryCard: View {
     var body: some View {
         // Colours already worked out show at once: no fade for something that didn't just arrive.
         let both = palettes
-            ?? item.pictureAddress.flatMap { colors.remembered(pictureAddress: $0) }.map(ThemePalettes.init)
+            ?? CardPictureSource.colourKey(item).flatMap { colors.remembered(pictureAddress: $0) }.map(ThemePalettes.init)
             ?? ThemePalettes(colors.forKind(kind: item.kind))
         let palette = both.resolved(for: scheme)
         VStack(alignment: .leading, spacing: 0) {
@@ -44,9 +48,10 @@ struct LibraryCard: View {
                 placeholder: both.light,
                 pipeline: pipeline,
                 isUnavailable: isUnavailable,
-                onShown: { image in
+                onShown: { image, kept in
                     shown = true
                     learnColours(from: image)
+                    if !kept { onPictureNotKept() }
                 },
                 onFailed: { shown = false }
             )
@@ -79,20 +84,27 @@ struct LibraryCard: View {
         // From the kind's colours to the picture's when they arrive (FR-015); at once with reduced motion.
         .animation(reduceMotion ? nil : .easeInOut(duration: Tokens.Motion.medium), value: palettes)
         .clipShape(RoundedRectangle(cornerRadius: Tokens.Radius.m, style: .continuous))
+        // A hairline edge on top, so a white picture doesn't run into the feed's background.
+        .overlay {
+            RoundedRectangle(cornerRadius: Tokens.Radius.m, style: .continuous)
+                .strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5)
+                .allowsHitTesting(false)
+        }
         .contentShape(RoundedRectangle(cornerRadius: Tokens.Radius.m, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(CardText.label(item, saved: saved))
         .accessibilityIdentifier("feed_item_\(item.id)")
         .modifier(ExplainsWhenUnavailable(isUnavailable: isUnavailable, explain: onUnavailable))
+        .modifier(Deletable(onDelete: onDelete))
         #if DEBUG
         .overlay(alignment: .topLeading) { PictureShownMarker(id: item.id, shown: shown) }
         #endif
-        .task(id: item.pictureAddress) { await loadKnownColours() }
+        .task(id: CardPictureSource.colourKey(item)) { await loadKnownColours() }
     }
 
     /// Colours already worked out for this picture: memory at once, then disk off the main thread.
     private func loadKnownColours() async {
-        guard let address = item.pictureAddress else {
+        guard let address = CardPictureSource.colourKey(item) else {
             palettes = nil
             return
         }
@@ -110,7 +122,7 @@ struct LibraryCard: View {
     }
 
     private func learnColours(from image: UIImage) {
-        guard needsColours, let address = item.pictureAddress, let sample = PixelSample(image) else { return }
+        guard needsColours, let address = CardPictureSource.colourKey(item), let sample = PixelSample(image) else { return }
         needsColours = false
         Task {
             do {
@@ -132,7 +144,7 @@ private struct CardPicture: View {
     let placeholder: ThemePalette
     let pipeline: ImagePipeline
     let isUnavailable: Bool
-    let onShown: (UIImage) -> Void
+    let onShown: (UIImage, _ kept: Bool) -> Void
     let onFailed: () -> Void
 
     var body: some View {
@@ -147,7 +159,7 @@ private struct CardPicture: View {
                     .frame(width: 48, height: 48)
                     .foregroundStyle(placeholder.onPrimary)
             }
-            if let address = item.pictureAddress, let request = Pictures.request(address) {
+            if let source = CardPictureSource(item), let request = Pictures.request(source.address) {
                 LazyImage(request: request) { state in
                     if let image = state.image {
                         image.resizable().scaledToFill()
@@ -156,7 +168,7 @@ private struct CardPicture: View {
                 .pipeline(pipeline)
                 .onCompletion { result in
                     switch result {
-                    case .success(let response): onShown(response.image)
+                    case .success(let response): onShown(response.image, source.kept)
                     case .failure: onFailed()
                     }
                 }
@@ -189,6 +201,29 @@ private struct CardPicture: View {
             }
         }
     }
+}
+
+/// Where a card's picture comes from (feature 003, FR-015b): the picture kept with the item when its
+/// file is there, else the web address. A kept file can be missing after a restore: then the web
+/// address is used and the picture is kept again.
+struct CardPictureSource {
+    let address: String
+    let kept: Bool
+
+    init?(_ item: FeedItem) {
+        if let path = item.keptPicturePath, FileManager.default.fileExists(atPath: path) {
+            address = URL(fileURLWithPath: path).absoluteString
+            kept = true
+        } else if let web = item.pictureAddress {
+            address = web
+            kept = false
+        } else {
+            return nil
+        }
+    }
+
+    /// The name a picture's remembered colours are kept under.
+    static func colourKey(_ item: FeedItem) -> String? { item.pictureAddress ?? item.keptPicturePath }
 }
 
 /// A play button over videos, episodes and media files, as in feed apps (decorative: the card's label
@@ -305,3 +340,23 @@ private struct PictureShownMarker: View {
     }
 }
 #endif
+
+/// A card's Delete: a destructive context-menu item and a VoiceOver action (research.md R10).
+private struct Deletable: ViewModifier {
+    let onDelete: (() -> Void)?
+
+    func body(content: Content) -> some View {
+        if let onDelete {
+            content
+                .contextMenu {
+                    Button(role: .destructive, action: onDelete) {
+                        Label(String(localized: "Delete"), systemImage: "trash")
+                    }
+                    .accessibilityIdentifier("menu_delete")
+                }
+                .accessibilityAction(named: String(localized: "Delete"), onDelete)
+        } else {
+            content
+        }
+    }
+}

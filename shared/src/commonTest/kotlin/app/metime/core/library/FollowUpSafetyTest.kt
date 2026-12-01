@@ -80,13 +80,37 @@ class FollowUpSafetyTest {
 
             assertIs<StartupState.RepairNeedsSpace>(core(tight).start())
             assertTrue(fs.exists(platform.locations.libraryDb), "nothing moved when there isn't room to repair")
+
+            // T108 review: meanwhile the Share Extension doesn't write into the damaged library.
+            val before = fs.read(platform.locations.libraryDb) { readByteString() }
+            val share =
+                app.metime.core.capture
+                    .CaptureCore(platform.services)
+            try {
+                assertEquals(
+                    app.metime.core.capture.CaptureOutcome.Queued,
+                    share.capture(
+                        app.metime.core.capture
+                            .SharePayload(text = "https://example.com/a"),
+                    ),
+                )
+                share.closeAndWait()
+            } finally {
+                share.close()
+            }
+            assertEquals(before, fs.read(platform.locations.libraryDb) { readByteString() }, "untouched")
+            assertEquals(1, fs.list(platform.locations.inboxDir).count { it.name.endsWith(".json") }, "waiting")
+
+            // Once there's room, the repair runs and the share is applied.
+            assertTrue(core(TestPlatformServices(root = platform.root)).start() !is StartupState.RepairNeedsSpace)
+            assertTrue(!fs.exists(platform.locations.needsRepairMarker), "the marker goes once the library opens")
         }
 
     @Test
     fun aRepairThatKeepsFailingFallsBackToAFreshLibrary() =
         runTest {
             createLibrary(items = 50)
-            damageMiddle()
+            LibraryFixtures.damageDataPages(fs, platform.locations.libraryDb)
             val failing = {
                 TestPlatformServices(
                     root = platform.root,

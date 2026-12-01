@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -91,6 +92,8 @@ private fun DebugMenu(onClose: () -> Unit) {
                     .verticalScroll(rememberScrollState())
                     .testTag("debug_menu"),
             ) {
+                LastCaptureRow(app)
+                HorizontalDivider()
                 OverrideSwitches(context, app)
                 HorizontalDivider()
                 StartupSimulations(context, app, onClose)
@@ -99,6 +102,26 @@ private fun DebugMenu(onClose: () -> Unit) {
             }
         }
     }
+}
+
+/** Feature 003 T084 (quickstart scenario 7): what the last share was recognised as; never its link or title. */
+@Composable
+private fun LastCaptureRow(app: MeTimeApplication) {
+    var summary by remember { mutableStateOf("None yet") }
+    LaunchedEffect(Unit) {
+        app.session.value.launch {
+            summary =
+                capture.lastCapture()?.let {
+                    "Source ${it.source}, kind ${it.kind}, shared from ${it.sharingApp ?: "unknown"} " +
+                        "(${it.basis ?: "-"}), picture from ${it.pictureStep ?: "none yet"}"
+                } ?: "None yet"
+        }
+    }
+    ListItem(
+        headlineContent = { Text("Last capture") },
+        supportingContent = { Text(summary) },
+        modifier = Modifier.testTag("debug_last_capture"),
+    )
 }
 
 @Composable

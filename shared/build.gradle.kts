@@ -73,6 +73,17 @@ kotlin {
     }
 }
 
+// Common tests read fixtures from commonTest/resources (feature 003 lookup fixtures). The iOS
+// simulator gets the folder through SIMCTL_CHILD_ variables, which simctl passes to the test process.
+tasks.withType<org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest>().configureEach {
+    environment(
+        "SIMCTL_CHILD_METIME_TEST_RESOURCES",
+        layout.projectDirectory
+            .dir("src/commonTest/resources")
+            .asFile.absolutePath,
+    )
+}
+
 sqldelight {
     databases {
         create("LibraryDatabase") {

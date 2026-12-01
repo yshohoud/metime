@@ -8,6 +8,7 @@ import kotlin.time.Instant
  * Everything the shared core needs from the platform (Constitution VIII). Each app supplies the
  * real adapters; tests supply fakes (Constitution IX).
  */
+@Suppress("LongParameterList") // One adapter per platform service; most have defaults.
 class PlatformServices(
     val fileSystem: FileSystem,
     val locations: AppStorageLocations,
@@ -19,7 +20,50 @@ class PlatformServices(
     val diagnostics: DiagnosticsBridge,
     /** Marks a folder as left out of the platform's backups (iOS); Android uses backup rules instead. */
     val backupExclusion: BackupExclusion = BackupExclusion { },
+    /** What the details lookup needs from the platform (feature 003). */
+    val lookup: LookupPlatform = LookupPlatform(),
+    /** Keeps another process (the iOS Share Extension) out while the app opens or erases the library. */
+    val libraryLock: LibraryLock = NoLibraryLock,
 )
+
+/**
+ * A lock on the library shared between processes (feature 003 review M6). The app holds it
+ * exclusively while it opens, checks, repairs, migrates or erases the library; the Share Extension
+ * holds it shared while it saves, and leaves the share queued when it can't have it.
+ */
+interface LibraryLock {
+    /** Runs [block] holding the lock exclusively, waiting for shared holders to finish. */
+    fun <T> exclusive(block: () -> T): T
+
+    /** The lock held shared, or null at once if it's held exclusively. Close to release it. */
+    fun tryShared(): AutoCloseable?
+}
+
+/** No other process shares the library (Android, where the share target runs in the app's process). */
+object NoLibraryLock : LibraryLock {
+    override fun <T> exclusive(block: () -> T): T = block()
+
+    override fun tryShared(): AutoCloseable = AutoCloseable { }
+}
+
+/** The platform's part in the details lookup (feature 003, research.md R6). */
+class LookupPlatform(
+    /** Turns a picture into a card-sized JPEG to keep with its item (FR-015b). */
+    val pictures: PictureProcessor = PictureProcessor { _, _ -> null },
+    /** True where the operating system has a link-preview service the app can ask (iOS, research.md R6b). */
+    val hasSystemLinkPreview: Boolean = false,
+)
+
+/**
+ * Decodes a picture (with a pixel limit), scales it to at most [maxSide] pixels on its long side and
+ * encodes it as JPEG, with the platform's own image code. Null when it can't be decoded.
+ */
+fun interface PictureProcessor {
+    fun cardJpeg(
+        encoded: ByteArray,
+        maxSide: Int,
+    ): ByteArray?
+}
 
 /** Excludes a folder from device backup and phone transfer (invariant 19). */
 fun interface BackupExclusion {
@@ -97,7 +141,23 @@ class AppStorageLocations(val root: Path) {
     /** Card colours worked out from pictures, one small file each (research.md R6). */
     val paletteCacheDir: Path = cacheDir / "palettes"
     val downloadsDir: Path = root / "downloads"
+
+    /** Shares waiting to be applied to the library (feature 003, research.md R1). Backed up. */
+    val inboxDir: Path = root / "inbox"
+
+    /** Pictures kept as item data, one per item (feature 003, FR-015b). Backed up. */
+    val picturesDir: Path = root / "pictures"
     val erasePendingMarker: Path = root / "erase-pending"
+
+    /**
+     * Written when the library was found damaged and is waiting for repair (feature 003, T108
+     * review): the iOS Share Extension leaves shares in the inbox rather than write into it.
+     * Removed once the library opens again.
+     */
+    val needsRepairMarker: Path = quarantineDir / "needs-repair"
+
+    /** The resumable repair's marker (LibraryOpener). */
+    val repairPendingMarker: Path = quarantineDir / "repair-pending"
     val diagnosticsDir: Path = root / "diagnostics"
     val installIdFile: Path = diagnosticsDir / "install-id"
 

@@ -125,3 +125,50 @@ sealed interface EventType : StoredEnum {
         fun from(raw: String): EventType = known.firstOrNull { it.raw == raw } ?: Unknown(raw)
     }
 }
+
+/** How the app an item was shared from was known (feature 003, data-model.md content_item.shared_from_basis). */
+sealed interface SharingBasis : StoredEnum {
+    /** The platform named the sharing app (Android). */
+    data object Reported : SharingBasis {
+        override val raw = "reported"
+    }
+
+    /** Worked out from the share's text or link. */
+    data object Inferred : SharingBasis {
+        override val raw = "inferred"
+    }
+
+    /** Nothing identified the sharing app. */
+    data object Unidentified : SharingBasis {
+        override val raw = "unknown"
+    }
+
+    data class Unknown(override val raw: String) : SharingBasis
+
+    companion object {
+        private val known = listOf(Reported, Inferred, Unidentified)
+
+        fun from(raw: String): SharingBasis = known.firstOrNull { it.raw == raw } ?: Unknown(raw)
+    }
+}
+
+/** What a queued lookup is for (feature 003, data-model.md details_lookup.purpose). */
+sealed interface LookupPurpose : StoredEnum {
+    /** Find the title, picture address, length and word count. */
+    data object Details : LookupPurpose {
+        override val raw = "details"
+    }
+
+    /** Download and keep the picture already found. */
+    data object KeepPicture : LookupPurpose {
+        override val raw = "keep_picture"
+    }
+
+    data class Unknown(override val raw: String) : LookupPurpose
+
+    companion object {
+        private val known = listOf(Details, KeepPicture)
+
+        fun from(raw: String): LookupPurpose = known.firstOrNull { it.raw == raw } ?: Unknown(raw)
+    }
+}

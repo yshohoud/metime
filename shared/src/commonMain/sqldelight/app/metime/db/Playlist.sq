@@ -22,11 +22,20 @@ INSERT INTO playlist (id, name, sort_index, created_at, updated_at) VALUES ?;
 insertEntry:
 INSERT INTO playlist_entry (playlist_id, item_id, position, added_at) VALUES ?;
 
+-- Feature 003 (research.md R5): a duplicate's playlist places move to the item it's merged into;
+-- where both are in the same playlist the kept item's place stays.
+moveEntriesToItem:
+UPDATE OR IGNORE playlist_entry SET item_id = :toItem WHERE item_id = :fromItem;
+
 listPlaylists:
 SELECT * FROM playlist ORDER BY sort_index;
 
+-- Items marked as deleted aren't shown in playlists (feature 003 research.md R10).
 listEntries:
-SELECT * FROM playlist_entry WHERE playlist_id = ? ORDER BY position;
+SELECT playlist_entry.* FROM playlist_entry
+JOIN content_item ON content_item.id = playlist_entry.item_id
+WHERE playlist_id = ? AND content_item.deleted_at IS NULL
+ORDER BY position;
 
 countPlaylists:
 SELECT count(*) FROM playlist;

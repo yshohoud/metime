@@ -1,0 +1,67 @@
+# Contract: Details lookup requests (network)
+
+**Feature**: [spec.md](../spec.md) | **Plan**: [plan.md](../plan.md) | **Research**: R6, R7
+
+The only requests this feature makes. They are "needed for app functionality" under
+Constitution III v2.2.0 and must match this contract exactly; the no-network tests check that
+nothing else is requested (FR-019, FR-020, SC-007). A new review invariant (21) mirrors it.
+
+## Where
+
+Steps in order (research R6); each fills only what earlier ones didn't.
+
+| Step | Source | Request | Max bytes |
+|------|--------|---------|-----------|
+| 1 | any | none: the preview the sharing app handed over (research R6a) | n/a |
+| 2 | YouTube | `GET https://www.youtube.com/oembed?url=<item url>&format=json` | 256 KB |
+| 2 | TikTok | `GET https://www.tiktok.com/oembed?url=<item url>` | 256 KB |
+| 2 | Spotify | `GET https://open.spotify.com/oembed?url=<item url>` | 256 KB |
+| 2 | Instagram | `GET https://www.instagram.com/{p\|reel}/<code>/embed/captioned/` | 1 MB |
+| 2 | Facebook | `GET https://www.facebook.com/plugins/{post\|video}.php?href=<item url>` | 1 MB |
+| 2 | X | `GET https://cdn.syndication.twimg.com/tweet-result?id=<id>&token=<derived>&lang=<lang>` | 256 KB |
+| 2 | Threads | `GET https://www.threads.com/@<user>/post/<code>/embed` | 1 MB |
+| 3 | any, iOS only | `LPMetadataProvider.startFetchingMetadata(for: <item url>)`, 10 s timeout | system |
+| 4 | everything | `GET <item url>` (once for Instagram, Facebook, X, Threads) | 2 MB |
+| — | every source | `GET <picture address>` once, by the lookup, right after the details are found, to keep the picture (FR-015b) | 5 MB |
+| — | items whose picture isn't kept yet (including items from before this feature) | `GET <picture address>` by the Library's picture loader, for cards on or near the screen (invariant 20); the bytes are then kept (FR-015b) | 5 MB |
+
+`<item url>` is the item's saved link. `http` links are requested as `https`; only if that fails
+to connect is the `http` address used, and then no redirect to another host is followed. The
+step 2 embed addresses are undocumented; they are confirmed by fixtures and the app matrix before
+each release that touches sharing.
+
+## How
+
+- Headers: `User-Agent: MeTime/<app version>`, `Accept: text/html,application/xhtml+xml;q=0.9,
+  application/json;q=0.8`, `Accept-Language: <device languages>` (so titles come in the user's
+  language; no other headers). No `Cookie`, `Referer`, `If-*`, `Range`, authentication or
+  install/account identifier. Cookie storage and the HTTP cache are disabled for these requests.
+- Redirects: at most 5, `https` only (except the `http` fallback above), never to a non-public
+  address (localhost, private and link-local ranges) in release builds.
+- Limits: 10 s overall timeout; the body is read until the max bytes and then the connection is
+  closed (`truncated = true`); a `Content-Type` that isn't text or JSON stops at the headers
+  (`NotText`).
+- When: only while the device has a connection; never for items marked as deleted; never for
+  local-folder items.
+- Step 3 (iOS): MeTime passes only the item's link to the system service; it can't add or remove
+  headers there. It runs in the app process, never in the extension.
+- Kept pictures are downloaded under the same header, redirect and size rules as invariant 20,
+  decoded with a pixel limit, resized and re-encoded before they're stored; on iOS a background
+  wake-up continues the download in the same background session.
+- iOS background first attempt: step 2 and step 4 requests and the kept-picture download, via a
+  background `URLSession` download task with the same headers, cookie and cache settings. Links
+  ending in a known media or document extension aren't sent to the background session; the task
+  declares its expected size; the downloaded file is checked against the max bytes and expected
+  type before it's parsed, and deleted unread if it fails (research R7).
+
+## What's done with the answer
+
+Parsed in the core only (`DetailsParser`), validated before it's kept (FR-018), and never used to
+change the item's saved link. The final address after redirects is used only to compute the
+identity key for duplicates and to resolve relative picture addresses. Response bodies are not
+stored.
+
+## Logging and diagnostics
+
+Logs record the item's source key, the attempt number, the outcome kind and the duration, never
+the link, final address, title or response (FR-021, invariant 9).

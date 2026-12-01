@@ -11,6 +11,13 @@ and sealed types as exhaustive Swift enums.
 This contract is internal to the app, but it is versioned with the code and reviewed like an
 external one: changes to it are visible in pull requests and covered by the core's tests.
 
+**Later features.** Feature 003 (share to save) adds capture, details lookups, deleting with undo,
+`libraryChangedElsewhere()` and the iOS Share Extension's `CaptureCore`. Its contract is
+[`specs/003-share-to-save/contracts/capture-api.md`](../../003-share-to-save/contracts/capture-api.md),
+with the lookup requests in
+[`details-lookup.md`](../../003-share-to-save/contracts/details-lookup.md) and the share entry
+points in [`share-entry.md`](../../003-share-to-save/contracts/share-entry.md).
+
 ## Composition root
 
 ```kotlin

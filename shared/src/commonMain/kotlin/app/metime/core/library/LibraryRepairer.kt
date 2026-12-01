@@ -9,14 +9,17 @@ import app.metime.core.StartupProgress
 import app.metime.core.TableCounts
 import app.metime.core.library.model.Availability
 import app.metime.core.library.model.ContentItem
+import app.metime.core.library.model.DetailsLookup
 import app.metime.core.library.model.EngagementEvent
 import app.metime.core.library.model.EnrichmentStatus
 import app.metime.core.library.model.EventType
 import app.metime.core.library.model.ItemKind
 import app.metime.core.library.model.ItemState
+import app.metime.core.library.model.LookupPurpose
 import app.metime.core.library.model.Note
 import app.metime.core.library.model.Playlist
 import app.metime.core.library.model.PlaylistEntry
+import app.metime.core.library.model.SharingBasis
 import app.metime.core.library.model.Validation
 import app.metime.core.library.model.ValidationException
 import app.metime.core.library.model.toRow
@@ -51,7 +54,14 @@ class LibraryRepairer(
             val driver = openOrNull(copy) ?: return report(started, counts, false)
             try {
                 val reader = TolerantReader(driver, drivers::isCorruption, platform.clock, deadline)
-                Copier(reader, target, counts, drivers::isConstraintViolation, onProgress).copyAll()
+                Copier(
+                    reader,
+                    target,
+                    counts,
+                    drivers::isConstraintViolation,
+                    onProgress,
+                    platform.clock.now().toEpochMilliseconds(),
+                ).copyAll()
                 timedOut = reader.timedOut
             } finally {
                 driver.close()
@@ -143,9 +153,13 @@ class LibraryRepairer(
         private val counts: Counts,
         private val isConstraintViolation: (Throwable) -> Boolean,
         private val onProgress: (StartupProgress) -> Unit,
+        private val now: Long,
     ) {
         private val db = target.database
         private val itemIds = HashSet<String>()
+
+        /** Live items still waiting for their details (feature 003): their lookups are queued again. */
+        private val waitingForDetails = mutableListOf<String>()
         private val playlistIds = HashSet<String>()
         private var processed = 0
         private val estimate: Int? =
@@ -160,20 +174,41 @@ class LibraryRepairer(
             copyEntries()
             copyEvents()
             copySettings()
+            queueLookups()
+        }
+
+        /**
+         * The lookup queue isn't copied: every live item still waiting for its details gets a fresh
+         * lookup, due now, whatever damage the old queue had. A kept-picture download that was
+         * waiting happens when the card is next shown (FR-015b).
+         */
+        private fun queueLookups() {
+            db.transaction {
+                waitingForDetails.forEach { itemId ->
+                    val lookup = DetailsLookup(itemId, LookupPurpose.Details, 0, now, null, now, now)
+                    db.detailsLookupQueries.insert(Validation.validate(lookup).toRow())
+                }
+            }
         }
 
         private fun copyItems() {
-            val urls = HashSet<String>()
+            // Live items must have distinct identity keys (content_item_identity_live); items marked
+            // as deleted may share a key with a live one (feature 003, research.md R9).
+            val liveKeys = HashSet<String>()
             val localRefs = HashSet<String>()
             copy(ITEMS, "content_item", ITEM_COLUMNS, ::readItem) { item ->
+                val liveKey = item.identityKey.takeIf { item.deletedAt == null }
                 val fresh =
                     item.id !in itemIds &&
-                        (item.url == null || item.url !in urls) &&
+                        (liveKey == null || liveKey !in liveKeys) &&
                         (item.localRef == null || item.localRef !in localRefs)
                 if (fresh) {
                     db.contentItemQueries.insert(item.toRow())
                     itemIds += item.id
-                    item.url?.let { urls += it }
+                    if (item.deletedAt == null && item.enrichmentStatus == EnrichmentStatus.Pending) {
+                        waitingForDetails += item.id
+                    }
+                    liveKey?.let { liveKeys += it }
                     item.localRef?.let { localRefs += it }
                 }
                 fresh
@@ -313,6 +348,12 @@ class LibraryRepairer(
                 "saved_at",
                 "created_at",
                 "updated_at",
+                // Schema v2 (feature 003); read as NULL from an older file.
+                "deleted_at",
+                "identity_key",
+                "shared_text",
+                "shared_from_app",
+                "shared_from_basis",
             )
         val NOTE_COLUMNS = listOf("id", "item_id", "body", "created_at", "updated_at")
         val PLAYLIST_COLUMNS = listOf("id", "name", "sort_index", "created_at", "updated_at")
@@ -349,6 +390,12 @@ class LibraryRepairer(
                         savedAt = c.getLong(13) ?: return null,
                         createdAt = c.getLong(14) ?: return null,
                         updatedAt = c.getLong(15) ?: return null,
+                        deletedAt = c.getLong(16),
+                        // A library from before v2 has no key yet: start from the URL, as 1.sqm does.
+                        identityKey = c.getString(17) ?: c.getString(3),
+                        sharedText = c.getString(18),
+                        sharedFromApp = c.getString(19),
+                        sharedFromBasis = c.getString(20)?.let(SharingBasis::from),
                     ),
                 )
             }

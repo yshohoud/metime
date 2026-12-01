@@ -19,6 +19,9 @@ internal interface ExportSource {
 
     fun eventPages(): Sequence<List<EventDto>>
 
+    /** Deleted items' history (feature 003 FR-036); none for a salvage. */
+    fun deletedItemPages(): Sequence<List<DeletedItemDto>> = emptySequence()
+
     fun settings(): Map<String, JsonElement>
 }
 
@@ -30,7 +33,7 @@ internal class DatabaseSource(
 ) : ExportSource {
     override val itemCount: Int =
         db.contentItemQueries
-            .count()
+            .countLive()
             .executeAsOne()
             .toInt()
 
@@ -66,6 +69,9 @@ internal class DatabaseSource(
                     updatedAt = isoTime(row.updated_at),
                     metadata = metadataObject(row.metadata),
                     notes = notes[row.id].orEmpty(),
+                    sharedText = row.shared_text,
+                    sharedFromApp = row.shared_from_app,
+                    sharedFromBasis = row.shared_from_basis,
                 )
             } to rows.lastOrNull()?.id
         }
@@ -97,6 +103,32 @@ internal class DatabaseSource(
                     isoTime(it.occurred_at),
                     it.duration_seconds,
                     it.is_estimated != 0L,
+                )
+            } to rows.lastOrNull()?.id
+        }
+
+    override fun deletedItemPages(): Sequence<List<DeletedItemDto>> =
+        pages { after ->
+            val rows = db.contentItemQueries.exportDeletedPage(after, pageSize).executeAsList()
+            rows.map { row ->
+                val events =
+                    db.engagementEventQueries.listByItem(row.id).executeAsList().map {
+                        EventDto(
+                            it.id,
+                            it.item_id,
+                            it.type,
+                            isoTime(it.occurred_at),
+                            it.duration_seconds,
+                            it.is_estimated != 0L,
+                        )
+                    }
+                DeletedItemDto(
+                    id = row.id,
+                    kind = row.kind,
+                    source = row.source,
+                    durationSeconds = row.duration_seconds,
+                    deletedAt = isoTime(row.deleted_at),
+                    events = events,
                 )
             } to rows.lastOrNull()?.id
         }

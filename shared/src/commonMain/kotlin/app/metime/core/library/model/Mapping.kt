@@ -25,6 +25,11 @@ fun Content_item.toDomain(): ContentItem =
         savedAt = saved_at,
         createdAt = created_at,
         updatedAt = updated_at,
+        deletedAt = deleted_at,
+        identityKey = identity_key,
+        sharedText = shared_text,
+        sharedFromApp = shared_from_app,
+        sharedFromBasis = shared_from_basis?.let(SharingBasis::from),
     )
 
 fun ContentItem.toRow(): Content_item =
@@ -45,6 +50,11 @@ fun ContentItem.toRow(): Content_item =
         saved_at = savedAt,
         created_at = createdAt,
         updated_at = updatedAt,
+        deleted_at = deletedAt,
+        identity_key = identityKey,
+        shared_text = sharedText,
+        shared_from_app = sharedFromApp,
+        shared_from_basis = sharedFromBasis?.raw,
     )
 
 fun NoteRow.toDomain(): Note = Note(id, item_id, body, created_at, updated_at)

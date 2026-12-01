@@ -22,6 +22,28 @@
           }
         }
       }
+    },
+    "%lld shares couldn't be saved. Please share them again.": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld share couldn't be saved. Please share it again."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld shares couldn't be saved. Please share them again."
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "version": "1.0"

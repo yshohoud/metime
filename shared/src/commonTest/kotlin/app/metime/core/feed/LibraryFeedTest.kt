@@ -2,11 +2,15 @@ package app.metime.core.feed
 
 import app.metime.core.AppCore
 import app.metime.core.StartupState
+import app.metime.core.capture.CaptureCore
+import app.metime.core.capture.CaptureOutcome
+import app.metime.core.capture.SharePayload
 import app.metime.core.fakes.LibraryFixtures
 import app.metime.core.fakes.TestPlatformServices
 import app.metime.core.library.model.ContentItem
 import app.metime.core.library.model.ItemKind
 import app.metime.core.library.model.toRow
+import app.metime.core.lookup.FetchResponse
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
@@ -216,6 +220,106 @@ class LibraryFeedTest {
             noteChange.await()
         }
 
+    /** Waits (on real time: the library thread is real) for the next change while [action] runs. */
+    private suspend fun LibraryFeed.changesDuring(action: suspend () -> Unit) =
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            val change = async(start = CoroutineStart.UNDISPATCHED) { withTimeout(5_000) { changes.first() } }
+            action()
+            change.await()
+        }
+
+    /** T071 (FR-013): a share, a drained share and an applied lookup each refresh the open Library. */
+    @Test
+    fun changesEmitAfterACaptureADrainAndALookup() =
+        runTest {
+            val feed = open()
+            feed.changesDuring { core.capture.capture(SharePayload(text = "https://example.com/a")) }
+            core.capture.inbox.write(SharePayload(text = "https://example.com/b"))
+            feed.changesDuring { core.capture.drainInbox() }
+            val request = core.lookups.due().first()
+            feed.changesDuring {
+                core.lookups.complete(
+                    request,
+                    FetchResponse.Body(
+                        request.url,
+                        200,
+                        "text/html",
+                        "<title>Found</title>".encodeToByteArray(),
+                        false,
+                    ),
+                )
+            }
+        }
+
+    /**
+     * T071, research.md R11: a share saved by another process (the iOS Share Extension) reaches the
+     * open Library when the app is told the library changed elsewhere.
+     */
+    @Test
+    fun aSaveByAnotherProcessReachesTheOpenLibrary() =
+        runTest {
+            val feed = open()
+            val extension = CaptureCore(platform.services)
+            try {
+                assertIs<CaptureOutcome.Saved>(extension.capture(SharePayload(text = "https://example.com/elsewhere")))
+                extension.closeAndWait()
+            } finally {
+                extension.close()
+            }
+            feed.changesDuring { core.libraryChangedElsewhere() }
+            assertEquals(
+                "https://example.com/elsewhere",
+                feed
+                    .firstPage()
+                    .items
+                    .first()
+                    .let { core.urlOf(it.id) },
+            )
+        }
+
+    /** T071 (FR-014): a just-saved item is first, with its known title and the kind's placeholder. */
+    @Test
+    fun aJustSavedItemIsFirstWithItsTitleAndAPlaceholder() =
+        runTest {
+            val feed = open()
+            insert(item(1, 1_000L))
+            core.capture.capture(SharePayload(text = "https://example.com/new", subject = "A shared title"))
+            val first = feed.firstPage().items.first()
+            assertEquals("A shared title", first.title)
+            assertNull(first.pictureAddress, "the kind's placeholder until a picture is found")
+            assertNull(first.keptPicturePath)
+        }
+
+    /** T092 (FR-032): items marked as deleted are on no page, before or after, and not in pagesThrough. */
+    @Test
+    fun deletedItemsAreOnNoPage() =
+        runTest {
+            val feed = open()
+            val items = (0 until 30).map { item(it, 1_000L + it) }
+            insert(*items.toTypedArray())
+            val deleted = items.filterIndexed { n, _ -> n % 3 == 0 }.map { it.id }.toSet()
+            deleted.forEach { assertEquals(DeleteResult.Deleted, core.items.delete(it)) }
+
+            val all = feed.all(limit = 4).map { it.id }
+            assertEquals(20, all.size)
+            assertTrue(all.none { it in deleted })
+            val anchor = feed.all().last().cursor
+            assertTrue(feed.pagesThrough(anchor, 4).items.none { it.id in deleted })
+            val middle = feed.all()[10].cursor
+            assertTrue(feed.pageBefore(middle, 50).items.none { it.id in deleted })
+            assertEquals(20, core.libraryCounts().items, "counts leave them out too")
+        }
+
+    /** Edge case "Deleting the last item": the Library is empty again. */
+    @Test
+    fun deletingTheLastItemLeavesAnEmptyFirstPage() =
+        runTest {
+            val feed = open()
+            insert(item(1, 1_000L))
+            core.items.delete(item(1, 1_000L).id)
+            assertTrue(feed.firstPage().items.isEmpty())
+        }
+
     @Test
     fun unknownKindsFromNewerVersionsStillAppear() =
         runTest {
@@ -231,3 +335,9 @@ class LibraryFeedTest {
             )
         }
 }
+
+private fun AppCore.urlOf(id: String): String? =
+    connection.database.contentItemQueries
+        .selectById(id)
+        .executeAsOne()
+        .url

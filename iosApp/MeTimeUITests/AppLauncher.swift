@@ -15,7 +15,9 @@ enum AppLauncher {
         keepSidebar: Bool = true,
         pictureTestLibrary: String? = nil,
         testMarkers: Bool = false,
-        simulateFeedError: String? = nil
+        simulateFeedError: String? = nil,
+        shareLink: String? = nil,
+        setAsideShare: Bool = false
     ) -> XCUIApplication {
         let app = XCUIApplication()
         // Pin language and locale so text and number formatting match the assertions.
@@ -23,13 +25,17 @@ enum AppLauncher {
         if freshInstall { arguments += ["-metime-reset", "YES"] }
         // Only pass overrides a test needs: launch arguments shadow the debug menu's own settings.
         if clockOffsetHours != 0 { arguments += ["-metime-clock-offset-hours", String(clockOffsetHours)] }
-        if let simulateStartup { arguments += ["-metime-simulate-startup", simulateStartup] }
-        if loadSample { arguments += ["-metime-load-sample", "YES"] }
-        if let damageLibrary { arguments += ["-metime-damage-library", damageLibrary] }
-        if recordNetwork { arguments += ["-metime-record-network", "YES"] }
-        if let pictureTestLibrary { arguments += ["-metime-picture-test-library", pictureTestLibrary] }
-        if testMarkers { arguments += ["-metime-test-markers", "YES"] }
-        if let simulateFeedError { arguments += ["-metime-simulate-feed-error", simulateFeedError] }
+        let flags = [
+            "-metime-load-sample": loadSample, "-metime-record-network": recordNetwork, "-metime-test-markers": testMarkers,
+            "-metime-set-aside-share": setAsideShare
+        ]
+        for (flag, enabled) in flags where enabled { arguments += [flag, "YES"] }
+        let values = [
+            "-metime-simulate-startup": simulateStartup, "-metime-damage-library": damageLibrary,
+            "-metime-picture-test-library": pictureTestLibrary, "-metime-share-link": shareLink,
+            "-metime-simulate-feed-error": simulateFeedError
+        ]
+        for (name, value) in values { if let value { arguments += [name, value] } }
         app.launchArguments = arguments
         app.launch()
         if !keepSidebar { closeSidebarOverlay(in: app) }

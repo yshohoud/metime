@@ -6,7 +6,9 @@ import UIKit
 /// - `/ok/…`: a small JPEG, with a cookie (which must never come back);
 /// - `/big/…` and `/chunked/…`: a valid JPEG padded past 6 MB, with a length or chunked;
 /// - `/large/…`: a 3,000 × 2,000 JPEG (for thumbnail decoding);
-/// - `/slow/…`: a JPEG after four seconds; anything else: 404.
+/// - `/slow/…`: a JPEG after four seconds;
+/// - `/article/…`: an HTML page titled "Why Slow Mornings Matter" whose picture is `/ok/picture.jpg`
+///   (feature 003 lookups); `/down/…`: 503; anything else: 404.
 /// Records every request's path and headers.
 final class LocalPictureServer: @unchecked Sendable {
     struct Request {
@@ -73,7 +75,7 @@ final class LocalPictureServer: @unchecked Sendable {
     private func respond(to path: String, on connection: NWConnection) {
         let send = { (status: String, body: Data, extra: String) in
             var head = "HTTP/1.1 \(status)\r\nContent-Length: \(body.count)\r\nConnection: close\r\n" + extra
-            if status.hasPrefix("200") { head += "Content-Type: image/jpeg\r\n" }
+            if status.hasPrefix("200"), !extra.contains("Content-Type") { head += "Content-Type: image/jpeg\r\n" }
             connection.send(content: Data((head + "\r\n").utf8) + body, completion: .contentProcessed { _ in connection.cancel() })
         }
         if path.hasPrefix("/ok/") {
@@ -84,6 +86,16 @@ final class LocalPictureServer: @unchecked Sendable {
             send("200 OK", largeJpeg, "")
         } else if path.hasPrefix("/chunked/") {
             sendChunked(padded, on: connection)
+        } else if path.hasPrefix("/article/") {
+            let page = """
+            <html><head><title>Why Slow Mornings Matter</title>
+            <meta property="og:image" content="\(base)/ok/picture.jpg"></head>
+            <body><article><p>Mornings set the tone.</p>
+            <p><a href="\(base)/article/a">Share this article</a></p></article></body></html>
+            """
+            send("200 OK", Data(page.utf8), "Content-Type: text/html; charset=utf-8\r\n")
+        } else if path.hasPrefix("/down/") {
+            send("503 Service Unavailable", Data(), "")
         } else if path.hasPrefix("/slow/") {
             queue.asyncAfter(deadline: .now() + 4) { send("200 OK", self.jpeg, "") }
         } else {

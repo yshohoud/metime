@@ -1,0 +1,213 @@
+package app.metime.core.lookup
+
+import app.metime.core.fakes.testResource
+import app.metime.core.library.model.ItemKind
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** T027: details from saved responses, validated before they're kept (FR-018, research.md R6). */
+class DetailsParserTest {
+    private fun body(
+        file: String,
+        finalUrl: String = "https://example.com/a/page",
+        contentType: String? = if (file.endsWith(".json")) "application/json" else "text/html; charset=utf-8",
+        bytes: ByteArray = testResource("lookup/$file"),
+    ) = FetchResponse.Body(finalUrl, 200, contentType, bytes, truncated = false)
+
+    private fun html(
+        text: String,
+        finalUrl: String = "https://example.com/a/page",
+    ) = FetchResponse.Body(finalUrl, 200, "text/html", text.encodeToByteArray(), false)
+
+    @Test
+    fun youtubeAndSpotifyOEmbed() {
+        val youtube =
+            assertNotNull(DetailsParser.parse(LookupStep.SOURCE_DETAILS, "youtube", body("youtube-oembed.json")))
+        assertEquals("Rick Astley - Never Gonna Give You Up (Official Video) (4K Remaster)", youtube.title)
+        assertEquals("https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg", youtube.pictureUrl)
+        assertEquals("Rick Astley", youtube.author)
+        val spotify =
+            assertNotNull(DetailsParser.parse(LookupStep.SOURCE_DETAILS, "spotify", body("spotify-oembed.json")))
+        assertEquals("My Path to Spotify: Women in Engineering", spotify.title)
+        assertTrue(spotify.pictureUrl!!.startsWith("https://image-cdn-ak.spotifycdn.com/"))
+    }
+
+    @Test
+    fun anOEmbedAnswerWithoutTitleOrPictureIsNothingUsable() {
+        // TikTok's answer for this video carries neither.
+        assertNull(DetailsParser.parse(LookupStep.SOURCE_DETAILS, "tiktok", body("tiktok-oembed.json")))
+    }
+
+    @Test
+    fun xSyndicationGivesThePostTextAndAuthor() {
+        val x = assertNotNull(DetailsParser.parse(LookupStep.SOURCE_DETAILS, "x", body("x-syndication.json")))
+        assertEquals("just setting up my twttr", x.title)
+        assertEquals("jack", x.author)
+        assertNull(x.pictureUrl)
+    }
+
+    @Test
+    fun instagramEmbedGivesThePostPicture() {
+        val ig =
+            assertNotNull(DetailsParser.parse(LookupStep.SOURCE_DETAILS, "instagram", body("instagram-embed.html")))
+        assertTrue(ig.pictureUrl!!.startsWith("https://scontent-sjc6-1.cdninstagram.com/"), ig.pictureUrl)
+        assertTrue("&amp;" !in ig.pictureUrl!!, "entities are decoded")
+        assertEquals("everydayastronaut", ig.author)
+    }
+
+    @Test
+    fun aMetaPageWithOnlyGenericImagesIsNothingUsable() {
+        // Facebook's plugin page for this post shows only a site sprite.
+        assertNull(DetailsParser.parse(LookupStep.SOURCE_DETAILS, "facebook", body("facebook-embed.html")))
+    }
+
+    @Test
+    fun anArticleWithOpenGraphAndJsonLd() {
+        val article =
+            assertNotNull(
+                DetailsParser.parse(
+                    LookupStep.OWN_PAGE,
+                    "web",
+                    body("article.html", finalUrl = "https://journal.example/2026/mornings"),
+                ),
+            )
+        assertEquals("Why Slow Mornings Matter", article.title)
+        assertEquals(
+            "https://journal.example/images/mornings.jpg",
+            article.pictureUrl,
+            "relative pictures resolve against the page",
+        )
+        assertEquals(1_840, article.wordCount)
+        assertEquals("Ada Example", article.author)
+        assertEquals("The Example Journal", article.siteName)
+        assertEquals(ItemKind.Article, article.kind)
+    }
+
+    @Test
+    fun wordsAreCountedWhenThePageDoesntSay() {
+        val page = assertNotNull(DetailsParser.parse(LookupStep.OWN_PAGE, "web", body("article-no-wordcount.html")))
+        assertEquals("Long read without word count", page.title)
+        assertEquals(801, page.wordCount, "the article's heading and paragraphs, not the menu or footer")
+        assertEquals(ItemKind.Article, page.kind)
+    }
+
+    @Test
+    fun openGraphBeatsTwitterCardsAndHttpPicturesAreUpgraded() {
+        val page = assertNotNull(DetailsParser.parse(LookupStep.OWN_PAGE, "web", body("page-og-only.html")))
+        assertEquals("A Recipe for Lentil Soup", page.title)
+        assertEquals("https://cdn.example.com/soup.jpg", page.pictureUrl)
+        assertNull(page.kind, "a short page stays a link")
+    }
+
+    @Test
+    fun latin1PagesAreDecoded() {
+        val page =
+            assertNotNull(
+                DetailsParser.parse(LookupStep.OWN_PAGE, "web", body("page-latin1.html", contentType = "text/html")),
+            )
+        assertEquals("Café crème brûlée", page.title)
+    }
+
+    @Test
+    fun hostilePagesYieldOnlySafePlainValues() {
+        val page = assertNotNull(DetailsParser.parse(LookupStep.OWN_PAGE, "web", body("hostile.html")))
+        val title = page.title!!
+        assertTrue("<" !in title && "script" !in title.lowercase(), title)
+        assertTrue('‮' !in title && '\u0007' !in title, title)
+        assertTrue(title.startsWith("Hello"), title)
+        assertNull(page.pictureUrl, "javascript: pictures are dropped")
+        assertNull(page.wordCount, "absurd word counts are dropped")
+        assertNull(page.durationSeconds, "absurd durations are dropped")
+    }
+
+    @Test
+    fun limitsHold() {
+        val long =
+            html(
+                "<title>${"t".repeat(
+                    900,
+                )}</title><meta property=\"og:image\" content=\"https://e.example/${"p".repeat(2_100)}\">",
+            )
+        val page = assertNotNull(DetailsParser.parse(LookupStep.OWN_PAGE, "web", long))
+        assertEquals(500, page.title!!.length)
+        assertNull(page.pictureUrl)
+        val duration =
+            html(
+                "<title>v</title><script type=\"application/ld+json\">" +
+                    "{\"@type\":\"VideoObject\",\"duration\":\"PT1H2M3S\"}</script>",
+            )
+        assertEquals(3_723, DetailsParser.parse(LookupStep.OWN_PAGE, "web", duration)!!.durationSeconds)
+    }
+
+    @Test
+    fun aPageThatRedirectedReportsWhereItReallyIs() {
+        val page =
+            DetailsParser.parse(
+                LookupStep.OWN_PAGE,
+                "tiktok",
+                html("<title>v</title>", finalUrl = "https://www.tiktok.com/@a/video/123?x=1"),
+            )
+        assertEquals("tiktok:123", page!!.resolvedIdentityKey)
+    }
+
+    @Test
+    fun aHugeBodyIsHandledWithoutTrouble() {
+        val big = "<html><head><title>Big</title></head><body>" + "<p>word </p>".repeat(300_000) + "</body></html>"
+        val page = DetailsParser.parse(LookupStep.OWN_PAGE, "web", html(big))
+        assertEquals("Big", page!!.title)
+    }
+
+    /** Review H3: malformed 2 MB pages are read in linear time (each well under a second). */
+    @Test
+    fun malformedHugePagesAreReadQuickly() {
+        val pages =
+            listOf(
+                "<html><title>t</title>" + "<p>word ".repeat(250_000),
+                "<html><title>t</title><meta " + "a".repeat(2_000_000),
+                "<html><title>t</title>" + "<meta aaaa ".repeat(180_000),
+                "<html><title>t</title><" + "x".repeat(2_000_000),
+                "<html><title>t</title>" + "<script>".repeat(250_000),
+                "<html><title>t</title>" + "&amp;".repeat(400_000),
+                "<html><title>t</title><article>" + "a& ".repeat(600_000) + ";</article>",
+            )
+        for (page in pages) {
+            val started =
+                kotlin.time.TimeSource.Monotonic
+                    .markNow()
+            DetailsParser.parse(LookupStep.OWN_PAGE, "web", html(page))
+            val took = started.elapsedNow()
+            assertTrue(took.inWholeMilliseconds < 1_000, "${page.take(40)}… took $took")
+        }
+    }
+
+    /** Review M5: picture addresses with credentials or pointing at private hosts are dropped. */
+    @Test
+    fun picturesOnPrivateHostsOrWithCredentialsAreDropped() {
+        listOf(
+            "https://user:pw@cdn.example/p.jpg",
+            "https://192.168.1.1/cgi-bin/reboot?x.jpg",
+            "https://10.0.0.5/p.jpg",
+            "https://172.20.1.1/p.jpg",
+            "https://169.254.1.1/p.jpg",
+            "https://127.0.0.1/p.jpg",
+            "https://localhost/p.jpg",
+            "https://printer.local/p.jpg",
+            "https://[fd00::1]/p.jpg",
+            "https://[::1]/p.jpg",
+        ).forEach { address ->
+            val page = html("""<title>t</title><meta property="og:image" content="$address">""")
+            assertNull(DetailsParser.parse(LookupStep.OWN_PAGE, "web", page)!!.pictureUrl, address)
+        }
+        val fine = html("""<title>t</title><meta property="og:image" content="https://172.15.0.1/p.jpg">""")
+        assertEquals("https://172.15.0.1/p.jpg", DetailsParser.parse(LookupStep.OWN_PAGE, "web", fine)!!.pictureUrl)
+    }
+
+    /** Review L5: references are decoded once. */
+    @Test
+    fun entitiesAreDecodedOnce() {
+        assertEquals("&lt; & <", DetailsParser.cleanTitle("&amp;lt; &amp; &lt;"))
+    }
+}

@@ -1,0 +1,116 @@
+package app.metime.android.share
+
+import android.os.Bundle
+import android.util.Log
+import android.view.accessibility.AccessibilityManager
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.core.app.ShareCompat
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
+import app.metime.android.MeTimeApplication
+import app.metime.android.lookup.LookupScheduler
+import app.metime.android.theme.MeTimeTheme
+import app.metime.core.capture.CaptureFailure
+import app.metime.core.capture.CaptureOutcome
+import app.metime.core.capture.SharePayload
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+/**
+ * MeTime in the share sheet (FR-001, contracts/share-entry.md). Shows nothing of its own: it saves
+ * through the core, confirms with a Toast and returns the user to the app they shared from. A share
+ * that can't be saved shows a card that closes by itself (FR-006a).
+ */
+class ShareActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // The save lives in a ViewModel, so a rotation or theme change mid-save or while the card
+        // shows picks up where it was instead of leaving an invisible window (batch 3 review M4).
+        val model = ViewModelProvider(this)[ShareViewModel::class.java]
+        // Only application-wide values are captured: the save outlives this activity instance.
+        val app = application as MeTimeApplication
+        val shared = intent
+        val reported = reportedApp()
+        model.start { save(app, SharePayloadReader.read(app, shared).copy(reportedApp = reported)) }
+        lifecycleScope.launch {
+            when (val message = ShareMessage.of(model.outcome())) {
+                is ShareMessage.Brief -> {
+                    if (model.markConfirmed()) {
+                        Toast.makeText(applicationContext, message.text, Toast.LENGTH_SHORT).show()
+                    }
+                    finish()
+                }
+                is ShareMessage.Problem -> showProblem(getString(message.text), model)
+            }
+        }
+    }
+
+    /**
+     * The sharing app as Android reports it (FR-027a, research.md R8): the referrer the system sets
+     * for the sending app first, since the package an app names through `ShareCompat` is its own
+     * claim (batch 6 review); that's the fallback. The core maps it and ignores MeTime itself (the
+     * referrer when started from MeTime's own task); it's never logged (FR-027c).
+     */
+    private fun reportedApp(): String? =
+        referrer
+            ?.takeIf { it.scheme == "android-app" }
+            ?.host
+            ?.takeUnless { it == packageName || it.startsWith("$packageName.") }
+            ?: ShareCompat.IntentReader(this).callingPackage
+
+    private suspend fun showProblem(
+        text: String,
+        model: ShareViewModel,
+    ) {
+        val accessibility = getSystemService(AccessibilityManager::class.java)
+        val full =
+            accessibility
+                ?.getRecommendedTimeoutMillis(PROBLEM_MILLIS, AccessibilityManager.FLAG_CONTENT_TEXT)
+                ?.toLong() ?: PROBLEM_MILLIS.toLong()
+        // After a recreation the card stays only for the time it had left.
+        val timeout = model.remainingProblemMillis(full)
+        setContent {
+            MeTimeTheme {
+                ShareFailureCard(message = text, onDismiss = ::finish)
+            }
+        }
+        // On the activity's own (real-time) clock, not the composition's frame clock.
+        delay(timeout)
+        finish()
+    }
+
+    private companion object {
+        const val TAG = "MeTime"
+        const val PROBLEM_MILLIS = 6_000
+    }
+}
+
+/**
+ * Saves the share. An unexpected error becomes a visible "not saved" message rather than a
+ * crash (Constitution XI); the share may still be safe in the inbox, applied at the next start.
+ */
+@Suppress("TooGenericExceptionCaught")
+private suspend fun save(
+    app: MeTimeApplication,
+    payload: SharePayload,
+): CaptureOutcome =
+    try {
+        app.session.value.core.capture
+            .capture(payload)
+            .also { outcome ->
+                if (outcome is CaptureOutcome.Saved ||
+                    outcome is CaptureOutcome.AlreadySaved ||
+                    outcome == CaptureOutcome.Queued
+                ) {
+                    LookupScheduler.now(app, afterShare = true)
+                }
+            }
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (error: Exception) {
+        Log.e("MeTime", "Saving a share failed: ${error::class.simpleName}")
+        CaptureOutcome.Failed(CaptureFailure.STORAGE_ERROR)
+    }

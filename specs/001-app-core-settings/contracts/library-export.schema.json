@@ -76,8 +76,14 @@
     },
     "settings": {
       "type": "object",
-      "description": "Setting key \u2192 JSON value, exactly as stored (see data-model.md, settings registry). Unknown keys are kept.",
+      "description": "Setting key → JSON value, exactly as stored (see data-model.md, settings registry). Unknown keys are kept.",
       "additionalProperties": true
+    },
+    "deletedItemHistory": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/deletedItem"
+      }
     }
   },
   "$defs": {
@@ -172,6 +178,28 @@
           "items": {
             "$ref": "#/$defs/note"
           }
+        },
+        "sharedText": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Feature 003: text that came with a shared link."
+        },
+        "sharedFromApp": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 200,
+          "description": "Feature 003: the sharing app, when known."
+        },
+        "sharedFromBasis": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Feature 003: reported, inferred or unknown (open list)."
         }
       },
       "description": "A saved item. Local-folder items (kind local_media) carry no file name, location or platform reference (Constitution III)."
@@ -271,6 +299,44 @@
         },
         "isEstimated": {
           "type": "boolean"
+        }
+      }
+    },
+    "deletedItem": {
+      "type": "object",
+      "description": "Feature 003 (FR-036): a deleted item's history, with nothing that identifies it.",
+      "required": [
+        "id",
+        "kind",
+        "source",
+        "deletedAt",
+        "events"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "durationSeconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "deletedAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/engagementEvent"
+          }
         }
       }
     }

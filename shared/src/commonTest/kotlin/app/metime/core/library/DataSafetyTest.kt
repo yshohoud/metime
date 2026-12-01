@@ -163,12 +163,12 @@ class DataSafetyTest {
     fun damagedLibraryFromANewerVersionIsLeftUntouched() =
         runTest {
             createLibrary(items = 50, schema = TestSchemaV2())
-            damageMiddle()
+            LibraryFixtures.damageDataPages(fs, platform.locations.libraryDb)
             val before = hash(platform.locations.libraryDb)
 
             val failed = assertIs<StartupState.MigrationFailed>(core().start())
-            assertEquals(2, failed.fromVersion)
-            assertEquals(1, failed.toVersion)
+            assertEquals(DefaultLibrarySchema.version + 1, failed.fromVersion.toLong())
+            assertEquals(DefaultLibrarySchema.version, failed.toVersion.toLong())
             assertEquals(before, hash(platform.locations.libraryDb))
         }
 
@@ -209,7 +209,10 @@ class DataSafetyTest {
             val state = core(full, TestSchemaV2()).start()
 
             assertIs<StartupState.MigrationFailed>(state)
-            assertFalse(fs.exists(platform.locations.backupsDir / "library-backup-v1.db"), "no partial backup is left")
+            assertFalse(
+                fs.exists(platform.locations.backupsDir / "library-backup-v${DefaultLibrarySchema.version}.db"),
+                "no partial backup is left",
+            )
             val check = core()
             assertIs<StartupState.Ready>(check.start())
             assertEquals(

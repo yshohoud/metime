@@ -88,6 +88,21 @@ object LibraryFixtures {
         }
     }
 
+    /**
+     * Damages the last [count] pages, which hold rows rather than the schema: the schema table spans
+     * several pages interleaved with the tables' root pages near the start of the file, so damaging
+     * "the middle" can hit it depending on the schema's size (feature 003 made it larger).
+     */
+    fun damageDataPages(
+        fileSystem: FileSystem,
+        db: Path,
+        count: Int = 3,
+        pageSize: Int = 4096,
+    ) {
+        val pages = (fileSystem.metadata(db).size!! / pageSize).toInt()
+        damagePages(fileSystem, db, fromPage = pages - count, toPage = pages, pageSize = pageSize)
+    }
+
     /** Overwrites pages [fromPage, toPage) of a closed database file with garbage. */
     fun damagePages(
         fileSystem: FileSystem,

@@ -36,6 +36,21 @@ internal data class ItemDto(
     val updatedAt: String,
     val metadata: JsonObject,
     val notes: List<NoteDto>,
+    // Feature 003: what came with a share (data-model.md Export).
+    val sharedText: String? = null,
+    val sharedFromApp: String? = null,
+    val sharedFromBasis: String? = null,
+)
+
+/** Feature 003 (FR-036): a deleted item's history, with nothing that identifies the item. */
+@Serializable
+internal data class DeletedItemDto(
+    val id: String,
+    val kind: String,
+    val source: String,
+    val durationSeconds: Long?,
+    val deletedAt: String,
+    val events: List<EventDto>,
 )
 
 @Serializable

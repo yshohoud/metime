@@ -19,6 +19,12 @@ object TestApp {
     fun freshInstall() {
         DebugSettings.reset(app)
         DebugResults.clear()
+        // A reinstall also clears the app's scheduled work: no lookup run from an earlier test
+        // (still waiting on its closed server) holds up this test's runs.
+        androidx.work.WorkManager.getInstance(app).run {
+            cancelAllWork().result.get()
+            pruneWork().result.get()
+        }
         runBlocking {
             app.restartCore { File(app.filesDir, "metime").deleteRecursively() }.await()
             app.session.value.awaitStarted()

@@ -1,5 +1,8 @@
 package app.metime.core
 
+import app.metime.core.capture.CaptureService
+import app.metime.core.capture.DrainReport
+import app.metime.core.capture.IdentityBackfill
 import app.metime.core.color.CardColors
 import app.metime.core.color.ContentColorEngine
 import app.metime.core.diagnostics.DiagnosticsController
@@ -15,8 +18,11 @@ import app.metime.core.library.LibraryConnection
 import app.metime.core.library.LibraryOpener
 import app.metime.core.library.LibrarySchema
 import app.metime.core.logging.coreLog
+import app.metime.core.lookup.DetailsLookupService
 import app.metime.core.navigation.NavigationStateStore
 import app.metime.core.platform.PlatformServices
+import app.metime.core.platform.isSqliteBusy
+import app.metime.core.platform.isStorageFailure
 import app.metime.core.settings.SettingsRepository
 import app.metime.core.storage.StorageUsageService
 import kotlinx.coroutines.Dispatchers
@@ -57,6 +63,10 @@ class AppCore(
 
     @Volatile private var library: LibraryConnection? = null
 
+    /** Items that kept their plain link as their identity in this start's identity backfill (research.md R9). */
+    internal var identityBackfillCollisions = 0
+        private set
+
     @Volatile private var settingsRepository: SettingsRepository? = null
 
     @Volatile private var navigationStore: NavigationStateStore? = null
@@ -95,13 +105,24 @@ class AppCore(
             field = value
         }
 
+    /**
+     * Saving shares from other apps (feature 003, contracts/capture-api.md). Usable before [start]:
+     * a share arriving before the library is open waits in the inbox and is applied once it opens.
+     */
+    val capture: CaptureService
+
+    /** Looking up saved items' details (feature 003, contracts/capture-api.md). Idle until the library opens. */
+    val lookups: DetailsLookupService = DetailsLookupService(platform, libraryDispatcher, { library }, { testPictures })
+
     /** Library export, and "export what can be read" after a failed migration or a repair (T096). */
     val export: ExportService = ExportService(platform, libraryDispatcher, { library }, { state })
 
     init {
+        capture = CaptureService(platform, libraryDispatcher, { library }, lookups)
         // An interrupted erase is finished before anything else opens (T097), then leftover
         // temporary exports are removed (T096).
-        startupSteps += StartupStep { EraseService(it).finishPending() }
+        startupSteps +=
+            StartupStep { platform -> platform.libraryLock.exclusive { EraseService(platform).finishPending() } }
         startupSteps += StartupStep { export.removeLeftovers() }
     }
 
@@ -146,18 +167,78 @@ class AppCore(
 
     private fun openLibrary(): StartupState {
         startupSteps.forEach { it.run(platform) }
-        return when (val result = LibraryOpener(platform, schema) { progress.value = it }.open()) {
+        // Another process (the iOS Share Extension) waits while the library is checked, repaired or migrated.
+        val opened = platform.libraryLock.exclusive { LibraryOpener(platform, schema) { progress.value = it }.open() }
+        if (opened is LibraryOpener.Result.Opened || opened is LibraryOpener.Result.Recovered) {
+            // Open again: the Share Extension may write into it once more (T108 review).
+            platform.fileSystem.delete(platform.locations.needsRepairMarker, mustExist = false)
+        }
+        return when (val result = opened) {
             is LibraryOpener.Result.MigrationFailed ->
                 StartupState.MigrationFailed(result.fromVersion.toInt(), result.toVersion.toInt())
             is LibraryOpener.Result.RepairNeedsSpace -> StartupState.RepairNeedsSpace(result.neededBytes)
             is LibraryOpener.Result.Recovered -> {
                 attach(result.connection)
+                backfillIdentities(result.connection)
+                drainInbox()
                 StartupState.LibraryRecovered(result.report)
             }
             is LibraryOpener.Result.Opened -> {
                 attach(result.connection)
+                backfillIdentities(result.connection)
+                drainInbox()
                 val free = platform.freeSpace.freeBytes(platform.locations.root)
                 if (free < LOW_STORAGE_BYTES) StartupState.ReadyLowStorage(free) else StartupState.Ready
+            }
+        }
+    }
+
+    /**
+     * The first start after the upgrade refines item identities (research.md R9). A full disk, a busy
+     * library or a damaged page leaves it for the next start rather than stop this one opening
+     * (batch 7 review; it isn't marked done, so it runs again).
+     */
+    @Suppress("TooGenericExceptionCaught") // Only the named conditions are handled; the rest propagate.
+    private fun backfillIdentities(connection: LibraryConnection) {
+        identityBackfillCollisions =
+            try {
+                IdentityBackfill(connection).runIfNeeded()
+            } catch (e: Exception) {
+                if (!e.isStorageFailure() && !e.isSqliteBusy() && !platform.databaseDrivers.isCorruption(e)) throw e
+                coreLog.w { "Identity backfill postponed (${e::class.simpleName}); it runs again next start" }
+                0
+            }
+    }
+
+    /**
+     * Another process changed the library (the iOS Share Extension saved a share or kept a
+     * lookup's answer, research.md R11): applies any shares still waiting, then has the open
+     * Library read again, since writes from another process don't reach this connection's query
+     * notifications (T074, FR-013).
+     */
+    @Throws(Exception::class)
+    suspend fun libraryChangedElsewhere() {
+        val open = library ?: return
+        withContext(libraryDispatcher) {
+            drainInbox()
+            open.driver.notifyListeners("content_item", "note") // The tables the Library reads.
+        }
+    }
+
+    /** Shares that arrived while the library was closed are applied as soon as it opens (research.md R1). */
+    private fun drainInbox() {
+        // A drain that can't run now (the inbox can't be read) never stops the app opening (review H2).
+        val report =
+            try {
+                capture.drainNow()
+            } catch (e: IOException) {
+                coreLog.w { "Waiting shares couldn't be applied yet (${e::class.simpleName}); next time" }
+                return
+            }
+        if (report != DrainReport(0, 0, 0, 0)) {
+            coreLog.i {
+                "Inbox applied: ${report.applied} saved, ${report.alreadySaved} already saved, " +
+                    "${report.quarantined} kept aside"
             }
         }
     }
@@ -172,8 +253,15 @@ class AppCore(
             diagnostics.apply(settings.current.value)
             settingsRepository = settings
             navigationStore = NavigationStateStore(settings, platform.clock, libraryDispatcher)
-            feed = LibraryFeed(connection, libraryDispatcher, platform.clock, FeedItemMapper(testPictures))
-            itemStore = LibraryItems(connection, libraryDispatcher, platform.clock)
+            feed =
+                LibraryFeed(
+                    connection,
+                    libraryDispatcher,
+                    platform.clock,
+                    FeedItemMapper(testPictures, platform.locations.picturesDir),
+                )
+            itemStore =
+                LibraryItems(connection, libraryDispatcher, platform.clock, platform.databaseDrivers::isCorruption)
             library = connection
         } catch (e: Exception) {
             settingsRepository = null
@@ -191,9 +279,10 @@ class AppCore(
         withContext(libraryDispatcher) {
             val db = connection.database
             TableCounts(
+                // Items marked as deleted aren't in the Library or the export's items (FR-032, FR-036).
                 items =
                     db.contentItemQueries
-                        .count()
+                        .countLive()
                         .executeAsOne()
                         .toInt(),
                 notes =
@@ -249,7 +338,7 @@ class AppCore(
                 // Remembered colours go with the cache folder (FR-009a).
                 cardColors.clear()
                 try {
-                    EraseService(platform).eraseAll()
+                    platform.libraryLock.exclusive { EraseService(platform).eraseAll() }
                     EraseResult.Completed
                 } catch (e: IOException) {
                     // The marker makes the next start finish the job.

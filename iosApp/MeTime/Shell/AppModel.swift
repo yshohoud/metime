@@ -35,11 +35,17 @@ final class AppModel {
     /// On-device logging only. Never log titles, URLs, paths, notes or account IDs (Constitution X).
     nonisolated static let log = Logger(subsystem: "com.shohoud.metime", category: "app")
 
-    static var appGroupId: String {
-        Bundle.main.object(forInfoDictionaryKey: "MeTimeAppGroup") as? String ?? "group.com.shohoud.metime"
+    /// The App Group from the build configuration; never a default, so a misconfigured debug build
+    /// can't open the release library (feature 003 T018).
+    static var appGroupId: String? {
+        (Bundle.main.object(forInfoDictionaryKey: "MeTimeAppGroup") as? String).flatMap { $0.isEmpty ? nil : $0 }
     }
 
-    static var storageRoot: String { IosPlatformServicesKt.iosStorageRoot(appGroupId: appGroupId) }
+    /// The App Group container shared with the Share Extension, or nil when it's missing (a signing
+    /// problem). Startup then fails visibly rather than using another folder (feature 003 T018).
+    static var storageRoot: String? {
+        appGroupId.flatMap { IosPlatformServicesKt.iosStorageRoot(appGroupId: $0) }
+    }
 
     /// What one core session is made of: the core, its overrides and its picture pipeline.
     private struct CoreSession {
@@ -48,9 +54,26 @@ final class AppModel {
         let pictures: ImagePipeline
     }
 
+    /// The running app's model, for the app delegate and background work (feature 003).
+    static weak var current: AppModel?
+
+    /// Runs this session's details lookups; set once the library is open (feature 003).
+    var lookupRunner: DetailsLookupRunner?
+
+    /// Items whose shown picture was already handed over this session, so each is read once.
+    var keepRequested = Set<String>()
+
+    /// The next foreground run of due lookups while MeTime stays open (research.md R7).
+    var nextLookupRun: Task<Void, Never>?
+
+    /// Whether this process already observes the Share Extension's library-changed signal.
+    static var observingLibraryChanges = false
+
     init() {
         let session = AppModel.makeCore()
         (core, overrides, pictures) = (session.core, session.overrides, session.pictures)
+        AppModel.current = self
+        observeLibraryChangedElsewhere()
     }
 
     private func useNewCore() {
@@ -59,17 +82,30 @@ final class AppModel {
     }
 
     private static func makeCore() -> CoreSession {
-        BuildOverrides.beforeCoreStarts(storageRoot: storageRoot)
-        let overrides = BuildOverrides.takeOverrides()
+        let root: String
+        let drivers: DatabaseDriverFactory
+        let overrides: SessionOverrides
+        if let appGroupRoot = storageRoot {
+            BuildOverrides.beforeCoreStarts(storageRoot: appGroupRoot)
+            overrides = BuildOverrides.takeOverrides()
+            root = appGroupRoot
+            drivers = BuildOverrides.databaseDrivers(overrides)
+        } else {
+            // Nothing is kept here: opening the library fails, so startup shows "MeTime couldn't start".
+            log.fault("The App Group container isn't available")
+            overrides = BuildOverrides.takeOverrides()
+            root = FileManager.default.temporaryDirectory.appendingPathComponent("metime-no-app-group").path
+            drivers = MissingAppGroupDriverFactory()
+        }
         let info = Bundle.main.infoDictionary
-        let drivers = BuildOverrides.databaseDrivers(overrides)
         let platform = IosPlatformServicesKt.iosPlatformServices(
-            root: storageRoot,
+            root: root,
             version: info?["CFBundleShortVersionString"] as? String ?? "0",
             build: info?["CFBundleVersion"] as? String ?? "0",
             clock: IosPlatformServicesKt.offsetSystemClock(offsetMillis: overrides.clockOffsetMillis),
             diagnostics: SentryBridge.shared,
-            databaseDrivers: drivers
+            databaseDrivers: drivers,
+            lookup: LookupPlatform(pictures: ImageIOPictureProcessor(), hasSystemLinkPreview: true)
         )
         let core = AppCore(platform: platform, schema: DefaultLibrarySchema.shared)
         core.testPictures = overrides.testPictures
@@ -81,7 +117,11 @@ final class AppModel {
     /// view: closing a window mid-repair doesn't cancel it or lose the repair message (T121).
     func start() async {
         if startTask == nil {
-            startTask = Task { await run(core) }
+            // Opening may migrate or repair the library in the shared App Group container: it runs
+            // in a background task so leaving the app doesn't suspend it mid-write (T019). Opening
+            // can't be cancelled, so running out of background time only ends the task.
+            let core = core
+            startTask = BackgroundWork.run("Open the library", cancelOnExpiry: false) { await self.run(core) }
         }
         await startTask?.value
     }
@@ -134,7 +174,15 @@ final class AppModel {
     private func openLibrary(_ core: AppCore) async {
         guard core.isLibraryOpen else { return }
         library = LibraryFeedModel(feed: core.libraryFeed)
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
+        lookupRunner = DetailsLookupRunner(
+            lookups: core.lookups,
+            fetcher: URLSessionDetailsFetcher(version: version, allowLocal: BuildOverrides.lookupAllowsLocalAddresses),
+            nowMillis: { core.nowMillis() }
+        )
         await BuildOverrides.afterCoreStarted(core)
+        ConnectionMonitor.shared.start { Task { await AppModel.current?.runDueLookups() } } // Started at launch; tests start here.
+        Task { await runDueLookups() }
     }
 
     private func watchProgress(_ core: AppCore) -> Task<Void, Never> {
@@ -251,7 +299,8 @@ final class AppModel {
     func recordBackgrounded(_ area: Area) {
         guard core.isLibraryOpen else { return }
         let navigation = core.navigation
-        Task {
+        // A write in the shared App Group container must finish before suspension (T019).
+        _ = BackgroundWork.run("Record leaving the app") {
             do {
                 try await navigation.recordBackgrounded(current: area)
             } catch {

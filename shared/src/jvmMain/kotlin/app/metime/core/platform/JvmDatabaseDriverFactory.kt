@@ -15,6 +15,8 @@ class JvmDatabaseDriverFactory : DatabaseDriverFactory {
             Properties().apply {
                 setProperty("foreign_keys", foreignKeys.toString())
                 setProperty("journal_mode", "WAL")
+                // Writers in two processes wait for each other briefly (feature 003, research.md R11).
+                setProperty("busy_timeout", BUSY_TIMEOUT_MILLIS.toString())
             }
         return JdbcSqliteDriver("jdbc:sqlite:$db", properties)
     }

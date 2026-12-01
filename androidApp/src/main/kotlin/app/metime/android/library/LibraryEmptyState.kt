@@ -13,4 +13,5 @@ fun LibraryEmptyState() =
         headline = stringResource(R.string.empty_library_headline),
         body = stringResource(R.string.empty_library_body),
         nextStep = stringResource(R.string.empty_library_next),
+        tip = stringResource(R.string.empty_library_tip),
     )

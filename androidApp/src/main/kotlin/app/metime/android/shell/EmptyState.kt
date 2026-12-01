@@ -47,6 +47,8 @@ fun EmptyState(
     headline: String,
     body: String,
     nextStep: String,
+    /** A smaller line under the next step, for example how to keep MeTime handy in the share list. */
+    tip: String? = null,
 ) {
     val palette = LocalPalette.current
     val backdrop =
@@ -98,6 +100,7 @@ fun EmptyState(
                 )
             }
             NextStep(nextStep)
+            if (tip != null) Tip(tip)
         }
     }
 }
@@ -120,6 +123,18 @@ private fun NextStep(text: String) =
         }
     }
 
+/** A smaller line under the next step. Enters after it. */
+@Composable
+private fun Tip(text: String) =
+    Entering(TIP_ORDER) {
+        Text(
+            text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+    }
+
 @Composable
 private fun Entering(
     index: Int,
@@ -131,5 +146,6 @@ private fun Entering(
 }
 
 private const val NEXT_STEP_ORDER = 3
+private const val TIP_ORDER = 4
 private const val BACKDROP_ALPHA = 0.55f
 private const val BACKDROP_FADE = 0.35f

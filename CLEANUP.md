@@ -45,8 +45,8 @@ tasks T109–T130 in `specs/001-app-core-settings/tasks.md`.
 - [x] Debug code logged `error.localizedDescription` as `.public`; failed `-metime-reset` only logged. (Fixed: types only; reset failure stops the run.)
 - [x] Debug-menu setters were shadowed by test launch arguments. (Fixed: tests pass only the overrides they need.)
 - [ ] Free space uses `NSFileSystemFreeSize` (ignores purgeable space) and fails open; use the important-usage capacity key and log failures.
-- [ ] Silent fallback when the App Group container is missing; debug and release share the App Group on device.
-- [ ] Check on a device: holding a WAL connection in the App Group container across suspension (0xdead10cc); wrap the background write in a background task.
+- [x] Silent fallback when the App Group container is missing; debug and release share the App Group on device. (Fixed in feature 003 T018: a missing container fails startup visibly; debug builds use `group.com.shohoud.metime.debug`, which must be registered for the team before device builds.)
+- [ ] Check on a device: holding a WAL connection in the App Group container across suspension (0xdead10cc). Background-time writes now run inside a background task (feature 003 T019, `BackgroundWork`); still open: confirm on a device whether the idle connection's lock alone triggers the kill, and if so close the connection on suspension.
 - [ ] Hand-built plurals and string concatenation; empty string catalog; "N couldn't be recovered" has no noun.
 - [x] `DebugMenuUITests` locale-dependent. (Fixed: UI tests pin en_US.)
 - [x] iOS `recordBackgrounded` refresh untested. (Fixed: fallback test.)
@@ -134,3 +134,82 @@ Low findings from the Phase 10 review (T157):
 - [ ] `LibraryAccessibilityTest` runs the Android checks in light mode only (iOS runs light and dark).
 - [ ] The "playable" rule (available video, episode or media file) is written in both apps' `CardText` with no test; move it into the shared core or add a table test on each platform.
 - [ ] The Library accessibility audit is skipped on iPad (the simulator's audit misreads the three-column lazy grid: off-screen frames, white-on-black badges failing contrast, titles flagged clipped). Check the iPad Library by hand with Accessibility Inspector and VoiceOver on a real iPad, and re-enable it when the audit is reliable.
+
+### Feature 003 batch 1 review (lows)
+
+- [ ] Debug builds now have their own bundle id and App Group (`com.shohoud.metime.debug`, feature 003): a debug install made before this change keeps its library in the old `group.com.shohoud.metime` container. Developers who need it can move `metime/` across once by hand; no user data is affected (no store or TestFlight release yet).
+- [ ] The release check (`scripts/check-release-ios.sh`) scans only `MeTime.app/MeTime`; add `PlugIns/MeTimeShare.appex/MeTimeShare` once the extension links the core (feature 003 T056), and give the extension its own `PrivacyInfo.xcprivacy` (the core uses the disk-space API).
+- [ ] `ContentItem.identityKey` defaults to `url`, so `item.copy(url = …)` leaves the key stale; make it required or derive it only in capture.
+- [ ] `content_item_local_ref_unique` still covers deleted items: re-adding a deleted local file will collide once local folders arrive (the URL index had the same problem, fixed by `content_item_identity_live`).
+- [ ] `DataSafetyTest` / `FollowUpSafetyTest` damage the last pages; assert the integrity check really fails before startup, in case those pages are free after a table rebuild.
+- [ ] `MigrationFixturesTest` and `FixtureFilesTest` open committed fixtures read-write in WAL mode (pre-existing); copy them first so a crash can't leave `-wal`/`-shm` files in `resources/`.
+- [ ] `BusyTimeoutTest` checks the setting, not two writers colliding; SQLiter's default was 5 s, now 2 s on iOS (intended: a share waits at most 0.7 s anyway).
+- [ ] `AppGroupTests` checks the missing-container driver directly, not `AppModel.makeCore`'s path to the "couldn't start" screen; inject the storage-root lookup to test it end to end.
+
+### Feature 003 batch 2 review (lows and deferred)
+
+- [ ] Capture transactions begin DEFERRED (SQLDelight's default); a write that loses a race to the Share Extension gets SQLITE_BUSY and the share waits for the next drain. `BEGIN IMMEDIATE` would avoid the retry.
+- [ ] `CaptureCore.close()` / `AppCore.close()` can close the connection while a timed-out apply is still running on the library thread; close on the library dispatcher, and cancel `CaptureService.scope`.
+- [ ] ShareParser: `otherScheme` and `trimLink` are quadratic on huge share text (cap the text before matching); IDN hosts (`https://bücher.de`) are rejected as malformed.
+- [ ] LookupPlannerTest checks the X token's format only, not recorded examples; CaptureDurabilityTest injects only SQLITE_FULL (no file-operation failures, no second connection).
+- [ ] X syndication requests send `lang=en`; the contract says the device language.
+- [ ] Kotlin/Native vs JVM: `encodeToByteArray` handles lone surrogates differently (affects `LookupPlanner.encode`).
+- [ ] Inbox: no directory fsync after the rename; entry text is cut with `take()` (can split a surrogate pair). Check Android's WAL `synchronous` level.
+- [ ] Lookup fetchers don't fall back to `http` when a site has no https (contracts/details-lookup.md); the iOS fetcher checks private address literals but doesn't resolve names (Android's does).
+
+- [ ] A share failing a constraint check on every drain is retried forever without counting toward being set aside; count it with `recordFailure` while keeping it retryable.
+- [ ] Kept-picture decoding (`cardJpeg`, up to 5 MB) runs inside a transaction on the library thread; decode on `Dispatchers.Default` first, as page parsing now does.
+- [ ] `isSqliteBusy` matches message text; confirm SQLiter's wording for BUSY_SNAPSHOT on iOS.
+
+## Feature 003 batch 3 review (lows)
+
+- [ ] iOS: after a background wake, the kept picture isn't downloaded in the background session; it's queued and fetched when the app next runs a lookup.
+- [ ] iOS: the extension's background download has a 60 s resource limit, not the contract's 10 s (a background session needs longer to be scheduled); document as a platform limit or shorten.
+- [ ] `keepShownPicture` marks an item as requested before the bytes are handed over, so a card shown before the library opens or the cache has the bytes isn't retried that session (both platforms).
+- [ ] Library cards check the kept picture file's existence on the main thread for every card (Android `rememberCardPicture`, iOS `CardPictureSource.init`).
+- [ ] iOS debug `NetworkRecorder` counts kept pictures loaded as `file://` URLs through the picture session; ignore non-network schemes.
+- [ ] Android `DetailsLookupWorker` returns `Result.retry()` forever when the library can't open (for example `MigrationFailed`).
+- [ ] The inbox write isn't under the library lock, so a share written while Erase deletes `inbox/` can be confirmed and then deleted (rare: Erase is in-app).
+- [ ] Android sends `Accept-Encoding: identity`, which contracts/details-lookup.md's header list doesn't include; add it to the contract or drop it.
+- [ ] iOS `ShareModel` reads the host app's preview picture but not its `LPLinkMetadata` title (T060, contracts/share-entry.md).
+- [ ] Android: a connection lost mid-run counts `NETWORK` failures as attempts (iOS hands them back with `skippedOffline`).
+- [ ] Tests: Android `aShareAsksOnlyItsOwnSite` sees only MockWebServer (add a `TrafficStats` or planned-hosts check); iOS `testAShareAsksOnlyItsOwnSite` accepts an empty host list; `DetailsLookupRunnerTests` lacks `BackgroundLookups.response`'s size and type rejection and the system preview hand-off.
+
+- [ ] Android: opening ShareActivity triggers the process `onStart` inbox drain; if the drain applies the new share first, a repeat share is reported "Saved to MeTime" instead of "Item was already in MeTime". Keep the original outcome per entry, or skip the drain while a capture is in flight.
+- [ ] iOS extension: `finishSaving` caps the wait at 2 s; past that the extension can still hold the library lock when suspended (0xdead10cc). The share is safe in the inbox; documented trade-off.
+- [ ] iOS `DetailsLookupRunner.runDue`: when `complete` throws (a storage error), the rest of the batch stays leased with an attempt counted; hand them back as on the offline path.
+- [ ] iOS: a `BGAppRefreshTask` on a cold launch can run before the first path update and do nothing; the run then comes from the connection monitor instead. Wait briefly for the first update in the refresh task.
+
+## Feature 003 batch 4 review (lows)
+
+- [ ] Test gap: nothing checks that Android `DetailsLookupWorker.runChain` hands back the step in flight and the rest of the batch when the worker is stopped mid-run (a `TestListenableWorkerBuilder` worker stopped during a blocking fetch, then every row back at `attempts == 0`).
+- [ ] Test gap: iOS `BackgroundLookups.didCompleteWithError` (offline codes, and `.timedOut` while the monitor says offline) has no app-side test; only the core hand-back is tested.
+- [ ] `OfflineShareTest` uses `cmd connectivity airplane-mode` (Android 11+); CI devices must be API 30 or later.
+
+## Feature 003 batch 5 review (lows)
+
+- [ ] iPad: two windows each showing the set-aside notice, both dismissed, can together acknowledge a share set aside in between (their counts add up before the clamp). Record which entries were shown instead of a count.
+
+## Feature 003 batch 6 review (lows)
+
+- [ ] A wrapper whose target isn't percent-encoded (`l.facebook.com/l.php?u=https://a.com/x?a=1&b=2`) loses the target's later parameters, because the outer query is split first. Real wrappers encode their target.
+- [ ] `lastShared` (debug "Last capture") scans `content_item` with no index on `shared_from_basis`; fine for a debug menu.
+- [ ] Android: sharing many times while offline appends one waiting lookup run per share (cheap, but WorkManager keeps them all until the connection returns).
+
+## Feature 003 batch 7 review (lows)
+
+- [ ] The identity backfill skips items marked as deleted, so one restored later (US6 undo) keeps its plain-link identity; recompute the identity on restore (US6, T091–T100).
+- [ ] No test of an extension merge (`CaptureCore.completeLookup`) racing an app merge; the unique live-identity index prevents duplicates, but it isn't exercised across two processes.
+- [ ] `DuplicateMerge.combine` validates the whole kept item; an older item breaking a newer rule elsewhere blocks the merge (the short link's lookup retries, then gives up; both items stay). Validate only the fields the merge changes, as the repeat-share bump does.
+
+## Feature 003 batch 8 (US6)
+
+- [ ] Salvage export ("Export what can be read") reads a fixed v1-compatible column list, so a salvaged v2 library lists items marked as deleted under `items` instead of `deletedItemHistory`. Read `deleted_at` when the column exists.
+- [ ] Android delete UI: an unexpected exception in `rememberDelete`/`offerUndo` (for example the core closed by a restart mid-offer) isn't caught and would crash from the Library's coroutine scope; only named failures become messages.
+- [ ] Android: leaving the Library area ends the Undo offer (its scope is cancelled; the delete stays). iOS keeps the capsule while the Library view is alive. Check both feel the same in the app matrix (T101).
+- [ ] Deleted-item export history runs one events query per deleted item; a joined page query would keep very large exports linear.
+
+## Feature 003 final review (T108, lows)
+
+- [ ] iOS: after waiting 5 s for the Share Extension's shared lock, the app goes ahead; if it then repairs, it can move `library.db` to `quarantine/` while a suspended extension still has it open, and a write the extension makes on resuming would land in the quarantined copy. When the lock wasn't acquired, skip repair and quarantine for that start.
+- [ ] A capture that throws an unexpected (non-storage) error after the inbox write says "Not saved", though the share stays in the inbox and is applied later. Say it will be tried again instead.

@@ -96,6 +96,7 @@ dependencies {
     implementation(libs.activity.compose)
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.lifecycle.process)
+    implementation(libs.androidx.core)
     implementation(libs.core.splashscreen)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.sentry.android.core)
@@ -104,6 +105,7 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
     implementation(libs.okhttp)
+    implementation(libs.work.runtime)
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
     testImplementation(platform(libs.compose.bom))
@@ -122,6 +124,7 @@ dependencies {
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.core)
     androidTestImplementation(libs.mockwebserver)
+    androidTestImplementation(libs.work.testing)
 }
 
 /**

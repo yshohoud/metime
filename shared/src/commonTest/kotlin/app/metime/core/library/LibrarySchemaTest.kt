@@ -12,8 +12,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
-/** T013: the fresh schema matches data-model.md exactly. */
-class SchemaV1Test {
+/** T013 (feature 001), T011 (feature 003): the fresh schema matches data-model.md exactly. */
+class LibrarySchemaTest {
     private val platform = TestPlatformServices()
     private val core = AppCore(platform.services)
 
@@ -65,6 +65,7 @@ class SchemaV1Test {
                     "engagement_event",
                     "setting",
                     "library_meta",
+                    "details_lookup",
                 )
             assertTrue(tables.containsAll(expected), "missing tables: ${expected - tables}")
         }
@@ -91,6 +92,11 @@ class SchemaV1Test {
                     "saved_at",
                     "created_at",
                     "updated_at",
+                    "deleted_at",
+                    "identity_key",
+                    "shared_text",
+                    "shared_from_app",
+                    "shared_from_basis",
                 ).toSet(),
                 columns.keys,
             )
@@ -107,7 +113,10 @@ class SchemaV1Test {
                 "saved_at",
                 "created_at",
                 "updated_at",
+                "deleted_at",
             ).forEach { assertEquals("INTEGER", columns.getValue(it).type) }
+            listOf("deleted_at", "identity_key", "shared_text", "shared_from_app", "shared_from_basis")
+                .forEach { assertTrue(columns.getValue(it).notNull.not(), "$it is optional") }
         }
 
     @Test
@@ -126,17 +135,23 @@ class SchemaV1Test {
                         "content_item_kind",
                         "content_item_source",
                         "content_item_state",
-                        "content_item_url_unique",
+                        "content_item_identity_live",
+                        "content_item_deleted_at",
                         "content_item_local_ref_unique",
                     ),
                 ),
             )
-            val urlIndexSql =
+            assertTrue("content_item_url_unique" !in indexes, "URLs aren't unique by themselves since v2")
+            val identitySql =
                 driver
                     .strings(
-                        "SELECT sql FROM sqlite_master WHERE name = 'content_item_url_unique'",
+                        "SELECT sql FROM sqlite_master WHERE name = 'content_item_identity_live'",
                     ).single()
-            assertTrue(urlIndexSql.contains("UNIQUE") && urlIndexSql.contains("WHERE url IS NOT NULL"))
+            assertTrue(
+                identitySql.contains("UNIQUE") &&
+                    identitySql.contains("deleted_at IS NULL") &&
+                    identitySql.contains("identity_key IS NOT NULL"),
+            )
             val localIndexSql =
                 driver
                     .strings(
@@ -174,6 +189,26 @@ class SchemaV1Test {
         }
 
     @Test
+    fun detailsLookupMatchesDataModel() =
+        runTest {
+            val driver = driver()
+            val lookup = driver.columns("details_lookup")
+            assertEquals(
+                setOf("item_id", "purpose", "attempts", "next_attempt_at", "last_outcome", "created_at", "updated_at"),
+                lookup.keys,
+            )
+            assertEquals(1, lookup.getValue("item_id").primaryKey)
+            assertEquals(2, lookup.getValue("purpose").primaryKey)
+            assertEquals("0", lookup.getValue("attempts").default)
+            assertTrue(lookup.getValue("last_outcome").notNull.not())
+            val onDelete = driver.strings("PRAGMA foreign_key_list(details_lookup)", column = 6)
+            assertEquals(listOf("CASCADE"), onDelete)
+            assertTrue(
+                "details_lookup_next_attempt" in driver.strings("SELECT name FROM sqlite_master WHERE type = 'index'"),
+            )
+        }
+
+    @Test
     fun foreignKeysCascadeAndAreEnforced() =
         runTest {
             val driver = driver()
@@ -185,9 +220,9 @@ class SchemaV1Test {
         }
 
     @Test
-    fun schemaVersionIsOne() =
+    fun schemaVersionIsTwo() =
         runTest {
             val driver = driver()
-            assertEquals(1L, LibraryConnection.schemaVersion(driver))
+            assertEquals(2L, LibraryConnection.schemaVersion(driver))
         }
 }

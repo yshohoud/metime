@@ -19,6 +19,16 @@ class FixtureFilesTest {
     }
 
     @Test
+    fun v2FixtureIsReallyVersionTwo() {
+        val driver = JvmDatabaseDriverFactory().open("src/commonTest/resources/fixtures/library-v2.db".toPath())
+        try {
+            assertEquals(2L, LibraryConnection.schemaVersion(driver))
+        } finally {
+            driver.close()
+        }
+    }
+
+    @Test
     fun generatorRefusesToOverwriteAnExistingFixture() {
         val existing = "src/commonTest/resources/fixtures/library-v1.db".toPath()
         val error = runCatching { FixtureMain.main(arrayOf("schema", existing.parent.toString())) }.exceptionOrNull()

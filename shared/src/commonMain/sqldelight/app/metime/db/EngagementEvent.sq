@@ -25,5 +25,18 @@ count:
 SELECT count(*) FROM engagement_event;
 
 -- Export (T095): one page at a time, in a stable order.
+-- Live items' history; deleted items' history is exported with them (feature 003 FR-036).
 exportPage:
-SELECT * FROM engagement_event WHERE id > :after ORDER BY id LIMIT :limit;
+SELECT engagement_event.* FROM engagement_event
+JOIN content_item ON content_item.id = engagement_event.item_id
+WHERE content_item.deleted_at IS NULL AND engagement_event.id > :after
+ORDER BY engagement_event.id LIMIT :limit;
+
+-- Feature 003 (research.md R1): a share's saved event has the inbox entry's id, so applying an entry
+-- twice finds the item it already made.
+-- Feature 003 (research.md R5): a duplicate's history moves to the item it's merged into.
+moveToItem:
+UPDATE engagement_event SET item_id = :toItem WHERE item_id = :fromItem;
+
+itemOfEvent:
+SELECT item_id FROM engagement_event WHERE id = ?;
