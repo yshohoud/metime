@@ -106,6 +106,9 @@ private suspend fun save(
                     outcome == CaptureOutcome.Queued
                 ) {
                     LookupScheduler.now(app, afterShare = true)
+                    // Every save from a share, through the shortcut or not, ranks "Save to MeTime Library"
+                    // higher in the share sheet's top row (on the device only, nothing is sent).
+                    ShareShortcut.reportUsed(app)
                 }
             }
     } catch (cancelled: CancellationException) {

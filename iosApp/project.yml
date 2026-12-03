@@ -75,6 +75,16 @@ targets:
           - fetch
         BGTaskSchedulerPermittedIdentifiers:
           - app.metime.details-lookup
+        # Feature 004 (research R3): only to check whether a source's app is installed, so "Open in
+        # <app>" is offered just when it is. One per SourceProfiles app; AppDeclarationsTests checks.
+        LSApplicationQueriesSchemes:
+          - youtube
+          - fb
+          - instagram
+          - snssdk1233
+          - twitter
+          - barcelona
+          - spotify
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleDevelopmentRegion: en

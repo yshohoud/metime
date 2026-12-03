@@ -17,7 +17,8 @@ enum AppLauncher {
         testMarkers: Bool = false,
         simulateFeedError: String? = nil,
         shareLink: String? = nil,
-        setAsideShare: Bool = false
+        setAsideShare: Bool = false,
+        extraArguments: [String] = []
     ) -> XCUIApplication {
         let app = XCUIApplication()
         // Pin language and locale so text and number formatting match the assertions.
@@ -36,7 +37,7 @@ enum AppLauncher {
             "-metime-simulate-feed-error": simulateFeedError
         ]
         for (name, value) in values { if let value { arguments += [name, value] } }
-        app.launchArguments = arguments
+        app.launchArguments = arguments + extraArguments
         app.launch()
         if !keepSidebar { closeSidebarOverlay(in: app) }
         return app

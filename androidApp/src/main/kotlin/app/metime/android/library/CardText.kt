@@ -3,6 +3,7 @@ package app.metime.android.library
 import android.content.res.Resources
 import androidx.annotation.DrawableRes
 import app.metime.android.R
+import app.metime.core.feed.BylineKind
 import app.metime.core.feed.FeedAvailability
 import app.metime.core.feed.FeedItem
 import app.metime.core.feed.ItemLength
@@ -196,6 +197,22 @@ internal object CardText {
             },
         )
 
+    /** The card's title: "Reel by <poster>" when the stored title is only the item's address. */
+    fun title(
+        res: Resources,
+        item: FeedItem,
+    ): String =
+        item.byline?.let { byline ->
+            res.getString(
+                when (byline.kind) {
+                    BylineKind.REEL -> R.string.byline_reel
+                    BylineKind.VIDEO -> R.string.byline_video
+                    BylineKind.POST -> R.string.byline_post
+                },
+                byline.name,
+            )
+        } ?: item.title
+
     /**
      * The card as one screen-reader entry (FR-017): title, kind, source, length, progress, saved
      * time, then "has notes" and "unavailable" when they apply.
@@ -206,7 +223,7 @@ internal object CardText {
         saved: SavedAgo = item.savedAgo,
     ): String =
         listOfNotNull(
-            item.title,
+            title(res, item),
             kind(res, item.kind),
             source(res, item.source.icon),
             item.length?.let { spokenLength(res, it) },

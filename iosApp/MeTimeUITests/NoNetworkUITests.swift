@@ -29,6 +29,19 @@ final class NoNetworkUITests: XCTestCase {
         XCTAssertEqual(privacyState(in: app).requests, "Network requests: 0")
     }
 
+    /// Feature 004 T036 (FR-050, SC-006): browsing items with web and Instagram addresses loads no
+    /// page, player or embed. They have no pictures, so the Library's only requests (card pictures,
+    /// invariant 20) don't arise, and nothing is sent.
+    @MainActor
+    func testBrowsingItemsLoadsNoPagePlayerOrEmbed() {
+        let app = AppLauncher.launch(freshInstall: true, recordNetwork: true, extraArguments: ["-metime-open-test-items", "YES"])
+        XCTAssertTrue(AppLauncher.element("library_feed", in: app).waitForExistence(timeout: 10))
+        AppLauncher.element("library_feed", in: app).swipeUp()
+        _ = XCTWaiter.wait(for: [XCTestExpectation(description: "settle")], timeout: 2)
+        AppLauncher.open("Settings", in: app)
+        XCTAssertEqual(privacyState(in: app).requests, "Network requests: 0")
+    }
+
     /// The recorder sees the picture session, so the test above can fail.
     @MainActor
     func testTheRecorderSeesPictureRequests() throws {

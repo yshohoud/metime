@@ -5,6 +5,7 @@ import android.util.Log
 import app.metime.android.library.FeedReadFailure
 import app.metime.android.library.LibraryState
 import app.metime.android.library.PictureLoader
+import app.metime.android.open.OpenCoordinator
 import app.metime.core.AppCore
 import app.metime.core.StartupProgress
 import app.metime.core.StartupState
@@ -23,6 +24,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
+import kotlinx.coroutines.withContext
 import java.io.IOException
 
 /**
@@ -38,10 +40,14 @@ class AppSession(
     simulatedStartup: StartupState?,
     simulatedProgress: StartupProgress?,
     private val feedReadFailure: FeedReadFailure? = null,
+    openings: ((AppCore, CoroutineScope) -> OpenCoordinator)? = null,
 ) {
     /** This session's work; completing it lets [closeAndWait] wait for writes already queued. */
     private val sessionJob = SupervisorJob(scope.coroutineContext[Job])
     private val sessionScope = scope + sessionJob
+
+    /** Opens items in their viewers (feature 004); null only in tests that don't open items. */
+    val opening: OpenCoordinator? = openings?.invoke(core, sessionScope)
 
     /** Library writes and the reads that depend on them run in order on one background thread. */
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -147,6 +153,7 @@ class AppSession(
         // Cancels every picture download first, so none lands in the cache after an erase; before
         // an erase the picture cache is emptied too (contract, Erase).
         pictures.shutdown(clear = clearPictures)
+        withContext(Dispatchers.Main) { opening?.shutdown() }
         libraryScope.cancel()
         sessionJob.complete()
         sessionJob.join()

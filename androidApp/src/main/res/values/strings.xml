@@ -13,7 +13,8 @@
     <string name="empty_library_body">Save videos, podcasts and articles for later by sharing them to MeTime from any app.</string>
     <string name="empty_library_next">In another app, tap Share, then choose MeTime.</string>
     <string name="empty_library_tip">Tip: In the share list, touch and hold MeTime and tap Pin to keep it at the front.</string>
-    <string name="share_shortcut_label">Save to MeTime</string>
+    <string name="share_shortcut_label">Library</string>
+    <string name="share_shortcut_long_label">Save to MeTime Library</string>
     <string name="empty_playlists_headline">Playlists for every mood</string>
     <string name="empty_playlists_body">Group what you\'ve saved into playlists, like Sunday morning or Long reads.</string>
     <string name="empty_playlists_next">Start by saving something you\'d like to enjoy later.</string>
@@ -88,6 +89,9 @@ It also sends your device model, system version and app version, and a random ID
 It never contains which features you use, your library, titles, links, notes, file names or anything that identifies you. You can turn this off at any time, and unsent data is deleted.</string>
     <string name="disclosure_turn_on">Turn on</string>
     <string name="disclosure_cancel">Cancel</string>
+    <string name="settings_opening">Opening items</string>
+    <string name="settings_open_in_source_app">Open items in their apps</string>
+    <string name="settings_open_in_source_app_summary">Open YouTube, Facebook, Spotify and other items in their own app when it\'s installed, instead of in MeTime. MeTime can\'t keep your place or time spent in another app.</string>
     <string name="settings_storage">Storage</string>
     <string name="settings_storage_used">Used by MeTime</string>
     <string name="settings_storage_counting">Counting…</string>
@@ -209,4 +213,37 @@ It never contains which features you use, your library, titles, links, notes, fi
     <string name="share_unsupported_link">MeTime can\'t save this link. It needs to be a web address (starting with https).</string>
     <string name="share_out_of_space">Not saved. Your device is out of storage. Free up some space and share again.</string>
     <string name="share_storage_error">Not saved. MeTime couldn\'t write to its library. Try sharing again.</string>
+    <!-- Feature 004: opening items -->
+    <string name="open_item">Open</string>
+    <string name="card_actions">Show actions</string>
+    <string name="open_in_app">Open in %1$s</string>
+    <string name="open_in_app_failed">Couldn\'t open it in the app. It may have been uninstalled.</string>
+    <!-- A card with no title, named by who posted it (a Facebook reel with no caption). %1$s is the poster's name. -->
+    <string name="byline_reel">Reel by %1$s</string>
+    <string name="byline_video">Video by %1$s</string>
+    <string name="byline_post">Post by %1$s</string>
+    <string name="mark_finished">Mark as finished</string>
+    <string name="mark_not_finished">Mark as not finished</string>
+    <string name="mark_failed">Couldn\'t change the item. Try again.</string>
+    <string name="open_not_web_address">This item\'s address isn\'t a web address, so MeTime can\'t open it.</string>
+    <string name="open_local_not_yet">Files from your folders can\'t be opened yet.</string>
+    <string name="open_failed">Couldn\'t open the item. Try again.</string>
+    <string name="open_out_of_space">Couldn\'t open the item: your device is out of space.</string>
+    <string name="viewer_close">Close</string>
+    <string name="viewer_open_in_browser">Open in browser</string>
+    <string name="viewer_open_in_app_browser">Open in MeTime\'s browser</string>
+    <string name="viewer_try_again">Try again</string>
+    <string name="viewer_the_source">the site</string>
+    <string name="viewer_cant_show">This can\'t be shown here.</string>
+    <string name="viewer_offline">This needs a connection. Check your connection and try again.</string>
+    <string name="viewer_finished">Finished</string>
+    <string name="embed_notice_title">Videos play through %1$s</string>
+    <string name="embed_notice_body">MeTime plays these videos with %1$s\'s player, which loads from %1$s and follows its terms. By continuing you agree to %1$s\'s Terms of Service.</string>
+    <string name="embed_notice_terms">%1$s Terms of Service</string>
+    <string name="embed_notice_privacy">Google Privacy Policy</string>
+    <string name="embed_notice_continue">Continue</string>
+    <string name="settings_youtube_api">MeTime uses YouTube API Services to play YouTube videos.</string>
+    <string name="settings_youtube_terms">YouTube Terms of Service</string>
+    <string name="settings_google_privacy">Google Privacy Policy</string>
+    <string name="open_no_browser">There\'s no browser on this device to open the item.</string>
 </resources>

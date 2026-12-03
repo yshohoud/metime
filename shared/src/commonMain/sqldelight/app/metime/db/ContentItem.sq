@@ -159,3 +159,24 @@ UPDATE content_item SET kind = :kind, title = :title, thumbnail_url = :thumbnail
     duration_seconds = :durationSeconds, metadata = :metadata, enrichment_status = :enrichmentStatus,
     identity_key = :identityKey, updated_at = :updatedAt
 WHERE id = :id;
+
+-- Feature 004 (data-model.md): the user marks an item finished or not, or a page reaches 10 s.
+setState:
+UPDATE content_item SET state = :state, updated_at = :updatedAt WHERE id = :id;
+
+-- Feature 004: the player reports a different length (spec edge case).
+setDuration:
+UPDATE content_item SET duration_seconds = :durationSeconds, updated_at = :updatedAt WHERE id = :id;
+
+-- Feature 004 (research R11): when a player last reported, kept in the item's metadata.
+setMetadata:
+UPDATE content_item SET metadata = :metadata, updated_at = :updatedAt WHERE id = :id;
+
+-- Feature 004 (research R11): items holding what a player reported, for the 30-day expiry.
+withPlayerData:
+SELECT id, metadata FROM content_item WHERE metadata LIKE '%playerDataAt%';
+
+-- Feature 004 (research R11): what a player reported is cleared 30 days after it last reported.
+clearPlayerData:
+UPDATE content_item SET progress_seconds = 0, duration_seconds = NULL, metadata = :metadata, updated_at = :updatedAt
+WHERE id = :id;

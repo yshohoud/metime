@@ -40,3 +40,10 @@ UPDATE engagement_event SET item_id = :toItem WHERE item_id = :fromItem;
 
 itemOfEvent:
 SELECT item_id FROM engagement_event WHERE id = ?;
+
+-- Feature 004 (FR-040): "Mark as not finished" returns to in progress after at least this much reading.
+hasTimeSpentAtLeast:
+SELECT EXISTS (
+    SELECT 1 FROM engagement_event
+    WHERE item_id = :itemId AND type = 'time_spent' AND duration_seconds >= :seconds
+);

@@ -58,6 +58,27 @@ Save the page, video or podcast you're viewing on a computer, without your phone
   (title, address, notes, history), and are removed only by Erase all data. Decide too whether a
   "recently deleted" view should come first.
 
+### Spotify player: TODO before release
+
+Spotify podcast episodes play in MeTime's embed viewer through Spotify's iFrame API and resume
+where the user was; MeTime records no events for them (Spotify Developer Policy III.13). Before
+release:
+
+- Confirm with counsel that keeping an episode's place on the device, only to resume it (expiring
+  30 days after the player last reported it), is allowed under Policy III.13 and Terms IV.3.1.
+- Check whether embedding needs a Spotify developer account and client ID (Terms VI.1.1, Policy
+  VII.1.1), and whether the 2014 Widget Terms apply to the iFrame API.
+- End user terms and privacy policy wording Spotify requires (Terms V.11–V.12).
+- Spotify attribution (Policy II.4.a, Design: Attribution): the embed shows Spotify's logo; check
+  that's enough in MeTime's viewer and that "Open in Spotify" may read "Open Spotify".
+- Whether full episodes play without a Spotify sign-in on both platforms (not documented).
+
+### Share straight into a playlist (Direct Share)
+
+One sharing shortcut per playlist (for example "Weekend watching"), so the share sheet's top row
+can save into a playlist in one tap; each reports its use with `reportShortcutUsed`. Needs saving
+into a playlist from a share (feature 003 saves to the Library only).
+
 ### MeTime embed service: TODO carried from feature 003
 
 Richer, more reliable titles and pictures for items from apps that restrict their details
@@ -76,6 +97,57 @@ Richer, more reliable titles and pictures for items from apps that restrict thei
   cached or must be loaded from the provider.
 - **Depends on**: the sync backend's hosting and operations (accounts and sync), to avoid running
   a second backend.
+
+### Source profiles: one place per source (from feature 004)
+
+Feature 004 put how each source *opens* in one `SourceProfile` per source. Recognising its links
+(`SourceRecognizer`) and looking up its details (`LookupPlanner`) still live where feature 003 put
+them. Move them into the profiles, one source at a time, with feature 003's recognizer and lookup
+tests as the guard, so adding a source is one file (research 004 R1).
+
+### Before the first store release: YouTube compliance TODO from feature 004
+
+Must be done before MeTime is released; not needed for development builds (decided 2026-12-02).
+Details: `specs/004-open-library-item/research.md` R11 verification.
+
+- **Made for Kids check.** YouTube's Developer Policies III.E.4.j require looking up each embedded
+  video's Made For Kids status, through the YouTube Data API (`videos.list`, `status.madeForKids`),
+  before embedding it, and turning off tracking for those videos. Needs one Google API project per
+  app (III.D.1.c), a key restricted to MeTime's app IDs and kept in CI secrets (never committed),
+  and a privacy-policy entry. Made-for-kids videos then open in the YouTube app or browser instead
+  of the embed (or play with tracking off, if that can be done within the rules).
+
+  **Recommended architecture** (user, 2026-12-02). Users save any link at runtime, so manual
+  checks are impossible, and client-side scraping is fragile and against YouTube's terms.
+
+  1. *Backend validation.* MeTime's backend checks the link when it's saved instead of the apps
+     calling YouTube: extract the video ID, call `videos.list` (`part=status`) with a server-side
+     API key, and keep `madeForKids` with the video's record so views don't use quota. One call
+     costs 1 unit and takes up to 50 IDs, so the free 10,000 units a day cover up to 500,000 new
+     videos a day.
+  2. *Apps.* With the flag from the backend:
+     - made-for-kids videos load from `youtube-nocookie.com` (MeTime already uses it for every
+       video, feature 004);
+     - the IFrame API gets the `origin` parameter, the app's `https://<app id>` (already done,
+       feature 004 research R4; it also avoids errors 152/153);
+     - on the screen playing a made-for-kids video, behavioural analytics, ad SDKs and persistent
+       identifiers are off (MeTime has no ad SDKs; usage diagnostics would be paused there).
+
+  To settle when this is built:
+  - A MeTime backend for this needs a constitution amendment: today servers exist only for sync
+    and accounts (Simplicity, III). It fits with the MeTime embed service TODO above (same
+    hosting, keys only on the server). The link would go to MeTime's server, which needs a
+    privacy-policy entry and no logging of links beyond abuse protection.
+  - Keeping `madeForKids`: YouTube's III.E.4.d allows data fetched without user credentials for
+    at most 30 days, then it must be refreshed or deleted, so the cached flag needs a 30-day
+    refresh (which costs quota again, still far within the free units).
+  - Saving works offline (Constitution I/II): the check runs after the save, like details
+    lookups, and a video plays outside the embed until its flag is known.
+- **oEmbed.** Feature 003 gets YouTube titles and pictures from `youtube.com/oembed`, which the
+  policies don't name (III.I.14, III.D.7). Confirm it counts as a YouTube API Service, or move to
+  the Data API with the same key.
+- **Terms of use.** MeTime's terms must say that using MeTime means agreeing to YouTube's Terms of
+  Service (III.A.1), alongside the in-app links feature 004 adds.
 
 ### Other agreed later features
 

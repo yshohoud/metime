@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// The Settings area (T085, FR-016): Storage, Your data, About and Privacy, in that order. Only
+/// The Settings area (T085, FR-016): Opening items (feature 004), Storage, Your data, About and
+/// Privacy, in that order. Only
 /// settings for shipped features appear (FR-017).
 struct SettingsView: View {
     var lowStorage: Binding<Bool>
@@ -20,6 +21,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                OpeningSection(model: model)
                 StorageSection(model: model)
                 YourDataSection(onExport: { export = .library }, onErase: { erasing = true })
                 AboutSection()

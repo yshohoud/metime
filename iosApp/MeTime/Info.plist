@@ -24,6 +24,16 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>youtube</string>
+		<string>fb</string>
+		<string>instagram</string>
+		<string>snssdk1233</string>
+		<string>twitter</string>
+		<string>barcelona</string>
+		<string>spotify</string>
+	</array>
 	<key>MeTimeAppGroup</key>
 	<string>$(METIME_APP_GROUP)</string>
 	<key>MeTimeSentryDSN</key>

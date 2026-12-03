@@ -1,5 +1,6 @@
 package app.metime.android.settings
 
+import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyListScope
@@ -9,10 +10,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import app.metime.android.R
+import app.metime.android.open.Browsers
 import app.metime.android.theme.Tokens
 import com.mikepenz.aboutlibraries.ui.compose.m3.LibrariesContainer
 import com.mikepenz.aboutlibraries.ui.compose.produceLibraries
@@ -48,10 +49,10 @@ private fun LinkRow(
     url: String,
     tag: String,
 ) {
-    val uri = LocalUriHandler.current
+    val context = LocalContext.current
     ListItem(
         headlineContent = { Text(stringResource(label)) },
-        modifier = Modifier.clickable { uri.openUri(url) }.testTag(tag),
+        modifier = Modifier.clickable { Browsers.open(context, Uri.parse(url)) }.testTag(tag),
     )
 }
 

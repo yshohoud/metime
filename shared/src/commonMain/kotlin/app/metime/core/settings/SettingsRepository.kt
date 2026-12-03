@@ -18,6 +18,10 @@ data class Consent(
 data class Settings(
     val crashReports: Consent,
     val usageDiagnostics: Consent,
+    /** Feature 004 (FR-026): when the one-time YouTube notice was accepted, or null. */
+    val youtubeNoticeAcceptedAt: Instant? = null,
+    /** Feature 004 (FR-055): items open in their source app, when it's installed, instead of in MeTime. */
+    val openInSourceApp: Boolean = false,
 )
 
 /** Typed access to the settings stored in the library (T029, contracts/shared-core-api.md, Settings). */
@@ -65,6 +69,32 @@ class SettingsRepository internal constructor(
         }
     }
 
+    /** The user accepted the one-time YouTube notice (FR-026). */
+    @Throws(Exception::class)
+    suspend fun acceptYouTubeNotice(at: Instant) =
+        withContext(libraryContext) {
+            val update =
+                settingsJson
+                    .encodeToJsonElement(
+                        AcceptedValue.serializer(),
+                        AcceptedValue(at.toEpochMilliseconds()),
+                    ).jsonObject
+            writeRaw(SettingKeys.YOUTUBE_NOTICE, mergeJson(storedRaw(SettingKeys.YOUTUBE_NOTICE), update, setOf("at")))
+            state.value = load()
+            onChanged?.invoke(state.value)
+        }
+
+    /** Items open in their source app (true) or in MeTime (false) (FR-055). */
+    @Throws(Exception::class)
+    suspend fun setOpenInSourceApp(enabled: Boolean) =
+        withContext(libraryContext) {
+            val update = settingsJson.encodeToJsonElement(EnabledValue.serializer(), EnabledValue(enabled)).jsonObject
+            val key = SettingKeys.OPEN_IN_SOURCE_APP
+            writeRaw(key, mergeJson(storedRaw(key), update, setOf("enabled")))
+            state.value = load()
+            onChanged?.invoke(state.value)
+        }
+
     /** The stored value only (no default), used when merging. */
     private fun storedRaw(key: String): String? =
         database.settingQueries
@@ -104,7 +134,34 @@ class SettingsRepository internal constructor(
         Settings(
             crashReports = consent(SettingKeys.CRASH_REPORTS),
             usageDiagnostics = consent(SettingKeys.USAGE_DIAGNOSTICS),
+            youtubeNoticeAcceptedAt = accepted(SettingKeys.YOUTUBE_NOTICE),
+            openInSourceApp = enabled(SettingKeys.OPEN_IN_SOURCE_APP),
         )
+
+    /** The stored switch, else its default; an unreadable value counts as off. */
+    private fun enabled(key: String): Boolean =
+        readRaw(key)?.let {
+            try {
+                settingsJson.decodeFromString(EnabledValue.serializer(), it).enabled
+            } catch (_: kotlinx.serialization.SerializationException) {
+                false
+            } catch (_: IllegalArgumentException) {
+                false
+            }
+        } ?: false
+
+    /** An unreadable value counts as not accepted: the notice shows again. */
+    private fun accepted(key: String): Instant? =
+        storedRaw(key)
+            ?.let {
+                try {
+                    settingsJson.decodeFromString(AcceptedValue.serializer(), it)
+                } catch (_: kotlinx.serialization.SerializationException) {
+                    null
+                } catch (_: IllegalArgumentException) {
+                    null
+                }
+            }?.let { Instant.fromEpochMilliseconds(it.at) }
 
     /**
      * With nothing stored, the default applies (on, Constitution III v2.0). A stored value that

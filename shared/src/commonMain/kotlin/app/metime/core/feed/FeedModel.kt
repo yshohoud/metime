@@ -1,6 +1,7 @@
 package app.metime.core.feed
 
 import app.metime.core.library.model.ItemKind
+import app.metime.core.library.model.ItemState
 
 /**
  * Display-ready library items for the Library feed (data-model.md, Display model). Nothing here is
@@ -29,7 +30,22 @@ data class FeedItem(
      * [pictureAddress] and hands the bytes back to be kept again.
      */
     val keptPicturePath: String? = null,
+    /** The stored state, so the card menu offers Mark as finished or Mark as not finished (feature 004 FR-040). */
+    val state: ItemState = ItemState.Unplayed,
+    /**
+     * Who posted it, for an item whose only title is its address (a Facebook reel with no caption):
+     * the card shows "Reel by <name>" instead of the address. Null when there's a real title.
+     */
+    val byline: Byline? = null,
 )
+
+/** "<kind> by <name>" for a card with no real title; the apps word it in the user's language. */
+data class Byline(
+    val name: String,
+    val kind: BylineKind,
+)
+
+enum class BylineKind { REEL, VIDEO, POST }
 
 /** A position in the feed: (savedAt, id). Still valid after the item there is removed. */
 data class FeedCursor(

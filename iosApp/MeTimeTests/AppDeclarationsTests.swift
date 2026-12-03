@@ -1,0 +1,17 @@
+@preconcurrency import MeTimeCore
+import Foundation
+import Testing
+@testable import MeTime
+
+/// Feature 004 T018 (research R10, FR-012): every app a source profile names has its probe scheme
+/// in `LSApplicationQueriesSchemes`; without it iOS always says the app isn't installed.
+struct AppDeclarationsTests {
+    @Test
+    func everyProfileAppsSchemeIsDeclared() {
+        let declared = Set(Bundle.main.object(forInfoDictionaryKey: "LSApplicationQueriesSchemes") as? [String] ?? [])
+        for app in SourceProfiles.shared.apps {
+            #expect(declared.contains(app.iosProbeScheme), "\(app.name): \(app.iosProbeScheme) not declared")
+        }
+        #expect(declared.count <= 50, "Apple allows at most 50 query schemes")
+    }
+}

@@ -20,6 +20,10 @@ import app.metime.core.library.LibrarySchema
 import app.metime.core.logging.coreLog
 import app.metime.core.lookup.DetailsLookupService
 import app.metime.core.navigation.NavigationStateStore
+import app.metime.core.open.ItemOpener
+import app.metime.core.open.OpenContext
+import app.metime.core.open.PlayerDataExpiry
+import app.metime.core.open.sources.SourceProfiles
 import app.metime.core.platform.PlatformServices
 import app.metime.core.platform.isSqliteBusy
 import app.metime.core.platform.isStorageFailure
@@ -74,6 +78,8 @@ class AppCore(
     @Volatile private var feed: LibraryFeed? = null
 
     @Volatile private var itemStore: LibraryItems? = null
+
+    @Volatile private var itemOpener: ItemOpener? = null
 
     /** Steps run before the library opens, in order. Later features register theirs here. */
     internal val startupSteps: MutableList<StartupStep> = mutableListOf()
@@ -142,6 +148,13 @@ class AppCore(
     val items: LibraryItems
         get() = checkNotNull(itemStore) { "The library isn't open; call start() first" }
 
+    /** Opens library items (feature 004, contracts/open-api.md). Available once the library is open. */
+    val opener: ItemOpener
+        get() = checkNotNull(itemOpener) { "The library isn't open; call start() first" }
+
+    /** How each source opens (feature 004, research R1): the apps' declarations tests read [SourceProfiles.apps]. */
+    val sources: SourceProfiles get() = SourceProfiles
+
     /** The time by the core's clock (debug builds may move it), for labels like "Saved 2 min ago". */
     fun nowMillis(): Long = platform.clock.now().toEpochMilliseconds()
 
@@ -180,12 +193,14 @@ class AppCore(
             is LibraryOpener.Result.Recovered -> {
                 attach(result.connection)
                 backfillIdentities(result.connection)
+                expirePlayerData(result.connection)
                 drainInbox()
                 StartupState.LibraryRecovered(result.report)
             }
             is LibraryOpener.Result.Opened -> {
                 attach(result.connection)
                 backfillIdentities(result.connection)
+                expirePlayerData(result.connection)
                 drainInbox()
                 val free = platform.freeSpace.freeBytes(platform.locations.root)
                 if (free < LOW_STORAGE_BYTES) StartupState.ReadyLowStorage(free) else StartupState.Ready
@@ -208,6 +223,21 @@ class AppCore(
                 coreLog.w { "Identity backfill postponed (${e::class.simpleName}); it runs again next start" }
                 0
             }
+    }
+
+    /**
+     * What players reported is kept at most 30 days (feature 004, research R11). A full disk, a busy
+     * library or a damaged page leaves it for the next start rather than stop this one opening.
+     */
+    @Suppress("TooGenericExceptionCaught") // Only the named conditions are handled; the rest propagate.
+    private fun expirePlayerData(connection: LibraryConnection) {
+        try {
+            val cleared = PlayerDataExpiry.run(connection, platform.clock.now().toEpochMilliseconds())
+            if (cleared > 0) coreLog.i { "Player data expired for $cleared items" }
+        } catch (e: Exception) {
+            if (!e.isStorageFailure() && !e.isSqliteBusy() && !platform.databaseDrivers.isCorruption(e)) throw e
+            coreLog.w { "Player data expiry postponed (${e::class.simpleName})" }
+        }
     }
 
     /**
@@ -262,12 +292,21 @@ class AppCore(
                 )
             itemStore =
                 LibraryItems(connection, libraryDispatcher, platform.clock, platform.databaseDrivers::isCorruption)
+            itemOpener =
+                ItemOpener(
+                    connection,
+                    libraryDispatcher,
+                    platform.clock,
+                    OpenContext(platform.appInfo.appId),
+                    platform.databaseDrivers::isCorruption,
+                )
             library = connection
         } catch (e: Exception) {
             settingsRepository = null
             navigationStore = null
             feed = null
             itemStore = null
+            itemOpener = null
             connection.close()
             throw e
         }
@@ -349,12 +388,15 @@ class AppCore(
         }
 
     override fun close() {
+        // Sessions a viewer still holds must not write to a closed connection (batch 1 review).
+        itemOpener?.closeAll()
         library?.close()
         library = null
         settingsRepository = null
         navigationStore = null
         feed = null
         itemStore = null
+        itemOpener = null
         state = null
     }
 

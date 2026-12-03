@@ -55,6 +55,20 @@ struct PrivacySection: View {
             .foregroundStyle(.readableSecondary)
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("text_privacy_explanation")
+            // Feature 004 (FR-026; YouTube Developer Policies III.A): always reachable.
+            VStack(alignment: .leading, spacing: 6) {
+                Text(String(localized: "MeTime uses YouTube API Services to play YouTube videos."))
+                    .font(.footnote)
+                    .foregroundStyle(.readableSecondary)
+                if let terms = URL(string: "https://www.youtube.com/t/terms") {
+                    Link(String(localized: "YouTube Terms of Service"), destination: terms)
+                        .accessibilityIdentifier("link_youtube_terms")
+                }
+                if let privacy = URL(string: "https://policies.google.com/privacy") {
+                    Link(String(localized: "Google Privacy Policy"), destination: privacy)
+                        .accessibilityIdentifier("link_google_privacy")
+                }
+            }
         } header: {
             SectionHeader(String(localized: "Privacy"))
         }

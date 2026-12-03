@@ -110,6 +110,8 @@ class ShellScreenshotTest(
         }
 
     private object NoActions : SettingsActions {
+        override fun setOpenInSourceApp(enabled: Boolean) = Unit
+
         override fun setCrashReports(
             enabled: Boolean,
             consentedAtMillis: Long?,

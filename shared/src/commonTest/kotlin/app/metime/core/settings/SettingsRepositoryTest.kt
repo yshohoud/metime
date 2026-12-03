@@ -58,10 +58,17 @@ class SettingsRepositoryTest {
         runTest {
             started()
             assertEquals(
-                setOf(SettingKeys.CRASH_REPORTS, SettingKeys.USAGE_DIAGNOSTICS, SettingKeys.LAST_AREA),
+                setOf(
+                    SettingKeys.CRASH_REPORTS,
+                    SettingKeys.USAGE_DIAGNOSTICS,
+                    SettingKeys.LAST_AREA,
+                    SettingKeys.YOUTUBE_NOTICE,
+                    SettingKeys.OPEN_IN_SOURCE_APP,
+                ),
                 SettingsRegistry.keys,
             )
             assertNull(SettingsRegistry.default(SettingKeys.LAST_AREA))
+            assertNull(SettingsRegistry.default(SettingKeys.YOUTUBE_NOTICE), "not accepted until the user does")
             assertEquals("""{"enabled":true}""", SettingsRegistry.default(SettingKeys.CRASH_REPORTS))
         }
 

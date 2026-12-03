@@ -121,7 +121,9 @@ private struct LibraryCardsPreview: View {
                 ? FeedAvailabilityUnavailable(reason: .fileMissing)
                 : FeedAvailabilityAvailable.shared,
             cursor: FeedCursor(savedAt: now - ago, id: "item-\(number)"),
-            keptPicturePath: nil
+            keptPicturePath: nil,
+            state: ItemStateUnplayed.shared,
+            byline: nil
         )
     }
 

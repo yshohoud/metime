@@ -19,6 +19,74 @@ enum DebugOverrides {
         static let simulateFeedError = "metime-simulate-feed-error"
         static let shareLink = "metime-share-link"
         static let setAsideShare = "metime-set-aside-share"
+        static let fakeInstalledApps = "metime-fake-installed-apps"
+        static let openTestItems = "metime-open-test-items"
+        static let fakePlayer = "metime-fake-player"
+    }
+
+    /// `-metime-fake-player YES|subframe|post|post-unavailable` (feature 004 UI tests): a stand-in page speaking the player
+    /// bridge (contracts/embed-bridge.md): ready at once, plays when asked, reports its place every
+    /// 200 ms. `subframe` adds a frame on another origin (sandboxed, like the real player's) that
+    /// tries to say the video ended.
+    static var testEmbedHtml: String? {
+        guard let mode = defaults.string(forKey: Key.fakePlayer), ["YES", "subframe", "post", "post-unavailable"].contains(mode)
+        else { return nil }
+        if mode.hasPrefix("post") {
+            // A stand-in for Facebook's post plugin: ready at once, or not loading (feature 004 US3).
+            let report = mode == "post" ? "{ type: \"ready\" }" : "{ type: \"error\", kind: \"unavailable\" }"
+            return """
+            <!doctype html><html><body style="margin:0;background:#fff"><p>A post</p><script>
+            window.webkit.messageHandlers.metime.postMessage(JSON.stringify(\(report)));
+            window.metimePlayer = { play: function () {}, pause: function () {} };
+            </script></body></html>
+            """
+        }
+        let frame = mode == "subframe"
+            ? "<iframe sandbox='allow-scripts' srcdoc=\"<script>window.webkit.messageHandlers.metime.postMessage("
+                + "'{&quot;type&quot;:&quot;ended&quot;}')</script>\"></iframe>"
+            : ""
+        return """
+        <!doctype html><html><body style="margin:0;background:#000">\(frame)<script>
+        var position = 0, timer = null;
+        function send(m) { window.webkit.messageHandlers.metime.postMessage(JSON.stringify(m)); }
+        window.metimePlayer = {
+          play: function () {
+            send({ type: "playing", position: position });
+            timer = setInterval(function () { position += 1; send({ type: "position", position: position, duration: 300 }); }, 200);
+          },
+          pause: function () { if (timer) { clearInterval(timer); timer = null; } send({ type: "paused", position: position }); }
+        };
+        send({ type: "ready", duration: 300 });
+        </script></body></html>
+        """
+    }
+
+    /// `-metime-fake-installed-apps instagram,youtube` (feature 004 UI tests): apps treated as installed.
+    static var fakeInstalledApps: Set<String>? {
+        defaults.string(forKey: Key.fakeInstalledApps).map { Set($0.split(separator: ",").map(String.init)) }
+    }
+
+    private static var addedOpenTestItems = false
+
+    /// `-metime-open-test-items YES` (feature 004 UI tests): adds web, Instagram, YouTube and Facebook items. Once per process.
+    private static func addOpenTestItems(_ core: AppCore) async {
+        guard !addedOpenTestItems, defaults.bool(forKey: Key.openTestItems) else { return }
+        addedOpenTestItems = true
+        let items = [
+            NewItem(kind: ItemKindLink.shared, source: "instagram", url: "https://www.instagram.com/p/Cabc123/",
+                    title: "An Instagram post", thumbnailUrl: nil, durationSeconds: nil),
+            NewItem(kind: ItemKindVideo.shared, source: "youtube", url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+                    title: "A YouTube video", thumbnailUrl: nil, durationSeconds: nil),
+            NewItem(kind: ItemKindLink.shared, source: "facebook", url: "https://www.facebook.com/someone/posts/pfbid0abc",
+                    title: "A Facebook post", thumbnailUrl: nil, durationSeconds: nil),
+            NewItem(kind: ItemKindArticle.shared, source: "web", url: "https://example.com/article",
+                    title: "An article", thumbnailUrl: nil, durationSeconds: nil)
+        ]
+        do {
+            for item in items { _ = try await core.items.add(item: item) }
+        } catch {
+            preconditionFailure("Adding open test items failed: \(String(describing: type(of: error)))")
+        }
     }
 
     struct SimulatedReadFailure: Error {}
@@ -42,6 +110,7 @@ enum DebugOverrides {
     /// then one each of `/missing/`, `/big/` and `/slow/`. Once per process.
     static func afterCoreStarted(_ core: AppCore) async {
         await shareTestLink(core)
+        await addOpenTestItems(core)
         guard !filledPictureTestLibrary, let base = defaults.string(forKey: Key.pictureTestLibrary) else { return }
         filledPictureTestLibrary = true
         let paths = (0..<120).map { "ok/\($0).jpg" } + ["missing/0.jpg", "big/0.jpg", "slow/0.jpg"]

@@ -1,60 +1,185 @@
 package app.metime.android.library
 
+import android.content.res.Resources
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
+import app.metime.android.R
+import app.metime.core.feed.FeedItem
+import app.metime.core.library.model.ItemState
 
-/** Taps on a card: only unavailable items react to a tap; a long press opens the menu when there is one. */
+/**
+ * Taps on a card: a tap opens the item, or explains why an unavailable one can't open (feature 004
+ * FR-001, 002 FR-014); a long press opens the menu when there is one.
+ */
 internal fun cardTaps(
-    unavailableLabel: String?,
-    deleteLabel: String?,
-    onTap: () -> Unit,
+    tapLabel: String?,
+    onTap: (() -> Unit)?,
+    menuLabel: String?,
     onLongPress: () -> Unit,
 ): Modifier =
     when {
-        deleteLabel != null ->
+        menuLabel != null ->
             Modifier.combinedClickable(
-                onClickLabel = unavailableLabel,
-                onLongClickLabel = deleteLabel,
+                onClickLabel = tapLabel,
+                onLongClickLabel = menuLabel,
                 onLongClick = onLongPress,
-                onClick = { if (unavailableLabel != null) onTap() },
+                role = Role.Button.takeIf { onTap != null },
+                onClick = { onTap?.invoke() },
             )
-        unavailableLabel != null ->
-            Modifier.clickable(
-                onClickLabel = unavailableLabel,
-                role = Role.Button,
-                onClick = onTap,
-            )
+        onTap != null -> Modifier.clickable(onClickLabel = tapLabel, role = Role.Button, onClick = onTap)
         else -> Modifier
     }
 
-/** The card's long-press menu: Delete (feature 003 US6, research.md R10). */
+/** What a tap, a long press and the screen reader do on a card. */
+internal class CardInteraction(
+    val tapLabel: String,
+    val onTap: (() -> Unit)?,
+    val menu: List<CardMenuAction>,
+    val taps: Modifier,
+)
+
+/**
+ * A card's interaction: a tap explains why an unavailable item can't open ([onUnavailable] is set
+ * only then), otherwise opens it (FR-001); a long press opens the menu.
+ */
+internal fun cardInteraction(
+    item: FeedItem,
+    res: Resources,
+    onUnavailable: ((FeedItem) -> Unit)?,
+    onOpen: ((FeedItem) -> Unit)?,
+    onMarkFinished: ((FeedItem, Boolean) -> Unit)?,
+    onDelete: ((FeedItem) -> Unit)?,
+    onLongPress: () -> Unit,
+): CardInteraction {
+    val labels =
+        CardMenuLabels(
+            res.getString(R.string.mark_finished),
+            res.getString(R.string.mark_not_finished),
+            res.getString(R.string.delete_item),
+        )
+    val menu = cardMenuActions(item, labels, onMarkFinished, onDelete)
+    val tapLabel = res.getString(if (onUnavailable != null) R.string.unavailable_action else R.string.open_item)
+    val onTap: (() -> Unit)? =
+        when {
+            onUnavailable != null -> ({ onUnavailable(item) })
+            onOpen != null -> ({ onOpen(item) })
+            else -> null
+        }
+    val menuLabel = res.getString(R.string.card_actions).takeIf { menu.isNotEmpty() }
+    val taps = cardTaps(tapLabel.takeIf { onTap != null }, onTap, menuLabel, onLongPress)
+    return CardInteraction(tapLabel, onTap, menu, taps)
+}
+
+/** TalkBack: the tap and the menu's actions without a long press (FR-001, FR-028, FR-040). */
+internal fun SemanticsPropertyReceiver.cardActions(interaction: CardInteraction) {
+    interaction.onTap?.let { tap ->
+        role = Role.Button
+        onClick(interaction.tapLabel) {
+            tap()
+            true
+        }
+    }
+    if (interaction.menu.isNotEmpty()) {
+        customActions =
+            interaction.menu.map { action ->
+                CustomAccessibilityAction(action.label) {
+                    action.run()
+                    true
+                }
+            }
+    }
+}
+
+/** One action on a card's menu, also offered to screen readers as a custom action. */
+internal class CardMenuAction(
+    val label: String,
+    val icon: ImageVector,
+    val tag: String,
+    val run: () -> Unit,
+)
+
+/**
+ * The card's menu actions for [item]: Mark as finished or not finished from its state (feature
+ * 004 FR-040, FR-041), then Delete (feature 003 US6). A state from a newer version gets no mark action.
+ */
+internal fun cardMenuActions(
+    item: FeedItem,
+    labels: CardMenuLabels,
+    onMarkFinished: ((FeedItem, Boolean) -> Unit)?,
+    onDelete: ((FeedItem) -> Unit)?,
+): List<CardMenuAction> =
+    buildList {
+        if (onMarkFinished != null) {
+            when (item.state) {
+                ItemState.Unplayed, ItemState.InProgress ->
+                    add(
+                        CardMenuAction(labels.markFinished, Icons.Outlined.CheckCircle, "menu_mark_finished") {
+                            onMarkFinished(item, true)
+                        },
+                    )
+                ItemState.Finished ->
+                    add(
+                        CardMenuAction(
+                            labels.markNotFinished,
+                            Icons.Outlined.RadioButtonUnchecked,
+                            "menu_mark_not_finished",
+                        ) {
+                            onMarkFinished(item, false)
+                        },
+                    )
+                is ItemState.Unknown -> Unit
+            }
+        }
+        if (onDelete !=
+            null
+        ) {
+            add(CardMenuAction(labels.delete, Icons.Outlined.Delete, "menu_delete") { onDelete(item) })
+        }
+    }
+
+internal class CardMenuLabels(
+    val markFinished: String,
+    val markNotFinished: String,
+    val delete: String,
+)
+
+/** The card's long-press menu. */
 @Composable
-internal fun DeleteMenu(
+internal fun CardMenu(
     expanded: Boolean,
-    label: String,
+    actions: List<CardMenuAction>,
     onDismiss: () -> Unit,
-    onDelete: () -> Unit,
 ) {
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
-        DropdownMenuItem(
-            text = { Text(label) },
-            leadingIcon = { Icon(Icons.Outlined.Delete, contentDescription = null) },
-            onClick = {
-                onDismiss()
-                onDelete()
-            },
-            modifier = Modifier.semantics { testTag = "menu_delete" },
-        )
+        for (action in actions) {
+            DropdownMenuItem(
+                text = { Text(action.label) },
+                leadingIcon = { Icon(action.icon, contentDescription = null) },
+                onClick = {
+                    onDismiss()
+                    action.run()
+                },
+                modifier = Modifier.semantics { testTag = action.tag },
+            )
+        }
     }
 }

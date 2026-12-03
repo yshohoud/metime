@@ -24,6 +24,24 @@ enum BuildOverrides {
         #endif
     }
 
+    /// UI tests: a fake player page in place of the real one (no live YouTube in tests); nil in release.
+    static var testEmbedHtml: String? {
+        #if DEBUG
+        DebugOverrides.testEmbedHtml
+        #else
+        nil
+        #endif
+    }
+
+    /// UI tests: the app ids (`ExternalApp.id`) to treat as installed; nil in release builds (feature 004).
+    static var fakeInstalledApps: Set<String>? {
+        #if DEBUG
+        DebugOverrides.fakeInstalledApps
+        #else
+        nil
+        #endif
+    }
+
     /// The database drivers for one session: always the real ones in release builds (T141).
     static func databaseDrivers(_ overrides: SessionOverrides) -> DatabaseDriverFactory {
         #if DEBUG

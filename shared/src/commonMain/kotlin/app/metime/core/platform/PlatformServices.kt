@@ -86,6 +86,12 @@ interface AppInfo {
     val version: String
     val build: String
     val platform: Platform
+
+    /**
+     * The app's own ID (Android application ID, iOS bundle ID). Embedded players whose terms require
+     * the app to identify itself are given `https://<appId>` (feature 004, research R4, R11).
+     */
+    val appId: String
 }
 
 /** Decodes an image the UI hands over into a small ARGB pixel grid (used by the color engine, US2). */

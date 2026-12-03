@@ -7,7 +7,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.material3.AlertDialog
@@ -83,11 +86,17 @@ fun LibraryScreen(session: AppSession) {
     }
     val partlyFailed = listOf(states.refresh, states.append, states.prepend).any { it is LoadState.Error }
     val snackbars = remember { SnackbarHostState() }
-    val onDelete = rememberDelete(session, snackbars)
+    val actions =
+        CardActions(
+            onDelete = rememberDelete(session, snackbars),
+            onOpen = rememberOpen(session),
+            onMarkFinished = rememberMarkFinished(session, snackbars),
+        )
+    OpenMessages(session, snackbars)
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             if (partlyFailed) FeedErrorBanner(onRetry = items::retry)
-            FeedGrid(session, state, items, now, onDelete) { unavailableId = it }
+            FeedGrid(session, state, items, now, actions) { unavailableId = it }
         }
         SnackbarHost(snackbars, Modifier.align(Alignment.BottomCenter).testTag("library_snackbars"))
     }
@@ -115,7 +124,14 @@ private fun rememberDelete(
             )?.toLong() ?: UNDO_MILLIS.toLong()
     return { item ->
         scope.launch {
-            when (val deleted = session.core.items.delete(item.id)) {
+            val deleted =
+                try {
+                    session.core.items.delete(item.id)
+                } catch (_: IllegalStateException) {
+                    // The library closed meanwhile (a restart or erase): said, never a crash (CLEANUP).
+                    DeleteResult.Failed(CaptureFailure.STORAGE_ERROR)
+                }
+            when (deleted) {
                 DeleteResult.Deleted -> offerUndo(session, snackbars, res, item, offerMillis)
                 DeleteResult.NotFound -> Unit // Already gone (deleted elsewhere).
                 is DeleteResult.Failed ->
@@ -144,7 +160,7 @@ private suspend fun offerUndo(
 ) {
     // This delete's own offer: its time starts when it appears (a queued one waits behind another),
     // and only it is dismissed when that time is up (batch 8 review).
-    val offer = UndoOffer(res.getString(R.string.item_deleted, item.title), res.getString(R.string.undo))
+    val offer = UndoOffer(res.getString(R.string.item_deleted, CardText.title(res, item)), res.getString(R.string.undo))
     val undone =
         coroutineScope {
             val timeout =
@@ -155,7 +171,14 @@ private suspend fun offerUndo(
                 }
             snackbars.showSnackbar(offer).also { timeout.cancel() }
         }
-    if (undone == SnackbarResult.ActionPerformed && session.core.items.undoDelete(item.id) is UndoResult.Failed) {
+    val failed =
+        undone == SnackbarResult.ActionPerformed &&
+            try {
+                session.core.items.undoDelete(item.id) is UndoResult.Failed
+            } catch (_: IllegalStateException) {
+                true // The library closed meanwhile (a restart or erase).
+            }
+    if (failed) {
         snackbars.showSnackbar(res.getString(R.string.undo_failed))
     }
 }
@@ -225,13 +248,20 @@ private fun FeedGrid(
     state: LibraryState,
     items: LazyPagingItems<FeedItem>,
     now: Long,
-    onDelete: (FeedItem) -> Unit,
+    actions: CardActions,
     onUnavailable: (String) -> Unit,
 ) {
     LazyVerticalGrid(
         columns = LibraryColumns,
         state = state.grid,
-        contentPadding = PaddingValues(Tokens.Spacing.m),
+        // Below the status bar (the app draws edge to edge); cards still scroll under it.
+        contentPadding =
+            PaddingValues(
+                start = Tokens.Spacing.m,
+                top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + Tokens.Spacing.m,
+                end = Tokens.Spacing.m,
+                bottom = Tokens.Spacing.m,
+            ),
         horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.m),
         verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.m),
         modifier = Modifier.fillMaxSize().testTag("library_feed"),
@@ -249,7 +279,9 @@ private fun FeedGrid(
                     now = now,
                     onUnavailable = { onUnavailable(it.id) },
                     onPictureNotKept = { session.keepShownPicture(it) },
-                    onDelete = onDelete,
+                    onDelete = actions.onDelete,
+                    onOpen = actions.onOpen,
+                    onMarkFinished = actions.onMarkFinished,
                 )
             }
         }
@@ -276,6 +308,13 @@ private fun UnavailableDialog(
         )
     }
 }
+
+/** What a card can do besides explaining why it's unavailable. */
+private class CardActions(
+    val onDelete: (FeedItem) -> Unit,
+    val onOpen: ((FeedItem) -> Unit)?,
+    val onMarkFinished: (FeedItem, Boolean) -> Unit,
+)
 
 private const val LABEL_TICK_MS = 60_000L
 

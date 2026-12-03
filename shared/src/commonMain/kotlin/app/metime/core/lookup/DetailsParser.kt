@@ -39,6 +39,7 @@ object DetailsParser {
                 step == LookupStep.SOURCE_DETAILS && source == "x" -> xPost(text)
                 step == LookupStep.SOURCE_DETAILS && source == "instagram" -> instagramEmbed(text)
                 step == LookupStep.SOURCE_DETAILS -> metaEmbed(text)
+                source == "tiktok" -> TikTokPage.details(text, page(text))
                 else -> page(text)
             } ?: return null
         val resolved =
@@ -49,11 +50,16 @@ object DetailsParser {
             } else {
                 null
             }
-        return clean(raw, body.finalUrl, testAddresses).copy(resolvedIdentityKey = resolved).takeIf { it.isUsable() }
+        // Where a short link really leads (a TikTok video) is worth keeping even with nothing else, so
+        // duplicates merge; a plain address (`https://…`) isn't.
+        val leadsToAnItem = resolved != null && !resolved.startsWith("https://")
+        return clean(raw, body.finalUrl, testAddresses)
+            .copy(resolvedIdentityKey = resolved)
+            .takeIf { it.isUsable() || leadsToAnItem }
     }
 
     private fun ItemDetails.isUsable() =
-        title != null || pictureUrl != null || wordCount != null || durationSeconds != null
+        title != null || pictureUrl != null || wordCount != null || durationSeconds != null || author != null
 
     private fun oEmbed(text: String): ItemDetails? {
         val obj = parseObject(text) ?: return null
@@ -105,7 +111,9 @@ object DetailsParser {
 
     /**
      * Facebook and Threads embed pages: their Open Graph tags, else the first content picture
-     * (not a site sprite or a profile thumbnail). Their `<title>` is just the site's name.
+     * (not a site sprite or a profile photo). Their `<title>` is just the site's name. Facebook's
+     * video page has no Open Graph tags: its caption and poster are links back to the video and the
+     * poster's videos, marked `ref=embed_video` (undocumented, seen 2026-12-02).
      */
     private fun metaEmbed(html: String): ItemDetails? {
         val metas = Html.metas(html)
@@ -114,9 +122,44 @@ object DetailsParser {
                 ?: HtmlScanner
                     .tags(html, "img")
                     .mapNotNull { it["src"]?.let(Html::decodeEntities) }
-                    .firstOrNull { "scontent" in it && "s150x150" !in it && "rsrc.php" !in it }
-        return ItemDetails(title = Html.meta(metas, "og:title", "og:description"), pictureUrl = picture)
+                    .firstOrNull {
+                        "scontent" in it && "s150x150" !in it && "rsrc.php" !in it && PROFILE_PHOTO !in it
+                    }
+        val videoLinks =
+            embedLink
+                .findAll(html)
+                .map { Html.decodeEntities(it.groupValues[1]) to it.groupValues[2] }
+                .filter { (attributes, _) -> "ref=embed_video" in attributes }
+                .toList()
+        val caption =
+            videoLinks
+                .firstOrNull { (attributes, _) -> Regex("""[?&]v=\d""").containsMatchIn(attributes) }
+                ?.second
+                ?.let(Html::decodeEntities)
+                ?.trim()
+                ?.takeIf { it.isNotEmpty() }
+        val poster =
+            videoLinks.firstNotNullOfOrNull { (attributes, _) ->
+                titleAttribute
+                    .find(attributes)
+                    ?.groupValues
+                    ?.get(1)
+                    ?.trim()
+                    ?.takeIf { it.isNotEmpty() }
+            }
+        return ItemDetails(
+            title = Html.meta(metas, "og:title", "og:description") ?: caption,
+            pictureUrl = picture,
+            author = poster,
+        )
     }
+
+    /** A link's attributes and its plain text (no markup inside). */
+    private val embedLink = Regex("""<a\b([^>]*)>([^<]*)</a>""")
+    private val titleAttribute = Regex("""\btitle="([^"]*)"""")
+
+    /** Where Facebook keeps profile photos: never an item's picture. */
+    private const val PROFILE_PHOTO = "/t39.30808-1/"
 
     private fun page(html: String): ItemDetails {
         val metas = Html.metas(html)

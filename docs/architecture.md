@@ -73,6 +73,31 @@ Share sheet ─> Android ShareActivity / iOS Share Extension (CaptureCore)
 - **Deleting** marks the item (`deleted_at`); it's hidden from the feed, counts, playlists and the
   export's items at once, keeps its history for Insights, and Undo restores it exactly.
 
+## Opening items (feature 004)
+
+Tapping a card asks the core how to open the item (`AppCore.opener`, `ItemOpener`). The core picks
+the viewer from the item's **source profile** (`core/open/sources/`, one object per source,
+registered in `SourceProfiles.all`) and returns a `ViewerPlan`:
+
+- `InAppBrowser(url, app)`: the platform's own in-app browser (Android Custom Tabs,
+  iOS `SFSafariViewController`), with "Open in <app>" when that app is installed.
+- `Embedded(page, …)`: MeTime's **embed viewer**, a locked-down web view that loads a page the core
+  built (`EmbedPage`), with the app ID as its origin, and forwards the page's messages
+  (contracts/embed-bridge.md) to the core.
+- `NotOpenable(reason)`: a message.
+
+Each opening is a `ViewingSession`: the viewer reports only facts (shown, hidden, player messages,
+closed) and the core turns them into "opened", "time spent" (time on screen, estimated) and
+"finished" events, progress and state. The apps' two viewers never name a source, so most new
+sources need no app code. Review invariant 22 lists the viewers' rules, research R11 YouTube's.
+
+```text
+card tap ─► OpenCoordinator (app) ─► ItemOpener.open ─► SourceProfile.viewerFor ─► ViewerPlan
+                │                         │ records "opened"
+                ▼                         ▼
+   InAppBrowser / EmbedViewer ──shown/hidden/messages/close──► ViewingSession ─► LibraryItems rows
+```
+
 ## Startup
 
 `AppCore.start()` runs the startup steps in order, then opens the library:
@@ -119,6 +144,22 @@ wrapper to `Wrappers` when the real link is readable from it, the share shape to
 and tests in `SourceRecognizerTest`. If the source has a public oEmbed or embed address, add it as
 step 2 in `LookupPlanner` and `contracts/details-lookup.md`, with a recorded response in
 `shared/src/commonTest/resources/lookup/` and a `DetailsParserTest` case.
+
+**Add "Open in <app>" for a source** (feature 004): give its `SourceProfile` an `ExternalApp` (name,
+iOS probe scheme, Android package names, the web hosts it claims), register the profile in
+`SourceProfiles.all`, add the scheme to `LSApplicationQueriesSchemes` in `iosApp/project.yml` and
+the packages to `<queries>` in the Android manifest (`AppDeclarationsTest` on both platforms fails
+until you do), and add rows to `SourceProfilesTest`, which pins how every source opens. No viewer
+code changes.
+
+**Play a source inside MeTime** (feature 004): give its profile a `viewerFor` that returns
+`ViewerPlan.Embedded` with an `EmbedPage` (the page's HTML, built with `EmbedHtml` escaping;
+`baseUrl` from the app ID; where links go; shape; any notice its terms require), make the page
+speak contracts/embed-bridge.md, and override `fallbacks` if its order differs. Check the source's
+own embedding terms first and write them down as research R11 does for YouTube (identification,
+overlays, autoplay, cookies, storage, links); test with a fake page in each app's UI tests, never
+the live service. Only a source that needs a native player needs a new `ViewerPlan` case and a
+viewer on each app.
 
 **Add a lookup step** (feature 003): plan it in `LookupPlanner` (address, accept header, byte cap),
 parse it in `DetailsParser` (linear scans only, every value cleaned and validated), list it in

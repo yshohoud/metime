@@ -18,6 +18,8 @@ struct LibraryView: View {
     @State private var now: Int64 = 0
     /// Deleting and undoing (feature 003 US6).
     @State private var deletes: DeleteUndo?
+    /// Opening items in their viewers (feature 004).
+    @State private var opener: OpenCoordinator?
     @Environment(\.undoManager) private var undoManager
 
     private func tickClock() async {
@@ -57,6 +59,10 @@ struct LibraryView: View {
                             onPictureNotKept: { [app] in app.keepShownPicture($0) },
                             onDelete: { [deletes, undoManager] item in
                                 Task { await deletes?.delete(item, undoManager: undoManager) }
+                            },
+                            onOpen: { [opener] item in Task { await opener?.open(item) } },
+                            onMarkFinished: { [opener] item, finished in
+                                Task { await opener?.markFinished(item, finished) }
                             }
                         )
                         ForEach(model.items, id: \.id) { @Sendable item in
@@ -85,6 +91,48 @@ struct LibraryView: View {
         }
         .task(id: ObjectIdentifier(model)) { await tickClock() }
         .task { if deletes == nil { deletes = DeleteUndo(items: app.core.items) } }
+        .task { if opener == nil { opener = OpenCoordinator(core: app.core) } }
+        .fullScreenCover(
+            item: Binding(get: { opener?.presented }, set: { opener?.presented = $0 }),
+            onDismiss: {},
+            content: { shown in
+            Group {
+                if let embed = shown.embed {
+                    EmbedViewer(
+                        plan: embed,
+                        session: shown.session,
+                        core: app.core,
+                        onClose: { [opener] in opener?.presented = nil },
+                        onLeave: { [opener] url in opener?.leave(url, from: shown) },
+                        onOpenInApp: { [opener] in opener?.openInApp(shown) },
+                        onOpenInBrowser: { Task { await UIApplication.shared.open(shown.url) } }
+                    )
+                } else {
+                    InAppBrowser(
+                        url: shown.url,
+                        activities: { [opener] page in opener?.activities(for: shown, page: page) ?? [] },
+                        onDone: { [opener] in opener?.presented = nil }
+                    )
+                    .ignoresSafeArea()
+                }
+            }
+            // The window closing takes the viewer with it: its session closes too.
+            .onDisappear { [opener] in if opener?.presented?.id == shown.id { opener?.presented = nil } }
+            // Shown over the browser, which covers the Library (review M3).
+            .alert(
+                opener?.message ?? "",
+                isPresented: Binding(get: { opener?.message != nil }, set: { if !$0 { opener?.clearMessage() } })
+            ) {
+                Button(String(localized: "OK"), role: .cancel) { opener?.clearMessage() }
+            }
+            }
+        )
+        .alert(
+            opener?.message ?? "",
+            isPresented: Binding(get: { opener?.message != nil }, set: { if !$0 { opener?.clearMessage() } })
+        ) {
+            Button(String(localized: "OK"), role: .cancel) { opener?.clearMessage() }
+        }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if let offer = deletes?.offer {
                 UndoCapsule(title: offer.title) { Task { await deletes?.undo(offer) } }
@@ -101,6 +149,7 @@ struct LibraryView: View {
         // Back in the app: labels catch up at once.
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { now = app.core.nowMillis() }
+            opener?.scenePhaseChanged(phase)
         }
         .alert(
             String(localized: "This item is unavailable"),
@@ -128,6 +177,8 @@ private struct FeedCell: View {
         let onUnavailable: @MainActor (FeedItem) -> Void
         let onPictureNotKept: @MainActor (FeedItem) -> Void
         let onDelete: @MainActor (FeedItem) -> Void
+        let onOpen: @MainActor (FeedItem) -> Void
+        let onMarkFinished: @MainActor (FeedItem, Bool) -> Void
     }
 
     nonisolated(unsafe) let item: FeedItem
@@ -146,7 +197,9 @@ private struct FeedCell: View {
             colors: context.colors,
             onUnavailable: { context.onUnavailable(item) },
             onPictureNotKept: { context.onPictureNotKept(item) },
-            onDelete: { context.onDelete(item) }
+            onDelete: { context.onDelete(item) },
+            onOpen: { context.onOpen(item) },
+            onMarkFinished: { context.onMarkFinished(item, $0) }
         )
         .task { await context.model.loadMore(after: item) }
     }

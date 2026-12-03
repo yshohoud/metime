@@ -117,18 +117,17 @@ class LibraryScreenTest {
         compose.onNodeWithTag("dialog_unavailable").assertIsDisplayed()
     }
 
+    /** Feature 004 FR-001 (replacing 002 FR-013): an available card opens when tapped. */
     @Test
-    fun tappingAnAvailableItemDoesNothingYet() {
+    fun tappingAnAvailableItemOpensIt() {
         TestApp.sampleLibrary()
         open()
         val newest = card(SampleItemsInLibrary.NEWEST)
-        assertTrue(
-            "not clickable",
+        val click =
             newest.fetchSemanticsNode().config.getOrNull(
                 androidx.compose.ui.semantics.SemanticsActions.OnClick,
-            ) == null,
-        )
-        compose.waitForIdle()
+            )
+        assertEquals(TestApp.app.getString(app.metime.android.R.string.open_item), click?.label)
         assertTrue(compose.onAllNodes(hasTestTag("dialog_unavailable")).fetchSemanticsNodes().isEmpty())
     }
 

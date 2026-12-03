@@ -65,6 +65,55 @@ class DetailsParserTest {
     }
 
     @Test
+    fun aFacebookReelWithNoCaptionGivesItsPosterAndPicture() {
+        val reel =
+            assertNotNull(DetailsParser.parse(LookupStep.SOURCE_DETAILS, "facebook", body("facebook-reel-embed.html")))
+        assertNull(reel.title, "the reel has no caption; the page's <title> is just \"Facebook\"")
+        assertEquals("Example Page", reel.author)
+        assertTrue(
+            reel.pictureUrl!!.contains("/t15.5256-10/"),
+            "the video's frame, not the poster's photo: ${reel.pictureUrl}",
+        )
+        assertTrue("&amp;" !in reel.pictureUrl!!)
+    }
+
+    @Test
+    fun aCaptionedFacebookVideoGivesItsCaptionAndPoster() {
+        val video =
+            assertNotNull(
+                DetailsParser.parse(LookupStep.SOURCE_DETAILS, "facebook", body("facebook-video-captioned-embed.html")),
+            )
+        assertEquals("How to Share With Just Friends", video.title)
+        assertEquals("Facebook", video.author)
+        assertNull(video.pictureUrl, "the poster's tiny profile photo is never the item's picture")
+    }
+
+    @Test
+    fun aTikTokPageGivesItsCaptionPosterCoverAndLength() {
+        // TikTok's oEmbed stopped giving a title or cover (2026-12-02); its page's data block has them.
+        val video =
+            assertNotNull(DetailsParser.parse(LookupStep.OWN_PAGE, "tiktok", body("tiktok-video-page.html")))
+        assertEquals("Morning stretches for slow days #slowliving", video.title)
+        assertEquals("Example Creator", video.author)
+        assertTrue(video.pictureUrl!!.startsWith("https://p16-common-sign.tiktokcdn-us.com/"), video.pictureUrl)
+        assertTrue("/cover~" in video.pictureUrl!!, "the cover, not the full-size original")
+        assertEquals(137, video.durationSeconds)
+    }
+
+    @Test
+    fun aTikTokWithNoCaptionIsNamedByItsPosterAndTheSiteTitleIsNeverUsed() {
+        val video =
+            assertNotNull(DetailsParser.parse(LookupStep.OWN_PAGE, "tiktok", body("tiktok-video-page-no-caption.html")))
+        assertNull(video.title, "not \"TikTok - Make Your Day\"")
+        assertEquals("examplecreator", video.author, "the handle when there's no display name")
+        assertNull(video.durationSeconds)
+        assertNull(
+            DetailsParser.parse(LookupStep.OWN_PAGE, "tiktok", body("tiktok-page-without-data.html"))?.title,
+            "TikTok's site title is never an item's",
+        )
+    }
+
+    @Test
     fun anArticleWithOpenGraphAndJsonLd() {
         val article =
             assertNotNull(
@@ -147,7 +196,7 @@ class DetailsParserTest {
         val page =
             DetailsParser.parse(
                 LookupStep.OWN_PAGE,
-                "tiktok",
+                "web", // A TikTok page's own title is never used; a web link's page is.
                 html("<title>v</title>", finalUrl = "https://www.tiktok.com/@a/video/123?x=1"),
             )
         assertEquals("tiktok:123", page!!.resolvedIdentityKey)

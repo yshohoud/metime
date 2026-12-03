@@ -8,6 +8,7 @@ import kotlinx.cinterop.ExperimentalForeignApi
 import okio.FileSystem
 import okio.Path
 import okio.Path.Companion.toPath
+import platform.Foundation.NSBundle
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSFileSystemFreeSize
 import platform.Foundation.NSNumber
@@ -83,6 +84,7 @@ fun iosPlatformServicesAt(
                 override val version = version
                 override val build = build
                 override val platform = Platform.IOS
+                override val appId: String = NSBundle.mainBundle.bundleIdentifier.orEmpty()
             },
         databaseDrivers = databaseDrivers,
         imagePixels = imagePixels,

@@ -17,10 +17,12 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.work.testing.TestListenableWorkerBuilder
 import app.metime.android.MainActivity
 import app.metime.android.lookup.DetailsLookupWorker
+import app.metime.android.open.OpenTestItems
 import app.metime.android.share.LibraryRows
 import app.metime.android.share.ShareTestServer
 import app.metime.android.shell.TestApp
 import app.metime.core.capture.SharePayload
+import app.metime.core.library.model.ItemKind
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -115,6 +117,34 @@ class NoNetworkTrafficTest {
         repeat(SWIPES) { compose.onNodeWithTag("library_feed").performTouchInput { swipeUp() } }
         Thread.sleep(SETTLE_MS)
         assertFalse("the diagnostics SDK was asked to start", TestApp.app.diagnostics.wasStartRequested)
+        assertEquals("bytes sent by the app", 0L, TrafficStats.getUidTxBytes(uid) - before)
+    }
+
+    /**
+     * Feature 004 T036 (FR-050, SC-006): browsing a Library of web, YouTube and Facebook items loads
+     * no page, player or embed. These items have no pictures, so the only requests the Library may
+     * make (card pictures, invariant 20) don't arise, and nothing at all is sent.
+     */
+    @Test
+    fun browsingItemsLoadsNoPagePlayerOrEmbed() {
+        runBlocking {
+            TestApp.app.session.value.core.settings.run {
+                setCrashReports(false, null)
+                setUsageDiagnostics(false, null)
+            }
+            TestApp.app.restartCore().await()
+        }
+        OpenTestItems.add("https://example.com/article")
+        OpenTestItems.add("https://www.youtube.com/watch?v=dQw4w9WgXcQ", "youtube", ItemKind.Video)
+        OpenTestItems.add("https://www.facebook.com/someone/posts/pfbid0abc", "facebook", ItemKind.Link)
+        val uid = Process.myUid()
+        val before = TrafficStats.getUidTxBytes(uid)
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        compose.waitUntil(
+            TIMEOUT_MS,
+        ) { compose.onAllNodes(hasTestTag("library_feed")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("library_feed").performTouchInput { swipeUp() }
+        Thread.sleep(SETTLE_MS)
         assertEquals("bytes sent by the app", 0L, TrafficStats.getUidTxBytes(uid) - before)
     }
 

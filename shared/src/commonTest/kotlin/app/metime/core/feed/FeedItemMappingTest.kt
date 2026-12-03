@@ -33,6 +33,35 @@ class FeedItemMappingTest {
 
     private fun savedAgo(ago: Duration): SavedAgo = map(base.copy(savedAt = now - ago.inWholeMilliseconds)).savedAgo
 
+    // FeedItem.byline (tester's report, 2026-12-02)
+
+    private fun reel(
+        title: String = "facebook.com/reel/2212002239719895",
+        metadata: String = """{"author":"Example Page"}""",
+        url: String = "https://www.facebook.com/reel/2212002239719895/",
+    ) = base.copy(kind = ItemKind.Video, source = "facebook", url = url, title = title, metadata = metadata)
+
+    @Test
+    fun anItemTitledOnlyByItsAddressIsNamedByItsPoster() {
+        assertEquals(Byline("Example Page", BylineKind.REEL), map(reel()).byline)
+        val video = reel(title = "fb.watch/LgoQDvqs2X", url = "https://fb.watch/LgoQDvqs2X/")
+        assertEquals(Byline("Example Page", BylineKind.VIDEO), map(video).byline)
+        val post =
+            reel(
+                title = "facebook.com/someone/posts/pfbid0abc",
+                url = "https://www.facebook.com/someone/posts/pfbid0abc",
+            ).copy(kind = ItemKind.Link)
+        assertEquals(Byline("Example Page", BylineKind.POST), map(post).byline)
+    }
+
+    @Test
+    fun aRealTitleOrNoPosterMeansNoByline() {
+        assertNull(map(reel(title = "Morning stretches")).byline, "a found title always wins")
+        assertNull(map(reel(metadata = "{}")).byline)
+        assertNull(map(reel(metadata = """{"author":"  "}""")).byline)
+        assertNull(map(reel(metadata = "not json")).byline)
+    }
+
     // FeedItem.length
 
     @Test
@@ -87,6 +116,15 @@ class FeedItemMappingTest {
         assertEquals(Progress.None, map(base.copy(state = ItemState.Unplayed, progressSeconds = 30)).progress)
         assertEquals(Progress.Finished, map(base.copy(state = ItemState.Finished)).progress)
         assertEquals(Progress.None, map(base.copy(state = ItemState.Unknown("archived"))).progress)
+    }
+
+    /** T008 (feature 004): the card menu offers Mark as finished or Mark as not finished from the state. */
+    @Test
+    fun theStateIsCarriedOverAsStored() {
+        val states = listOf(ItemState.Unplayed, ItemState.InProgress, ItemState.Finished, ItemState.Unknown("archived"))
+        for (state in states) {
+            assertEquals(state, map(base.copy(state = state)).state)
+        }
     }
 
     @Test

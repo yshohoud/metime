@@ -106,6 +106,8 @@ dependencies {
     implementation(libs.coil.network.okhttp)
     implementation(libs.okhttp)
     implementation(libs.work.runtime)
+    implementation(libs.androidx.browser) // Custom Tabs: the in-app browser (feature 004, research R2)
+    implementation(libs.androidx.webkit) // addWebMessageListener for the embed viewer (research R4)
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
     testImplementation(platform(libs.compose.bom))

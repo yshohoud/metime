@@ -11,7 +11,23 @@ object SettingKeys {
     const val CRASH_REPORTS = "privacy.crash_reports"
     const val USAGE_DIAGNOSTICS = "privacy.usage_diagnostics"
     const val LAST_AREA = "nav.last_area"
+
+    /** Feature 004 (FR-026): when the one-time YouTube notice was accepted, `{ "at": <ms> }`. */
+    const val YOUTUBE_NOTICE = "youtube.notice_accepted_at"
+
+    /** Feature 004 (FR-055): open items in their source app, `{ "enabled": bool }`; off by default. */
+    const val OPEN_IN_SOURCE_APP = "open.in_source_app"
 }
+
+@Serializable
+internal data class EnabledValue(
+    val enabled: Boolean,
+)
+
+@Serializable
+internal data class AcceptedValue(
+    val at: Long,
+)
 
 @Serializable
 internal data class ConsentValue(
@@ -68,6 +84,8 @@ object SettingsRegistry {
             SettingKeys.CRASH_REPORTS to settingsJson.encodeToString(ConsentValue(enabled = true)),
             SettingKeys.USAGE_DIAGNOSTICS to settingsJson.encodeToString(ConsentValue(enabled = true)),
             SettingKeys.LAST_AREA to null,
+            SettingKeys.YOUTUBE_NOTICE to null,
+            SettingKeys.OPEN_IN_SOURCE_APP to settingsJson.encodeToString(EnabledValue(enabled = false)),
         )
 
     val keys: Set<String> get() = defaults.keys

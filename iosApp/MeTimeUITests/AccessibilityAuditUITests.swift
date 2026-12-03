@@ -35,6 +35,10 @@ final class AccessibilityAuditUITests: XCTestCase {
         try app.performAccessibilityAudit { issue in
             // The repair progress bar isn't interactive; the audit still checks its hit region.
             if issue.auditType == .hitRegion, issue.element?.label == "Repair progress" { return true }
+            // Feature 004: the page inside a viewer's player is the source's (YouTube's, Facebook's),
+            // not MeTime's; MeTime's own controls around it are still checked.
+            let player = app.descendants(matching: .any)["viewer_player"]
+            if player.exists, let element = issue.element, player.frame.contains(element.frame) { return true }
             // Rows scrolled under the glass tab or navigation bar are overlaid by design (iOS 26).
             if issue.auditType == .contrast, AppLauncher.isUnderBars(issue.element, in: app) { return true }
             // Known gap (CLEANUP.md): on Settings the audit flags unnamed SwiftUI text nodes inside
@@ -106,6 +110,36 @@ final class AccessibilityAuditUITests: XCTestCase {
             for _ in 0..<6 { feed.swipeUp() }
             try audit("Library (feed end)", in: app, appearance: name)
             app.terminate()
+        }
+    }
+
+    /// Feature 004 T080 (FR-061, SC-008): the YouTube notice, the viewer with its controls, and a post's help.
+    @MainActor
+    func testTheViewersPassTheAudit() throws {
+        for appearance in [XCUIDevice.Appearance.light, .dark] {
+            XCUIDevice.shared.appearance = appearance
+            let name = appearance == .dark ? "dark" : "light"
+            for (player, title) in [("YES", "A YouTube video"), ("post", "A Facebook post")] {
+                let app = AppLauncher.launch(
+                    freshInstall: true, keepSidebar: false,
+                    extraArguments: ["-metime-open-test-items", "YES", "-metime-fake-player", player]
+                )
+                let card = app.descendants(matching: .any)
+                    .matching(NSPredicate(format: "identifier BEGINSWITH 'feed_item_' AND label CONTAINS %@", title))
+                    .firstMatch
+                XCTAssertTrue(card.waitForExistence(timeout: 10))
+                _ = XCTWaiter.wait(for: [XCTestExpectation(description: "settle")], timeout: 2)
+                XCTAssertTrue(AppLauncher.scrollLibrary(to: card, in: app))
+                card.tap()
+                if player == "YES" {
+                    XCTAssertTrue(AppLauncher.element("viewer_notice", in: app).waitForExistence(timeout: 5))
+                    try audit("YouTube notice", in: app, appearance: name)
+                    AppLauncher.button("notice_continue", in: app).tap()
+                }
+                XCTAssertTrue(AppLauncher.element("viewer_player", in: app).waitForExistence(timeout: 5))
+                try audit("\(title) viewer", in: app, appearance: name)
+                app.terminate()
+            }
         }
     }
 

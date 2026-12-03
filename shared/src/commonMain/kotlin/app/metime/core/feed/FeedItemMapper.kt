@@ -1,5 +1,6 @@
 package app.metime.core.feed
 
+import app.metime.core.capture.ShareParser
 import app.metime.core.library.model.Availability
 import app.metime.core.library.model.ContentItem
 import app.metime.core.library.model.ItemKind
@@ -52,7 +53,23 @@ internal class FeedItemMapper(
                             item.metadata,
                         )
                     }?.let { (it / "${item.id}.jpg").toString() },
+            state = item.state,
+            byline = byline(item),
         )
+    }
+
+    /** The poster's name, only while the title is still the item's address (nothing better was found). */
+    private fun byline(item: ContentItem): Byline? {
+        val url = item.url ?: return null
+        if (item.title != ShareParser.readable(url)) return null
+        val name = Metadata.author(item.metadata) ?: return null
+        val kind =
+            when {
+                item.kind == ItemKind.Video && REEL in url -> BylineKind.REEL
+                item.kind == ItemKind.Video -> BylineKind.VIDEO
+                else -> BylineKind.POST
+            }
+        return Byline(name, kind)
     }
 
     private fun length(item: ContentItem): ItemLength? =
@@ -126,6 +143,9 @@ internal class FeedItemMapper(
         const val WORDS_PER_MINUTE = 225.0
         const val SECONDS_PER_MINUTE = 60L
         const val MAX_SECONDS = 100L * 60 * 60
+
+        /** Facebook's and Instagram's reel addresses: /reel/<id> and /reels/<id>. */
+        const val REEL = "/reel"
         val webPattern = Regex("^(https?)://([^/?#\\s]+)([^\\s]*)$", RegexOption.IGNORE_CASE)
     }
 }
