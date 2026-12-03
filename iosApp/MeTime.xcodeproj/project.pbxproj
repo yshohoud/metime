@@ -165,7 +165,7 @@
 		13C0FE9E32B4ADE3CBDA0F0F /* MeTimeShare.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MeTimeShare.entitlements; sourceTree = "<group>"; };
 		1B15F96640803EF8BC8BD81E /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		20AA213450BA6450A2119A1C /* AdaptiveLayoutUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptiveLayoutUITests.swift; sourceTree = "<group>"; };
-		29EA3037027BFC901182C203 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		29EA3037027BFC901182C203 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		2B739D6A1AD70A564A042074 /* LibraryUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryUITests.swift; sourceTree = "<group>"; };
 		2D55F79E01FF86411A46F39F /* DeleteItemUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteItemUITests.swift; sourceTree = "<group>"; };
 		2D7CA59DB40BB45C570E252A /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
@@ -192,7 +192,7 @@
 		66CABF335040317118BE1517 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		68BA79AAF23413C5DA39D4DB /* LibraryPicturesUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryPicturesUITests.swift; sourceTree = "<group>"; };
 		6A5ECF7532DDB633BBB85648 /* BuildOverrides.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuildOverrides.swift; sourceTree = "<group>"; };
-		6BD9F24830B3F9332B7427D5 /* MeTime.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MeTime.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6BD9F24830B3F9332B7427D5 /* MeTime.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MeTime.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		6EEDBA0ED02368BEA7E1BA56 /* Typography.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Typography.swift; sourceTree = "<group>"; };
 		6FE1264D8D29B9E1C89D0422 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
 		7799201167FD0753F78AE739 /* NetworkRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkRecorder.swift; sourceTree = "<group>"; };
@@ -204,8 +204,8 @@
 		80FA1AEC8258101594F0D986 /* UndoCapsule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UndoCapsule.swift; sourceTree = "<group>"; };
 		82BF01410DCB6CBCE40875E0 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		84DD165EAC38677074007AEC /* MotionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotionTests.swift; sourceTree = "<group>"; };
-		85852244048E83213E372AFA /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		89A13A0887154BC88F140668 /* MeTimeShare.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = MeTimeShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		85852244048E83213E372AFA /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		89A13A0887154BC88F140668 /* MeTimeShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MeTimeShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		8D5531AC5FB13D6B79A661A0 /* SectionHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SectionHeader.swift; sourceTree = "<group>"; };
 		8E63693CD724B8E4FC061980 /* LaunchPerformanceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchPerformanceTests.swift; sourceTree = "<group>"; };
 		8F4920A3947FC1E521AF04D2 /* ConfirmationCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfirmationCard.swift; sourceTree = "<group>"; };
@@ -219,7 +219,7 @@
 		A3AC47D45EFCD9CCE6D0B9EC /* InsightsEmptyState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsightsEmptyState.swift; sourceTree = "<group>"; };
 		A530A3C3E1FC337AE8F15862 /* StartupNoticeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartupNoticeTests.swift; sourceTree = "<group>"; };
 		A626AD2F972ED0EFC6B24A90 /* EmptyStateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmptyStateView.swift; sourceTree = "<group>"; };
-		A770BD39CE7A3C6A04425536 /* Sentry.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = Sentry.xcframework; path = Vendor/Sentry.xcframework; sourceTree = "<group>"; };
+		A770BD39CE7A3C6A04425536 /* Sentry.xcframework */ = {isa = PBXFileReference; expectedSignature = "AppleDeveloperProgram:97JCY7859U:GetSentry LLC"; lastKnownFileType = wrapper.xcframework; name = Sentry.xcframework; path = Vendor/Sentry.xcframework; sourceTree = "<group>"; };
 		B27DCFD686FBDA41ABC241F6 /* DebugMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugMenu.swift; sourceTree = "<group>"; };
 		B322C5EE21C4870B02C67680 /* LookupHTTP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LookupHTTP.swift; sourceTree = "<group>"; };
 		B4D64B35338B6AED06CCC125 /* SentryBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SentryBridge.swift; sourceTree = "<group>"; };

@@ -7,6 +7,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 
 /** T027: details from saved responses, validated before they're kept (FR-018, research.md R6). */
 class DetailsParserTest {
@@ -160,26 +161,40 @@ class DetailsParserTest {
         assertEquals("Big", page!!.title)
     }
 
-    /** Review H3: malformed 2 MB pages are read in linear time (each well under a second). */
+    /**
+     * Review H3: malformed 2 MB pages are read in linear time. A page four times larger may take at
+     * most about eight times as long (quadratic reading would take sixteen), so the check doesn't
+     * depend on how fast the machine is (the iOS simulator on CI is several times slower).
+     */
     @Test
     fun malformedHugePagesAreReadQuickly() {
-        val pages =
+        val pages: List<(Int) -> String> =
             listOf(
-                "<html><title>t</title>" + "<p>word ".repeat(250_000),
-                "<html><title>t</title><meta " + "a".repeat(2_000_000),
-                "<html><title>t</title>" + "<meta aaaa ".repeat(180_000),
-                "<html><title>t</title><" + "x".repeat(2_000_000),
-                "<html><title>t</title>" + "<script>".repeat(250_000),
-                "<html><title>t</title>" + "&amp;".repeat(400_000),
-                "<html><title>t</title><article>" + "a& ".repeat(600_000) + ";</article>",
+                { n -> "<html><title>t</title>" + "<p>word ".repeat(n / 8) },
+                { n -> "<html><title>t</title><meta " + "a".repeat(n) },
+                { n -> "<html><title>t</title>" + "<meta aaaa ".repeat(n / 11) },
+                { n -> "<html><title>t</title><" + "x".repeat(n) },
+                { n -> "<html><title>t</title>" + "<script>".repeat(n / 8) },
+                { n -> "<html><title>t</title>" + "&amp;".repeat(n / 5) },
+                { n -> "<html><title>t</title><article>" + "a& ".repeat(n / 3) + ";</article>" },
             )
-        for (page in pages) {
+
+        fun timeToRead(page: String): kotlin.time.Duration {
             val started =
                 kotlin.time.TimeSource.Monotonic
                     .markNow()
             DetailsParser.parse(LookupStep.OWN_PAGE, "web", html(page))
-            val took = started.elapsedNow()
-            assertTrue(took.inWholeMilliseconds < 1_000, "${page.take(40)}… took $took")
+            return started.elapsedNow()
+        }
+        for (page in pages) {
+            val small = page(SMALL_PAGE)
+            timeToRead(small) // Warms up, so the first timing isn't the slowest.
+            val smallTime = timeToRead(small)
+            val bigTime = timeToRead(page(SMALL_PAGE * 4))
+            assertTrue(
+                bigTime < smallTime * 8 + 100.milliseconds,
+                "${small.take(40)}… 4× larger took $bigTime against $smallTime",
+            )
         }
     }
 
@@ -209,5 +224,10 @@ class DetailsParserTest {
     @Test
     fun entitiesAreDecodedOnce() {
         assertEquals("&lt; & <", DetailsParser.cleanTitle("&amp;lt; &amp; &lt;"))
+    }
+
+    private companion object {
+        /** About 0.5 MB: four times this is the 2 MB a page may be. */
+        const val SMALL_PAGE = 500_000
     }
 }
