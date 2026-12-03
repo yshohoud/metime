@@ -121,15 +121,11 @@ class LibraryScreenTest {
     fun tappingAnAvailableItemDoesNothingYet() {
         TestApp.sampleLibrary()
         open()
-        val newest = card(SampleItemsInLibrary.NEWEST)
-        assertTrue(
-            "not clickable",
-            newest.fetchSemanticsNode().config.getOrNull(
-                androidx.compose.ui.semantics.SemanticsActions.OnClick,
-            ) == null,
-        )
+        // Cards take a long press for their menu (feature 003), so they're clickable; a tap does nothing.
+        card(SampleItemsInLibrary.NEWEST).performClick()
         compose.waitForIdle()
         assertTrue(compose.onAllNodes(hasTestTag("dialog_unavailable")).fetchSemanticsNodes().isEmpty())
+        card(SampleItemsInLibrary.NEWEST).assertExists()
     }
 
     /** FR-012, FR-004: coming back to the Library keeps the item that was at the top. */
