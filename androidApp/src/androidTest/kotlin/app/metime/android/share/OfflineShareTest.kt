@@ -73,15 +73,22 @@ class OfflineShareTest {
         val saved = LibraryRows.items(TestApp.app).single()
         assertEquals("pending", saved.enrichmentStatus)
 
-        // The lookup waits for a connection instead of running and failing.
+        // The lookup waits for a connection instead of running and failing. The share's lookup is
+        // added after any the app's start queued (APPEND_OR_REPLACE), so there may be two, the
+        // second waiting on the first: none has run, and each waits for a connection.
         val work =
             WorkManager
                 .getInstance(TestApp.app)
                 .getWorkInfosForUniqueWork("details-lookup-now")
                 .get()
-                .single() // A fresh install has no other runs.
-        assertEquals(WorkInfo.State.ENQUEUED, work.state)
-        assertEquals(NetworkType.CONNECTED, work.constraints.requiredNetworkType)
+        assertTrue("a lookup is waiting", work.any { it.state == WorkInfo.State.ENQUEUED })
+        for (info in work) {
+            assertTrue(
+                "none ran offline: ${info.state}",
+                info.state in setOf(WorkInfo.State.ENQUEUED, WorkInfo.State.BLOCKED),
+            )
+            assertEquals(NetworkType.CONNECTED, info.constraints.requiredNetworkType)
+        }
         assertTrue("no request while offline", site.requests.isEmpty())
         assertEquals(0L, LibraryRows.lookups(TestApp.app, saved.id).single().attempts)
 

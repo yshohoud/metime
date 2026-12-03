@@ -129,6 +129,7 @@ class LibraryScreenTest {
             )
         assertEquals(TestApp.app.getString(app.metime.android.R.string.open_item), click?.label)
         assertTrue(compose.onAllNodes(hasTestTag("dialog_unavailable")).fetchSemanticsNodes().isEmpty())
+        card(SampleItemsInLibrary.NEWEST).assertExists()
     }
 
     /** FR-012, FR-004: coming back to the Library keeps the item that was at the top. */

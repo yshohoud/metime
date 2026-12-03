@@ -10,7 +10,7 @@ MeTime is two native apps on one shared core:
 
 - **iosApp**: SwiftUI, iOS/iPadOS 26+, Liquid Glass. `project.yml` (XcodeGen) is the source of
   truth for the Xcode project.
-- **androidApp**: Jetpack Compose with Material 3 Expressive, Android 10+ (API 29).
+- **androidApp**: Jetpack Compose with Material 3 Expressive, Android 13+ (API 33).
 - **shared**: Kotlin Multiplatform (`app.metime.core`). Compiles to an Android library and the
   `MeTimeCore` XCFramework; SKIE exposes flows, suspend functions and sealed types to Swift.
 

@@ -36,7 +36,7 @@ coil = "3.6.3"
 okhttp = "5.5.1"
 android-compileSdk = "37"
 android-targetSdk = "37"
-android-minSdk = "29"
+android-minSdk = "33"
 
 [libraries]
 benchmark-macro-junit4 = { module = "androidx.benchmark:benchmark-macro-junit4", version.ref = "benchmark" }
