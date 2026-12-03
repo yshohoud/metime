@@ -9,6 +9,7 @@ import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.webkit.ProfileStore
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import app.metime.core.open.EmbedPage
@@ -33,10 +34,15 @@ internal class EmbedWebView(
 ) {
     val view = WebView(context)
 
+    /** A viewer that keeps nothing (Facebook) runs in its own profile, deleted when it closes. */
+    private val throwaway = !page.keepsCookies && ThrowawayProfile.supported
+
     /** False when this device's WebView can't limit messages to the page (then nothing is loaded). */
     val supported = WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)
 
     init {
+        // First: a profile must be set before the view is used.
+        if (throwaway) ThrowawayProfile.attach(view)
         // Compose sizes the view, but WebView reads "wrap content" (AndroidView's default) as "size the
         // page to its content": the page's 100% height becomes 0 and the player is drawn 0 high.
         view.layoutParams =
@@ -53,9 +59,11 @@ internal class EmbedWebView(
             setSupportMultipleWindows(false) // New windows become navigations, which are handed on.
         }
         // The player's own cookies stay as its source sets them (research R11); the post viewer keeps none.
+        // Accepting cookies is set per cookie manager, so only the throwaway profile's covers just this view.
         val keepsCookies = page.keepsCookies
-        CookieManager.getInstance().setAcceptCookie(keepsCookies)
-        CookieManager.getInstance().setAcceptThirdPartyCookies(view, keepsCookies)
+        val cookies = if (throwaway) ThrowawayProfile.cookies() else CookieManager.getInstance()
+        cookies.setAcceptCookie(keepsCookies)
+        cookies.setAcceptThirdPartyCookies(view, keepsCookies)
         view.webViewClient = Client()
         view.webChromeClient = Chrome()
         if (supported) {
@@ -82,6 +90,11 @@ internal class EmbedWebView(
     fun destroy() {
         view.loadUrl("about:blank")
         view.destroy()
+        if (throwaway) {
+            // A profile can't be deleted while its view is still being torn down: try once that's done.
+            view.post { ThrowawayProfile.delete() }
+            ThrowawayProfile.delete()
+        }
     }
 
     private inner class Client : WebViewClient() {
@@ -127,5 +140,45 @@ internal class EmbedWebView(
     private companion object {
         const val CHANNEL = "metime"
         val COMMANDS = setOf("play", "pause")
+    }
+}
+
+/**
+ * The profile for viewers that keep no site data (contracts/embed-bridge.md: Facebook "keeps none"):
+ * its cookies, storage and cache are separate from the players' and are deleted with it. Where this
+ * device's WebView has no profiles, [EmbedWebView] falls back to the shared one with cookies off,
+ * and [delete] removes the post sites' storage instead.
+ */
+internal object ThrowawayProfile {
+    private const val NAME = "metime-keeps-nothing"
+    private val POST_ORIGINS = listOf("https://www.facebook.com", "https://m.facebook.com", "https://facebook.com")
+
+    val supported: Boolean get() = WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)
+
+    fun attach(view: WebView) {
+        delete() // Whatever an earlier viewer left, if its deletion didn't go through.
+        ProfileStore.getInstance().getOrCreateProfile(NAME)
+        WebViewCompat.setProfile(view, NAME)
+    }
+
+    fun cookies(): CookieManager = ProfileStore.getInstance().getOrCreateProfile(NAME).cookieManager
+
+    /** Deletes the profile and everything in it; also on Erase. */
+    fun delete() {
+        if (!supported) {
+            POST_ORIGINS.forEach {
+                android.webkit.WebStorage
+                    .getInstance()
+                    .deleteOrigin(it)
+            }
+            return
+        }
+        try {
+            ProfileStore.getInstance().deleteProfile(NAME)
+        } catch (_: IllegalStateException) {
+            // Still in use by a view being torn down: the next viewer or Erase deletes it.
+        } catch (_: IllegalArgumentException) {
+            // There is no such profile: nothing to delete.
+        }
     }
 }

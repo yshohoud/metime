@@ -18,8 +18,8 @@ class PlayerDataExpiryTest {
     @AfterTest
     fun tearDown() = t.close()
 
-    private suspend fun watched(): String {
-        val id = t.add("https://www.youtube.com/watch?v=dQw4w9WgXcQ", "youtube", ItemKind.Video, 300)
+    private suspend fun watched(video: String = "dQw4w9WgXcQ"): String {
+        val id = t.add("https://www.youtube.com/watch?v=$video", "youtube", ItemKind.Video, 300)
         val session = t.openShown(id)
         session.playerMessage("""{"type":"ready","duration":300}""")
         session.playerMessage("""{"type":"paused","position":120}""")
@@ -64,5 +64,23 @@ class PlayerDataExpiryTest {
             t.core.shutdown()
             t.core.start()
             assertEquals(0, t.row(id).progressSeconds)
+        }
+
+    /** Review: a row that breaks a newer rule mustn't stop the app starting, nor the other rows' expiry. */
+    @Test
+    fun aRowThatFailsValidationIsSkippedAndTheRestExpire() =
+        runTest {
+            t.start()
+            val bad = watched()
+            val good = watched("9bZkp7q19f0")
+            t.core.connection.driver.execute(
+                null,
+                "UPDATE content_item SET url = 'ftp://example.com/a' WHERE id = '$bad'",
+                0,
+            )
+            t.advance("31d")
+            assertEquals(1, PlayerDataExpiry.run(t.core.connection, t.now()))
+            assertEquals(0, t.row(good).progressSeconds)
+            assertEquals(120, t.row(bad).progressSeconds, "left as it was")
         }
 }

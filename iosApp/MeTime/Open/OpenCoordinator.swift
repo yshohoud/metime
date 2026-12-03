@@ -20,9 +20,15 @@ final class OpenCoordinator {
     /// Any way the viewer goes (Done, swiped away, the window closing) closes its session.
     var presented: Presented? {
         didSet {
-            if let old = oldValue, old.id != presented?.id { closed(old) }
+            if let old = oldValue, old.id != presented?.id {
+                Self.displayed.remove(old.session.itemId)
+                closed(old)
+            }
+            if let presented { Self.displayed.insert(presented.session.itemId) }
         }
     }
+    /// Items a viewer shows in any window (iPad), so a Reopened session is shown only where none is.
+    private static var displayed: Set<String> = []
     /// Something to tell the user after a tap that didn't open a viewer, or a failed change.
     private(set) var message: String?
     private let core: AppCore
@@ -30,6 +36,13 @@ final class OpenCoordinator {
 
     init(core: AppCore) {
         self.core = core
+    }
+
+    /// The window went away with its viewer still up (SwiftUI may not dismiss it first): close its session.
+    isolated deinit {
+        guard let presented else { return }
+        Self.displayed.remove(presented.session.itemId)
+        closed(presented)
     }
 
     func clearMessage() { message = nil }
@@ -49,8 +62,14 @@ final class OpenCoordinator {
         }
         switch onEnum(of: result) {
         case .opened(let opened): await show(opened.session)
-        // Another window shows it (iPad), or it's still closing: one viewer per opening (edge case "Opening twice quickly").
-        case .reopened: message = String(localized: "This item is already open.")
+        // Another window shows it (iPad): one viewer per opening (edge case "Opening twice quickly"). If
+        // none does (a window went away without closing its viewer), this window shows it (review, as Android).
+        case .reopened(let reopened):
+            if Self.displayed.contains(item.id) {
+                message = String(localized: "This item is already open.")
+            } else {
+                await show(reopened.session)
+            }
         case .notOpenable(let refused): message = Self.reason(refused.reason)
         case .failed(let failed):
             message = failed.reason == .outOfSpace

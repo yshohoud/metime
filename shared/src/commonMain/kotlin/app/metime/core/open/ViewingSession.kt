@@ -63,7 +63,14 @@ class ViewingSession internal constructor(
 
     /** Pages and posts only: a player tracks its own progress, and a video in a browser has none (FR-042). */
     private val countsReadingAsStarted =
-        !tracksPlayback && kind != ItemKind.Video && kind != ItemKind.PodcastEpisode && kind != ItemKind.LocalMedia
+        !tracksPlayback &&
+            // A player that reports no playback (Facebook's) counts as reading, whatever the kind (FR-033).
+            (
+                plan is ViewerPlan.Embedded ||
+                    kind != ItemKind.Video &&
+                    kind != ItemKind.PodcastEpisode &&
+                    kind != ItemKind.LocalMedia
+            )
     private val writes = SessionWrites(opener, itemId, profile.key, profile.keepsListeningRecord)
 
     /** The viewer is on screen (it appeared, the app came back to the foreground, the custom tab showed). */
@@ -134,7 +141,9 @@ class ViewingSession internal constructor(
     fun appAddress(): String? =
         when (plan) {
             is ViewerPlan.InAppBrowser -> plan.app?.addressFor(plan.url, null)
-            is ViewerPlan.Embedded -> plan.app?.addressFor(plan.url, position?.toLong())
+            // Before the player reports, the place it was opened at (FR-055, FR-025).
+            is ViewerPlan.Embedded ->
+                plan.app?.addressFor(plan.url, position?.toLong() ?: plan.startAtSeconds.takeIf { it > 0 })
             is ViewerPlan.NotOpenable -> null
         }
 

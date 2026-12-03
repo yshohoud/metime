@@ -176,6 +176,8 @@ class MeTimeApplication : Application() {
                 android.webkit.WebStorage
                     .getInstance()
                     .deleteAllData()
+                app.metime.android.open.ThrowawayProfile
+                    .delete()
                 android.webkit.WebView(this@MeTimeApplication).apply {
                     clearCache(true)
                     destroy()

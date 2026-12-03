@@ -95,6 +95,7 @@ object SpotifyProfile : SourceProfile {
             |<html><head>
             |<meta charset="utf-8">
             |<meta name="viewport" content="width=device-width,initial-scale=1">
+            |<meta name="referrer" content="no-referrer">
             |<meta http-equiv="Content-Security-Policy" content="${EmbedHtml.attribute(csp)}">
             |<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#player,iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}</style>
             |</head><body><div id="player"></div>

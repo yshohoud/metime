@@ -2,7 +2,9 @@ package app.metime.core.open
 
 import app.metime.core.library.LibraryConnection
 import app.metime.core.library.model.Validation
+import app.metime.core.library.model.ValidationException
 import app.metime.core.library.model.toDomain
+import app.metime.core.logging.coreLog
 import app.metime.core.lookup.Metadata
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -25,7 +27,13 @@ internal object PlayerDataExpiry {
         var cleared = 0
         connection.database.transaction {
             for (row in queries.withPlayerData().executeAsList()) {
-                if (clearIfExpired(connection, row.id, row.metadata, now)) cleared++
+                try {
+                    if (clearIfExpired(connection, row.id, row.metadata, now)) cleared++
+                } catch (e: ValidationException) {
+                    // A row that breaks a newer rule is left as it is: it mustn't stop the app starting,
+                    // nor the other rows' expiry (review). Only the field is logged (Constitution X).
+                    coreLog.w { "Player data not cleared for one item: invalid ${e.field}" }
+                }
             }
         }
         return cleared

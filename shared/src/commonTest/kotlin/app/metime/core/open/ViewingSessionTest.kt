@@ -378,6 +378,15 @@ class ViewingSessionTest {
             assertEquals("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=95", session.appAddress())
         }
 
+    /** Review (FR-055, FR-025): before the player reports, the app opens at the saved place. */
+    @Test
+    fun openInYouTubeBeforeThePlayerReportsStartsAtTheSavedPlace() =
+        runTest {
+            t.start()
+            val (_, session) = openVideo(ItemState.InProgress, 90)
+            assertEquals("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=90", session.appAddress())
+        }
+
     @Test
     fun playingToTheEndThenClosingStaysFinished() =
         runTest {
@@ -509,5 +518,17 @@ class ViewingSessionTest {
                 session.playerMessage("""{"type":"ready"}"""),
                 "the viewer clears the message",
             )
+        }
+
+    /** Review (FR-033, US3): a Facebook video reports no playback, so ten seconds on screen start it. */
+    @Test
+    fun tenSecondsOnAFacebookVideoPutItInProgress() =
+        runTest {
+            t.start()
+            val id = t.add("https://www.facebook.com/reel/10159620122116019/", "facebook", ItemKind.Video)
+            val session = open(id)
+            t.advance("10s")
+            session.close()
+            assertEquals(ItemState.InProgress, t.row(id).state)
         }
 }

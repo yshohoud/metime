@@ -83,6 +83,12 @@ class SpotifyProfileTest {
     }
 
     @Test
+    fun thePageSendsNoReferrer() {
+        // FR-051: a referrer naming MeTime only where a source's terms require it (YouTube's do).
+        assertTrue("<meta name=\"referrer\" content=\"no-referrer\">" in embed(item(episode)).page.html)
+    }
+
+    @Test
     fun anEpisodeInProgressResumesWhereItWas() {
         val plan = embed(item(episode, ItemState.InProgress, progress = 754))
         assertEquals(754, plan.startAtSeconds)

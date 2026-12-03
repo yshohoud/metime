@@ -46,9 +46,18 @@ class EmbedViewerActivity : ComponentActivity() {
     private val fullScreen = mutableStateOf<View?>(null)
     private var started = false
 
+    /**
+     * A page whose player can't be paused (Facebook's plugin: no player API) is unloaded when the app
+     * leaves the foreground, so it can't keep playing (FR-024), and loaded again on return.
+     */
+    private var unloadedOnStop = false
+
     /** MeTime's in-app browser opened from this viewer (a post to sign in for, a link in a post). */
     private val tabs by lazy { CustomTabsBrowser(applicationContext) }
     private var tabOpen = false
+
+    /** The tab over the viewer has sent a shown/hidden report: from then on its reports count the time. */
+    private var tabReported = false
 
     /** Which tab the callbacks are for: a closed tab's late reports are ignored (batch 4 re-review). */
     private var tabToken = 0
@@ -227,10 +236,12 @@ class EmbedViewerActivity : ComponentActivity() {
         // The same in-app browser as the Library's: pinned to a browser (never an app that claims the
         // link, FR-002), with "Open in <app>", and its own shown/hidden reports for this opening.
         tabOpen = true
+        tabReported = false
         val token = ++tabToken
         val launched =
             tabs.launch(this, uri.toString(), item) { shown ->
                 if (!tabOpen || token != tabToken) return@launch
+                tabReported = true
                 val at = coreNow()
                 lifecycleScope.launch { if (shown) current.shown(at) else current.hidden(at) }
             }
@@ -269,20 +280,33 @@ class EmbedViewerActivity : ComponentActivity() {
     private inner class Visibility : DefaultLifecycleObserver {
         override fun onStart(owner: LifecycleOwner) {
             web?.view?.onResume()
+            val current = session
+            if (unloadedOnStop) {
+                unloadedOnStop = false
+                val webView = web
+                val page = (current?.plan as? ViewerPlan.Embedded)?.page
+                if (webView != null && page != null) load(webView, page.html)
+            }
             if (tabOpen) {
                 tabOpen = false // Back from MeTime's browser.
                 tabs.release()
             }
-            val current = session ?: return
+            current ?: return
             val at = coreNow()
             lifecycleScope.launch { current.shown(at) }
         }
 
         override fun onStop(owner: LifecycleOwner) {
             web?.command("pause")
+            val plan = session?.plan as? ViewerPlan.Embedded
+            if (plan != null && !plan.tracksPlayback && !isFinishing) {
+                web?.view?.loadUrl("about:blank")
+                unloadedOnStop = true
+            }
             web?.view?.onPause()
-            // MeTime's browser over the viewer is still this opening: its own reports count the time.
-            if (tabOpen) return
+            // MeTime's browser over the viewer is still this opening: its own reports count the time. Until
+            // it sends one (some browsers never do), the viewer's stop counts as hidden (review).
+            if (tabOpen && tabReported) return
             val current = session ?: return
             val at = coreNow()
             lifecycleScope.launch { current.hidden(at) }
