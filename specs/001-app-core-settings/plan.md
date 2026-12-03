@@ -38,7 +38,7 @@ tests with accessibility checks and Roborazzi screenshots, Swift Testing + XCUIT
 `performAccessibilityAudit()` and snapshot tests, Android Macrobenchmark and Xcode Instruments
 for startup.
 
-**Target Platform**: iOS/iPadOS 26+, Android 10+ (API 29, targeting the latest API), phones and
+**Target Platform**: iOS/iPadOS 26+, Android 13+ (API 33, targeting the latest API), phones and
 tablets
 
 **Project Type**: Mobile app (two native apps + shared Kotlin Multiplatform library). No backend

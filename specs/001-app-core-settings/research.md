@@ -48,8 +48,8 @@ current under Constitution X (security releases within 14 days).
 
 ## R2. Minimum OS versions
 
-**Decision**: **iOS / iPadOS 26** minimum. **Android 10 (API 29)** minimum, targeting the latest
-API level.
+**Decision**: **iOS / iPadOS 26** minimum. **Android 13 (API 33)** minimum, targeting the latest
+API level. (Raised from Android 10, API 29, by the project owner on 2026-12-03.)
 
 **Rationale**:
 

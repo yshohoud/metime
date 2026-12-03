@@ -40,7 +40,7 @@ checks, Roborazzi screenshots, MockWebServer for pictures; XCUITest with accessi
 snapshot tests (recorded on CI) and a local test server; Android Macrobenchmark and iOS
 `XCTOSSignpostMetric` for scrolling.
 
-**Target Platform**: iOS/iPadOS 26+, Android 10+ (API 29), phones and tablets
+**Target Platform**: iOS/iPadOS 26+, Android 13+ (API 33), phones and tablets
 
 **Project Type**: Mobile app (two native apps and the shared Kotlin Multiplatform core)
 
