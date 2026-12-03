@@ -1,11 +1,10 @@
 package app.metime.android.library
 
-import android.app.Activity
+import androidx.activity.compose.LocalActivity
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -23,7 +22,7 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun rememberOpen(session: AppSession): ((FeedItem) -> Unit)? {
     val opening = session.opening ?: return null
-    val activity = LocalContext.current as? Activity ?: return null
+    val activity = LocalActivity.current ?: return null
     // Coming back to MeTime means the viewer that covered it has closed (research R2).
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { opening.returned() }
     return { item -> opening.open(activity, item.id) }
