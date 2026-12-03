@@ -7,8 +7,8 @@
 # and this keeps the same artifact with the same checksum check.
 set -eu
 
-VERSION="9.34.0"
-SHA256="1ee80dfb1bd94295f419a7a026467ce35a68143fb8da9f5e672264546b8f7c0d"
+VERSION="9.36.0"
+SHA256="a449c2594ae1cd89a607e126029543237dc074621c305ae82a4d0f53567c4628"
 URL="https://github.com/getsentry/sentry-cocoa/releases/download/$VERSION/Sentry.xcframework.zip"
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

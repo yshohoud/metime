@@ -35,6 +35,15 @@ private struct DebugMenu: View {
 
     var body: some View {
         Form {
+            // First, so UI tests find these rows without scrolling (lists create rows lazily).
+            Section(String("Privacy check")) {
+                Text(String("Network requests: \(NetworkRecorder.count)"))
+                    .accessibilityIdentifier("debug_network_requests")
+                Text(String("Diagnostics: \(SentryBridge.shared.wasStartRequested ? "requested" : "not requested")"))
+                    .accessibilityIdentifier("debug_diagnostics_state")
+                Text(String("Hosts: \(NetworkRecorder.hosts.joined(separator: ","))"))
+                    .accessibilityIdentifier("debug_network_hosts")
+            }
             Section {
                 Toggle(String("Move clock forward 25 hours"), isOn: $movedClock)
                     .onChange(of: movedClock) { _, moved in
@@ -59,14 +68,6 @@ private struct DebugMenu: View {
                 Text(lastCapture)
                     .accessibilityIdentifier("debug_last_capture")
                     .task { await loadLastCapture() }
-            }
-            Section(String("Privacy check")) {
-                Text(String("Network requests: \(NetworkRecorder.count)"))
-                    .accessibilityIdentifier("debug_network_requests")
-                Text(String("Diagnostics: \(SentryBridge.shared.wasStartRequested ? "requested" : "not requested")"))
-                    .accessibilityIdentifier("debug_diagnostics_state")
-                Text(String("Hosts: \(NetworkRecorder.hosts.joined(separator: ","))"))
-                    .accessibilityIdentifier("debug_network_hosts")
             }
             Section(String("Library")) {
                 Button(String("Load sample library (10,000 items)")) {

@@ -43,7 +43,9 @@ struct EmptyStateView: View {
                 if let tip {
                     Text(tip)
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        // Primary, not secondary: secondary footnote text falls just short of the
+                        // contrast audit on the system background.
+                        .foregroundStyle(.primary)
                         .entrance(4)
                 }
             }
