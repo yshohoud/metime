@@ -2,6 +2,11 @@ import XCTest
 
 /// T039: each startup state shows the right, honest message (FR-010, Constitution XI).
 final class StartupMessagesUITests: XCTestCase {
+    /// Launch, loading the sample library, and a repair of up to 30 s. A busy CI runner can be
+    /// three times slower than usual, so it gets longer. These tests check the message, not the
+    /// time: the 30 s budget is tested in the shared core (LibraryRecoveryTest).
+    private static let realRepairTimeout: TimeInterval = AppLauncher.isCI ? 150 : 60
+
     override func setUp() {
         continueAfterFailure = false
     }
@@ -64,7 +69,7 @@ final class StartupMessagesUITests: XCTestCase {
     func testARealDamagedLibraryShowsTheRepairedMessage() {
         let app = AppLauncher.launch(freshInstall: true, loadSample: true, damageLibrary: "pages")
         let alert = app.alerts["We repaired your library"]
-        XCTAssertTrue(alert.waitForExistence(timeout: 60))
+        XCTAssertTrue(alert.waitForExistence(timeout: Self.realRepairTimeout))
         let message = alert.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Recovered:'")).firstMatch
         XCTAssertTrue(message.exists)
         XCTAssertTrue(message.label.contains("items"))
@@ -74,7 +79,7 @@ final class StartupMessagesUITests: XCTestCase {
     @MainActor
     func testARealDestroyedLibraryStartsFresh() {
         let app = AppLauncher.launch(freshInstall: true, loadSample: true, damageLibrary: "header")
-        XCTAssertTrue(app.alerts["We started a fresh library"].waitForExistence(timeout: 60))
+        XCTAssertTrue(app.alerts["We started a fresh library"].waitForExistence(timeout: Self.realRepairTimeout))
     }
 
     /// T136: "Try again" on the couldn't-start screen really starts again.

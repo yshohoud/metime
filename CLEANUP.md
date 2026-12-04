@@ -251,3 +251,9 @@ Low findings from the code review of PR #14 (2026-12-03); the medium-or-higher o
 
 - [ ] iOS shortens a deleted item's title to 40 characters in the Undo capsule (so nothing is clipped at large text sizes); Android's snackbar shows the full title. Match them (invariant 14).
 - [ ] Invariant 15 says iOS debug code is reached only through `BuildOverrides`, but the Share Extension (no `BuildOverrides`) reaches `#if DEBUG` accessors in `iosApp/Shared` directly (`LookupHTTP.allowsLocalAddresses`, `ShareModel.testAddresses`). Reword the invariant, and share one local-server matcher between `DebugTestPictures` and `LocalTestAddresses`.
+
+## Main CI flake fixes (review lows)
+
+- FR-004/FR-012 Library position tests (`LibraryScreenTest`, `LibraryAfterShareTest`) only check
+  which card is on top, so a move of less than one card would pass. Record the top card's
+  `positionInRoot.y` before the change and assert it is unchanged afterwards.

@@ -190,7 +190,9 @@ class LibraryScreenTest {
 
     /**
      * The topmost card that starts on screen, by test tag. The grid's top padding clears the status
-     * bar, so the bottom of the card above the top one shows in that strip; it doesn't count.
+     * bar, so the bottom of the card above the top one shows in that strip; it doesn't count. Cards
+     * the grid has composed but not placed (prefetched or kept for reuse) report a top of 0, so they
+     * don't count either.
      */
     private fun firstVisibleTag(): String? =
         compose
@@ -200,8 +202,8 @@ class LibraryScreenTest {
                         true
                 },
             ).fetchSemanticsNodes()
-            .filter { it.positionInRoot.y >= 0 } // Unclipped: boundsInRoot clips to the screen.
-            .minByOrNull { it.boundsInRoot.top }
+            .filter { it.layoutInfo.isPlaced && it.positionInRoot.y >= 0 } // Unclipped, unlike boundsInRoot.
+            .minByOrNull { it.positionInRoot.y }
             ?.config
             ?.getOrNull(SemanticsProperties.TestTag)
 
