@@ -13,6 +13,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.intent.Intents
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import app.metime.android.BuildVariantHooks
 import app.metime.android.MainActivity
 import app.metime.android.shell.TestApp
@@ -79,7 +80,13 @@ class FacebookViewerTest {
         open()
         compose.waitUntil(TIMEOUT_MS) { shown("viewer_mark_finished") }
         assertFalse("no notice for Facebook", shown("viewer_notice"))
-        assertFalse("the post viewer keeps no cookies", CookieManager.getInstance().acceptCookie())
+        // The viewer's own cookie manager: its throwaway profile's where the WebView has profiles.
+        var accepts = true
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            val cookies = if (ThrowawayProfile.supported) ThrowawayProfile.cookies() else CookieManager.getInstance()
+            accepts = cookies.acceptCookie()
+        }
+        assertFalse("the post viewer keeps no cookies", accepts)
         assertFalse("removed from the top row (tester's decision, 2026-12-02)", shown("viewer_open_in_app_browser"))
     }
 
