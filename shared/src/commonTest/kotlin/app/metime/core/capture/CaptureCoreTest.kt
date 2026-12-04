@@ -110,6 +110,24 @@ class CaptureCoreTest {
         }
 
     /**
+     * Debug builds' test addresses (the UI tests' local http server) are kept as they are in the
+     * extension's background request too, as in the app's lookups; anything else is upgraded to https.
+     */
+    @Test
+    fun theBackgroundRequestKeepsAllowedTestAddresses() =
+        runTest {
+            createLibrary()
+            val local = "http://127.0.0.1:8080/article/a"
+            val core =
+                CaptureCore(platform.services, testAddresses = { it.startsWith("http://127.0.0.1:") })
+                    .also { closeables += it }
+            val id = assertIs<CaptureOutcome.Saved>(core.capture(SharePayload(text = local))).itemId
+            assertEquals(local, core.backgroundLookupRequest(id)!!.url)
+            val other = assertIs<CaptureOutcome.Saved>(core.capture(SharePayload(text = "http://example.com/b"))).itemId
+            assertEquals("https://example.com/b", core.backgroundLookupRequest(other)!!.url)
+        }
+
+    /**
      * Batch 3 review M4: the extension's background request is leased, so the app doesn't make the
      * same request again while it runs, and a late answer to it doesn't undo later attempts.
      */

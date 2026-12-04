@@ -16,6 +16,12 @@ enum LookupHTTP {
         #endif
     }
 
+    /// Logs why a background lookup failed: the error's domain and code only, never the address.
+    static func logFailure(_ error: Error, _ origin: StaticString) {
+        let error = error as NSError
+        log.error("A background lookup failed (\(origin, privacy: .public)): \(error.domain, privacy: .public) \(error.code, privacy: .public)")
+    }
+
     static func isOffline(_ error: Error) -> Bool {
         (error as? URLError).map { offlineCodes.contains($0.code) } ?? false
     }

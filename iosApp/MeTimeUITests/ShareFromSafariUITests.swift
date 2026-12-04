@@ -46,10 +46,12 @@ final class ShareFromSafariUITests: XCTestCase {
         let card = reopened.descendants(matching: .any)
             .matching(NSPredicate(format: "identifier BEGINSWITH 'feed_item_' AND label BEGINSWITH %@", "Why Slow Mornings Matter,"))
             .firstMatch
-        // If the handover was lost anyway, MeTime looks the page up itself once the background
-        // download's lease (2 min) ends.
-        XCTAssertTrue(card.waitForExistence(timeout: 180),
-                      "the item has its title; server saw: \(server.requests.map(\.path))")
+        // If this times out, check the background handover first: when it's lost, the app only
+        // looks the page up after the 2-min lease ends.
+        XCTAssertTrue(card.waitForExistence(timeout: 30), "the item has its title; server saw: \(Self.requests(server))")
+        // MeTime looked the page up itself (Safari's own share data can carry the title too).
+        XCTAssertTrue(server.requests.contains { $0.path == "/article/a" && $0.headers["user-agent"]?.hasPrefix("MeTime/") == true },
+                      "MeTime fetched the page: \(Self.requests(server))")
         XCTAssertTrue(server.requests.contains { $0.path == "/ok/picture.jpg" }, "its picture was fetched to keep")
     }
 
@@ -80,5 +82,10 @@ final class ShareFromSafariUITests: XCTestCase {
             throw XCTSkip("Safari's menus changed")
         }
         share.tap()
+    }
+
+    /// Each request the server saw, and who made it (MeTime sends "MeTime/<version>").
+    private static func requests(_ server: LocalPictureServer) -> [String] {
+        server.requests.map { "\($0.path) [\($0.headers["user-agent"]?.prefix(24) ?? "-")]" }
     }
 }

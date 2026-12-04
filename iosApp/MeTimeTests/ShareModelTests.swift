@@ -67,7 +67,7 @@ struct ShareModelTests {
     @Test func savingIntoTheAppsLibrary() async throws {
         let root = temporaryRoot()
         try await appLibrary(root)
-        let core = CaptureCore(platform: platform(root))
+        let core = CaptureCore(platform: platform(root), testAddresses: nil)
         defer { core.close() }
         let model = ShareModel(core: core, appGroup: nil, version: "0")
         #expect(await model.save(link("https://example.com/a")) == .saved)

@@ -217,4 +217,4 @@ Low findings from the Phase 10 review (T157):
 ## iOS CI test fixes (PR #15 review, lows)
 
 - [ ] iOS shortens a deleted item's title to 40 characters in the Undo capsule (so nothing is clipped at large text sizes); Android's snackbar shows the full title. Match them (invariant 14).
-- [ ] `ShareFromSafariUITests` waits up to 180 s for the title so it passes when iOS's background handover is lost and the lease runs out; a regression where the handover is always lost would only show as a slow test. Add a check that the title usually arrives within ~30 s.
+- [ ] Invariant 15 says iOS debug code is reached only through `BuildOverrides`, but the Share Extension (no `BuildOverrides`) reaches `#if DEBUG` accessors in `iosApp/Shared` directly (`LookupHTTP.allowsLocalAddresses`, `ShareModel.testAddresses`). Reword the invariant, and share one local-server matcher between `DebugTestPictures` and `LocalTestAddresses`.
