@@ -31,7 +31,17 @@ final class DeleteItemUITests: XCTestCase {
         XCTAssertTrue(capsule.waitForExistence(timeout: 5))
         try app.performAccessibilityAudit { issue in
             // Cards scrolled under the glass bars are overlaid by design (iOS 26).
-            AppLauncher.isUnderBars(issue.element, in: app)
+            if AppLauncher.isUnderBars(issue.element, in: app) { return true }
+            // On iPad the audit misreads the Library's lazy grid (see testTheLibraryPassesTheAudit,
+            // which runs on iPhone only), so there it checks just the capsule.
+            // By identity, not frame: cards behind the capsule overlap it, and Dynamic Type grows it.
+            let onCapsule = issue.element.map {
+                ["undo_capsule", "undo_delete"].contains($0.identifier) || $0.label.hasPrefix("Deleted \u{201C}")
+            } ?? false
+            if AppLauncher.isPad, !onCapsule { return true }
+            let element = issue.element.map { "'\($0.label)' id=\($0.identifier) at \($0.frame)" } ?? "no element"
+            XCTFail("\(issue.compactDescription) — \(element)")
+            return true
         }
         AppLauncher.element("undo_delete", in: app).tap()
         XCTAssertTrue(card(0, in: app).waitForExistence(timeout: 5), "back")

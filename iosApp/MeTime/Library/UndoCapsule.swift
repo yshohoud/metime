@@ -22,8 +22,11 @@ struct UndoCapsule: View {
                 .font(.subheadline)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
+            // Primary, not the accent colour: over glass on a bright card the tint fell below
+            // AA contrast (iPad audit); bold sets it apart from the message.
             Button(String(localized: "Undo"), action: onUndo)
                 .font(.subheadline.bold())
+                .foregroundStyle(.primary)
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(.rect)
                 .accessibilityIdentifier("undo_delete")
