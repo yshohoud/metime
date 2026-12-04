@@ -50,6 +50,7 @@ jobs:
         # Snapshot references are recorded on this runner, so comparisons run here (T057).
         env:
           TEST_RUNNER_METIME_SNAPSHOTS: "1"
+          TEST_RUNNER_METIME_CI: "1"
           TEST_RUNNER_SNAPSHOT_TESTING_RECORD: ${{ inputs.record_snapshots && 'all' || 'never' }}
         run: >
           xcodebuild test -project iosApp/MeTime.xcodeproj -scheme MeTime
@@ -65,6 +66,8 @@ jobs:
           path: iosApp/MeTimeTests/__Snapshots__
       - name: iPad tests
         if: ${{ !inputs.record_snapshots }}
+        env:
+          TEST_RUNNER_METIME_CI: "1"
         run: >
           xcodebuild test -project iosApp/MeTime.xcodeproj -scheme MeTime
           -destination 'platform=iOS Simulator,name=iPad Pro 13-inch (M5)' -quiet

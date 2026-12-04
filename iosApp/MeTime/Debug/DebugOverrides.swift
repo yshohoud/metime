@@ -19,18 +19,32 @@ enum DebugOverrides {
         static let simulateFeedError = "metime-simulate-feed-error"
         static let shareLink = "metime-share-link"
         static let setAsideShare = "metime-set-aside-share"
+        static let undoSeconds = "metime-undo-seconds"
     }
 
     struct SimulatedReadFailure: Error {}
 
     private static var usedFeedError = false
 
-    /// `-metime-simulate-feed-error first|later`: the first matching Library read fails, once per process.
+    /// `-metime-simulate-feed-error first|later`. With `first`, every read of the first page fails
+    /// until Try again is tapped, so a reload on a change at startup can't hide the error screen.
+    /// With `later`, the first read of a later page fails, once per process.
     static func simulatedFeedFailure(firstPage: Bool) throws {
         guard !usedFeedError, let which = defaults.string(forKey: Key.simulateFeedError) else { return }
         guard (which == "first") == firstPage else { return }
-        usedFeedError = true
+        if !firstPage { usedFeedError = true }
         throw SimulatedReadFailure()
+    }
+
+    /// Try again was tapped: simulated failures stop.
+    static func feedRetried() {
+        usedFeedError = true
+    }
+
+    /// `-metime-undo-seconds <n>`: how long the Undo capsule stays, so a UI test can audit it.
+    static var undoSeconds: Double? {
+        let seconds = defaults.double(forKey: Key.undoSeconds)
+        return seconds > 0 ? seconds : nil
     }
 
     static var showsTestMarkers: Bool { defaults.bool(forKey: Key.testMarkers) }

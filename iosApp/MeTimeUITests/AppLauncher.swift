@@ -4,6 +4,9 @@ import XCTest
 enum AppLauncher {
     static let areas = ["Library", "Playlists", "Insights", "Settings"]
 
+    /// Pins language and locale so text and number formatting match the assertions.
+    static let baseArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+
     @MainActor
     static func launch(
         freshInstall: Bool = false,
@@ -17,11 +20,11 @@ enum AppLauncher {
         testMarkers: Bool = false,
         simulateFeedError: String? = nil,
         shareLink: String? = nil,
-        setAsideShare: Bool = false
+        setAsideShare: Bool = false,
+        undoSeconds: Int? = nil
     ) -> XCUIApplication {
         let app = XCUIApplication()
-        // Pin language and locale so text and number formatting match the assertions.
-        var arguments: [String] = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        var arguments = baseArguments
         if freshInstall { arguments += ["-metime-reset", "YES"] }
         // Only pass overrides a test needs: launch arguments shadow the debug menu's own settings.
         if clockOffsetHours != 0 { arguments += ["-metime-clock-offset-hours", String(clockOffsetHours)] }
@@ -33,7 +36,7 @@ enum AppLauncher {
         let values = [
             "-metime-simulate-startup": simulateStartup, "-metime-damage-library": damageLibrary,
             "-metime-picture-test-library": pictureTestLibrary, "-metime-share-link": shareLink,
-            "-metime-simulate-feed-error": simulateFeedError
+            "-metime-simulate-feed-error": simulateFeedError, "-metime-undo-seconds": undoSeconds.map(String.init)
         ]
         for (name, value) in values { if let value { arguments += [name, value] } }
         app.launchArguments = arguments
@@ -93,10 +96,10 @@ enum AppLauncher {
         return false
     }
 
-    /// True when [element] sits under the floating tab bar, the navigation bar or the low-storage
-    /// banner, where content is
-    /// overlaid by the bars' glass by design and a contrast measurement says nothing about the app's
-    /// colours. Includes each bar's soft blurred edge, about 44 points tall in iOS 26.
+    /// True when [element] sits under the floating tab bar, the navigation bar (or above it, under the
+    /// status bar) or the low-storage banner, where content is overlaid by the bars' glass by design
+    /// and a contrast measurement says nothing about the app's colours. Includes each bar's soft
+    /// blurred edge, about 44 points tall in iOS 26.
     @MainActor
     static func isUnderBars(_ element: XCUIElement?, in app: XCUIApplication) -> Bool {
         guard let element else { return false }
@@ -110,12 +113,20 @@ enum AppLauncher {
         }
         let navigationBar = app.navigationBars.firstMatch
         if navigationBar.exists {
-            var edge = navigationBar.frame
-            edge.size.height += 44
+            // From the top of the screen: a row scrolled up past the bar sits under the status bar.
+            let bar = navigationBar.frame
+            let edge = CGRect(x: bar.minX, y: 0, width: bar.width, height: bar.maxY + 44)
             if element.frame.intersects(edge) { return true }
         }
-        return false
+        // Partly off the top of the screen, whether or not a navigation bar covers it.
+        return element.frame.minY < 0
     }
+
+    /// True for a card's badge (duration, "Unavailable"): white on a 70 % black scrim is at least 8:1
+    /// over any picture, but the contrast audit sometimes judges the text against the picture showing
+    /// at the scrim's rounded corners (white on the sample's red is 4.6:1, "nearly passed").
+    @MainActor
+    static func isCardBadge(_ element: XCUIElement?) -> Bool { element?.identifier == "card_badge" }
 
     /// Scrolls until [element] can be tapped: down first, then back up. Lists only create rows as
     /// they scroll into view, so this also finds rows that don't exist yet.
@@ -183,6 +194,27 @@ enum AppLauncher {
     /// True on iPad, where the Library shows several cards per row.
     @MainActor
     static var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
+
+    /// True when the CI workflow runs the tests (it sets `TEST_RUNNER_METIME_CI`).
+    static var isCI: Bool { ProcessInfo.processInfo.environment["METIME_CI"] == "1" }
+
+    /// Runs an accessibility audit, trying once more if XCTest runs out of time. A slow CI
+    /// simulator can time out, which isn't a finding; any other error, or a second timeout, fails.
+    /// The closure should only run the audit: one of the matched errors is XCTest's generic timeout.
+    @MainActor
+    static func auditAllowingOneTimeout(_ audit: () throws -> Void) throws {
+        do {
+            try audit()
+        } catch let error as NSError where isAuditTimeout(error) {
+            try audit()
+        }
+    }
+
+    /// XCTest reports an audit that ran out of time in two ways.
+    private static func isAuditTimeout(_ error: NSError) -> Bool {
+        (error.domain == "com.apple.xcode.xctest.accessibilityAudit" && error.code == -56) || // "Audit failed to complete in time"
+            (error.domain == "com.apple.dt.XCTest.XCTFuture" && error.code == 1000) // "Timed out while running accessibility audit"
+    }
 
     /// The card nearest the top of the Library on screen (its identifier), if any.
     @MainActor

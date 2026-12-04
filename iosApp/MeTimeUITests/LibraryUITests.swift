@@ -47,6 +47,11 @@ final class LibraryUITests: XCTestCase {
         let positions = parts.map { label.range(of: $0)?.lowerBound }
         XCTAssertFalse(positions.contains(nil), label)
         XCTAssertEqual(positions.compactMap { $0 }, positions.compactMap { $0 }.sorted(), label)
+        // The audits recognise badges by this identifier to skip a contrast false positive
+        // (AppLauncher.isCardBadge); if it stops reaching the element, that skip silently stops working.
+        let badge = AppLauncher.element("card_badge", in: app)
+        XCTAssertTrue(badge.waitForExistence(timeout: 5), "badges are identifiable")
+        XCTAssertTrue(AppLauncher.isCardBadge(badge))
 
         let podcast = card(6, in: app)
         XCTAssertTrue(AppLauncher.scrollLibrary(to: podcast, in: app))

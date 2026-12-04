@@ -93,6 +93,7 @@ final class LibraryFeedModel {
     func reload() async {
         let anchor = deepestAnchor
         do {
+            if items.isEmpty { try BuildOverrides.simulatedFeedFailure(firstPage: true) }
             let page = if let anchor {
                 try await feed.pagesThrough(anchor: anchor, limit: Self.pageSize)
             } else {
@@ -109,6 +110,7 @@ final class LibraryFeedModel {
 
     /// Try again after an error: a full read if nothing loaded, else a reload that keeps the place.
     func retry() async {
+        BuildOverrides.feedRetried()
         if loaded {
             await reload()
         } else {

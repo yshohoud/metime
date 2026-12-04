@@ -105,7 +105,7 @@ Low findings from the Phase 10 review (T157):
 - [ ] `CardColors.known` checks the disk on every miss (no negative memo) and a memory hit doesn't refresh recency; leftover `.tmp` files after a crash are only removed by Erase.
 - [ ] `scripts/convert-illustrations.py` never removes outputs for renamed or deleted icons.
 - [ ] Once capture exists, reject private, link-local and `.local` picture hosts in release (LAN requests; iOS Local Network prompt).
-- [ ] iOS audit (intermittent, local and CI since 2026-11-29): "Settings (end)" fails contrast on the Erase row's explanation ("Delete your library and settings from this device."), light and dark. Fails the same on the commit before feature 002's UI (checked 2026-11-29); CI passed. Same colours as the Export row, which passes, and it passes on some runs: likely the row still coasting under a bar's soft edge. The test now waits for the list to settle and reports the row's and the bars' frames on failure; tighten `isUnderBars` from those numbers if it recurs.
+- [ ] iOS audit (intermittent, local and CI since 2026-11-29): "Settings (end)" fails contrast on the Erase row's explanation ("Delete your library and settings from this device."), light and dark. Fails the same on the commit before feature 002's UI (checked 2026-11-29); CI passed. Same colours as the Export row, which passes, and it passes on some runs: likely the row still coasting under a bar's soft edge. The logged frames (CI, 2026-12-03) showed the row partly above the screen, under the status bar above the navigation bar; `isUnderBars` now covers that strip. Close after a few green CI runs.
 
 ### Feature 002 batch 2 review (lows)
 
@@ -133,7 +133,10 @@ Low findings from the Phase 10 review (T157):
 - [ ] Picture requests follow https redirects to other hosts (both platforms); the policy text now says so. Consider refusing cross-host redirects.
 - [ ] `LibraryAccessibilityTest` runs the Android checks in light mode only (iOS runs light and dark).
 - [ ] The "playable" rule (available video, episode or media file) is written in both apps' `CardText` with no test; move it into the shared core or add a table test on each platform.
-- [ ] The Library accessibility audit is skipped on iPad (the simulator's audit misreads the three-column lazy grid: off-screen frames, white-on-black badges failing contrast, titles flagged clipped). Check the iPad Library by hand with Accessibility Inspector and VoiceOver on a real iPad, and re-enable it when the audit is reliable.
+- [ ] The Library accessibility audit is skipped on iPad (the simulator's audit misreads the three-column lazy grid: off-screen frames, white-on-black badges failing contrast (likely the badge false positive below), titles flagged clipped). Check the iPad Library by hand with Accessibility Inspector and VoiceOver on a real iPad, and re-enable it when the audit is reliable.
+
+- [ ] iOS audits skip contrast on card badges (`card_badge`, `AppLauncher.isCardBadge`): the audit intermittently reports the white duration text "nearly passed", judging it against the picture at the scrim's rounded corners (white on 70 % black is at least 8:1 over any picture; seen on CI and locally, 2026-12-04). Drop the skip when the audit stops misreading it; with it, the iPad Library audit may be worth re-enabling.
+- [ ] iOS launch timing (T104, SC-001) is skipped on CI (`AppLauncher.isCI`): no `.xcbaseline` is committed for CI's simulators, and XCTest intermittently collected no metric for one iteration (iPhone and iPad, 2026-12-04). It runs locally and on devices only. To check it in CI, commit a per-device baseline or run it on a device farm. After 004 merges, `OpenWebLinkUITests` should use `AppLauncher.isCI`.
 
 ### Feature 003 batch 1 review (lows)
 
@@ -213,3 +216,8 @@ Low findings from the Phase 10 review (T157):
 
 - [ ] iOS: after waiting 5 s for the Share Extension's shared lock, the app goes ahead; if it then repairs, it can move `library.db` to `quarantine/` while a suspended extension still has it open, and a write the extension makes on resuming would land in the quarantined copy. When the lock wasn't acquired, skip repair and quarantine for that start.
 - [ ] A capture that throws an unexpected (non-storage) error after the inbox write says "Not saved", though the share stays in the inbox and is applied later. Say it will be tried again instead.
+
+## iOS CI test fixes (PR #15 review, lows)
+
+- [ ] iOS shortens a deleted item's title to 40 characters in the Undo capsule (so nothing is clipped at large text sizes); Android's snackbar shows the full title. Match them (invariant 14).
+- [ ] Invariant 15 says iOS debug code is reached only through `BuildOverrides`, but the Share Extension (no `BuildOverrides`) reaches `#if DEBUG` accessors in `iosApp/Shared` directly (`LookupHTTP.allowsLocalAddresses`, `ShareModel.testAddresses`). Reword the invariant, and share one local-server matcher between `DebugTestPictures` and `LocalTestAddresses`.

@@ -27,8 +27,16 @@ class StartupMessagesTest {
 
     private var scenario: ActivityScenario<MainActivity>? = null
 
+    /**
+     * Waits for the previous test's activity to be reported stopped first: that report comes about
+     * 700 ms late, and arriving after this test's simulated failure it would record that failure as
+     * the one the user left, so launching would retry it (T136) and skip the message (CI flake).
+     */
     @Before
-    fun setUp() = TestApp.freshInstall()
+    fun setUp() {
+        TestApp.awaitProcessStopped()
+        TestApp.freshInstall()
+    }
 
     @After
     fun tearDown() {

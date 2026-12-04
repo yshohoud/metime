@@ -72,6 +72,7 @@ final class BackgroundLookups: NSObject, URLSessionDownloadDelegate, @unchecked 
             return
         }
         guard let request else { return }
+        LookupHTTP.logFailure(error, "app")
         // No connection (or it timed out while offline): handed back, so the attempt isn't counted
         // (batch 3 re-review); anything else is a network failure.
         let offlineCode = LookupHTTP.isOffline(error)

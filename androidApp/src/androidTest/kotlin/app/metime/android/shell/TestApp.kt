@@ -1,6 +1,9 @@
 package app.metime.android.shell
 
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.platform.app.InstrumentationRegistry
 import app.metime.android.MeTimeApplication
 import app.metime.android.debug.DebugResults
 import app.metime.android.debug.DebugSettings
@@ -75,5 +78,28 @@ object TestApp {
         }
     }
 
+    /**
+     * Waits until the app is reported as in the background after the previous test closed its
+     * activity (about 700 ms late). Returns at once when no activity has started.
+     */
+    fun awaitProcessStopped() {
+        val deadline = System.currentTimeMillis() + PROCESS_STOP_TIMEOUT_MS
+        while (System.currentTimeMillis() < deadline) {
+            var started = false
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                started =
+                    ProcessLifecycleOwner
+                        .get()
+                        .lifecycle.currentState
+                        .isAtLeast(Lifecycle.State.STARTED)
+            }
+            if (!started) return
+            Thread.sleep(POLL_MS)
+        }
+        error("The app was still in the foreground after ${PROCESS_STOP_TIMEOUT_MS} ms")
+    }
+
     private const val PROCESS_STOP_DELAY_MS = 1_200L
+    private const val PROCESS_STOP_TIMEOUT_MS = 5_000L
+    private const val POLL_MS = 50L
 }

@@ -251,6 +251,12 @@ private struct Badge: View {
             .padding(.horizontal, Tokens.Spacing.xs)
             .padding(.vertical, 2)
             .background(Self.scrim, in: RoundedRectangle(cornerRadius: Tokens.Radius.s, style: .continuous))
+            // Named so UI tests can recognise it: the contrast audit intermittently reports it as
+            // "nearly passed", judging the white text against the picture around the scrim's rounded
+            // corners. The audits skip it, so a change to these colours needs a contrast check by hand.
+            // VoiceOver never reaches it: the card's own label already speaks the length.
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("card_badge")
     }
 }
 

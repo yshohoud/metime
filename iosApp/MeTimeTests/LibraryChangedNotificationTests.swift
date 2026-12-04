@@ -40,7 +40,7 @@ struct LibraryChangedNotificationTests {
         }
 
         // The "extension": its own core and connection on the same library.
-        let extensionCore = CaptureCore(platform: platform())
+        let extensionCore = CaptureCore(platform: platform(), testAddresses: nil)
         _ = try await extensionCore.capture(
             payload: SharePayload(
                 url: "https://example.com/elsewhere", text: nil, subject: "Shared elsewhere", reportedApp: nil, preview: nil

@@ -41,7 +41,10 @@ final class DebugMenuUITests: XCTestCase {
         XCTAssertTrue(AppLauncher.element("empty_settings", in: app).waitForExistence(timeout: 5), "settings")
         XCTAssertTrue(AppLauncher.openDebugMenu(in: app), "debug entry")
         let repairing = app.buttons["repairing"]
-        XCTAssertTrue(repairing.waitForExistence(timeout: 5), "repairing option")
+        XCTAssertTrue(
+            repairing.waitForExistence(timeout: 5) && repairing.isHittable || AppLauncher.scrollTo(repairing, in: app),
+            "repairing option"
+        )
         repairing.tap()
         XCTAssertTrue(app.staticTexts["Repairing your library…"].waitForExistence(timeout: 10), "repairing screen")
         app.terminate()
