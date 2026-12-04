@@ -195,6 +195,27 @@ enum AppLauncher {
     @MainActor
     static var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
 
+    /// True when the CI workflow runs the tests (it sets `TEST_RUNNER_METIME_CI`).
+    static var isCI: Bool { ProcessInfo.processInfo.environment["METIME_CI"] == "1" }
+
+    /// Runs an accessibility audit, trying once more if XCTest runs out of time. A slow CI
+    /// simulator can time out, which isn't a finding; any other error, or a second timeout, fails.
+    /// The closure should only run the audit: one of the matched errors is XCTest's generic timeout.
+    @MainActor
+    static func auditAllowingOneTimeout(_ audit: () throws -> Void) throws {
+        do {
+            try audit()
+        } catch let error as NSError where isAuditTimeout(error) {
+            try audit()
+        }
+    }
+
+    /// XCTest reports an audit that ran out of time in two ways.
+    private static func isAuditTimeout(_ error: NSError) -> Bool {
+        (error.domain == "com.apple.xcode.xctest.accessibilityAudit" && error.code == -56) || // "Audit failed to complete in time"
+            (error.domain == "com.apple.dt.XCTest.XCTFuture" && error.code == 1000) // "Timed out while running accessibility audit"
+    }
+
     /// The card nearest the top of the Library on screen (its identifier), if any.
     @MainActor
     static func topCard(in app: XCUIApplication) -> String? {
