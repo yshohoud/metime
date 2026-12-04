@@ -10,15 +10,16 @@ final class DeleteItemUITests: XCTestCase {
     }
 
     @MainActor
-    private func launched() -> XCUIApplication {
-        let app = AppLauncher.launch(freshInstall: true, loadSample: true, keepSidebar: false)
+    private func launched(undoSeconds: Int? = nil) -> XCUIApplication {
+        let app = AppLauncher.launch(freshInstall: true, loadSample: true, keepSidebar: false, undoSeconds: undoSeconds)
         XCTAssertTrue(card(0, in: app).waitForExistence(timeout: 10))
         return app
     }
 
     @MainActor
     func testTheContextMenuDeletesAndUndoBringsItBack() throws {
-        let app = launched()
+        // The audit takes longer than the capsule's 6 s on CI, so keep it up for this test.
+        let app = launched(undoSeconds: 60)
         let newest = card(0, in: app)
         newest.press(forDuration: 1.2)
         let delete = app.buttons["menu_delete"].exists ? app.buttons["menu_delete"] : app.buttons["Delete"]

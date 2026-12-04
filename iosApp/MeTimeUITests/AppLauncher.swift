@@ -4,6 +4,9 @@ import XCTest
 enum AppLauncher {
     static let areas = ["Library", "Playlists", "Insights", "Settings"]
 
+    /// Pins language and locale so text and number formatting match the assertions.
+    static let baseArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+
     @MainActor
     static func launch(
         freshInstall: Bool = false,
@@ -17,11 +20,11 @@ enum AppLauncher {
         testMarkers: Bool = false,
         simulateFeedError: String? = nil,
         shareLink: String? = nil,
-        setAsideShare: Bool = false
+        setAsideShare: Bool = false,
+        undoSeconds: Int? = nil
     ) -> XCUIApplication {
         let app = XCUIApplication()
-        // Pin language and locale so text and number formatting match the assertions.
-        var arguments: [String] = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        var arguments = baseArguments
         if freshInstall { arguments += ["-metime-reset", "YES"] }
         // Only pass overrides a test needs: launch arguments shadow the debug menu's own settings.
         if clockOffsetHours != 0 { arguments += ["-metime-clock-offset-hours", String(clockOffsetHours)] }
@@ -33,7 +36,7 @@ enum AppLauncher {
         let values = [
             "-metime-simulate-startup": simulateStartup, "-metime-damage-library": damageLibrary,
             "-metime-picture-test-library": pictureTestLibrary, "-metime-share-link": shareLink,
-            "-metime-simulate-feed-error": simulateFeedError
+            "-metime-simulate-feed-error": simulateFeedError, "-metime-undo-seconds": undoSeconds.map(String.init)
         ]
         for (name, value) in values { if let value { arguments += [name, value] } }
         app.launchArguments = arguments

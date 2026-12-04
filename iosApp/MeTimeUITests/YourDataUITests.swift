@@ -33,9 +33,13 @@ final class YourDataUITests: XCTestCase {
         // Turn a setting off, so we can see the defaults come back.
         let usage = app.switches["switch_usage_diagnostics"]
         for _ in 0..<6 where !(usage.exists && usage.isHittable) { app.swipeUp() }
-        usage.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
-        expectation(for: NSPredicate(format: "value == '0'"), evaluatedWith: usage)
-        waitForExpectations(timeout: 5)
+        // A tap that lands while the list is still settling after the swipe can be lost: try again.
+        let off = NSPredicate(format: "value == '0'")
+        for _ in 0..<3 where usage.value as? String != "0" {
+            usage.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+            _ = XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: off, object: usage)], timeout: 3)
+        }
+        XCTAssertEqual(usage.value as? String, "0", "usage diagnostics turned off")
 
         let row = AppLauncher.element("row_erase", in: app)
         for _ in 0..<3 where !row.isHittable { app.swipeUp() }

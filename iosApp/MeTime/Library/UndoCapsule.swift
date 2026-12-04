@@ -7,12 +7,20 @@ import SwiftUI
 struct UndoCapsule: View {
     let title: String
     let onUndo: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// A pill, or at accessibility sizes, where the text wraps to several lines, a rounded
+    /// rectangle so every line stays on the glass (review).
+    private var shape: AnyShape {
+        typeSize.isAccessibilitySize ? AnyShape(.rect(cornerRadius: 24)) : AnyShape(.capsule)
+    }
 
     var body: some View {
         HStack(spacing: Tokens.Spacing.m) {
-            Text("Deleted \u{201C}\(title)\u{201D}")
+            // No line limit, so nothing is clipped at large text sizes; a long title is shortened instead.
+            Text("Deleted \u{201C}\(Self.shortened(title))\u{201D}")
                 .font(.subheadline)
-                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button(String(localized: "Undo"), action: onUndo)
                 .font(.subheadline.bold())
@@ -22,7 +30,7 @@ struct UndoCapsule: View {
         }
         .padding(.horizontal, Tokens.Spacing.m)
         .padding(.vertical, Tokens.Spacing.xs)
-        .glassEffect(.regular, in: .capsule)
+        .glassEffect(.regular, in: shape)
         .padding(.horizontal)
         .padding(.bottom, Tokens.Spacing.s)
         .accessibilityElement(children: .contain)
@@ -30,7 +38,16 @@ struct UndoCapsule: View {
     }
 
     /// How long the capsule stays: 6 s, longer while VoiceOver runs so there's time to reach it.
-    static var seconds: Double { UIAccessibility.isVoiceOverRunning ? 15 : 6 }
+    /// Debug builds may lengthen it for UI tests (`-metime-undo-seconds`).
+    static var seconds: Double { BuildOverrides.undoSeconds ?? (UIAccessibility.isVoiceOverRunning ? 15 : 6) }
+
+    static let maxTitleLength = 40
+
+    /// [title] cut to [maxTitleLength] characters, with an ellipsis when it was longer.
+    static func shortened(_ title: String) -> String {
+        guard title.count > maxTitleLength else { return title }
+        return title.prefix(maxTitleLength - 1).trimmingCharacters(in: .whitespaces) + "\u{2026}"
+    }
 }
 
 /// What the Library shows after deleting an item, and how to undo it.

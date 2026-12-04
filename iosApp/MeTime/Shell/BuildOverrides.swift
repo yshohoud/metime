@@ -76,6 +76,15 @@ enum BuildOverrides {
         #endif
     }
 
+    /// Debug builds with `-metime-undo-seconds <n>`: how long the Undo capsule stays. Nil in release.
+    static var undoSeconds: Double? {
+        #if DEBUG
+        DebugOverrides.undoSeconds
+        #else
+        nil
+        #endif
+    }
+
     /// Runs once the core has started: debug builds may fill the library for UI tests (feature 002 T024).
     static func afterCoreStarted(_ core: AppCore) async {
         #if DEBUG

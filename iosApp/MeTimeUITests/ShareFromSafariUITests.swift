@@ -36,13 +36,20 @@ final class ShareFromSafariUITests: XCTestCase {
         waitForExpectations(timeout: 10)
         XCTAssertEqual(safari.state, .runningForeground, "back in Safari without a tap")
 
-        let reopened = AppLauncher.launch()
-        XCTAssertTrue(AppLauncher.waitForShell(in: reopened))
+        // Brought forward as a tap on its icon would, not relaunched: iOS may have woken MeTime in the
+        // background to hand over the page it fetched, and a relaunch would kill that handover.
+        let reopened = XCUIApplication()
+        reopened.launchArguments = AppLauncher.baseArguments // Used only if it wasn't running.
+        reopened.activate()
+        XCTAssertTrue(AppLauncher.waitForShell(in: reopened, timeout: 20))
         AppLauncher.open("Library", in: reopened)
         let card = reopened.descendants(matching: .any)
             .matching(NSPredicate(format: "identifier BEGINSWITH 'feed_item_' AND label BEGINSWITH %@", "Why Slow Mornings Matter,"))
             .firstMatch
-        XCTAssertTrue(card.waitForExistence(timeout: 20), "the item has its title")
+        // If the handover was lost anyway, MeTime looks the page up itself once the background
+        // download's lease (2 min) ends.
+        XCTAssertTrue(card.waitForExistence(timeout: 180),
+                      "the item has its title; server saw: \(server.requests.map(\.path))")
         XCTAssertTrue(server.requests.contains { $0.path == "/ok/picture.jpg" }, "its picture was fetched to keep")
     }
 

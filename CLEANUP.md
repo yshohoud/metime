@@ -213,3 +213,8 @@ Low findings from the Phase 10 review (T157):
 
 - [ ] iOS: after waiting 5 s for the Share Extension's shared lock, the app goes ahead; if it then repairs, it can move `library.db` to `quarantine/` while a suspended extension still has it open, and a write the extension makes on resuming would land in the quarantined copy. When the lock wasn't acquired, skip repair and quarantine for that start.
 - [ ] A capture that throws an unexpected (non-storage) error after the inbox write says "Not saved", though the share stays in the inbox and is applied later. Say it will be tried again instead.
+
+## iOS CI test fixes (PR #15 review, lows)
+
+- [ ] iOS shortens a deleted item's title to 40 characters in the Undo capsule (so nothing is clipped at large text sizes); Android's snackbar shows the full title. Match them (invariant 14).
+- [ ] `ShareFromSafariUITests` waits up to 180 s for the title so it passes when iOS's background handover is lost and the lease runs out; a regression where the handover is always lost would only show as a slow test. Add a check that the title usually arrives within ~30 s.

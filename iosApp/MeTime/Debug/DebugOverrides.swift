@@ -19,6 +19,7 @@ enum DebugOverrides {
         static let simulateFeedError = "metime-simulate-feed-error"
         static let shareLink = "metime-share-link"
         static let setAsideShare = "metime-set-aside-share"
+        static let undoSeconds = "metime-undo-seconds"
     }
 
     struct SimulatedReadFailure: Error {}
@@ -38,6 +39,12 @@ enum DebugOverrides {
     /// Try again was tapped: simulated failures stop.
     static func feedRetried() {
         usedFeedError = true
+    }
+
+    /// `-metime-undo-seconds <n>`: how long the Undo capsule stays, so a UI test can audit it.
+    static var undoSeconds: Double? {
+        let seconds = defaults.double(forKey: Key.undoSeconds)
+        return seconds > 0 ? seconds : nil
     }
 
     static var showsTestMarkers: Bool { defaults.bool(forKey: Key.testMarkers) }
