@@ -21,7 +21,8 @@ enum AppLauncher {
         simulateFeedError: String? = nil,
         shareLink: String? = nil,
         setAsideShare: Bool = false,
-        undoSeconds: Int? = nil
+        undoSeconds: Int? = nil,
+        extraArguments: [String] = []
     ) -> XCUIApplication {
         let app = XCUIApplication()
         var arguments = baseArguments
@@ -39,7 +40,7 @@ enum AppLauncher {
             "-metime-simulate-feed-error": simulateFeedError, "-metime-undo-seconds": undoSeconds.map(String.init)
         ]
         for (name, value) in values { if let value { arguments += [name, value] } }
-        app.launchArguments = arguments
+        app.launchArguments = arguments + extraArguments
         app.launch()
         if !keepSidebar { closeSidebarOverlay(in: app) }
         return app

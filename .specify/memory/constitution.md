@@ -1,5 +1,18 @@
 <!--
-Sync Impact Report (2.2.1, 2026-11-30)
+Sync Impact Report (2.3.0, 2026-12-01)
+- Changed: III. Privacy & User Data Ownership, "Needed for app functionality". States plainly that
+  the app sends only the data necessary for the function the user is using. Adds "Content the user
+  opens": when the user opens an item to play or view it in MeTime, the app MAY send what the
+  service hosting that content requires to play or show it (for example the app identification
+  YouTube's embedded player requires, and the cookies that service sets in its own player), and
+  nothing that identifies the user or the install. The "no cookies, no referrer" rule still applies
+  to everything the app fetches on its own (pictures, details lookups).
+- MINOR: widens an exception with its own limits; nothing allowed before is now forbidden.
+- Affected: spec 004 (FR-026, FR-051, Assumptions), plan 004 (Constitution Check), research 004
+  R11, docs/REVIEW_INVARIANTS.md 7 (and the new invariant 22 from feature 004, task T065),
+  docs/store-privacy.md (task T064). Spec, plan and research 004 updated with this amendment.
+
+Previous: 2.2.1, 2026-11-30
 - Changed: Development Workflow, "Out-of-scope findings": recorded in `CLEANUP.md` (as CLAUDE.md
   already says) instead of GitHub issues. PATCH: aligns the rule with the practice in use.
 - Affected: none beyond this file (CLAUDE.md and the review invariants already use CLEANUP.md).
@@ -121,8 +134,9 @@ save that is slow, fiddly or lost breaks the product's core promise.
   insights), reveals personal interests. This data MUST NOT be shared, sold or used to profile
   users or target ads, and it MUST NOT leave the device except through the user's own sync, an
   explicit opt-in, or when needed for app functionality (below).
-- **Needed for app functionality:** the app MAY send what a feature the user is using needs in
-  order to work, without a separate setting (for example loading an item's picture, or its
+- **Needed for app functionality:** the app MUST send only the data necessary for the function the
+  user is using, and nothing more. Within that limit it MAY send what a feature the user is using
+  needs in order to work, without a separate setting (for example loading an item's picture, or its
   details, from the item's own address). A good user experience is a legitimate need: when a
   source restricts what its pages show, the app MAY use the other places listed here to get an
   item's title and picture. Such requests MUST:
@@ -134,7 +148,8 @@ save that is slow, fiddly or lost breaks the product's core promise.
       example iOS link previews), given nothing but the item's address;
   - carry no identifiers: no cookies, no referrer, no install or account ID, nothing that links
     requests to the user or to each other (for an operating-system service, the app passes
-    nothing but the item's address and uses no option that signs the request in);
+    nothing but the item's address and uses no option that signs the request in), except as
+    "Content the user opens" below allows;
   - never send content the user wrote or chose to keep private (notes, local file names and
     paths), and never be used for analytics, profiling or advertising;
   - be listed in the privacy policy (and in the store privacy declarations wherever they count as
@@ -142,6 +157,21 @@ save that is slow, fiddly or lost breaks the product's core promise.
     requests are made).
   Details the sharing app hands over with a share (for example a preview picture or title) MAY be
   kept with the item; they arrive on the device and need no request.
+- **Content the user opens:** when the user opens an item to play or view it in MeTime, the app MAY
+  send what the service hosting that content requires to play or show it there, and nothing more.
+  For example, YouTube's embedded player requires the app to identify itself (the app's ID as the
+  referrer) and sets its own cookies in its player; the app sends that identification and leaves
+  YouTube's cookies as YouTube sets them. Such requests MUST:
+  - happen only after the user opens the item, and stop when its viewer closes (nothing preloaded
+    or prefetched);
+  - go only to the service hosting that content and the addresses its player or page loads;
+  - add nothing that identifies the user or the install (an app identification names the app,
+    never the user), and never carry content the user wrote, their library or their history;
+  - follow that service's terms for embedding its content;
+  - be listed in the privacy policy (with the service's own terms and privacy policy where they
+    require it) and be covered by the no-network tests.
+  Pages opened in the platform's own in-app browser are the user's browsing: its cookies and
+  sign-ins belong to the user and the app never reads them.
   This exception does not cover third-party analytics, crash or experiment services, other
   companies' preview or metadata services, or MeTime's own servers; those follow the third-party
   service rules above, and a MeTime server needs its own amendment (Simplicity).
@@ -428,4 +458,4 @@ app an unreported failure usually means a lost item.
   against the principles. Complexity or deviations MUST be documented and justified in the
   relevant plan. Compliance is reviewed again whenever this constitution is amended.
 
-**Version**: 2.2.1 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-11-30
+**Version**: 2.3.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-12-01

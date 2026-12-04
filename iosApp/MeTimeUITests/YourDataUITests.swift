@@ -15,7 +15,7 @@ final class YourDataUITests: XCTestCase {
     func testExportOpensTheShareSheet() {
         let app = openSettings()
         let row = AppLauncher.element("row_export", in: app)
-        if !row.isHittable { app.swipeUp() }
+        XCTAssertTrue(AppLauncher.scrollTo(row, in: app))
         row.tap()
         // The system share sheet: its activity list, or the sheet we host it in.
         let share = app.otherElements["ActivityListView"]
@@ -42,9 +42,13 @@ final class YourDataUITests: XCTestCase {
         XCTAssertEqual(usage.value as? String, "0", "usage diagnostics turned off")
 
         let row = AppLauncher.element("row_erase", in: app)
-        for _ in 0..<3 where !row.isHittable { app.swipeUp() }
-        row.tap()
+        XCTAssertTrue(AppLauncher.scrollTo(row, in: app))
+        // A tap that lands while the list is still settling can be lost: try again.
         let ownFolders = app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'own folders'")).firstMatch
+        for _ in 0..<2 where !ownFolders.exists {
+            row.tap()
+            _ = ownFolders.waitForExistence(timeout: 3)
+        }
         XCTAssertTrue(ownFolders.waitForExistence(timeout: 5), "says the user's folders aren't touched")
         app.alerts.buttons["Continue"].firstMatch.tap()
         let erase = app.buttons["Erase"].firstMatch

@@ -117,13 +117,17 @@ class LibraryScreenTest {
         compose.onNodeWithTag("dialog_unavailable").assertIsDisplayed()
     }
 
+    /** Feature 004 FR-001 (replacing 002 FR-013): an available card opens when tapped. */
     @Test
-    fun tappingAnAvailableItemDoesNothingYet() {
+    fun tappingAnAvailableItemOpensIt() {
         TestApp.sampleLibrary()
         open()
-        // Cards take a long press for their menu (feature 003), so they're clickable; a tap does nothing.
-        card(SampleItemsInLibrary.NEWEST).performClick()
-        compose.waitForIdle()
+        val newest = card(SampleItemsInLibrary.NEWEST)
+        val click =
+            newest.fetchSemanticsNode().config.getOrNull(
+                androidx.compose.ui.semantics.SemanticsActions.OnClick,
+            )
+        assertEquals(TestApp.app.getString(app.metime.android.R.string.open_item), click?.label)
         assertTrue(compose.onAllNodes(hasTestTag("dialog_unavailable")).fetchSemanticsNodes().isEmpty())
         card(SampleItemsInLibrary.NEWEST).assertExists()
     }
@@ -184,7 +188,10 @@ class LibraryScreenTest {
         }
     }
 
-    /** The topmost card on screen, by test tag. */
+    /**
+     * The topmost card that starts on screen, by test tag. The grid's top padding clears the status
+     * bar, so the bottom of the card above the top one shows in that strip; it doesn't count.
+     */
     private fun firstVisibleTag(): String? =
         compose
             .onAllNodes(
@@ -193,7 +200,7 @@ class LibraryScreenTest {
                         true
                 },
             ).fetchSemanticsNodes()
-            .filter { it.boundsInRoot.bottom > 0 }
+            .filter { it.positionInRoot.y >= 0 } // Unclipped: boundsInRoot clips to the screen.
             .minByOrNull { it.boundsInRoot.top }
             ?.config
             ?.getOrNull(SemanticsProperties.TestTag)

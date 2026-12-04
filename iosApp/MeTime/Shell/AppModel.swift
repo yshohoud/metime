@@ -3,6 +3,7 @@ import Foundation
 import Nuke
 import Observation
 import os
+import WebKit
 
 /// Owns the shared core and turns its startup result into what the UI shows (T046).
 @MainActor
@@ -260,6 +261,10 @@ final class AppModel {
             phase = .loading
             // No download may land in the picture cache once the erase has started (FR-009a).
             await Pictures.stopAndClear(pictures)
+            // What the YouTube player kept (cookies, storage; feature 004, research R11).
+            await WKWebsiteDataStore.default().removeData(
+                ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast
+            )
             library = nil
             do {
                 let result = try await core.eraseAll()

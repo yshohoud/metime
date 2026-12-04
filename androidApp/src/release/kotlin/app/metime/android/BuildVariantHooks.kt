@@ -26,6 +26,12 @@ object BuildVariantHooks {
     fun pictureComponents(context: Context): ComponentRegistry.Builder.() -> Unit =
         BuildSamples.pictureComponents(context)
 
+    /** Release builds: the embed viewer always shows the page the core built (feature 004). */
+    fun testEmbedHtml(html: String): String? = null
+
+    /** Release builds: whether an app is installed comes only from the system (feature 004). */
+    fun fakeInstalledApps(): Set<String>? = null
+
     /** Release builds: lookups reach only public addresses (contracts/details-lookup.md). */
     const val LOOKUP_ALLOWS_LOCAL_ADDRESSES: Boolean = false
 

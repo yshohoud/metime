@@ -10,6 +10,8 @@ final class SettingsModel {
     // On by default (Constitution III v2.0); the saved values arrive from the core.
     private(set) var crashReports = true
     private(set) var usageDiagnostics = true
+    /// Feature 004 (FR-055): items open in their source app instead of in MeTime. Off by default.
+    private(set) var openInSourceApp = false
     /// Nil until the first total arrives.
     private(set) var storageBytes: Int64?
     /// The privacy disclosure being shown, if any. Presented from the Form itself: sheets attached
@@ -30,6 +32,7 @@ final class SettingsModel {
         for await settings in core.settings.current {
             crashReports = settings.crashReports.enabled
             usageDiagnostics = settings.usageDiagnostics.enabled
+            openInSourceApp = settings.openInSourceApp
         }
     }
 
@@ -61,6 +64,16 @@ final class SettingsModel {
             try await core.settings.setUsageDiagnostics(enabled: enabled, consentedAt: instant)
         } catch {
             Self.log.error("Couldn't save usage diagnostics: \(String(describing: type(of: error)), privacy: .public)")
+            saveFailed = true
+        }
+    }
+
+    func setOpenInSourceApp(_ enabled: Bool, core: AppCore) async {
+        guard core.isLibraryOpen else { return }
+        do {
+            try await core.settings.setOpenInSourceApp(enabled: enabled)
+        } catch {
+            Self.log.error("Couldn't save opening items: \(String(describing: type(of: error)), privacy: .public)")
             saveFailed = true
         }
     }

@@ -5,6 +5,32 @@
     <!-- Used only by opt-in diagnostics (T078); nothing is sent until the user turns it on (FR-024). -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Feature 004: the in-app browser (Custom Tabs) and the sources' own apps for "Open in <app>"
+         (research R2, R3). Every package a source profile names is listed; AppDeclarationsTest checks. -->
+    <queries>
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService" />
+        </intent>
+        <!-- Browsers, to open items in one without asking (Browsers.pick). -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.APP_BROWSER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+        <package android:name="com.google.android.youtube" />
+        <package android:name="com.facebook.katana" />
+        <package android:name="com.instagram.android" />
+        <package android:name="com.zhiliaoapp.musically" />
+        <package android:name="com.ss.android.ugc.trill" />
+        <package android:name="com.twitter.android" />
+        <package android:name="com.instagram.barcelona" />
+        <package android:name="com.spotify.music" />
+    </queries>
+
     <application
         android:name=".MeTimeApplication"
         android:allowBackup="true"
@@ -21,7 +47,7 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- "Save to MeTime" in the share sheet's top row (ShareShortcut.kt). -->
+            <!-- "Save to MeTime Library" in the share sheet's top row (ShareShortcut.kt). -->
             <meta-data
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
@@ -43,6 +69,21 @@
             </intent-filter>
         </activity>
 
+        <!-- The embed viewer (feature 004 US2): keeps its web view through rotation and full screen. -->
+        <activity
+            android:name=".open.EmbedViewerActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density|fontScale|locale|layoutDirection"
+            android:exported="false" />
+
+        <!-- "Open in <app>" from the custom tab's menu (feature 004, FR-012): opens the app and finishes. -->
+        <activity
+            android:name=".open.OpenInAppActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <!-- Shares a finished export with the app the user picks (T098). Only cache/exports is exposed. -->
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -53,6 +94,10 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+
+        <!-- Feature 004 (Constitution III, invariant 7): Android System WebView sends no usage metrics
+             about MeTime's web views. Safe Browsing stays on: it protects the user (research R9). -->
+        <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
 
         <!-- Sentry must never start itself: SentryBridge starts it only after opt-in (SC-008). -->
         <meta-data android:name="io.sentry.auto-init" android:value="false" />

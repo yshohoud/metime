@@ -44,15 +44,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -87,7 +82,7 @@ private var SemanticsPropertyReceiver.pictureShown by PictureShownKey
  * One item, artwork first (FR-005–FR-010): a 16:9 picture with the length badge, progress bar and
  * finished or unavailable marks, then the source icon beside the title and a details row. Tinted
  * with colours from its picture, worked out once (CardColors). One screen-reader entry (FR-017).
- * Only unavailable items react to a tap (FR-013, FR-014).
+ * A tap opens the item (feature 004 FR-001); on an unavailable item it explains why (FR-014).
  */
 @Composable
 fun LibraryCard(
@@ -101,6 +96,10 @@ fun LibraryCard(
     onPictureNotKept: (FeedItem) -> Unit = {},
     /** Feature 003 US6: long press (or the screen reader's action) offers Delete (FR-028). */
     onDelete: ((FeedItem) -> Unit)? = null,
+    /** Feature 004: a tap (or the screen reader's "Open") opens the item (FR-001). */
+    onOpen: ((FeedItem) -> Unit)? = null,
+    /** Feature 004: Mark as finished (true) or not finished (false) from the menu (FR-040). */
+    onMarkFinished: ((FeedItem, Boolean) -> Unit)? = null,
 ) {
     val res = LocalResources.current
     val picture = rememberCardPicture(item)
@@ -112,12 +111,14 @@ fun LibraryCard(
     val label = remember(item, res, saved) { CardText.label(res, item, saved) }
     val unavailable = item.availability is FeedAvailability.Unavailable
     var menuOpen by remember(item.id) { mutableStateOf(false) }
-    val deleteLabel = res.getString(R.string.delete_item)
-    val tappable =
-        cardTaps(
-            unavailableLabel = res.getString(R.string.unavailable_action).takeIf { unavailable },
-            deleteLabel = deleteLabel.takeIf { onDelete != null },
-            onTap = { onUnavailable(item) },
+    val interaction =
+        cardInteraction(
+            item,
+            res,
+            onUnavailable.takeIf { unavailable },
+            onOpen,
+            onMarkFinished,
+            onDelete,
             onLongPress = { menuOpen = true },
         )
     Box {
@@ -130,34 +131,18 @@ fun LibraryCard(
                     0.5.dp,
                     MaterialTheme.colorScheme.onBackground.copy(alpha = CARD_EDGE_ALPHA),
                     RoundedCornerShape(Tokens.Radius.m),
-                ).then(tappable)
+                ).then(interaction.taps)
                 .clearAndSetSemantics {
                     contentDescription = label
                     testTag = "feed_item_${item.id}"
                     pictureShown = shown
-                    if (unavailable) {
-                        role = Role.Button
-                        onClick(res.getString(R.string.unavailable_action)) {
-                            onUnavailable(item)
-                            true
-                        }
-                    }
-                    // TalkBack: Delete without a long press (FR-028, research.md R10).
-                    if (onDelete != null) {
-                        customActions =
-                            listOf(
-                                CustomAccessibilityAction(deleteLabel) {
-                                    onDelete(item)
-                                    true
-                                },
-                            )
-                    }
+                    cardActions(interaction)
                 },
         ) {
             CardPicture(item, picture, palette, pictures, colors, colours, onShown = { shown = it }, onPictureNotKept)
             CardDetails(item, saved, palette)
         }
-        if (onDelete != null) DeleteMenu(menuOpen, deleteLabel, onDismiss = { menuOpen = false }) { onDelete(item) }
+        if (interaction.menu.isNotEmpty()) CardMenu(menuOpen, interaction.menu, onDismiss = { menuOpen = false })
     }
 }
 
@@ -357,7 +342,7 @@ private fun CardDetails(
         )
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.xxs)) {
             Text(
-                item.title,
+                CardText.title(res, item),
                 style = MaterialTheme.typography.titleMedium,
                 color = onCard,
                 // Three lines, then an ellipsis; at large text sizes the whole title (as on iOS).

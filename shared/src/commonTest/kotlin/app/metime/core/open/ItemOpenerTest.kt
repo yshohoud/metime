@@ -1,0 +1,124 @@
+package app.metime.core.open
+
+import app.metime.core.fakes.LibraryFixtures
+import app.metime.core.library.model.ItemKind
+import app.metime.core.library.model.toRow
+import kotlinx.coroutines.test.runTest
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
+
+/** T005 (FR-001–FR-004, FR-003, research R8, contracts/open-api.md): choosing the viewer and recording "opened". */
+class ItemOpenerTest {
+    private val t = OpenTestSupport()
+
+    @AfterTest
+    fun tearDown() = t.close()
+
+    @Test
+    fun openingAWebLinkRecordsOneOpenedEventAndPlansTheInAppBrowser() =
+        runTest {
+            t.start()
+            val id = t.add()
+            val opened = assertIs<OpenResult.Opened>(t.core.opener.open(id))
+            assertEquals(ViewerPlan.InAppBrowser("https://example.com/article", null), opened.session.plan)
+            assertEquals(id, opened.session.itemId)
+            assertEquals(listOf("opened"), t.eventTypes(id))
+            assertEquals(t.now(), t.events(id).single().occurredAt)
+        }
+
+    @Test
+    fun openingTwiceWhileTheViewerIsOpenReturnsTheSameSessionAndRecordsNothingMore() =
+        runTest {
+            t.start()
+            val id = t.add()
+            val first = assertIs<OpenResult.Opened>(t.core.opener.open(id)).session
+            val again = assertIs<OpenResult.Reopened>(t.core.opener.open(id)).session
+            assertSame(first, again)
+            assertEquals(listOf("opened"), t.eventTypes(id))
+            first.close()
+            assertIs<OpenResult.Opened>(t.core.opener.open(id))
+            assertEquals(listOf("opened", "opened"), t.eventTypes(id))
+        }
+
+    @Test
+    fun onlyWebAddressesAreOpened() =
+        runTest {
+            t.start()
+            val id = t.add()
+            for (address in listOf("ftp://example.com/f", "javascript:alert(1)", "https://user:pw@example.com/a")) {
+                t.core.connection.driver.execute(null, "UPDATE content_item SET url = ? WHERE id = ?", 2) {
+                    bindString(0, address)
+                    bindString(1, id)
+                }
+                val refused = OpenResult.NotOpenable(NotOpenableReason.NOT_A_WEB_ADDRESS)
+                assertEquals(refused, t.core.opener.open(id), address)
+            }
+            assertTrue(t.events(id).isEmpty(), "nothing recorded for an item that can't be opened")
+        }
+
+    @Test
+    fun localFilesUnavailableAndDeletedItemsDontOpen() =
+        runTest {
+            t.start()
+            val local =
+                LibraryFixtures.item(1).copy(
+                    kind = ItemKind.LocalMedia,
+                    source = "local_folder",
+                    url = null,
+                    localRef = "content://x/1",
+                    identityKey = null,
+                )
+            t.core.connection.database.contentItemQueries
+                .insert(local.toRow())
+            assertEquals(
+                OpenResult.NotOpenable(NotOpenableReason.LOCAL_FILE_NOT_SUPPORTED_YET),
+                t.core.opener.open(local.id),
+            )
+
+            val gone = t.add("https://example.com/gone")
+            t.sql("UPDATE content_item SET availability = 'unavailable' WHERE id = ?", gone)
+            assertEquals(OpenResult.NotOpenable(NotOpenableReason.UNAVAILABLE), t.core.opener.open(gone))
+
+            val deleted = t.add("https://example.com/deleted")
+            t.core.items.delete(deleted)
+            assertEquals(OpenResult.NotFound, t.core.opener.open(deleted))
+            assertEquals(OpenResult.NotFound, t.core.opener.open("00000000-0000-4000-8000-00000000dead"))
+        }
+
+    @Test
+    fun anUnknownSourceOpensInTheInAppBrowser() =
+        runTest {
+            t.start()
+            val id = t.add("https://example.com/x", source = "something_newer", kind = ItemKind.Link)
+            val plan = assertIs<OpenResult.Opened>(t.core.opener.open(id)).session.plan
+            assertEquals(ViewerPlan.InAppBrowser("https://example.com/x", null), plan)
+        }
+
+    @Test
+    fun aSourceWithAnAppOffersIt() =
+        runTest {
+            t.start()
+            val id = t.add("https://www.instagram.com/p/Cabc123/", source = "instagram", kind = ItemKind.Link)
+            val session = assertIs<OpenResult.Opened>(t.core.opener.open(id)).session
+            val plan = assertIs<ViewerPlan.InAppBrowser>(session.plan)
+            assertEquals("Instagram", plan.app?.name)
+        }
+
+    @Test
+    fun aLibraryThatCantBeReadOrWrittenIsAFailureNotACrash() =
+        runTest {
+            t.start()
+            val id = t.add()
+            t.failures.failWhen = { it.trimStart().startsWith("SELECT") && "content_item" in it }
+            assertIs<OpenResult.Failed>(t.core.opener.open(id))
+            t.failures.failWhen = { it.trimStart().startsWith("INSERT") }
+            assertIs<OpenResult.Failed>(t.core.opener.open(id))
+            t.failures.failWhen = null
+            assertTrue(t.events(id).isEmpty(), "nothing recorded")
+            assertIs<OpenResult.Opened>(t.core.opener.open(id), "no session was left behind")
+        }
+}

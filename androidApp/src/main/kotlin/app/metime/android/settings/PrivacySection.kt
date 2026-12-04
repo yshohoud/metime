@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import app.metime.android.R
+import app.metime.android.open.Browsers
 import app.metime.android.theme.Tokens
 
 /**
@@ -44,7 +45,36 @@ fun LazyListScope.privacySection(
                     .testTag("text_privacy_explanation"),
         )
     }
+    // Feature 004 (FR-026; YouTube Developer Policies III.A): always reachable.
+    item { YouTubeApiServices() }
 }
+
+@Composable
+private fun YouTubeApiServices() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.foundation.layout.Column(
+        Modifier.padding(horizontal = Tokens.Spacing.m, vertical = Tokens.Spacing.xs).testTag("text_youtube_api"),
+    ) {
+        Text(
+            stringResource(R.string.settings_youtube_api),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        androidx.compose.material3.TextButton(onClick = {
+            Browsers.open(context, android.net.Uri.parse(YOUTUBE_TERMS))
+        }, modifier = Modifier.testTag("link_youtube_terms")) {
+            Text(stringResource(R.string.settings_youtube_terms))
+        }
+        androidx.compose.material3.TextButton(onClick = {
+            Browsers.open(context, android.net.Uri.parse(GOOGLE_PRIVACY))
+        }, modifier = Modifier.testTag("link_google_privacy")) {
+            Text(stringResource(R.string.settings_google_privacy))
+        }
+    }
+}
+
+private const val YOUTUBE_TERMS = "https://www.youtube.com/t/terms"
+private const val GOOGLE_PRIVACY = "https://policies.google.com/privacy"
 
 @Composable
 private fun PrivacyToggles(

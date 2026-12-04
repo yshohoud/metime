@@ -58,6 +58,19 @@ object BuildVariantHooks {
     fun pictureComponents(context: Context): ComponentRegistry.Builder.() -> Unit =
         BuildSamples.pictureComponents(context)
 
+    /** Debug builds and UI tests: packages to treat as installed, or null for the system's answer (feature 004). */
+    @Volatile
+    var fakeInstalledPackages: Set<String>? = null
+
+    fun fakeInstalledApps(): Set<String>? = fakeInstalledPackages
+
+    /** UI tests: a fake player page in place of the real one (no live YouTube in tests, Constitution IX). */
+    @Volatile
+    var testEmbedPage: String? = null
+
+    @Suppress("UnusedParameter") // Mirrors the release variant's API.
+    fun testEmbedHtml(html: String): String? = testEmbedPage
+
     /** Debug builds: lookups may reach a local test server (MockWebServer) as well. */
     const val LOOKUP_ALLOWS_LOCAL_ADDRESSES: Boolean = true
 

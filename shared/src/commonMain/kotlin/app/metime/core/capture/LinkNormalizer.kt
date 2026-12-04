@@ -40,6 +40,7 @@ object LinkNormalizer {
             "ref_url",
             "_branch_match_id",
             "mibextid",
+            "sfnsn",
         )
 
     private const val HTTPS_PORT = 443

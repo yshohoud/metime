@@ -45,6 +45,7 @@ class LinkNormalizerTest {
             "ref_url=x",
             "_branch_match_id=x",
             "mibextid=x",
+            "sfnsn=mo", // Facebook's app, sharing a reel (seen 2026-12-02)
         ).forEach { tracking ->
             assertEquals("https://example.com/a?keep=1", n("https://example.com/a?keep=1&$tracking"), tracking)
             assertEquals("https://example.com/a", n("https://example.com/a?$tracking"), tracking)

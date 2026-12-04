@@ -8,6 +8,9 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import app.metime.android.diagnostics.SentryBridge
 import app.metime.android.library.Pictures
 import app.metime.android.lookup.LookupScheduler
+import app.metime.android.open.CustomTabsBrowser
+import app.metime.android.open.ExternalApps
+import app.metime.android.open.OpenCoordinator
 import app.metime.android.share.ShareShortcut
 import app.metime.android.share.drainShares
 import app.metime.android.shell.AppSession
@@ -24,8 +27,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.resume
 
 class MeTimeApplication : Application() {
     /** Outlives activities, so startup isn't repeated on rotation. */
@@ -138,6 +144,8 @@ class MeTimeApplication : Application() {
                             Log.w(TAG, "Erase will finish at the next start: ${result.reason}")
                             eraseFailedState.value = true
                         }
+                        // After the library, so a missing or broken WebView never stops it (batch 3 review).
+                        clearWebData() // The YouTube player's cookies and storage (feature 004, research R11).
                     }
                 } catch (e: Exception) {
                     // Shown to the user (T150), then rethrown into the Deferred.
@@ -147,6 +155,36 @@ class MeTimeApplication : Application() {
                     sessions.value = newSession()
                     restartingState.value = false
                 }
+            }
+        }
+
+    /**
+     * Removes what the embed viewer's web views kept (cookies, storage, cache). Skipped when the device
+     * has no WebView; a WebView that can't start (being updated, disabled) is logged, and Erase goes on.
+     */
+    private suspend fun clearWebData() =
+        withContext(Dispatchers.Main) {
+            if (androidx.webkit.WebViewCompat.getCurrentWebViewPackage(this@MeTimeApplication) ==
+                null
+            ) {
+                return@withContext
+            }
+            try {
+                val cookies = android.webkit.CookieManager.getInstance()
+                suspendCancellableCoroutine { done -> cookies.removeAllCookies { done.resume(Unit) } }
+                cookies.flush()
+                android.webkit.WebStorage
+                    .getInstance()
+                    .deleteAllData()
+                app.metime.android.open.ThrowawayProfile
+                    .delete()
+                android.webkit.WebView(this@MeTimeApplication).apply {
+                    clearCache(true)
+                    destroy()
+                }
+            } catch (e: android.util.AndroidRuntimeException) {
+                // WebView can't start right now (invariant 11: this named failure only).
+                Log.w(TAG, "Web data couldn't be cleared: ${e::class.simpleName}")
             }
         }
 
@@ -187,8 +225,12 @@ class MeTimeApplication : Application() {
             simulatedStartup = overrides.simulatedStartup,
             simulatedProgress = overrides.simulatedProgress,
             feedReadFailure = overrides.feedReadFailure,
+            openings = { core, scope -> OpenCoordinator(this, core, scope, externalApps, CustomTabsBrowser(this)) },
         )
     }
+
+    /** The sources' own apps on this device (feature 004, FR-012). */
+    val externalApps: ExternalApps by lazy { ExternalApps(this, BuildVariantHooks::fakeInstalledApps) }
 
     private companion object {
         const val TAG = "MeTime"

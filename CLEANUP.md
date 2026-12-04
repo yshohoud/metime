@@ -85,7 +85,7 @@ Low findings from the Phase 10 review (T157):
 - [ ] Before release, check a captured iOS transaction envelope for `device_app_hash` and device IDs. Sentry Cocoa may not run `beforeSend` on transactions.
 - [ ] The usage-diagnostics disclosure promises "errors the app recovered from", but nothing calls `captureException` yet. Add a bridge call for handled errors, or reword.
 - [ ] Sentry's licence file (scripts/fetch-sentry.sh) is downloaded without a checksum, and the stamp skips re-verifying the zip.
-- [ ] Android: `LinkRow` crashes when no browser is installed (catch `ActivityNotFoundException`). `rememberReduceMotion` is read once. `storageFinal` is unused.
+- [ ] Android: ~~`LinkRow` crashes when no browser is installed~~ (fixed in feature 004: links go through `Browsers`, which says so). `rememberReduceMotion` is read once. `storageFinal` is unused.
 - [ ] Give the benchmark build an `applicationIdSuffix` so it can't overwrite a real install. Add a baseline-profile generator.
 - [ ] StorageUsageService: guard `fs.list` against folders deleted mid-count.
 - [ ] Export reads aren't in one transaction: a slow collector could see a library that changes mid-export.
@@ -136,7 +136,7 @@ Low findings from the Phase 10 review (T157):
 - [ ] The Library accessibility audit is skipped on iPad (the simulator's audit misreads the three-column lazy grid: off-screen frames, white-on-black badges failing contrast (likely the badge false positive below), titles flagged clipped). Check the iPad Library by hand with Accessibility Inspector and VoiceOver on a real iPad, and re-enable it when the audit is reliable.
 
 - [ ] iOS audits skip contrast on card badges (`card_badge`, `AppLauncher.isCardBadge`): the audit intermittently reports the white duration text "nearly passed", judging it against the picture at the scrim's rounded corners (white on 70 % black is at least 8:1 over any picture; seen on CI and locally, 2026-12-04). Drop the skip when the audit stops misreading it; with it, the iPad Library audit may be worth re-enabling.
-- [ ] iOS launch timing (T104, SC-001) is skipped on CI (`AppLauncher.isCI`): no `.xcbaseline` is committed for CI's simulators, and XCTest intermittently collected no metric for one iteration (iPhone and iPad, 2026-12-04). It runs locally and on devices only. To check it in CI, commit a per-device baseline or run it on a device farm. After 004 merges, `OpenWebLinkUITests` should use `AppLauncher.isCI`.
+- [ ] iOS launch timing (T104, SC-001) is skipped on CI (`AppLauncher.isCI`): no `.xcbaseline` is committed for CI's simulators, and XCTest intermittently collected no metric for one iteration (iPhone and iPad, 2026-12-04). It runs locally and on devices only. To check it in CI, commit a per-device baseline or run it on a device farm.
 
 ### Feature 003 batch 1 review (lows)
 
@@ -208,7 +208,7 @@ Low findings from the Phase 10 review (T157):
 ## Feature 003 batch 8 (US6)
 
 - [ ] Salvage export ("Export what can be read") reads a fixed v1-compatible column list, so a salvaged v2 library lists items marked as deleted under `items` instead of `deletedItemHistory`. Read `deleted_at` when the column exists.
-- [ ] Android delete UI: an unexpected exception in `rememberDelete`/`offerUndo` (for example the core closed by a restart mid-offer) isn't caught and would crash from the Library's coroutine scope; only named failures become messages.
+- [x] Android delete UI: an unexpected exception in `rememberDelete`/`offerUndo` (for example the core closed by a restart mid-offer) isn't caught and would crash from the Library's coroutine scope; only named failures become messages. (Fixed in feature 004: a library closed meanwhile is a failure message, for Mark as finished too.)
 - [ ] Android: leaving the Library area ends the Undo offer (its scope is cancelled; the delete stays). iOS keeps the capsule while the Library view is alive. Check both feel the same in the app matrix (T101).
 - [ ] Deleted-item export history runs one events query per deleted item; a joined page query would keep very large exports linear.
 
@@ -216,6 +216,36 @@ Low findings from the Phase 10 review (T157):
 
 - [ ] iOS: after waiting 5 s for the Share Extension's shared lock, the app goes ahead; if it then repairs, it can move `library.db` to `quarantine/` while a suspended extension still has it open, and a write the extension makes on resuming would land in the quarantined copy. When the lock wasn't acquired, skip repair and quarantine for that start.
 - [ ] A capture that throws an unexpected (non-storage) error after the inbox write says "Not saved", though the share stays in the inbox and is applied later. Say it will be tried again instead.
+
+## Found during feature 004
+
+- [x] 2026-12-01 – iosApp/MeTimeUITests/AppLauncher.swift `openDebugMenu` – the iOS no-network UI tests (`NoNetworkUITests`, e.g. `testTheSampleLibrarysPicturesSendNothing`) can't open the debug menu ("debug_network_requests" never appears); fails the same on `main` with Xcode 26 / iPhone 17 – the no-network guard (SC-008, invariant 7) isn't running on iOS, so a regression that sends data wouldn't be caught. (Fixed 2026-12-03: the Privacy check rows were off screen; the section is first now, PR #15.)
+- [ ] 2026-12-02 – feature 004 viewers – the embed viewer's cookie store is chosen by `page.notice != null` (both apps); make it an explicit `EmbedPage` field so a future source can't get the wrong one (batch 4 review L2).
+- [x] 2026-12-02 – Android `EmbedWebView` – the Facebook post viewer keeps DOM storage and HTTP cache in the shared WebView profile between openings (cookies are off); iOS keeps nothing. Use a separate androidx.webkit profile, or clear Facebook origins on close (batch 4 review L3). (Fixed 2026-12-03: a throwaway WebView profile, deleted on close and on Erase.)
+- [x] 2026-12-02 – spec 004 FR-042 – a Facebook video or reel watched in the post viewer never becomes in progress (no playback events; kind is video). Decide whether it counts like a post (batch 4 review L4). (Fixed 2026-12-03: it counts like a post, ten seconds on screen.)
+- [ ] 2026-12-02 – feature 004 tests – Android's viewer accessibility check opens only a YouTube item; no iOS snapshot of the post help; no iOS test of a link in a post opening MeTime's browser; no test that the Facebook frame's messages are ignored (batch 4 review L6).
+- [ ] 2026-12-02 – `AccessibilityAuditUITests` – issues inside the player's frame are skipped by frame; narrow it to web-content descendants of the player (batch 4 review L7).
+- [ ] 2026-12-02 – `FacebookProfile` – the plugin address asks for `width=500`; check on a phone whether Facebook clips its layout, and drop it or pass the viewer's width (batch 4 review L12).
+- [x] 2026-12-02 – Android viewer – MeTime's browser opened from the post viewer counts its time only when the browser reports the tab shown and hidden; without those reports the viewer's time runs on while the tab is open, and locking the screen there isn't seen. (Fixed 2026-12-03: the viewer's stop counts as hidden until the tab reports.)
+
+- [x] 2026-12-02 – iOS `EmbedViewer` – brought to Android's top-row layout (fixed 2026-12-02; on a narrow screen the two "Open in" choices share a menu, so no button is cut off). Android's row scrolls sideways instead: consider the same menu there.
+- [ ] 2026-12-02 – Android viewer – the instrumented tests (`FacebookViewerTest`, `YouTubeViewerTest`) weren't rerun after the top-row layout change and the web view size fix (the emulator wouldn't start); run them, and add a check that the player's frame has a real height.
+- [x] 2026-12-02 – iOS Library – the accessibility audit's "every area" check reports the share tip ("Tip: To keep MeTime at the front of the share list…") as nearly passing contrast in light mode (feature 003); not touched by feature 004. (Fixed 2026-12-03: primary text, PR #15.)
+- [x] 2026-12-03 – `scripts/fetch-sentry.sh` – Sentry Cocoa 9.34.0's xcframework is signed with a revoked certificate (`CSSMERR_TP_CERT_REVOKED`), so device builds failed; pinned 9.36.0 (checksum from its Package.swift, signature verified). Run the iOS tests and CI on 9.36.0 before merging.
+
+Low findings from the code review of PR #14 (2026-12-03); the medium-or-higher ones were fixed in the PR.
+
+- [ ] 2026-12-03 – core `ViewingSession` – Mark as finished from the card's menu while a session plays is undone at the next save (`mayRestart`); viewers are modal today, so it can't happen yet.
+- [ ] 2026-12-03 – core `SessionWrites.finish` – a second "finished" event when the item is already Finished (marked during the credits, then played to the end).
+- [ ] 2026-12-03 – core `ViewingSession.markFinished` – sets `playingThroughFinish` while paused, so the next play isn't counted as a replay.
+- [ ] 2026-12-03 – core `DetailsParser` `embedLink` – `<a\b([^>]*)>` is quadratic on `<a <a <a…` (invariant 21); use `HtmlScanner.tags`.
+- [ ] 2026-12-03 – core `AppCore`/`ItemOpener.closeAll` – runs off the library dispatcher while a queued close may use `sessions`.
+- [ ] 2026-12-03 – core `OpenModel.claims` – `https://evil.com\@youtube.com/` counts as YouTube's page (browsers read `\` as `/`); cut the host at `\` too.
+- [ ] 2026-12-03 – core `PlayerDataExpiry` – also clears a length that came from the lookup, so the card loses it.
+- [ ] 2026-12-03 – embed pages – iOS `createWebViewWith` hands on any scheme without the link/gesture check; a main-frame navigation to the base address loads it from the network (both apps); Facebook's frame allows picture-in-picture (FR-024); contracts/embed-bridge.md still names `onCreateWindow` and omits Spotify's cookies and `'unsafe-eval'`; SpotifyProfileTest checks the bare CSP, not the YouTube and Facebook pages.
+- [ ] 2026-12-03 – Spotify viewer – the page now sends no referrer (FR-051); check on a phone that Spotify's player still loads.
+- [ ] 2026-12-03 – Android viewer/Library – rotating during an open shows a false error; unhandled config changes (font weight, keyboard…) reload the page from the opening place and autoplay; `markFailed` isn't reset after a later success (iOS too); CantShow and `markFailed` text isn't announced by TalkBack; banners above the grid sit under the status bar; `viewer_the_source` string unused; `current` can stay set in split screen so taps do nothing.
+- [ ] 2026-12-03 – iOS viewer – `UIApplication.open` failures are silent; `ExternalApps` compares the scheme case-sensitively; `.notFound` and a failed notice save say nothing; taps before the coordinator exists do nothing; the top row at AX5 is unverified; Erase clears website data before it knows the erase succeeded.
 
 ## iOS CI test fixes (PR #15 review, lows)
 

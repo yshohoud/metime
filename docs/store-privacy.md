@@ -61,6 +61,33 @@ To publish with the privacy policy (Constitution III v2.2, feature 003 T102):
 > once; their viewing history is kept on your device for your statistics and is in your export
 > without their titles or links. Erase all data removes everything.
 
+## Privacy policy text: Opening items (feature 004)
+
+To publish with the privacy policy (Constitution III v2.3.0 "Content the user opens", FR-054,
+T064, T075). MeTime's terms of use must also say that using MeTime means agreeing to YouTube's
+Terms of Service (YouTube Developer Policies III.A.1; release TODO in `docs/roadmap.md`).
+
+> **Opening items.** Nothing is loaded from an item's site until you open it. When you open a
+> link, it shows in your device's own in-app browser (Safari on iPhone and iPad, your browser on
+> Android); that browser keeps its own cookies and sign-ins, which MeTime never sees.
+>
+> **YouTube.** MeTime uses YouTube API Services to play YouTube videos in the app. By playing
+> them you agree to the YouTube Terms of Service (https://www.youtube.com/t/terms); Google's
+> Privacy Policy (https://policies.google.com/privacy) applies to what YouTube's player
+> collects. When you play a video, MeTime loads YouTube's player from YouTube and tells it which
+> app is asking (MeTime's app ID), as YouTube requires; it never tells YouTube who you are. The
+> player is YouTube's: it may show ads and set YouTube's own cookies and storage on your device,
+> which Erase all data removes. MeTime keeps your place in each video and its length on your
+> device to resume it; what YouTube's player reported is cleared 30 days after it last reported.
+>
+> **Facebook.** Facebook posts show through Facebook's public embed, without your Facebook
+> sign-in and without keeping cookies; if a post can't be shown that way, you can open it in the
+> in-app browser, where you can sign in to Facebook yourself, or in the Facebook app.
+
+Declarations: opening content goes straight from the device to the site the user chose, so it
+isn't collection by MeTime; YouTube's player is a third-party service the user plays content
+through, listed in the privacy policy as above.
+
 ## Apple App Privacy labels
 
 - **Data used to track you**: none.

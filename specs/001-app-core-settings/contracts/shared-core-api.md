@@ -205,3 +205,20 @@ object DiagnosticsScrubber { fun scrub(event: DiagnosticEvent): DiagnosticEvent 
   be made (FR-024, SC-008).
 - Every event passes through a scrubber that removes titles, URLs, file names, paths, notes and
   account IDs (FR-025). The scrubber has unit tests with events seeded with such data.
+
+## Opening items (feature 004)
+
+Added by `specs/004-open-library-item/contracts/open-api.md`, which is the full contract:
+
+```kotlin
+class AppCore {
+    val opener: ItemOpener        // available once the library is open
+    val sources: SourceProfiles   // read-only; the apps' declarations tests read sources.apps
+}
+interface AppInfo { val appId: String }   // the app's own ID (embed players, research R4)
+class LibraryItems {
+    suspend fun markFinished(itemId: String): ChangeResult
+    suspend fun markNotFinished(itemId: String): ChangeResult
+}
+data class FeedItem(/* … */, val state: ItemState)
+```

@@ -32,6 +32,7 @@ fun androidPlatformServices(
                 override val version = version
                 override val build = build
                 override val platform = Platform.ANDROID
+                override val appId: String = context.packageName
             },
         databaseDrivers = databaseDrivers,
         imagePixels = ImagePixelSource { _, _ -> null },

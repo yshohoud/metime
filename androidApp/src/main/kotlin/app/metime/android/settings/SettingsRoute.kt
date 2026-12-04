@@ -74,6 +74,7 @@ fun SettingsRoute(session: AppSession) {
                 storageFinal = storage?.isFinal ?: false,
                 version = BuildConfig.VERSION_NAME,
                 build = BuildConfig.VERSION_CODE.toString(),
+                openInSourceApp = settings.openInSourceApp,
             ),
         actions = actions,
     )
@@ -101,6 +102,10 @@ private class CoreSettingsActions(
         consentedAtMillis: Long?,
     ) {
         save { settings.setUsageDiagnostics(enabled, consentedAtMillis?.let(Instant::fromEpochMilliseconds)) }
+    }
+
+    override fun setOpenInSourceApp(enabled: Boolean) {
+        save { settings.setOpenInSourceApp(enabled) }
     }
 
     /** A failed save is told to the user, never only logged (FR-026, T144). */

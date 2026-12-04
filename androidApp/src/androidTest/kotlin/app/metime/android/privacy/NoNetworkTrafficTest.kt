@@ -8,6 +8,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
@@ -17,10 +18,12 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.work.testing.TestListenableWorkerBuilder
 import app.metime.android.MainActivity
 import app.metime.android.lookup.DetailsLookupWorker
+import app.metime.android.open.OpenTestItems
 import app.metime.android.share.LibraryRows
 import app.metime.android.share.ShareTestServer
 import app.metime.android.shell.TestApp
 import app.metime.core.capture.SharePayload
+import app.metime.core.library.model.ItemKind
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -115,6 +118,43 @@ class NoNetworkTrafficTest {
         repeat(SWIPES) { compose.onNodeWithTag("library_feed").performTouchInput { swipeUp() } }
         Thread.sleep(SETTLE_MS)
         assertFalse("the diagnostics SDK was asked to start", TestApp.app.diagnostics.wasStartRequested)
+        assertEquals("bytes sent by the app", 0L, TrafficStats.getUidTxBytes(uid) - before)
+    }
+
+    /**
+     * Feature 004 T036 (FR-050, SC-006): browsing a Library of web, YouTube and Facebook items loads
+     * no page, player or embed. These items have no pictures, so the only requests the Library may
+     * make (card pictures, invariant 20) don't arise, and nothing at all is sent.
+     */
+    @Test
+    fun browsingItemsLoadsNoPagePlayerOrEmbed() {
+        runBlocking {
+            TestApp.app.session.value.core.settings.run {
+                setCrashReports(false, null)
+                setUsageDiagnostics(false, null)
+            }
+            TestApp.app.restartCore().await()
+        }
+        val ids =
+            listOf(
+                OpenTestItems.add("https://example.com/article"),
+                OpenTestItems.add("https://www.youtube.com/watch?v=dQw4w9WgXcQ", "youtube", ItemKind.Video),
+                OpenTestItems.add("https://www.facebook.com/someone/posts/pfbid0abc", "facebook", ItemKind.Link),
+            )
+        val uid = Process.myUid()
+        val before = TrafficStats.getUidTxBytes(uid)
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        // A card, not just the feed: the feed shows while its first page is still loading.
+        compose.waitUntil(TIMEOUT_MS) {
+            compose.onAllNodes(hasTestTag("feed_item_${ids.last()}")).fetchSemanticsNodes().isNotEmpty()
+        }
+        // To each card without a swipe: on a list this short a swipe overscrolls, and the stretch
+        // keeps drawing frames, so closing the activity never sees the app idle (a hung run on CI).
+        for (id in ids) {
+            compose.onNodeWithTag("library_feed").performScrollToKey(id)
+            compose.onNodeWithTag("feed_item_$id").assertExists()
+        }
+        Thread.sleep(SETTLE_MS)
         assertEquals("bytes sent by the app", 0L, TrafficStats.getUidTxBytes(uid) - before)
     }
 

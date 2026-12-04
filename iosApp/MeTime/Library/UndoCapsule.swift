@@ -85,7 +85,7 @@ final class DeleteUndo {
         switch onEnum(of: result) {
         case .deleted:
             serial += 1
-            let offer = Offer(itemId: item.id, title: item.title, serial: serial)
+            let offer = Offer(itemId: item.id, title: CardText.title(item), serial: serial)
             self.offer = offer
             UIAccessibility.post(notification: .announcement, argument: String(localized: "Deleted. Undo is available."))
             undoManager?.registerUndo(withTarget: self) { undo in

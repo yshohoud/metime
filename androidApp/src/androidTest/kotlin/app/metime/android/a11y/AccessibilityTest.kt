@@ -68,6 +68,47 @@ class AccessibilityTest {
         }
     }
 
+    /** Feature 004 T080 (FR-061, SC-008): the YouTube notice and viewer, and a post's viewer. */
+    @Test
+    fun theViewersPassTheAccessibilityChecks() {
+        (compose as AndroidComposeTestRule<*, *>).enableAccessibilityChecks()
+        val video =
+            app.metime.android.open.OpenTestItems
+                .add(
+                    "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+                    "youtube",
+                    app.metime.core.library.model.ItemKind.Video,
+                    "A video",
+                )
+        app.metime.android.BuildVariantHooks.testEmbedPage =
+            app.metime.android.open.FakePlayer
+                .page()
+        try {
+            scenario = ActivityScenario.launch(MainActivity::class.java)
+            compose.waitUntil(
+                TIMEOUT_MS,
+            ) { compose.onAllNodes(hasTestTag("feed_item_$video")).fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag("feed_item_$video").performClick()
+            compose.waitUntil(TIMEOUT_MS) {
+                runCatching {
+                    compose
+                        .onAllNodes(
+                            hasTestTag("viewer_notice"),
+                        ).fetchSemanticsNodes()
+                        .isNotEmpty()
+                }.getOrDefault(false)
+            }
+            compose.onRoot().tryPerformAccessibilityChecks()
+            compose.onNodeWithTag("notice_continue").performClick()
+            compose.waitUntil(
+                TIMEOUT_MS,
+            ) { compose.onAllNodes(hasTestTag("viewer_player")).fetchSemanticsNodes().isNotEmpty() }
+            compose.onRoot().tryPerformAccessibilityChecks()
+        } finally {
+            app.metime.android.BuildVariantHooks.testEmbedPage = null
+        }
+    }
+
     @Test
     fun everyControlHasALabel() {
         launch(simulate = "low-storage")

@@ -18,6 +18,10 @@ struct LibraryCard: View {
     var onPictureNotKept: () -> Void = {}
     /// Feature 003 US6: Delete from the context menu or VoiceOver's actions (FR-028).
     var onDelete: (() -> Void)?
+    /// Feature 004: a tap (or VoiceOver's "Open") opens the item (FR-001).
+    var onOpen: (() -> Void)?
+    /// Feature 004: Mark as finished (true) or not finished (false) from the menu (FR-040).
+    var onMarkFinished: ((Bool) -> Void)?
 
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -62,7 +66,7 @@ struct LibraryCard: View {
                     .frame(width: 20, height: 20)
                     .padding(.top, 2)
                 VStack(alignment: .leading, spacing: Tokens.Spacing.xxs) {
-                    Text(item.title)
+                    Text(CardText.title(item))
                         .font(.headline)
                         // Three lines, then an ellipsis; from the largest standard text sizes up, the
                         // whole title (narrow iPad columns otherwise cut it short).
@@ -94,8 +98,8 @@ struct LibraryCard: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(CardText.label(item, saved: saved))
         .accessibilityIdentifier("feed_item_\(item.id)")
-        .modifier(ExplainsWhenUnavailable(isUnavailable: isUnavailable, explain: onUnavailable))
-        .modifier(Deletable(onDelete: onDelete))
+        .modifier(CardTap(isUnavailable: isUnavailable, explain: onUnavailable, open: onOpen))
+        .modifier(CardMenu(state: item.state, onMarkFinished: onMarkFinished, onDelete: onDelete))
         #if DEBUG
         .overlay(alignment: .topLeading) { PictureShownMarker(id: item.id, shown: shown) }
         #endif
@@ -309,25 +313,6 @@ private struct PixelSample {
     }
 }
 
-/// Only unavailable cards react (FR-013, FR-014): a tap, the button trait and VoiceOver actions.
-/// Available cards get none, so VoiceOver doesn't offer an action that does nothing.
-private struct ExplainsWhenUnavailable: ViewModifier {
-    let isUnavailable: Bool
-    let explain: () -> Void
-
-    func body(content: Content) -> some View {
-        if isUnavailable {
-            content
-                .onTapGesture(perform: explain)
-                .accessibilityAddTraits(.isButton)
-                .accessibilityAction { explain() }
-                .accessibilityAction(named: Text(String(localized: "Why it’s unavailable"))) { explain() }
-        } else {
-            content
-        }
-    }
-}
-
 #if DEBUG
 /// UI tests only (debug builds with `-metime-test-markers YES`): says whether a card's picture is on
 /// screen, since the card itself is one element. Never present otherwise, so VoiceOver never sees it.
@@ -346,23 +331,3 @@ private struct PictureShownMarker: View {
     }
 }
 #endif
-
-/// A card's Delete: a destructive context-menu item and a VoiceOver action (research.md R10).
-private struct Deletable: ViewModifier {
-    let onDelete: (() -> Void)?
-
-    func body(content: Content) -> some View {
-        if let onDelete {
-            content
-                .contextMenu {
-                    Button(role: .destructive, action: onDelete) {
-                        Label(String(localized: "Delete"), systemImage: "trash")
-                    }
-                    .accessibilityIdentifier("menu_delete")
-                }
-                .accessibilityAction(named: String(localized: "Delete"), onDelete)
-        } else {
-            content
-        }
-    }
-}

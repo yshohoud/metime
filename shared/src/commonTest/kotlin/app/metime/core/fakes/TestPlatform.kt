@@ -60,6 +60,7 @@ class FakeAppInfo(
     override val version: String = "0.1.0",
     override val build: String = "1",
     override val platform: Platform = Platform.ANDROID,
+    override val appId: String = "com.example.metime",
 ) : AppInfo
 
 class FakeImagePixels(

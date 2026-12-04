@@ -113,7 +113,10 @@ class LibraryAfterShareTest {
             ?.joinToString()
             .orEmpty()
 
-    /** The topmost card on screen, by test tag. */
+    /**
+     * The topmost card that starts on screen, by test tag. The grid's top padding clears the status
+     * bar, so the bottom of the card above the top one shows in that strip; it doesn't count.
+     */
     private fun firstVisibleTag(): String? =
         compose
             .onAllNodes(
@@ -121,7 +124,7 @@ class LibraryAfterShareTest {
                     it.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("feed_item_") == true
                 },
             ).fetchSemanticsNodes()
-            .filter { it.boundsInRoot.bottom > 0 }
+            .filter { it.positionInRoot.y >= 0 } // Unclipped: boundsInRoot clips to the screen.
             .minByOrNull { it.boundsInRoot.top }
             ?.config
             ?.getOrNull(SemanticsProperties.TestTag)

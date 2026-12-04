@@ -123,12 +123,22 @@ enum CardText {
         }
     }
 
+    /// The card's title: "Reel by <poster>" when the stored title is only the item's address.
+    static func title(_ item: FeedItem) -> String {
+        guard let byline = item.byline else { return item.title }
+        switch byline.kind {
+        case .reel: return String(localized: "Reel by \(byline.name)")
+        case .video: return String(localized: "Video by \(byline.name)")
+        case .post: return String(localized: "Post by \(byline.name)")
+        }
+    }
+
     /// The card as one VoiceOver entry (FR-017): title, kind, source, length, progress, saved time,
     /// then "has notes" and "unavailable" when they apply.
     static func label(_ item: FeedItem, saved savedAgo: SavedAgo? = nil) -> String {
         let unavailable: Bool = if case .unavailable = onEnum(of: item.availability) { true } else { false }
         return [
-            item.title,
+            title(item),
             kind(item.kind),
             source(item.source.icon),
             item.length.map(spokenLength),

@@ -31,4 +31,12 @@ internal object Metadata {
 
     fun isPictureKept(metadata: String): Boolean =
         (read(metadata)["picture_kept"] as? JsonPrimitive)?.booleanOrNull == true
+
+    /** The poster or author a lookup found, or null. */
+    fun author(metadata: String): String? =
+        (read(metadata)["author"] as? JsonPrimitive)
+            ?.takeIf { it.isString }
+            ?.content
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() }
 }

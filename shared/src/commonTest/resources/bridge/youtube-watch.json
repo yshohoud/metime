@@ -1,0 +1,7 @@
+["{\"type\":\"ready\",\"duration\":212.4}",
+ "{\"type\":\"playing\",\"position\":0}",
+ "{\"type\":\"position\",\"position\":2.01,\"duration\":212.4}",
+ "{\"type\":\"position\",\"position\":4.02,\"duration\":212.4}",
+ "{\"type\":\"paused\",\"position\":5.5}",
+ "{\"type\":\"playing\",\"position\":5.5}",
+ "{\"type\":\"ended\"}"]
