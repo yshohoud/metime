@@ -133,7 +133,9 @@ Low findings from the Phase 10 review (T157):
 - [ ] Picture requests follow https redirects to other hosts (both platforms); the policy text now says so. Consider refusing cross-host redirects.
 - [ ] `LibraryAccessibilityTest` runs the Android checks in light mode only (iOS runs light and dark).
 - [ ] The "playable" rule (available video, episode or media file) is written in both apps' `CardText` with no test; move it into the shared core or add a table test on each platform.
-- [ ] The Library accessibility audit is skipped on iPad (the simulator's audit misreads the three-column lazy grid: off-screen frames, white-on-black badges failing contrast, titles flagged clipped). Check the iPad Library by hand with Accessibility Inspector and VoiceOver on a real iPad, and re-enable it when the audit is reliable.
+- [ ] The Library accessibility audit is skipped on iPad (the simulator's audit misreads the three-column lazy grid: off-screen frames, white-on-black badges failing contrast (likely the badge false positive below), titles flagged clipped). Check the iPad Library by hand with Accessibility Inspector and VoiceOver on a real iPad, and re-enable it when the audit is reliable.
+
+- [ ] iOS audits skip contrast on card badges (`card_badge`, `AppLauncher.isCardBadge`): the audit intermittently reports the white duration text "nearly passed", judging it against the picture at the scrim's rounded corners (white on 70 % black is at least 8:1 over any picture; seen on CI and locally, 2026-12-04). Drop the skip when the audit stops misreading it; with it, the iPad Library audit may be worth re-enabling.
 
 ### Feature 003 batch 1 review (lows)
 

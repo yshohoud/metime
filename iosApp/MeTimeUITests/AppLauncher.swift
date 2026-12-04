@@ -122,6 +122,12 @@ enum AppLauncher {
         return element.frame.minY < 0
     }
 
+    /// True for a card's badge (duration, "Unavailable"): white on a 70 % black scrim is at least 8:1
+    /// over any picture, but the contrast audit sometimes judges the text against the picture showing
+    /// at the scrim's rounded corners (white on the sample's red is 4.6:1, "nearly passed").
+    @MainActor
+    static func isCardBadge(_ element: XCUIElement?) -> Bool { element?.identifier == "card_badge" }
+
     /// Scrolls until [element] can be tapped: down first, then back up. Lists only create rows as
     /// they scroll into view, so this also finds rows that don't exist yet.
     @MainActor
