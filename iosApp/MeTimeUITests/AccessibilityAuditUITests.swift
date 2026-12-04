@@ -19,16 +19,8 @@ final class AccessibilityAuditUITests: XCTestCase {
     private func audit(_ screen: String, in app: XCUIApplication, appearance: String) throws {
         // Let entrance motion finish: mid-fade text is (correctly) reported as low contrast.
         _ = XCTWaiter.wait(for: [XCTestExpectation(description: "entrance settles")], timeout: 1.5)
-        do {
-            try runAudit(screen, in: app, appearance: appearance)
-        } catch let error as NSError where error.code == Self.auditTimedOut {
-            // A slow CI simulator can run out of time; that's not a finding, so try once more.
-            try runAudit(screen, in: app, appearance: appearance)
-        }
+        try AppLauncher.auditAllowingOneTimeout { try runAudit(screen, in: app, appearance: appearance) }
     }
-
-    /// XCTest's "Audit failed to complete in time".
-    private static let auditTimedOut = -56
 
     @MainActor
     private func runAudit(_ screen: String, in app: XCUIApplication, appearance: String) throws {
@@ -41,6 +33,8 @@ final class AccessibilityAuditUITests: XCTestCase {
             if player.exists, let element = issue.element, player.frame.contains(element.frame) { return true }
             // Rows scrolled under the glass tab or navigation bar are overlaid by design (iOS 26).
             if issue.auditType == .contrast, AppLauncher.isUnderBars(issue.element, in: app) { return true }
+            // Known gap (CLEANUP.md): a false positive on card badges, whose colours pass over any picture.
+            if issue.auditType == .contrast, AppLauncher.isCardBadge(issue.element) { return true }
             // Known gap (CLEANUP.md): on Settings the audit flags unnamed SwiftUI text nodes inside
             // Form rows that it can't identify. Named elements are still checked.
             if issue.auditType == .contrast, issue.element == nil, screen.hasPrefix("Settings") { return true }
@@ -108,6 +102,9 @@ final class AccessibilityAuditUITests: XCTestCase {
             XCTAssertTrue(feed.waitForExistence(timeout: 10))
             try audit("Library (feed)", in: app, appearance: name)
             for _ in 0..<6 { feed.swipeUp() }
+            // Extra time to come to rest, on top of audit()'s own 1.5 s (a row still coasting can be
+            // measured against the wrong pixels).
+            _ = XCTWaiter.wait(for: [XCTestExpectation(description: "scroll settles")], timeout: 2)
             try audit("Library (feed end)", in: app, appearance: name)
             app.terminate()
         }

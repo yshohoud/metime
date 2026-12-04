@@ -12,16 +12,22 @@ fi
 if [ -e "$APP/sample-pictures" ]; then
   echo "release app contains the sample pictures"; fail=1
 fi
-if plutil -convert xml1 -o - "$APP/Info.plist" | grep -q "NSAppTransportSecurity"; then
-  echo "release app has an App Transport Security exception"; fail=1
-fi
+for plist in "$APP/Info.plist" "$APP"/PlugIns/*.appex/Info.plist; do
+  [ -f "$plist" ] || continue
+  if plutil -convert xml1 -o - "$plist" | grep -q "NSAppTransportSecurity"; then
+    echo "release build has an App Transport Security exception: ${plist#"$APP"/}"; fail=1
+  fi
+done
 for marker in "metime-simulate-startup" "metime-clock-offset-hours" "metime-record-network" \
               "NetworkRecorder" "DebugMenu" "SimulatedFailureDriverFactory" "Simulated startup failure" "Debug menu" \
               "SamplePictureLoader" "metime-picture-test-library" "metime-test-markers" \
-              "metime-simulate-feed-error" "metime-sample" "DebugTestPictures"; do
-  if LC_ALL=C grep -a -q "$marker" "$APP/MeTime"; then
-    echo "release app contains debug-only code: \"$marker\""; fail=1
-  fi
+              "metime-simulate-feed-error" "metime-sample" "DebugTestPictures" "metime-undo-seconds" "LocalTestAddresses"; do
+  for binary in "$APP/MeTime" "$APP"/PlugIns/*.appex/MeTimeShare; do
+    [ -f "$binary" ] || continue
+    if LC_ALL=C grep -a -q "$marker" "$binary"; then
+      echo "release build contains debug-only code: \"$marker\" in ${binary#"$APP"/}"; fail=1
+    fi
+  done
 done
 # Every required-reason API category Sentry declares must be in the app's manifest (T155).
 SENTRY_MANIFEST="$(dirname "$0")/../iosApp/Vendor/Sentry.xcframework/ios-arm64_x86_64-simulator/Sentry.framework/PrivacyInfo.xcprivacy"

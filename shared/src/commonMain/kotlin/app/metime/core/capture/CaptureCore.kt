@@ -1,5 +1,6 @@
 package app.metime.core.capture
 
+import app.metime.core.feed.TestPictureAddresses
 import app.metime.core.library.DefaultLibrarySchema
 import app.metime.core.library.LibraryConnection
 import app.metime.core.logging.coreLog
@@ -24,6 +25,8 @@ import kotlinx.coroutines.withContext
  */
 class CaptureCore(
     private val platform: PlatformServices,
+    /** Test addresses its lookups keep as they are (debug builds and tests only, invariant 15). */
+    private val testAddresses: TestPictureAddresses? = null,
 ) : AutoCloseable {
     @OptIn(ExperimentalCoroutinesApi::class)
     private val dispatcher = Dispatchers.IO.limitedParallelism(1)
@@ -35,7 +38,7 @@ class CaptureCore(
     /** The library lock, held shared while the library is open here (review M6). */
     @kotlin.concurrent.Volatile private var lease: AutoCloseable? = null
 
-    private val lookups = DetailsLookupService(platform, dispatcher, { openIfReady() })
+    private val lookups = DetailsLookupService(platform, dispatcher, { openIfReady() }, { testAddresses })
 
     /** The first lookup request to hand to a background download after a save, if any (research.md R7). */
     @Throws(Exception::class)

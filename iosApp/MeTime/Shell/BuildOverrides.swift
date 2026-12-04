@@ -79,11 +79,27 @@ enum BuildOverrides {
         #endif
     }
 
-    /// Debug builds with `-metime-simulate-feed-error first|later`: one Library read fails, so the
+    /// Debug builds with `-metime-simulate-feed-error first|later`: Library reads fail, so the
     /// error screen and banner can be tested (feature 002 T037). Never in release.
     static func simulatedFeedFailure(firstPage: Bool) throws {
         #if DEBUG
         try DebugOverrides.simulatedFeedFailure(firstPage: firstPage)
+        #endif
+    }
+
+    /// Try again was tapped: debug builds stop simulating read failures.
+    static func feedRetried() {
+        #if DEBUG
+        DebugOverrides.feedRetried()
+        #endif
+    }
+
+    /// Debug builds with `-metime-undo-seconds <n>`: how long the Undo capsule stays. Nil in release.
+    static var undoSeconds: Double? {
+        #if DEBUG
+        DebugOverrides.undoSeconds
+        #else
+        nil
         #endif
     }
 

@@ -43,6 +43,7 @@ final class ExtensionLookup: NSObject, URLSessionDownloadDelegate, @unchecked Se
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
         guard let error else { return } // A finished download was handled above.
+        LookupHTTP.logFailure(error, "extension")
         if LookupHTTP.isOffline(error) {
             finish { [core, request] in try await core.skippedOffline(request: request) }
         } else {

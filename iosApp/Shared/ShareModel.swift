@@ -68,7 +68,16 @@ final class ShareModel {
             databaseDrivers: NativeDatabaseDriverFactory(),
             lookup: LookupPlatform(pictures: ImageIOPictureProcessor(), hasSystemLinkPreview: true)
         )
-        return CaptureCore(platform: platform)
+        return CaptureCore(platform: platform, testAddresses: testAddresses)
+    }
+
+    /// Debug builds: the UI tests' local http server is looked up as it is, as in the app.
+    private static var testAddresses: (any TestPictureAddresses)? {
+        #if DEBUG
+        LocalTestAddresses()
+        #else
+        nil
+        #endif
     }
 
     /// Saves the share and starts its first lookup in the background. Never throws: every outcome
@@ -168,3 +177,12 @@ final class ShareModel {
         }
     }
 }
+
+#if DEBUG
+/// The UI tests' local server (http to this device), kept as it is by lookups in debug builds.
+final class LocalTestAddresses: TestPictureAddresses {
+    func allows(address: String) -> Bool {
+        address.wholeMatch(of: /http:\/\/(127\.0\.0\.1|localhost)(:[0-9]+)?\/.*/) != nil
+    }
+}
+#endif

@@ -37,6 +37,17 @@ final class SettingsUITests: XCTestCase {
         toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
     }
 
+    /// Taps a switch that's off and waits for the disclosure sheet, tapping once more if the first
+    /// tap was dropped (an intermittent CI failure).
+    @MainActor
+    private func tapToTurnOn(_ toggle: XCUIElement, expecting button: XCUIElement) -> Bool {
+        for _ in 0..<2 {
+            tapSwitch(toggle)
+            if button.waitForExistence(timeout: 3) { return true }
+        }
+        return false
+    }
+
     @MainActor
     private func waitFor(_ toggle: XCUIElement, on isOn: Bool) {
         expectation(for: NSPredicate(format: "value == '\(isOn ? 1 : 0)'"), evaluatedWith: toggle)
@@ -59,9 +70,10 @@ final class SettingsUITests: XCTestCase {
         scrollToPrivacy(in: app)
         let toggle = app.switches["switch_crash_reports"]
         waitFor(toggle, on: true)
-        tapSwitch(toggle)
-        XCTAssertFalse(app.buttons["button_disclosure_confirm"].waitForExistence(timeout: 1), "no disclosure when turning off")
-        waitFor(toggle, on: false)
+        // Retries a dropped tap (an intermittent CI failure). A confirmation would keep the value
+        // from changing, so setSwitch would fail.
+        XCTAssertTrue(AppLauncher.setSwitch(toggle, on: false, in: app), "crash reports off")
+        XCTAssertFalse(app.buttons["button_disclosure_confirm"].exists, "no disclosure when turning off")
     }
 
     @MainActor
@@ -70,10 +82,9 @@ final class SettingsUITests: XCTestCase {
         scrollToPrivacy(in: app)
         let toggle = app.switches["switch_crash_reports"]
         waitFor(toggle, on: true)
-        tapSwitch(toggle)
-        waitFor(toggle, on: false)
-        tapSwitch(toggle)
-        XCTAssertTrue(app.buttons["button_disclosure_cancel"].waitForExistence(timeout: 5))
+        XCTAssertTrue(AppLauncher.setSwitch(toggle, on: false, in: app), "crash reports off")
+        XCTAssertFalse(app.buttons["button_disclosure_cancel"].exists, "no disclosure before turning on")
+        XCTAssertTrue(tapToTurnOn(toggle, expecting: app.buttons["button_disclosure_cancel"]))
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Sentry'")).firstMatch.exists)
         app.buttons["button_disclosure_cancel"].tap()
         XCTAssertFalse(isOn(toggle))
@@ -85,14 +96,12 @@ final class SettingsUITests: XCTestCase {
         scrollToPrivacy(in: app)
         let usage = app.switches["switch_usage_diagnostics"]
         waitFor(usage, on: true)
-        tapSwitch(usage)
-        waitFor(usage, on: false)
-        tapSwitch(usage)
-        XCTAssertTrue(app.buttons["button_disclosure_confirm"].waitForExistence(timeout: 5))
+        XCTAssertTrue(AppLauncher.setSwitch(usage, on: false, in: app), "usage diagnostics off")
+        XCTAssertFalse(app.buttons["button_disclosure_confirm"].exists, "no disclosure before turning on")
+        XCTAssertTrue(tapToTurnOn(usage, expecting: app.buttons["button_disclosure_confirm"]))
         app.buttons["button_disclosure_confirm"].tap()
         waitFor(usage, on: true)
-        tapSwitch(app.switches["switch_crash_reports"])
-        waitFor(app.switches["switch_crash_reports"], on: false)
+        XCTAssertTrue(AppLauncher.setSwitch(app.switches["switch_crash_reports"], on: false, in: app), "crash reports off")
 
         app.terminate()
         app = openSettings(freshInstall: false)
