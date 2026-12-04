@@ -96,10 +96,10 @@ enum AppLauncher {
         return false
     }
 
-    /// True when [element] sits under the floating tab bar, the navigation bar or the low-storage
-    /// banner, where content is
-    /// overlaid by the bars' glass by design and a contrast measurement says nothing about the app's
-    /// colours. Includes each bar's soft blurred edge, about 44 points tall in iOS 26.
+    /// True when [element] sits under the floating tab bar, the navigation bar (or above it, under the
+    /// status bar) or the low-storage banner, where content is overlaid by the bars' glass by design
+    /// and a contrast measurement says nothing about the app's colours. Includes each bar's soft
+    /// blurred edge, about 44 points tall in iOS 26.
     @MainActor
     static func isUnderBars(_ element: XCUIElement?, in app: XCUIApplication) -> Bool {
         guard let element else { return false }
@@ -113,11 +113,13 @@ enum AppLauncher {
         }
         let navigationBar = app.navigationBars.firstMatch
         if navigationBar.exists {
-            var edge = navigationBar.frame
-            edge.size.height += 44
+            // From the top of the screen: a row scrolled up past the bar sits under the status bar.
+            let bar = navigationBar.frame
+            let edge = CGRect(x: bar.minX, y: 0, width: bar.width, height: bar.maxY + 44)
             if element.frame.intersects(edge) { return true }
         }
-        return false
+        // Partly off the top of the screen, whether or not a navigation bar covers it.
+        return element.frame.minY < 0
     }
 
     /// Scrolls until [element] can be tapped: down first, then back up. Lists only create rows as

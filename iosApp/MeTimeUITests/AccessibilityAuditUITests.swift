@@ -104,6 +104,10 @@ final class AccessibilityAuditUITests: XCTestCase {
             XCTAssertTrue(feed.waitForExistence(timeout: 10))
             try audit("Library (feed)", in: app, appearance: name)
             for _ in 0..<6 { feed.swipeUp() }
+            // Extra time to come to rest, on top of audit()'s own 1.5 s: an intermittent CI "nearly passed"
+            // on a card's duration badge (white on a 70% black scrim, so the audit sampled pixels
+            // outside it). If it recurs, check the logged badge frame against the bars.
+            _ = XCTWaiter.wait(for: [XCTestExpectation(description: "scroll settles")], timeout: 2)
             try audit("Library (feed end)", in: app, appearance: name)
             app.terminate()
         }
