@@ -200,7 +200,7 @@ class LibraryScreenTest {
                         true
                 },
             ).fetchSemanticsNodes()
-            .filter { it.boundsInRoot.top >= 0 }
+            .filter { it.positionInRoot.y >= 0 } // Unclipped: boundsInRoot clips to the screen.
             .minByOrNull { it.boundsInRoot.top }
             ?.config
             ?.getOrNull(SemanticsProperties.TestTag)
