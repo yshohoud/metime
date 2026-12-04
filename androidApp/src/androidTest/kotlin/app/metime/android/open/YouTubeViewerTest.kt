@@ -129,12 +129,8 @@ class YouTubeViewerTest {
         openVideo()
         compose.waitUntil(TIMEOUT_MS) { Intents.getIntents().any { it.dataString == link } }
         val toBrowser = Intents.getIntents().last { it.dataString == link }
-        // makeMainSelectorActivity nests the browser category one selector down.
-        val browser =
-            generateSequence(
-                toBrowser.selector,
-            ) { it.selector }.any { it.hasCategory(Intent.CATEGORY_APP_BROWSER) }
-        assertTrue("a browser when the app isn't installed: $toBrowser", browser)
+        // The browser is named outright (Browsers.pick), never the source's own app.
+        assertEquals("a browser when the app isn't installed", Browsers.pick(TestApp.app), toBrowser.`package`)
         compose.onNodeWithTag("viewer_player").assertIsDisplayed() // Still in the viewer, not navigated away.
         close()
 

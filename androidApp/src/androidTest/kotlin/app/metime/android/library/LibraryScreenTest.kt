@@ -188,7 +188,10 @@ class LibraryScreenTest {
         }
     }
 
-    /** The topmost card on screen, by test tag. */
+    /**
+     * The topmost card that starts on screen, by test tag. The grid's top padding clears the status
+     * bar, so the bottom of the card above the top one shows in that strip; it doesn't count.
+     */
     private fun firstVisibleTag(): String? =
         compose
             .onAllNodes(
@@ -197,7 +200,7 @@ class LibraryScreenTest {
                         true
                 },
             ).fetchSemanticsNodes()
-            .filter { it.boundsInRoot.bottom > 0 }
+            .filter { it.boundsInRoot.top >= 0 }
             .minByOrNull { it.boundsInRoot.top }
             ?.config
             ?.getOrNull(SemanticsProperties.TestTag)

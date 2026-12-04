@@ -58,9 +58,10 @@ class OpenInSourceAppTest {
 
     private fun launch() {
         scenario = ActivityScenario.launch(MainActivity::class.java)
+        // The navigation bar, not the feed: a test may start with an empty library.
         compose.waitUntil(
             TIMEOUT_MS,
-        ) { compose.onAllNodes(hasTestTag("library_feed")).fetchSemanticsNodes().isNotEmpty() }
+        ) { compose.onAllNodes(hasTestTag("nav_settings")).fetchSemanticsNodes().isNotEmpty() }
     }
 
     private fun turnOn() =

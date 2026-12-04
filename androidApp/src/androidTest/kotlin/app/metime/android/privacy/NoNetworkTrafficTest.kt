@@ -8,6 +8,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
@@ -134,16 +135,25 @@ class NoNetworkTrafficTest {
             }
             TestApp.app.restartCore().await()
         }
-        OpenTestItems.add("https://example.com/article")
-        OpenTestItems.add("https://www.youtube.com/watch?v=dQw4w9WgXcQ", "youtube", ItemKind.Video)
-        OpenTestItems.add("https://www.facebook.com/someone/posts/pfbid0abc", "facebook", ItemKind.Link)
+        val ids =
+            listOf(
+                OpenTestItems.add("https://example.com/article"),
+                OpenTestItems.add("https://www.youtube.com/watch?v=dQw4w9WgXcQ", "youtube", ItemKind.Video),
+                OpenTestItems.add("https://www.facebook.com/someone/posts/pfbid0abc", "facebook", ItemKind.Link),
+            )
         val uid = Process.myUid()
         val before = TrafficStats.getUidTxBytes(uid)
         scenario = ActivityScenario.launch(MainActivity::class.java)
-        compose.waitUntil(
-            TIMEOUT_MS,
-        ) { compose.onAllNodes(hasTestTag("library_feed")).fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("library_feed").performTouchInput { swipeUp() }
+        // A card, not just the feed: the feed shows while its first page is still loading.
+        compose.waitUntil(TIMEOUT_MS) {
+            compose.onAllNodes(hasTestTag("feed_item_${ids.last()}")).fetchSemanticsNodes().isNotEmpty()
+        }
+        // To each card without a swipe: on a list this short a swipe overscrolls, and the stretch
+        // keeps drawing frames, so closing the activity never sees the app idle (a hung run on CI).
+        for (id in ids) {
+            compose.onNodeWithTag("library_feed").performScrollToKey(id)
+            compose.onNodeWithTag("feed_item_$id").assertExists()
+        }
         Thread.sleep(SETTLE_MS)
         assertEquals("bytes sent by the app", 0L, TrafficStats.getUidTxBytes(uid) - before)
     }
