@@ -96,7 +96,7 @@ Low findings from the Phase 10 review (T157):
 - [ ] App-hang events on iOS are dropped when only crash reports are on: classify by the `AppHang` mechanism.
 - [ ] The iOS launch-performance test has no committed baseline, so it can't fail on time.
 - [ ] iPad audit: an element-less system UILabel (probably in the sidebar) is reported as not supporting Dynamic Type. `AccessibilityAuditUITests` skips element-less Dynamic Type issues; identify the label and drop the skip.
-- [ ] iOS audit: the Dynamic Type check is skipped on iPad. CI's iPad Pro 13" simulator flagged every SwiftUI text style on Library in dark mode only. Re-enable it on iPad once a run passes reliably.
+- [ ] iOS audit: the Dynamic Type check is skipped on iPad. CI's iPad Pro 13" simulator flagged every SwiftUI text style on Library in dark mode only, and later the Undo button in `DeleteItemUITests`, which skips it on iPad too. Re-enable both on iPad once a run passes reliably.
 
 ### Feature 002 batch 1 review (lows)
 
@@ -262,3 +262,10 @@ Low findings from the code review of PR #14 (2026-12-03); the medium-or-higher o
 
 - `AppLauncher.open`'s iPad floating-bar branch (`app.buttons[area]`) taps once with no retry. Give it
   the same wait-then-retap if iPad CI shows the tab bar dropping a tap there.
+
+## iPad audit timeouts (review lows)
+
+- Audit retries after a timeout are recorded only in the result bundle, which CI uploads only on
+  failure, so a rise in iPad timeouts goes unseen on green runs. Upload the iPad bundle always, or
+  count the retries in a step.
+- The iOS job has no `timeout-minutes`, so a stuck simulator runs to GitHub's 6-hour default.

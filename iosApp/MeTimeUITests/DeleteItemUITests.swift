@@ -18,8 +18,9 @@ final class DeleteItemUITests: XCTestCase {
 
     @MainActor
     func testTheContextMenuDeletesAndUndoBringsItBack() throws {
-        // The audit takes longer than the capsule's 6 s on CI, so keep it up for this test.
-        let app = launched(undoSeconds: 60)
+        // The audit takes longer than the capsule's 6 s on CI (over a minute on iPad, and up to three
+        // attempts after timeouts), so keep it up for this test.
+        let app = launched(undoSeconds: 600)
         let newest = card(0, in: app)
         newest.press(forDuration: 1.2)
         let delete = app.buttons["menu_delete"].exists ? app.buttons["menu_delete"] : app.buttons["Delete"]
@@ -29,12 +30,15 @@ final class DeleteItemUITests: XCTestCase {
 
         let capsule = AppLauncher.element("undo_capsule", in: app)
         XCTAssertTrue(capsule.waitForExistence(timeout: 5))
-        try AppLauncher.auditAllowingOneTimeout {
+        try AppLauncher.auditRetryingTimeouts {
             try app.performAccessibilityAudit { issue in
                 // Cards scrolled under the glass bars are overlaid by design (iOS 26).
                 if AppLauncher.isUnderBars(issue.element, in: app) { return true }
                 // Known gap (CLEANUP.md): a false positive on card badges, whose colours pass over any picture.
                 if issue.auditType == .contrast, AppLauncher.isCardBadge(issue.element) { return true }
+                // Known gap (CLEANUP.md): the Dynamic Type check is unreliable on the iPad simulator, as
+                // in AccessibilityAuditUITests. iPhone runs it, and the snapshots cover the largest size.
+                if issue.auditType == .dynamicType, AppLauncher.isPad { return true }
                 // On iPad the audit misreads the Library's lazy grid (see testTheLibraryPassesTheAudit,
                 // which runs on iPhone only), so there it checks just the capsule.
                 // By identity, not frame: cards behind the capsule overlap it, and Dynamic Type grows it.
@@ -47,6 +51,7 @@ final class DeleteItemUITests: XCTestCase {
                 return true
             }
         }
+        XCTAssertTrue(capsule.exists, "the capsule was still up for the whole audit")
         AppLauncher.element("undo_delete", in: app).tap()
         XCTAssertTrue(card(0, in: app).waitForExistence(timeout: 5), "back")
         XCTAssertTrue(capsule.waitForNonExistence(timeout: 5))
