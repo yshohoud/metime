@@ -178,8 +178,8 @@ the new episode is at the top, marked new, and the Library card counts one new e
 1. **Given** a show, **When** the user opens its screen or pulls to refresh, **Then** MeTime checks
    the feed and shows new episodes at the top, marked new, within 5 seconds on a typical
    connection; the list already known shows at once while the check runs.
-2. **Given** a show last checked more than 4 hours ago, **When** the Library is shown, **Then**
-   MeTime checks that show's feed and its card's "new" count updates when the check finishes,
+2. **Given** a show last checked more than 4 hours ago, **When** the Library is shown with that
+   show on or near the screen, **Then** MeTime checks that show's feed and its card's "new" count updates when the check finishes,
    without moving the card or disturbing scrolling; shows checked within the last 4 hours aren't
    checked again, and MeTime never checks feeds while it isn't open.
 3. **Given** an episode was removed from the feed by its publisher, **When** MeTime checks the
@@ -383,7 +383,8 @@ the same feeds give the same shows, episodes, states and results as on iOS.
 
 - **FR-060**: MeTime MUST check a show's feed when the user opens the show's screen and when they
   pull to refresh, and when the show is added. When the Library is shown, it MUST also check each
-  show last checked more than 4 hours ago, at most once per show in that time, without blocking
+  show on or near the screen that was last checked more than 4 hours ago (Constitution III: only
+  when the feature needs it), at most once per show in that time, without blocking
   or reordering the Library. MeTime MUST NOT check feeds in the background in this feature.
 - **FR-061**: A check MUST add new episodes, update changed ones in place (keeping progress and
   history), and remove episodes no longer in the feed only if the user never started, finished or
