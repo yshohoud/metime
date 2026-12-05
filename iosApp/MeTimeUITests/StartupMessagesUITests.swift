@@ -59,7 +59,7 @@ final class StartupMessagesUITests: XCTestCase {
     func testUnexpectedStartupFailureShowsCouldNotStart() {
         // A real failure: the debug build's database drivers throw when opening the library.
         let app = AppLauncher.launch(freshInstall: true, simulateStartup: "couldnt-start")
-        XCTAssertTrue(app.staticTexts["MeTime couldn’t start"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Me Time couldn’t start"].waitForExistence(timeout: 10))
         let body = app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Your data hasn’t been deleted'"))
         XCTAssertTrue(body.firstMatch.exists)
     }
@@ -86,7 +86,7 @@ final class StartupMessagesUITests: XCTestCase {
     @MainActor
     func testTryAgainAfterCouldNotStartOpensTheLibrary() {
         let app = AppLauncher.launch(freshInstall: true, simulateStartup: "couldnt-start")
-        XCTAssertTrue(app.staticTexts["MeTime couldn’t start"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Me Time couldn’t start"].waitForExistence(timeout: 10))
         app.buttons["button_try_again"].tap()
         XCTAssertTrue(AppLauncher.element("empty_library", in: app).waitForExistence(timeout: 10))
     }
@@ -95,7 +95,7 @@ final class StartupMessagesUITests: XCTestCase {
     @MainActor
     func testNotEnoughSpaceToRepairIsExplained() {
         let app = AppLauncher.launch(freshInstall: true, simulateStartup: "needs-space")
-        XCTAssertTrue(app.staticTexts["MeTime needs more space"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Me Time needs more space"].waitForExistence(timeout: 10))
         let body = app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Your library hasn’t been changed'"))
         XCTAssertTrue(body.firstMatch.exists)
         app.buttons["button_try_again"].tap()

@@ -19,7 +19,7 @@ final class ShareFromSafariUITests: XCTestCase {
         safari.open(page)
         XCTAssertTrue(safari.staticTexts["Mornings set the tone."].waitForExistence(timeout: 20), "the page loaded")
         try openShareSheet()
-        let entries = safari.cells.matching(NSPredicate(format: "label == 'MeTime'"))
+        let entries = safari.cells.matching(NSPredicate(format: "label == 'Me Time'"))
         let meTime = entries.firstMatch
         XCTAssertTrue(meTime.waitForExistence(timeout: 10), "MeTime is in the share sheet")
         // Another MeTime build on the same simulator (a release identifier) would share into its own library.
@@ -27,7 +27,7 @@ final class ShareFromSafariUITests: XCTestCase {
         meTime.tap()
 
         // The confirmation needs no tap and closes by itself (FR-006).
-        let saved = safari.descendants(matching: .any).matching(NSPredicate(format: "label == 'Saved to MeTime'")).firstMatch
+        let saved = safari.descendants(matching: .any).matching(NSPredicate(format: "label == 'Saved to Me Time'")).firstMatch
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         XCTAssertTrue(saved.waitForExistence(timeout: 10),
                       "the confirmation appeared\n\(safari.debugDescription)\n\(springboard.debugDescription)")

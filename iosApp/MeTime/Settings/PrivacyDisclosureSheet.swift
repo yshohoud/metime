@@ -43,7 +43,7 @@ struct PrivacyDisclosureSheet: View {
         switch kind {
         case .crashReports:
             String(localized: """
-            When MeTime crashes, it will send a crash report to Sentry, the service we use to find and fix problems.
+            When Me Time crashes, it will send a crash report to Sentry, the service we use to find and fix problems.
 
             A report contains what the app was doing when it crashed, your device model, system version and app \
             version, and a random ID for this install.
@@ -53,7 +53,7 @@ struct PrivacyDisclosureSheet: View {
             """)
         case .usageDiagnostics:
             String(localized: """
-            MeTime will send technical health data to Sentry, the service we use to find and fix problems: errors \
+            Me Time will send technical health data to Sentry, the service we use to find and fix problems: errors \
             the app recovered from, and how long launch and screens take to load.
 
             It also sends your device model, system version and app version, and a random ID for this install.

@@ -13,7 +13,7 @@ struct RootView: View {
             .alert(String(localized: "Erase didn’t finish"), isPresented: $model.eraseFailed) {
                 Button(String(localized: "OK"), role: .cancel) {}
             } message: {
-                Text(String(localized: "MeTime couldn’t finish erasing. It will finish the next time you open the app."))
+                Text(String(localized: "Me Time couldn’t finish erasing. It will finish the next time you open the app."))
             }
             // "Try opening MeTime again" (T136): coming back after a failed start retries it.
             .onChange(of: scenePhase) { _, phase in

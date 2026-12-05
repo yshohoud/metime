@@ -36,7 +36,7 @@ struct SettingsView: View {
             .alert(String(localized: "Setting not saved"), isPresented: $model.saveFailed) {
                 Button(String(localized: "OK"), role: .cancel) {}
             } message: {
-                Text(String(localized: "MeTime couldn’t save this setting. Free up some space on your device and try again."))
+                Text(String(localized: "Me Time couldn’t save this setting. Free up some space on your device and try again."))
             }
             .sheet(item: $export) { kind in
                 ExportSheet(kind: kind) { export = nil }

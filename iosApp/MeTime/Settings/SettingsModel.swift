@@ -10,8 +10,8 @@ final class SettingsModel {
     // On by default (Constitution III v2.0); the saved values arrive from the core.
     private(set) var crashReports = true
     private(set) var usageDiagnostics = true
-    /// Feature 004 (FR-055): items open in their source app instead of in MeTime. Off by default.
-    private(set) var openInSourceApp = false
+    /// Feature 004 (FR-055): items open in their source app instead of in MeTime. On by default.
+    private(set) var openInSourceApp = true
     /// Nil until the first total arrives.
     private(set) var storageBytes: Int64?
     /// The privacy disclosure being shown, if any. Presented from the Form itself: sheets attached

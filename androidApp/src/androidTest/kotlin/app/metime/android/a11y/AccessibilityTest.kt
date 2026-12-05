@@ -37,7 +37,10 @@ class AccessibilityTest {
     private var scenario: ActivityScenario<MainActivity>? = null
 
     @Before
-    fun setUp() = TestApp.freshInstall()
+    fun setUp() {
+        TestApp.freshInstall()
+        TestApp.openInMeTime()
+    }
 
     @After
     fun tearDown() {

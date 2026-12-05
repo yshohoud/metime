@@ -8,7 +8,7 @@ struct InsightsEmptyState: View {
             headline: String(localized: "See how you spend your me time"),
             message: String(
                 localized: """
-                As you enjoy what you’ve saved, MeTime will show which topics, formats and apps you love most. \
+                As you enjoy what you’ve saved, Me Time will show which topics, formats and apps you love most. \
                 It all stays on your device.
                 """
             ),

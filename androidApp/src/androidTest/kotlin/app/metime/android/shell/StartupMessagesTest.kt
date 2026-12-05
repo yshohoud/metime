@@ -93,7 +93,7 @@ class StartupMessagesTest {
     fun unexpectedStartupFailureShowsCouldNotStart() {
         // A real failure: the debug build's database drivers throw when opening the library.
         launchWith(SimulatedStartup.COULDNT_START, "screen_unexpected_error")
-        compose.onNodeWithText("MeTime couldn't start").assertIsDisplayed()
+        compose.onNodeWithText("Me Time couldn't start").assertIsDisplayed()
         compose.onNodeWithText("Your data hasn't been deleted", substring = true).assertIsDisplayed()
     }
 
@@ -123,7 +123,7 @@ class StartupMessagesTest {
     @Test
     fun notEnoughSpaceToRepairIsExplained() {
         launchWith(SimulatedStartup.NEEDS_SPACE, "screen_repair_needs_space")
-        compose.onNodeWithText("MeTime needs more space").assertIsDisplayed()
+        compose.onNodeWithText("Me Time needs more space").assertIsDisplayed()
         compose.onNodeWithText("Your library hasn't been changed", substring = true).assertIsDisplayed()
         compose.onNodeWithTag("button_try_again").performClick()
         compose.waitUntil(

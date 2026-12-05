@@ -212,7 +212,7 @@ final class OpenCoordinator {
 
     private static func reason(_ reason: NotOpenableReason) -> String {
         switch reason {
-        case .notAWebAddress: String(localized: "This item's address isn't a web address, so MeTime can't open it.")
+        case .notAWebAddress: String(localized: "This item's address isn't a web address, so Me Time can't open it.")
         case .localFileNotSupportedYet: String(localized: "Files from your folders can't be opened yet.")
         case .unavailable: String(localized: "This item is unavailable")
         }
