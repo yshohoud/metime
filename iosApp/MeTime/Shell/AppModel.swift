@@ -61,6 +61,7 @@ final class AppModel {
     /// Runs this session's details lookups; set once the library is open (feature 003).
     var lookupRunner: DetailsLookupRunner?
     var feedRunner: FeedCheckRunner? // Feature 005: feed checks while the library is open.
+    let player = AudioPlayerController() // Feature 005: the one player for episodes (research R9).
 
     /// Items whose shown picture was already handed over this session, so each is read once.
     var keepRequested = Set<String>()

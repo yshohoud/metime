@@ -63,7 +63,8 @@ struct LibraryView: View {
                             onOpen: { [opener] item in Task { await opener?.open(item) } },
                             onMarkFinished: { [opener] item, finished in
                                 Task { await opener?.markFinished(item, finished) }
-                            }
+                            },
+                            onMarkAllSeen: { [opener] item in Task { await opener?.markAllSeen(item) } }
                         )
                         ForEach(model.items, id: \.id) { @Sendable item in
                             FeedCell(item: item, context: cell)
@@ -92,6 +93,7 @@ struct LibraryView: View {
         .task(id: ObjectIdentifier(model)) { await tickClock() }
         .task { if deletes == nil { deletes = DeleteUndo(items: app.core.items) } }
         .task { if opener == nil { opener = OpenCoordinator(core: app.core) } }
+        .modifier(LibraryShows(model: model, opener: opener))
         .fullScreenCover(
             item: Binding(get: { opener?.presented }, set: { opener?.presented = $0 }),
             onDismiss: {},
@@ -179,6 +181,7 @@ private struct FeedCell: View {
         let onDelete: @MainActor (FeedItem) -> Void
         let onOpen: @MainActor (FeedItem) -> Void
         let onMarkFinished: @MainActor (FeedItem, Bool) -> Void
+        let onMarkAllSeen: @MainActor (FeedItem) -> Void
     }
 
     nonisolated(unsafe) let item: FeedItem
@@ -199,8 +202,41 @@ private struct FeedCell: View {
             onPictureNotKept: { context.onPictureNotKept(item) },
             onDelete: { context.onDelete(item) },
             onOpen: { context.onOpen(item) },
-            onMarkFinished: { context.onMarkFinished(item, $0) }
+            onMarkFinished: { context.onMarkFinished(item, $0) },
+            onMarkAllSeen: { context.onMarkAllSeen(item) }
         )
         .task { await context.model.loadMore(after: item) }
+    }
+}
+
+/// Feature 005 in the Library: "Add podcast or blog", a show's screen, and checking shows on screen
+/// when they're stale (research R11, the 4-hour rule).
+private struct LibraryShows: ViewModifier {
+    @Environment(AppModel.self) private var app
+    let model: LibraryFeedModel
+    let opener: OpenCoordinator?
+    @State private var addingShow = false
+
+    private var showIds: [String] { model.items.filter { $0.show != nil }.map(\.id) }
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: showIds, initial: true) { _, shows in
+                if !shows.isEmpty { app.core.feedChecks.libraryShowing(visibleItemIds: Set(shows)) }
+            }
+            .navigationDestination(item: Binding(get: { opener?.openedShow }, set: { opener?.openedShow = $0 })) { itemId in
+                ShowView(itemId: itemId)
+            }
+            .toolbar {
+                if app.core.supportsShows {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button(String(localized: "Add podcast or blog"), systemImage: "plus") { addingShow = true }
+                            .accessibilityIdentifier("add_show")
+                    }
+                }
+            }
+            .sheet(isPresented: $addingShow) {
+                AddShowSheet { [opener] itemId in opener?.openedShow = itemId }
+            }
     }
 }

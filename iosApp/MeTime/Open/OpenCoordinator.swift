@@ -29,6 +29,8 @@ final class OpenCoordinator {
     }
     /// Items a viewer shows in any window (iPad), so a Reopened session is shown only where none is.
     private static var displayed: Set<String> = []
+    /// A show's screen to push (feature 005): its card opens the show, not a viewer.
+    var openedShow: String?
     /// Something to tell the user after a tap that didn't open a viewer, or a failed change.
     private(set) var message: String?
     private let core: AppCore
@@ -76,6 +78,18 @@ final class OpenCoordinator {
                 ? String(localized: "Couldn't open the item: your device is out of space.")
                 : String(localized: "Couldn't open the item. Try again.")
         case .notFound: break // Deleted meanwhile; the card is already gone.
+        case .show(let show): openedShow = show.itemId
+        }
+    }
+
+    /// "Mark all as seen" on a show's card (feature 005, FR-004).
+    func markAllSeen(_ item: FeedItem) async {
+        do {
+            let result = try await core.shows.markAllSeen(itemId: item.id)
+            if result is ChangeResultFailed { message = String(localized: "Couldn't change the item. Try again.") }
+        } catch {
+            AppModel.log.error("Marking a show seen failed: \(String(describing: type(of: error)), privacy: .public)")
+            message = String(localized: "Couldn't change the item. Try again.")
         }
     }
 

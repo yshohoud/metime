@@ -86,13 +86,13 @@ Story 6 brings them to Android. Until T106, `PlatformServices.supportsShows` is 
 
 ### Implementation – iOS
 
-- [ ] T031 [P] [US1] Collection treatment on `iosApp/MeTime/Library/LibraryCard.swift`: stacked artwork layers from the card palette, "Podcast"/"Blog", episode count, new badge, VoiceOver label "Podcast, <title>, N episodes, M new"; card menu: "Mark all as seen", no "Mark as finished" for shows (research R12, FR-002, FR-004)
-- [ ] T032 [P] [US1] "Add podcast or blog" in the Library toolbar and `iosApp/MeTime/Shows/AddShowSheet.swift`: address field (paste), progress, results (added → open the show; already there; choose among found feeds; plain error messages with next steps, FR-072)
-- [ ] T033 [US1] `iosApp/MeTime/Shows/ShowView.swift` and `EpisodeRow.swift`: header (artwork, title, author, expandable description via `ReaderView` in US3, plain text until then), paged episode list in FR-030 order, row state/progress/new/date/length, row menu (Mark as finished/not finished, Show notes, Open in browser), "Older episodes aren't kept" footer when `older_not_kept`; `OpenCoordinator` routes `OpenResult.Show`
-- [ ] T034 [US1] `iosApp/MeTime/Player/AudioPlayerController.swift`: one `AVPlayer` in `AppModel`, `AVAudioSession` `.playback`/`.spokenAudio`, reports facts to `ListeningSession`, seeks to `startAtSeconds`, interruption and route-change pauses (scenario 1.11), rate 0.8–2.0×; no catch-alls (Constitution XI)
-- [ ] T035 [P] [US1] `iosApp/MeTime/Player/NowPlayingInfo.swift`: `MPNowPlayingInfoCenter` and `MPRemoteCommandCenter` (play, pause, toggle, skip −15/+30, change position, change rate), artwork from the kept picture (FR-041)
-- [ ] T036 [P] [US1] `iosApp/MeTime/Player/MiniPlayer.swift` in `ShellView`'s `TabView.tabViewBottomAccessory`, and `FullPlayerSheet.swift` (artwork, titles, scrubber, elapsed/remaining, ±15/30, play/pause, speed, Mark as finished, show notes); Dynamic Type and VoiceOver labels (FR-042, SC-010)
-- [ ] T037 [P] [US1] `iosApp/MeTime/Player/VideoPlayerView.swift`: `AVPlayerViewController` full-screen cover for video episodes, same session facts (scenario 1.10)
+- [X] T031 [P] [US1] Collection treatment on `iosApp/MeTime/Library/LibraryCard.swift`: stacked artwork layers from the card palette, "Podcast"/"Blog", episode count, new badge, VoiceOver label "Podcast, <title>, N episodes, M new"; card menu: "Mark all as seen", no "Mark as finished" for shows (research R12, FR-002, FR-004)
+- [X] T032 [P] [US1] "Add podcast or blog" in the Library toolbar and `iosApp/MeTime/Shows/AddShowSheet.swift`: address field (paste), progress, results (added → open the show; already there; choose among found feeds; plain error messages with next steps, FR-072)
+- [X] T033 [US1] `iosApp/MeTime/Shows/ShowView.swift` and `EpisodeRow.swift`: header (artwork, title, author, expandable description via `ReaderView` in US3, plain text until then), paged episode list in FR-030 order, row state/progress/new/date/length, row menu (Mark as finished/not finished, Show notes, Open in browser), "Older episodes aren't kept" footer when `older_not_kept`; `OpenCoordinator` routes `OpenResult.Show`
+- [X] T034 [US1] `iosApp/MeTime/Player/AudioPlayerController.swift`: one `AVPlayer` in `AppModel`, `AVAudioSession` `.playback`/`.spokenAudio`, reports facts to `ListeningSession`, seeks to `startAtSeconds`, interruption and route-change pauses (scenario 1.11), rate 0.8–2.0×; no catch-alls (Constitution XI)
+- [X] T035 [P] [US1] `iosApp/MeTime/Player/NowPlayingInfo.swift`: `MPNowPlayingInfoCenter` and `MPRemoteCommandCenter` (play, pause, toggle, skip −15/+30, change position, change rate), artwork from the kept picture (FR-041)
+- [X] T036 [P] [US1] `iosApp/MeTime/Player/MiniPlayer.swift` in `ShellView`'s `TabView.tabViewBottomAccessory`, and `FullPlayerSheet.swift` (artwork, titles, scrubber, elapsed/remaining, ±15/30, play/pause, speed, Mark as finished, show notes); Dynamic Type and VoiceOver labels (FR-042, SC-010)
+- [X] T037 [P] [US1] `iosApp/MeTime/Player/VideoPlayerView.swift`: `AVPlayerViewController` full-screen cover for video episodes, same session facts (scenario 1.10)
 
 ### Tests – iOS
 
