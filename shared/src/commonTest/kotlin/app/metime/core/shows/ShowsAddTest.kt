@@ -298,4 +298,29 @@ class ShowsAddTest {
                     .isNew,
             )
         }
+
+    /** UI tests' local feed server: kept over http only when the test hook allows it. */
+    @Test
+    fun aTestFeedAddressIsKeptAsGivenOnlyWhenAllowed() =
+        runTest {
+            t.start().runFetcher(backgroundScope)
+            val local = "http://127.0.0.1:8123/feed.xml"
+            t.serve(local, "cases/rss-podcast.xml")
+            try {
+                t.core.testFeedAddresses = TestFeedAddresses { it.startsWith("http://127.0.0.1:") }
+                val id = assertIs<AddResult.Added>(t.core.shows.add(local)).itemId
+                assertEquals(
+                    local,
+                    db.feedShowQueries
+                        .selectById(id)
+                        .executeAsOne()
+                        .feed_url,
+                )
+            } finally {
+                t.core.testFeedAddresses = null
+            }
+            // Without the hook, http is upgraded as for any address (research R4).
+            t.core.shows.add("http://127.0.0.1:8123/other.xml")
+            assertEquals("https://127.0.0.1:8123/other.xml", t.requests.last().url)
+        }
 }

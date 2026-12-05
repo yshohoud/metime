@@ -1,5 +1,6 @@
 package app.metime.core.export
 
+import app.metime.core.library.model.ItemKind
 import app.metime.core.library.model.Validation
 import app.metime.db.LibraryDatabase
 import kotlinx.serialization.json.JsonElement
@@ -72,6 +73,8 @@ internal class DatabaseSource(
                     sharedText = row.shared_text,
                     sharedFromApp = row.shared_from_app,
                     sharedFromBasis = row.shared_from_basis,
+                    show = if (row.kind == ItemKind.Show.raw) ExportShows.show(db, row.id) else null,
+                    episodes = if (row.kind == ItemKind.Show.raw) ExportShows.episodes(db, row.id) else null,
                 )
             } to rows.lastOrNull()?.id
         }
@@ -103,6 +106,7 @@ internal class DatabaseSource(
                     isoTime(it.occurred_at),
                     it.duration_seconds,
                     it.is_estimated != 0L,
+                    it.episode_id,
                 )
             } to rows.lastOrNull()?.id
         }

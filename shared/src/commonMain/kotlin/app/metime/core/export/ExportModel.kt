@@ -1,5 +1,7 @@
 package app.metime.core.export
 
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
@@ -40,6 +42,42 @@ internal data class ItemDto(
     val sharedText: String? = null,
     val sharedFromApp: String? = null,
     val sharedFromBasis: String? = null,
+    // Feature 005 (research R14): only on shows; absent from other items.
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val show: ShowDto? = null,
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val episodes: List<EpisodeDto>? = null,
+)
+
+/** Feature 005: a show's feed (research R14). Never its credentials. */
+@Serializable
+internal data class ShowDto(
+    val feedUrl: String,
+    val type: String,
+    val author: String?,
+    val description: String?,
+    val webUrl: String?,
+    val lastCheckedAt: String?,
+    /** The address may let anyone read a private feed: a key in it, or a user and password. */
+    val feedAddressMayBePrivate: Boolean,
+)
+
+/** Feature 005: an episode or post, without its body (the publisher's, refetchable). */
+@Serializable
+internal data class EpisodeDto(
+    val id: String,
+    val key: String,
+    val title: String,
+    val publishedAt: String?,
+    val durationSeconds: Long?,
+    val mediaUrl: String?,
+    val webUrl: String?,
+    val state: String,
+    val progressSeconds: Long,
+    val finished: Boolean,
+    val inFeed: Boolean,
 )
 
 /** Feature 003 (FR-036): a deleted item's history, with nothing that identifies the item. */
@@ -79,6 +117,10 @@ internal data class EventDto(
     val occurredAt: String,
     val durationSeconds: Long?,
     val isEstimated: Boolean,
+    /** Feature 005: the show's episode the event is about; absent otherwise. */
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val episodeId: String? = null,
 )
 
 internal val exportJson =

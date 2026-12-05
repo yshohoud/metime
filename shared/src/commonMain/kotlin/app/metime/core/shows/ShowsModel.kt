@@ -299,6 +299,11 @@ enum class FeedFetchFailure {
     INSECURE,
 }
 
+/** Feed and media addresses a debug build or test keeps as given, http included (a local test server). */
+fun interface TestFeedAddresses {
+    fun allows(address: String): Boolean
+}
+
 /** Why an episode can't play (contracts/shows-api.md PlayPlan.NotPlayable). */
 enum class NotPlayableReason {
     NO_FILE,

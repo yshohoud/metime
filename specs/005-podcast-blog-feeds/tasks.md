@@ -59,7 +59,7 @@ Story 6 brings them to Android. Until T106, `PlatformServices.supportsShows` is 
 - [X] T020 Extend `FetchResponse.Body` (or add `FeedResponse`) in `lookup/LookupModel.kt` with `etag`, `lastModified`, `wwwAuthenticate`, `permanentRedirect`, and a `FeedFetch` request type; keep feature 003's lookup paths unchanged (their tests stay green)
 - [X] T021 [P] Extend `iosApp/Shared/URLSessionDetailsFetcher.swift` with `fetchFeed(_ fetch: FeedFetch)` per contracts/feed-fetch.md "How": https only, conditional headers, no cookies/cache/referrer, 5 redirects, public hosts in release, 30 s, cap, returns the new headers; Swift Testing cases in `iosApp/MeTimeTests/FeedFetcherTests.swift` against a stub `URLProtocol`
 - [X] T022 [P] Write `FeedItemShowTest` then add `FeedItem.show: ShowSummary?` in `feed/FeedModel.kt` and `FeedItemMapper.kt`, with the Library page query joining `feed_show` by primary key (research R12); also fix CLEANUP item "the 'playable' rule … written in both apps' `CardText`": move it into the core as `FeedItem.playable` with a table test, and use it from both apps' `CardText`
-- [ ] T023 Wire `Shows`, `FeedChecks` and `Listening` (stub) into `AppCore.kt`, gated by `supportsShows`; `AppCore` closes refresher work on shutdown and erase
+- [X] T023 Wire `Shows`, `FeedChecks` and `Listening` (stub) into `AppCore.kt`, gated by `supportsShows`; `AppCore` closes refresher work on shutdown and erase
 
 **Checkpoint**: the core reads, merges and stores shows from fixtures on JVM and the iOS simulator.
 
@@ -75,14 +75,14 @@ Story 6 brings them to Android. Until T106, `PlatformServices.supportsShows` is 
 
 - [X] T024 [P] [US1] Write `ShowsAddTest`: `Shows.add` for a feed, a page announcing feeds (`ChooseFeed`, research R6 with `FeedDiscovery`), a page announcing none (`NOT_A_FEED`), `http` upgraded or `INSECURE` (R4), duplicate after redirect (`AlreadyThere`, FR-014), address with userinfo stripped and stored as credentials (R5), offline, storage failure; the show's identity key is set explicitly (also fix CLEANUP item "`ContentItem.identityKey` defaults to `url`": make it a required parameter and update callers)
 - [X] T025 [P] [US1] Write `ListeningSessionTest` with a test clock: research R8 rules (opened once and not-new, progress every 10 s and on pause/stop, `in_progress` after 10 s, resume −5 s floor 0, finished on end or stop in the last 15 s / 2 % over 12.5 min with progress reset, measured `time_spent` with `is_estimated = 0` and ≥ 2 s, player duration replaces the feed's, one live session, events carry `episode_id` under the show's `item_id`), against data-model.md `feed_episode.state`, `feed_episode.progress_seconds`, `feed_episode.is_new`, `engagement_event.episode_id`
-- [ ] T026 [P] [US1] Write `ShowExportTest` in `shared/src/jvmTest/`: shows and episodes in the export per research R14 (incl. `feedAddressMayBePrivate` rules), no credentials, schema file updated, existing export tests unchanged
+- [X] T026 [P] [US1] Write `ShowExportTest` in `shared/src/jvmTest/`: shows and episodes in the export per research R14 (incl. `feedAddressMayBePrivate` rules), no credentials, schema file updated, existing export tests unchanged
 
 ### Implementation – core
 
 - [ ] T027 [US1] Implement `shows/FeedDiscovery.kt` (`<link rel="alternate">` with feature 003's `Html` scanner) and `shows/Shows.kt` `add`, `show`, `episodes`, `markAllSeen`, `setEpisodeFinished`, `showNotes` (T024 passes)
 - [X] T028 [US1] Implement `listen/ListeningSession.kt` and `listen/Listening.kt` (`play` → `PlayPlan`, `nowPlaying`) (T025 passes)
 - [X] T029 [US1] Add `OpenResult.Show(itemId)` in `open/OpenModel.kt`; `ItemOpener` returns it for `ItemKind.Show` (extend `SourceProfilesTest`/`ItemOpenerTest`)
-- [ ] T030 [US1] Add shows and episodes to `export/` and `docs/export-format.md` (minor format version) (T026 passes)
+- [X] T030 [US1] Add shows and episodes to `export/` and `docs/export-format.md` (minor format version) (T026 passes)
 
 ### Implementation – iOS
 
@@ -97,9 +97,9 @@ Story 6 brings them to Android. Until T106, `PlatformServices.supportsShows` is 
 ### Tests – iOS
 
 - [ ] T038 [US1] `iosApp/MeTimeUITests/ShowsUITests.swift` against `FakeFeedServer`: add → card with counts → show's screen → play episode 3 → mini player → pause → reopen resumes; video episode opens the video player; non-feed address message (quickstart 1–2, 5–7)
-- [ ] T039 [P] [US1] `iosApp/MeTimeTests/AudioPlayerControllerTests.swift`: facts sent for play, pause, end, interruption, route change, second episode replaces the first (fake player item)
-- [ ] T040 [P] [US1] Add the show card, show screen (light, dark, AX5, iPad) and full player to `iosApp/MeTimeTests/SnapshotTests.swift`; record through the iOS workflow's `record_snapshots`
-- [ ] T041 [US1] Extend `NoNetworkUITests` (iOS): a library with one show and every setting off makes only F1 and F4 requests to the fake host (contracts/feed-fetch.md, research R13)
+- [X] T039 [P] [US1] `iosApp/MeTimeTests/AudioPlayerControllerTests.swift`: facts sent for play, pause, end, interruption, route change, second episode replaces the first (fake player item)
+- [X] T040 [P] [US1] Add the show card, show screen (light, dark, AX5, iPad) and full player to `iosApp/MeTimeTests/SnapshotTests.swift`; record through the iOS workflow's `record_snapshots`
+- [X] T041 [US1] Extend `NoNetworkUITests` (iOS): a library with one show and every setting off makes only F1 and F4 requests to the fake host (contracts/feed-fetch.md, research R13)
 
 **Checkpoint**: US1 works on iOS end to end with public feeds.
 

@@ -3,6 +3,20 @@
 import Observation
 import os
 
+/// What the player tells the core about one episode (the core's `ListeningSession`); tests record them.
+@MainActor
+protocol EpisodeFacts: AnyObject {
+    func started(atSeconds: Int64)
+    func position(seconds: Int64, durationSeconds: KotlinLong?)
+    func paused(atSeconds: Int64)
+    func ended()
+    func failed(kind: PlaybackFailure)
+    func stopped(atSeconds: Int64)
+    func markFinished()
+}
+
+extension ListeningSession: EpisodeFacts {}
+
 /// MeTime's own player for episodes (feature 005 T034, research R8, R9): one `AVPlayer` for the
 /// app, audio in the background and on the lock screen. It reports facts to the episode's
 /// `ListeningSession`; the core decides what they mean (progress, finished, time spent).
@@ -10,7 +24,19 @@ import os
 @Observable
 final class AudioPlayerController {
     /// The episode loaded in the player, playing or paused.
-    private(set) var current: PlayPlanStream?
+    private(set) var current: PlayPlanStream? {
+        didSet { display = current.map { Display(title: $0.title, showTitle: $0.showTitle, artworkUrl: $0.artworkUrl) } }
+    }
+
+    /// What the player screens show about the episode.
+    struct Display: Equatable {
+        let title: String
+        let showTitle: String
+        let artworkUrl: String?
+    }
+
+    /// Set with [current]; snapshots set it alone through [preview].
+    private(set) var display: Display?
     private(set) var isPlaying = false
     /// Seconds into the episode, about once a second.
     private(set) var position: Double = 0
@@ -25,7 +51,7 @@ final class AudioPlayerController {
     static let rates: [Float] = [0.8, 1.0, 1.2, 1.5, 1.75, 2.0]
 
     @ObservationIgnored let player = AVPlayer()
-    @ObservationIgnored private var session: ListeningSession?
+    @ObservationIgnored private var session: (any EpisodeFacts)?
     @ObservationIgnored private var timeObserver: Any?
     @ObservationIgnored private var statusObservation: NSKeyValueObservation?
     @ObservationIgnored private var itemObservation: NSKeyValueObservation?
@@ -66,29 +92,45 @@ final class AudioPlayerController {
             message = String(localized: "This episode's file can't be played.")
             return
         }
-        activateAudioSession(video: stream.kind == .video)
         current = stream
-        session = stream.session
-        position = Double(stream.startAtSeconds)
+        load(url, facts: stream.session, startAt: stream.startAtSeconds, video: stream.kind == .video)
+    }
+
+    /// Loads and plays [url], reporting to [facts]. Tests call it directly, with recorded facts.
+    func load(_ url: URL, facts: any EpisodeFacts, startAt: Int64, video: Bool = false) {
+        stopCurrent()
+        activateAudioSession(video: video)
+        session = facts
+        position = Double(startAt)
         duration = nil
         let item = AVPlayerItem(asset: AVURLAsset(url: url))
         observe(item)
         player.replaceCurrentItem(with: item)
-        player.seek(to: CMTime(seconds: Double(stream.startAtSeconds), preferredTimescale: 1))
+        player.seek(to: CMTime(seconds: Double(startAt), preferredTimescale: 1))
         player.playImmediately(atRate: rate)
-        showsVideo = stream.kind == .video
+        showsVideo = video
         lockScreen.update(from: self)
     }
 
+    /// Snapshots (T040): the player screens as if [display] were loaded at [position] of [duration].
+    func preview(_ display: Display, position: Double, duration: Double) {
+        self.display = display
+        self.position = position
+        self.duration = duration
+    }
+
+    /// Whether an episode is loaded, playing or paused.
+    var isLoaded: Bool { session != nil }
+
     func togglePlay() {
-        guard current != nil else { return }
+        guard isLoaded else { return }
         if isPlaying { player.pause() } else { player.playImmediately(atRate: rate) }
     }
 
     func skip(by seconds: Double) { seek(to: position + seconds) }
 
     func seek(to seconds: Double) {
-        guard current != nil else { return }
+        guard isLoaded else { return }
         let target = max(0, min(seconds, duration ?? seconds))
         position = target
         player.seek(to: CMTime(seconds: target, preferredTimescale: 600))

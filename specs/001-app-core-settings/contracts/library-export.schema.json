@@ -200,6 +200,16 @@
             "null"
           ],
           "description": "Feature 003: reported, inferred or unknown (open list)."
+        },
+        "show": {
+          "$ref": "#/$defs/show"
+        },
+        "episodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/episode"
+          },
+          "description": "Feature 005: a show's episodes or posts, without their bodies."
         }
       },
       "description": "A saved item. Local-folder items (kind local_media) carry no file name, location or platform reference (Constitution III)."
@@ -299,6 +309,10 @@
         },
         "isEstimated": {
           "type": "boolean"
+        },
+        "episodeId": {
+          "$ref": "#/$defs/uuid",
+          "description": "Feature 005: the show's episode the event is about."
         }
       }
     },
@@ -339,6 +353,121 @@
           }
         }
       }
+    },
+    "show": {
+      "type": "object",
+      "required": [
+        "feedUrl",
+        "type",
+        "feedAddressMayBePrivate"
+      ],
+      "properties": {
+        "feedUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "type": {
+          "type": "string",
+          "description": "podcast | blog | pending (other values from newer versions are allowed)"
+        },
+        "author": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Plain text."
+        },
+        "webUrl": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lastCheckedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "feedAddressMayBePrivate": {
+          "type": "boolean",
+          "description": "True when the address may give access to a private feed: treat the file with care."
+        }
+      },
+      "description": "Feature 005: a podcast's or blog's feed. Never its username or password."
+    },
+    "episode": {
+      "type": "object",
+      "required": [
+        "id",
+        "key",
+        "title",
+        "state",
+        "progressSeconds",
+        "finished",
+        "inFeed"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "key": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "publishedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "durationSeconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "mediaUrl": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "webUrl": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "state": {
+          "type": "string",
+          "description": "unplayed | in_progress | finished"
+        },
+        "progressSeconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "finished": {
+          "type": "boolean"
+        },
+        "inFeed": {
+          "type": "boolean"
+        }
+      },
+      "description": "Feature 005: an episode or post."
     }
   }
 }

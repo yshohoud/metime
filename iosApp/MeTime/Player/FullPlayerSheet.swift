@@ -13,7 +13,7 @@ struct FullPlayerSheet: View {
 
     var body: some View {
         NavigationStack {
-            if let stream = player.current {
+            if let stream = player.display {
                 ScrollView {
                     VStack(spacing: Tokens.Spacing.l) {
                         PlayerArtwork(address: stream.artworkUrl, size: typeSize.isAccessibilitySize ? 160 : 280)

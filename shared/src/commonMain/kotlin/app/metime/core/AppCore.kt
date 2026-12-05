@@ -31,7 +31,9 @@ import app.metime.core.platform.isSqliteBusy
 import app.metime.core.platform.isStorageFailure
 import app.metime.core.settings.SettingsRepository
 import app.metime.core.shows.FeedChecks
+import app.metime.core.shows.FeedUrls
 import app.metime.core.shows.Shows
+import app.metime.core.shows.TestFeedAddresses
 import app.metime.core.storage.StorageUsageService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -113,6 +115,16 @@ class AppCore(
             // Read once when the library opens; a later change would be silently ignored.
             check(state == null) { "Set testPictures before start()" }
             field = value
+        }
+
+    /**
+     * Feature 005: feed and episode addresses kept as given, http included, so UI tests can use a
+     * local feed server. Only debug builds and tests set it; release builds never do.
+     */
+    var testFeedAddresses: TestFeedAddresses?
+        get() = FeedUrls.testAddresses
+        set(value) {
+            FeedUrls.testAddresses = value
         }
 
     /**

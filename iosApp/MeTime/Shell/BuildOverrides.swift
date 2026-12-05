@@ -12,6 +12,14 @@ struct SessionOverrides {
     var needsSpace: Int64?
     /// Debug builds: picture addresses the feed keeps as they are (feature 002 R12). Nil in release.
     var testPictures: (any TestPictureAddresses)?
+    /// Debug builds: feed and episode addresses kept as given, for the UI tests' feed server. Nil in release.
+    var testFeedAddresses: (any TestFeedAddresses)?
+
+    /// Hands the core the addresses it keeps as given (nil in release), before it starts.
+    func applyTestAddresses(to core: AppCore) {
+        core.testPictures = testPictures
+        core.testFeedAddresses = testFeedAddresses
+    }
 }
 
 /// The only place release code touches debug overrides. In release builds every value is the

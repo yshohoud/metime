@@ -14,6 +14,22 @@ struct ShowView: View {
     @State private var status: CheckStatus = CheckStatusIdle.shared
     @State private var message: String?
     @State private var showsFullDescription = false
+    /// Snapshots: the show and episodes are given, and nothing is read from the core.
+    private let isPreview: Bool
+
+    init(itemId: String) {
+        self.itemId = itemId
+        isPreview = false
+    }
+
+    /// A fixed show for the snapshot tests (T040).
+    init(preview show: Show, episodes: [Episode]) {
+        itemId = show.itemId
+        _show = State(initialValue: show)
+        _episodes = State(initialValue: episodes)
+        _loaded = State(initialValue: true)
+        isPreview = true
+    }
 
     var body: some View {
         List {
@@ -53,11 +69,13 @@ struct ShowView: View {
             await waitForCheck()
         }
         .task(id: itemId) {
+            if isPreview { return }
             app.core.feedChecks.showOpened(itemId: itemId)
             await reload()
             for await _ in app.core.shows.changes(itemId: itemId) { await reload() }
         }
         .task(id: itemId) {
+            if isPreview { return }
             for await next in app.core.feedChecks.status(itemId: itemId) { status = next }
         }
         .alert(

@@ -15,7 +15,10 @@ struct StartupNoticeTests {
     }
 
     private func counts(items: Int32 = 0, notes: Int32 = 0, playlists: Int32 = 0, settings: Int32 = 0) -> TableCounts {
-        TableCounts(items: items, notes: notes, playlists: playlists, playlistEntries: 0, engagementEvents: 0, settings: settings, shows: 0, episodes: 0)
+        TableCounts(
+            items: items, notes: notes, playlists: playlists, playlistEntries: 0, engagementEvents: 0, settings: settings,
+            shows: 0, episodes: 0
+        )
     }
 
     @Test func lostKindsAreNamed() {

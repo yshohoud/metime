@@ -111,7 +111,7 @@ final class AppModel {
             lookup: LookupPlatform(pictures: ImageIOPictureProcessor(), hasSystemLinkPreview: true)
         )
         let core = AppCore(platform: platform, schema: DefaultLibrarySchema.shared)
-        core.testPictures = overrides.testPictures
+        overrides.applyTestAddresses(to: core)
         let imageCache = URL(fileURLWithPath: platform.locations.imageCacheDir.description())
         return CoreSession(core: core, overrides: overrides, pictures: Pictures.pipeline(cacheDirectory: imageCache))
     }

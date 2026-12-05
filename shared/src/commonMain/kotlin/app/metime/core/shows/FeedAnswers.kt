@@ -34,7 +34,7 @@ internal object FeedAnswers {
 
     private fun outcomeOfBody(response: FeedResponse.Body): CheckOutcome =
         when {
-            !response.finalUrl.startsWith("https://") -> CheckOutcome.INSECURE
+            !FeedUrls.isSecure(response.finalUrl) -> CheckOutcome.INSECURE
             response.status == HTTP_NOT_MODIFIED -> CheckOutcome.NOT_MODIFIED
             response.status == HTTP_UNAUTHORIZED -> CheckOutcome.SIGN_IN_FAILED
             response.status == HTTP_FORBIDDEN && response.wwwAuthenticate.isNotEmpty() -> CheckOutcome.SIGN_IN_FAILED

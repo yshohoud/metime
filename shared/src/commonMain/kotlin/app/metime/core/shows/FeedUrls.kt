@@ -1,10 +1,21 @@
 package app.metime.core.shows
 
 import app.metime.core.capture.LinkNormalizer
+import kotlin.concurrent.Volatile
 
 /** Addresses in feeds (data-model.md Validation "Every address"): resolved, checked, never with a user or password. */
 internal object FeedUrls {
     const val URL_MAX = 2_048
+
+    /**
+     * Addresses kept as given, http included: a local test server (UI tests). Set only through
+     * [app.metime.core.AppCore.testFeedAddresses], by debug builds and tests; never in release.
+     */
+    @Volatile
+    var testAddresses: TestFeedAddresses? = null
+
+    /** Whether [url] may be fetched and played: https, or a test address. */
+    fun isSecure(url: String): Boolean = url.startsWith("https://") || testAddresses?.allows(url) == true
 
     private val scheme = Regex("^[A-Za-z][A-Za-z0-9+.-]*:")
 
@@ -41,6 +52,7 @@ internal object FeedUrls {
     /** [url] as https (http upgraded, research R4), or null when it isn't a usable web address. */
     fun https(url: String): String? {
         if (!isWeb(url)) return null
+        if (testAddresses?.allows(url) == true) return url.trim()
         val parts = LinkNormalizer.parse(url) ?: return null
         if (parts.scheme == "https") return url.trim()
         // An explicit http port would point https at the wrong port: it goes with the upgrade.

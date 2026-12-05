@@ -54,6 +54,40 @@ final class NoNetworkUITests: XCTestCase {
         XCTAssertNotEqual(privacyState(in: app).requests, "Network requests: 0")
     }
 
+    /// Feature 005 T041 (contracts/feed-fetch.md, research R13): with both settings off, a library
+    /// with one show asks only the show's own host, only for its feed, with nothing that identifies
+    /// the user.
+    @MainActor
+    func testAShowAsksOnlyItsOwnFeed() throws {
+        let server = try FakeFeedServer()
+        defer { server.stop() }
+        turnBothOff()
+        let app = AppLauncher.launch(keepSidebar: false)
+        XCTAssertTrue(AppLauncher.waitForShell(in: app))
+        // The app reopens where it was left: Settings, after turning both off.
+        AppLauncher.open("Library", in: app)
+        let add = AppLauncher.element("add_show", in: app)
+        XCTAssertTrue(add.waitForExistence(timeout: 10))
+        add.tap()
+        let field = AppLauncher.element("add_show_address", in: app)
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("\(server.base)/podcast.xml")
+        AppLauncher.element("add_show_confirm", in: app).tap()
+        XCTAssertTrue(AppLauncher.element("show_screen", in: app).waitForExistence(timeout: 15))
+        _ = XCTWaiter.wait(for: [XCTestExpectation(description: "settle")], timeout: 3)
+
+        let requests = server.requests
+        XCTAssertFalse(requests.isEmpty)
+        XCTAssertEqual(Set(requests.map(\.path)), ["/podcast.xml"], "only the feed is asked for")
+        XCTAssertLessThanOrEqual(requests.count, 2, "the add, and at most one check on opening")
+        for request in requests {
+            for header in ["cookie", "referer", "authorization", "origin"] {
+                XCTAssertNil(request.headers[header], header)
+            }
+        }
+    }
+
     /// Turns both privacy settings off in a fresh install and closes the app.
     @MainActor
     private func turnBothOff() {
