@@ -1,0 +1,331 @@
+package app.metime.core.shows
+
+import app.metime.core.library.LibraryConnection
+import app.metime.core.logging.coreLog
+import app.metime.core.platform.CredentialStoreUnavailable
+import app.metime.core.platform.PlatformServices
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+
+/**
+ * Plans feed requests and applies their answers (contracts/shows-api.md `FeedChecks`,
+ * contracts/feed-fetch.md F1, research R11). The apps run up to [IN_FLIGHT_MAX] loops of
+ * [next] → fetch → [complete] while MeTime is open; the core never fetches by itself.
+ */
+@Suppress("TooManyFunctions") // The contract's triggers, the fetch loop and the add probe share one queue and lock.
+class FeedChecks internal constructor(
+    private val platform: PlatformServices,
+    private val dispatcher: CoroutineDispatcher,
+    private val connection: () -> LibraryConnection?,
+) {
+    private val scope = CoroutineScope(SupervisorJob() + dispatcher)
+    private val lock = Mutex()
+
+    /** Shows (by item id) and one-off add requests (by token) waiting for a fetch, in order. */
+    private val queue = LinkedHashMap<String, Queued>()
+    private val inFlight = HashMap<String, Long>()
+    private val probes = HashMap<String, Queued.Probe>()
+
+    /** Every map here is touched only while holding [lock]. */
+    private val wake = Channel<Unit>(Channel.CONFLATED)
+    private val statuses = HashMap<String, MutableStateFlow<CheckStatus>>()
+    private var lastCheckId = 0L
+
+    private sealed interface Queued {
+        /** A stored show's check. */
+        data object Show : Queued
+
+        /** Adding: fetch [url] and hand the answer to [answer]; nothing is stored here. */
+        class Probe(
+            val url: String,
+            val authorization: String?,
+            val authorizationHost: String?,
+            val answer: CompletableDeferred<FeedResponse>,
+        ) : Queued
+    }
+
+    private fun repository(): ShowsRepository? = connection()?.let(::ShowsRepository)
+
+    private fun now(): Long = platform.clock.now().toEpochMilliseconds()
+
+    // ---- Triggers (research R11). Each returns at once. ----
+
+    /** The show's screen opened: check it now (once per opening). */
+    fun showOpened(itemId: String) = enqueue(itemId)
+
+    /** Pull to refresh. */
+    fun refresh(itemId: String) = enqueue(itemId)
+
+    /** Shows on or near the screen in the Library: those not checked for [STALE_MILLIS] are checked. */
+    fun libraryShowing(visibleItemIds: Set<String>) {
+        if (!platform.supportsShows || visibleItemIds.isEmpty()) return
+        scope.launch {
+            val due = repository()?.dueAmong(visibleItemIds, now() - STALE_MILLIS).orEmpty()
+            due.forEach(::enqueue)
+        }
+    }
+
+    private fun enqueue(itemId: String) {
+        if (!platform.supportsShows) return
+        scope.launch {
+            lock.withLock {
+                if (itemId in queue || itemId in inFlight) return@withLock
+                queue[itemId] = Queued.Show
+                statusOf(itemId).value = CheckStatus.Checking
+            }
+            wake.trySend(Unit)
+        }
+    }
+
+    // ---- The fetch loop ----
+
+    /** The next request to make, waiting until there is one (the app's loops call it while MeTime is open). */
+    @Throws(Exception::class)
+    suspend fun next(): FeedFetch? {
+        while (true) {
+            val picked = lock.withLock { pick() }
+            if (picked != null) {
+                wake.trySend(Unit) // Another loop may take the next one.
+                return picked
+            }
+            wake.receive()
+        }
+    }
+
+    /** Called under [lock]. */
+    private suspend fun pick(): FeedFetch? {
+        if (inFlight.size >= IN_FLIGHT_MAX) return null
+        // Requests for a show already in flight wait their turn (one fetch per show at a time).
+        val ready = queue.entries.filter { it.key !in inFlight }.map { it.key to it.value }
+        for ((key, queued) in ready) {
+            queue.remove(key)
+            val checkId = ++lastCheckId
+            val fetch =
+                when (queued) {
+                    is Queued.Probe -> probeFetch(key, queued, checkId)
+                    Queued.Show -> showFetch(key, checkId)
+                }
+            if (fetch != null) {
+                inFlight[key] = checkId
+                return fetch
+            }
+        }
+        return null
+    }
+
+    /** Called under [lock]. */
+    private fun probeFetch(
+        key: String,
+        probe: Queued.Probe,
+        checkId: Long,
+    ): FeedFetch {
+        probes[key] = probe
+        return FeedFetch(
+            showId = key,
+            url = probe.url,
+            purpose = FetchPurpose.FEED,
+            maxBytes = FeedParser.MAX_BYTES,
+            accept = ACCEPT_FEED,
+            authorization = probe.authorization,
+            authorizationHost = probe.authorizationHost,
+            checkId = checkId,
+        )
+    }
+
+    /** The request for a stored show, or null when it's gone or waiting for a sign-in. */
+    private suspend fun showFetch(
+        itemId: String,
+        checkId: Long,
+    ): FeedFetch? {
+        val info = withContext(dispatcher) { repository()?.fetchInfo(itemId) }
+        if (info == null) {
+            statusOf(itemId).value = CheckStatus.Idle
+            return null
+        }
+        if (info.needsSignIn) {
+            // Nothing is sent until the user signs in (research R7, FR-022).
+            statusOf(itemId).value = CheckStatus.Done(CheckOutcome.SIGN_IN_FAILED, now())
+            return null
+        }
+        return FeedFetch(
+            showId = itemId,
+            url = info.feedUrl,
+            purpose = FetchPurpose.FEED,
+            maxBytes = FeedParser.MAX_BYTES,
+            accept = ACCEPT_FEED,
+            ifNoneMatch = info.etag.takeIf { info.firstFilled },
+            ifModifiedSince = info.lastModified.takeIf { info.firstFilled },
+            checkId = checkId,
+        )
+    }
+
+    /** Applies the fetcher's answer: parses and merges in one transaction (research R7). */
+    @Throws(Exception::class)
+    suspend fun complete(
+        fetch: FeedFetch,
+        response: FeedResponse,
+    ): FeedCheckOutcome {
+        val probe =
+            lock.withLock {
+                if (inFlight[fetch.showId] != fetch.checkId) return FeedCheckOutcome(CheckOutcome.NOT_MODIFIED)
+                inFlight.remove(fetch.showId)
+                probes.remove(fetch.showId)
+            }
+        wake.trySend(Unit)
+        if (probe != null) {
+            probe.answer.complete(response)
+            return FeedCheckOutcome(FeedAnswers.outcomeOf(response))
+        }
+        val outcome =
+            try {
+                applyToShow(fetch, response)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: IllegalStateException) {
+                // A library closed mid-check: nothing was half-written (one transaction).
+                coreLog.w { "Feed check not applied: ${e::class.simpleName}" }
+                FeedCheckOutcome(CheckOutcome.NETWORK)
+            }
+        lock.withLock { statusOf(fetch.showId).value = CheckStatus.Done(outcome.outcome, now()) }
+        coreLog.i { "feed check: ${outcome.outcome.raw}, ${outcome.added} added" }
+        return outcome
+    }
+
+    private suspend fun applyToShow(
+        fetch: FeedFetch,
+        response: FeedResponse,
+    ): FeedCheckOutcome {
+        val outcome = FeedAnswers.outcomeOf(response)
+        if (response !is FeedResponse.Body || outcome != CheckOutcome.OK) {
+            return recordFailure(fetch.showId, response, outcome)
+        }
+        val parsed =
+            withContext(
+                Dispatchers.Default,
+            ) { FeedParser.read(response.bytes, response.finalUrl, response.contentType) }
+        return when (parsed) {
+            is FeedParser.Result.Feed -> withContext(dispatcher) { applyFeed(fetch.showId, response, parsed.feed) }
+            FeedParser.Result.TooLarge -> recorded(fetch.showId, CheckOutcome.TOO_LARGE)
+            else -> recorded(fetch.showId, CheckOutcome.NOT_A_FEED)
+        }
+    }
+
+    /** A check that read nothing: recorded (offline isn't a check, research R11); a 401 asks for a sign-in. */
+    private suspend fun recordFailure(
+        itemId: String,
+        response: FeedResponse,
+        outcome: CheckOutcome,
+    ): FeedCheckOutcome {
+        if (response is FeedResponse.Offline) return FeedCheckOutcome(outcome)
+        withContext(dispatcher) {
+            val repository = repository() ?: return@withContext
+            val info = repository.fetchInfo(itemId) ?: return@withContext
+            if (outcome == CheckOutcome.SIGN_IN_FAILED) {
+                repository.setSignIn(itemId, needsSignIn = true, hasCredentials = info.hasCredentials, now = now())
+            }
+            repository.recordCheck(itemId, outcome, now())
+        }
+        return FeedCheckOutcome(outcome)
+    }
+
+    /** Called on the library thread: the merge and the fetch metadata, in one transaction (research R7). */
+    private fun applyFeed(
+        itemId: String,
+        body: FeedResponse.Body,
+        feed: ParsedFeed,
+    ): FeedCheckOutcome {
+        val repository = repository() ?: return FeedCheckOutcome(CheckOutcome.NETWORK)
+        val info = repository.fetchInfo(itemId) ?: return FeedCheckOutcome(CheckOutcome.GONE)
+        val movedTo = FeedAnswers.movedTo(info.feedUrl, body, feed)
+        if (movedTo != null && info.hasCredentials && FeedUrls.host(movedTo) != FeedUrls.host(info.feedUrl)) {
+            // Credentials never follow a feed to another host (research R7).
+            forgetCredentials(itemId)
+            repository.setSignIn(itemId, needsSignIn = true, hasCredentials = false, now = now())
+        }
+        val meta = ShowsRepository.FetchMeta(body.etag, body.lastModified, movedTo)
+        val added = repository.applyFeed(itemId, feed, meta, now()) ?: return FeedCheckOutcome(CheckOutcome.GONE)
+        return FeedCheckOutcome(CheckOutcome.OK, added)
+    }
+
+    private suspend fun recorded(
+        itemId: String,
+        outcome: CheckOutcome,
+    ): FeedCheckOutcome {
+        withContext(dispatcher) { repository()?.recordCheck(itemId, outcome, now()) }
+        return FeedCheckOutcome(outcome)
+    }
+
+    private fun forgetCredentials(itemId: String) {
+        try {
+            platform.credentials.remove(itemId)
+        } catch (e: CredentialStoreUnavailable) {
+            coreLog.w { "Credentials not removed: ${e::class.simpleName}" }
+        }
+    }
+
+    /** Progress for the show's screen. */
+    fun status(itemId: String): Flow<CheckStatus> = flow { emitAll(lock.withLock { statusOf(itemId) }.asStateFlow()) }
+
+    /** Called under [lock]. */
+    private fun statusOf(itemId: String): MutableStateFlow<CheckStatus> =
+        statuses.getOrPut(itemId) { MutableStateFlow(CheckStatus.Idle) }
+
+    // ---- Adding (Shows.add) ----
+
+    /** Fetches [url] for an add through the apps' loops and waits for the answer. */
+    internal suspend fun probe(
+        url: String,
+        authorization: String? = null,
+        authorizationHost: String? = null,
+    ): FeedResponse {
+        val answer = CompletableDeferred<FeedResponse>()
+        lock.withLock {
+            if (connection() == null) return FeedResponse.Offline
+            queue["add:${++lastCheckId}"] = Queued.Probe(url, authorization, authorizationHost, answer)
+        }
+        wake.trySend(Unit)
+        return answer.await()
+    }
+
+    /**
+     * Drops everything queued or in flight when the library closes (shutdown, erase): adds waiting
+     * for an answer get Offline, and late answers to dropped requests change nothing. The app's
+     * loops keep waiting in [next] for the library to open again.
+     */
+    internal suspend fun reset() {
+        lock.withLock {
+            queue.values.filterIsInstance<Queued.Probe>().forEach { it.answer.complete(FeedResponse.Offline) }
+            probes.values.forEach { it.answer.complete(FeedResponse.Offline) }
+            queue.clear()
+            inFlight.clear()
+            probes.clear()
+            statuses.values.forEach { it.value = CheckStatus.Idle }
+        }
+    }
+
+    companion object {
+        /** At most this many feed requests at once (research R11). */
+        const val IN_FLIGHT_MAX = 4
+
+        /** A show on screen is checked when its last check is older than this (research R11). */
+        const val STALE_MILLIS = 4L * 60 * 60 * 1_000
+
+        /** contracts/feed-fetch.md "How" (F1, F2). */
+        const val ACCEPT_FEED =
+            "application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.9, text/html;q=0.5"
+    }
+}

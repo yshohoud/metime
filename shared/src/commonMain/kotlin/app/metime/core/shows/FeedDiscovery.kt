@@ -11,7 +11,8 @@ object FeedDiscovery {
     private const val PAGE_MAX = 2 * 1_024 * 1_024
     private const val FEEDS_MAX = 10
     private const val TITLE_MAX = 200
-    private val types = setOf("application/rss+xml", "application/atom+xml", "application/feed+xml", "application/rdf+xml")
+    private val types =
+        setOf("application/rss+xml", "application/atom+xml", "application/feed+xml", "application/rdf+xml")
 
     fun feeds(
         html: String,

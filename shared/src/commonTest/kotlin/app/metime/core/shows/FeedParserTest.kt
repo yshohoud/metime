@@ -59,8 +59,16 @@ class FeedParserTest {
         assertEquals("https://cdn.example.com/slow-1-high.mp3", items[2].key, "the largest media:content audio")
         assertEquals("https://slow.example.com/bonus", items[3].key)
         assertEquals("https://cdn.example.com/doc.pdf", items[4].key, "any enclosure, playable or not")
-        val bare = "<rss><channel><item><title>No id</title><pubDate>Mon, 01 Dec 2025 00:00:00 GMT</pubDate></item></channel></rss>"
-        val hashed = (FeedParser.read(bare.encodeToByteArray(), "https://a.example/") as FeedParser.Result.Feed).feed.items
+        val bare =
+            "<rss><channel><item><title>No id</title>" +
+                "<pubDate>Mon, 01 Dec 2025 00:00:00 GMT</pubDate></item></channel></rss>"
+        val hashed =
+            (
+                FeedParser.read(
+                    bare.encodeToByteArray(),
+                    "https://a.example/",
+                ) as FeedParser.Result.Feed
+            ).feed.items
         assertTrue(hashed.single().key.startsWith("hash:"))
         assertEquals(69, hashed.single().key.length)
         val long = "<rss><channel><item><guid>${"x".repeat(1_001)}</guid></item></channel></rss>"
@@ -115,7 +123,8 @@ class FeedParserTest {
         assertEquals("https://notes.example.org/posts/2", second.webUrl)
         assertEquals(1_764_660_600_000L, second.publishedAt, "published over updated, fraction and offset")
         assertEquals(
-            "<p>Hello <em>world</em> &amp; friends.</p><p><img src=\"https://notes.example.org/img/a.png\" alt=\"a\"></p>",
+            "<p>Hello <em>world</em> &amp; friends.</p>" +
+                "<p><img src=\"https://notes.example.org/img/a.png\" alt=\"a\"></p>",
             second.content,
         )
         assertEquals("Hello world summary", second.summary)
@@ -157,9 +166,15 @@ class FeedParserTest {
 
     @Test
     fun somethingElseIsNotAFeed() {
-        assertEquals(FeedParser.Result.NotAFeed, FeedParser.read(testResource("feeds/cases/not-a-feed.json"), "https://a.example/"))
+        assertEquals(
+            FeedParser.Result.NotAFeed,
+            FeedParser.read(testResource("feeds/cases/not-a-feed.json"), "https://a.example/"),
+        )
         assertEquals(FeedParser.Result.NotAFeed, FeedParser.read(ByteArray(0), "https://a.example/"))
-        assertEquals(FeedParser.Result.NotAFeed, FeedParser.read("<rss><chan".encodeToByteArray(), "https://a.example/"))
+        assertEquals(
+            FeedParser.Result.NotAFeed,
+            FeedParser.read("<rss><chan".encodeToByteArray(), "https://a.example/"),
+        )
     }
 
     @Test
@@ -167,14 +182,18 @@ class FeedParserTest {
         val text = "<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?><rss><channel><title>Café</title></channel></rss>"
         val latin1 = ByteArray(text.length) { text[it].code.toByte() }
         assertEquals("Café", (FeedParser.read(latin1, "https://a.example/") as FeedParser.Result.Feed).feed.title)
-        val cp = "<?xml version=\"1.0\" encoding=\"windows-1252\"?><rss><channel><title>It\u0092s</title></channel></rss>"
+        val cp =
+            "<?xml version=\"1.0\" encoding=\"windows-1252\"?>" +
+                "<rss><channel><title>It\u0092s</title></channel></rss>"
         val cp1252 = ByteArray(cp.length) { cp[it].code.toByte() }
         assertEquals("It’s", (FeedParser.read(cp1252, "https://a.example/") as FeedParser.Result.Feed).feed.title)
         val utf16 = "<rss><channel><title>Ünï</title></channel></rss>"
-        val le = byteArrayOf(0xFF.toByte(), 0xFE.toByte()) + ByteArray(utf16.length * 2) {
-            val c = utf16[it / 2].code
-            (if (it % 2 == 0) c and 0xFF else c shr 8).toByte()
-        }
+        val le =
+            byteArrayOf(0xFF.toByte(), 0xFE.toByte()) +
+                ByteArray(utf16.length * 2) {
+                    val c = utf16[it / 2].code
+                    (if (it % 2 == 0) c and 0xFF else c shr 8).toByte()
+                }
         assertEquals("Ünï", (FeedParser.read(le, "https://a.example/") as FeedParser.Result.Feed).feed.title)
         val bom = byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte()) + utf16.encodeToByteArray()
         assertEquals("Ünï", (FeedParser.read(bom, "https://a.example/") as FeedParser.Result.Feed).feed.title)
@@ -203,6 +222,9 @@ class FeedParserTest {
 
     @Test
     fun oversizedInputIsRefused() {
-        assertEquals(FeedParser.Result.TooLarge, FeedParser.read(ByteArray(FeedParser.MAX_BYTES.toInt() + 1), "https://a.example/"))
+        assertEquals(
+            FeedParser.Result.TooLarge,
+            FeedParser.read(ByteArray(FeedParser.MAX_BYTES.toInt() + 1), "https://a.example/"),
+        )
     }
 }

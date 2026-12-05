@@ -11,7 +11,9 @@ class RecordFeedGoldens {
         if (System.getenv("RECORD_FEED_GOLDENS").isNullOrEmpty()) return
         val dir = "src/commonTest/resources/feeds/real".toPath()
         for (name in FeedGoldens.feeds()) {
-            FileSystem.SYSTEM.write(dir / "${name.removeSuffix(".xml")}.expected.json") { writeUtf8(FeedGoldens.render(name)) }
+            FileSystem.SYSTEM.write(
+                dir / "${name.removeSuffix(".xml")}.expected.json",
+            ) { writeUtf8(FeedGoldens.render(name)) }
         }
     }
 }

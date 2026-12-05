@@ -14,4 +14,11 @@ struct AppDeclarationsTests {
         }
         #expect(declared.count <= 50, "Apple allows at most 50 query schemes")
     }
+
+    /// Feature 005 T005 (research R9): episodes keep playing in the background and on the lock screen.
+    @Test
+    func audioPlaysInTheBackground() {
+        let modes = Bundle.main.object(forInfoDictionaryKey: "UIBackgroundModes") as? [String] ?? []
+        #expect(modes.contains("audio"))
+    }
 }

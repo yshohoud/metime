@@ -73,6 +73,8 @@ targets:
         # Details lookups after a share (feature 003, research.md R7).
         UIBackgroundModes:
           - fetch
+          # Feature 005 (research R9): an episode keeps playing with the screen locked.
+          - audio
         BGTaskSchedulerPermittedIdentifiers:
           - app.metime.details-lookup
         # Feature 004 (research R3): only to check whether a source's app is installed, so "Open in

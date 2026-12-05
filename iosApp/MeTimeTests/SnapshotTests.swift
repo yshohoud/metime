@@ -123,7 +123,8 @@ private struct LibraryCardsPreview: View {
             cursor: FeedCursor(savedAt: now - ago, id: "item-\(number)"),
             keptPicturePath: nil,
             state: ItemStateUnplayed.shared,
-            byline: nil
+            byline: nil,
+            show: nil
         )
     }
 

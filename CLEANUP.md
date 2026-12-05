@@ -133,7 +133,7 @@ Low findings from the Phase 10 review (T157):
 - [ ] Android animates five colours per card (`animateColorAsState` ×5); one 0→1 animation with `lerp`, or animating only when the source changes, would be cheaper while scrolling (T038).
 - [ ] Picture requests follow https redirects to other hosts (both platforms); the policy text now says so. Consider refusing cross-host redirects.
 - [ ] `LibraryAccessibilityTest` runs the Android checks in light mode only (iOS runs light and dark).
-- [ ] The "playable" rule (available video, episode or media file) is written in both apps' `CardText` with no test; move it into the shared core or add a table test on each platform.
+- [x] The "playable" rule (available video, episode or media file) is written in both apps' `CardText` with no test; move it into the shared core or add a table test on each platform. (Fixed in feature 005 T022: `FeedItem.playable` in the core, with a table test.)
 - [ ] The Library accessibility audit is skipped on iPad (the simulator's audit misreads the three-column lazy grid: off-screen frames, white-on-black badges failing contrast (likely the badge false positive below), titles flagged clipped). Check the iPad Library by hand with Accessibility Inspector and VoiceOver on a real iPad, and re-enable it when the audit is reliable.
 
 - [ ] iOS audits skip contrast on card badges (`card_badge`, `AppLauncher.isCardBadge`): the audit intermittently reports the white duration text "nearly passed", judging it against the picture at the scrim's rounded corners (white on 70 % black is at least 8:1 over any picture; seen on CI and locally, 2026-12-04). Drop the skip when the audit stops misreading it; with it, the iPad Library audit may be worth re-enabling.
@@ -146,7 +146,7 @@ Low findings from the Phase 10 review (T157):
 - [ ] `ContentItem.identityKey` defaults to `url`, so `item.copy(url = …)` leaves the key stale; make it required or derive it only in capture.
 - [ ] `content_item_local_ref_unique` still covers deleted items: re-adding a deleted local file will collide once local folders arrive (the URL index had the same problem, fixed by `content_item_identity_live`).
 - [ ] `DataSafetyTest` / `FollowUpSafetyTest` damage the last pages; assert the integrity check really fails before startup, in case those pages are free after a table rebuild.
-- [ ] `MigrationFixturesTest` and `FixtureFilesTest` open committed fixtures read-write in WAL mode (pre-existing); copy them first so a crash can't leave `-wal`/`-shm` files in `resources/`.
+- [x] `MigrationFixturesTest` and `FixtureFilesTest` open committed fixtures read-write in WAL mode (pre-existing); copy them first so a crash can't leave `-wal`/`-shm` files in `resources/`. (Fixed in feature 005 T006: both tests read copies.)
 - [ ] `BusyTimeoutTest` checks the setting, not two writers colliding; SQLiter's default was 5 s, now 2 s on iOS (intended: a share waits at most 0.7 s anyway).
 - [ ] `AppGroupTests` checks the missing-container driver directly, not `AppModel.makeCore`'s path to the "couldn't start" screen; inject the storage-root lookup to test it end to end.
 

@@ -60,6 +60,7 @@ final class AppModel {
 
     /// Runs this session's details lookups; set once the library is open (feature 003).
     var lookupRunner: DetailsLookupRunner?
+    var feedRunner: FeedCheckRunner? // Feature 005: feed checks while the library is open.
 
     /// Items whose shown picture was already handed over this session, so each is read once.
     var keepRequested = Set<String>()
@@ -181,6 +182,8 @@ final class AppModel {
             fetcher: URLSessionDetailsFetcher(version: version, allowLocal: BuildOverrides.lookupAllowsLocalAddresses),
             nowMillis: { core.nowMillis() }
         )
+        feedRunner?.stop()
+        feedRunner = FeedCheckRunner.started(for: core, version: version)
         await BuildOverrides.afterCoreStarted(core)
         ConnectionMonitor.shared.start { Task { await AppModel.current?.runDueLookups() } } // Started at launch; tests start here.
         Task { await runDueLookups() }

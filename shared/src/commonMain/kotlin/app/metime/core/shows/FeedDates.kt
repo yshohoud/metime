@@ -1,3 +1,5 @@
+@file:Suppress("MagicNumber") // Calendar arithmetic, field positions and time-zone offsets are data.
+
 package app.metime.core.shows
 
 /**
@@ -20,9 +22,27 @@ internal object FeedDates {
     /** Named zones feeds use; minutes east of UTC. */
     private val zones =
         mapOf(
-            "gmt" to 0, "ut" to 0, "utc" to 0, "z" to 0, "edt" to -240, "est" to -300, "cdt" to -300, "cst" to -360,
-            "mdt" to -360, "mst" to -420, "pdt" to -420, "pst" to -480, "bst" to 60, "cet" to 60, "cest" to 120,
-            "eet" to 120, "eest" to 180, "ist" to 330, "jst" to 540, "aest" to 600, "aedt" to 660,
+            "gmt" to 0,
+            "ut" to 0,
+            "utc" to 0,
+            "z" to 0,
+            "edt" to -240,
+            "est" to -300,
+            "cdt" to -300,
+            "cst" to -360,
+            "mdt" to -360,
+            "mst" to -420,
+            "pdt" to -420,
+            "pst" to -480,
+            "bst" to 60,
+            "cet" to 60,
+            "cest" to 120,
+            "eet" to 120,
+            "eest" to 180,
+            "ist" to 330,
+            "jst" to 540,
+            "aest" to 600,
+            "aedt" to 660,
         )
 
     /** RFC 822/1123 ("Mon, 02 Jan 2006 15:04:05 -0700"), then RFC 3339, else null. */
@@ -36,6 +56,7 @@ internal object FeedDates {
     }
 
     /** "2006-01-02T15:04:05.123+07:00", "2006-01-02 15:04:05Z", or a bare date (midnight UTC). */
+    @Suppress("CyclomaticComplexMethod", "ReturnCount") // A date grammar: each field read is a check.
     fun rfc3339(text: String): Long? {
         if (text.length < 10) return null
         val year = text.substring(0, 4).toIntOrNull() ?: return null
@@ -61,6 +82,7 @@ internal object FeedDates {
     }
 
     /** "Mon, 2 Jan 06 15:04 GMT" and friends: day name optional, seconds optional, 2- or 4-digit year. */
+    @Suppress("CyclomaticComplexMethod", "ReturnCount") // A date grammar: each field read is a check.
     fun rfc822(text: String): Long? {
         val parts =
             text
@@ -97,6 +119,7 @@ internal object FeedDates {
     }
 
     /** "+07:00", "-0700", "Z", "GMT", "EST"; minutes east of UTC. Empty means UTC. */
+    @Suppress("ReturnCount") // Each form is checked in turn.
     private fun offset(text: String): Int? {
         if (text.isEmpty()) return 0
         zones[text.lowercase()]?.let { return it }

@@ -1,0 +1,89 @@
+package app.metime.core.shows
+
+import app.metime.core.AppCore
+import app.metime.core.StartupState
+import app.metime.core.fakes.TestPlatformServices
+import app.metime.core.fakes.testResource
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
+import kotlin.test.assertIs
+
+/** A core with shows on, and a fetcher that answers from a table instead of the network. */
+internal class ShowsTestSupport(
+    val platform: TestPlatformServices = TestPlatformServices(),
+) {
+    val core = AppCore(platform.services)
+
+    /** Answers by address; an address not in the table is a 404. */
+    val responses = mutableMapOf<String, (FeedFetch) -> FeedResponse>()
+    val requests = mutableListOf<FeedFetch>()
+
+    /** Each check's outcome as the fetcher completes it. */
+    val completed = Channel<FeedCheckOutcome>(Channel.UNLIMITED)
+
+    suspend fun start(): ShowsTestSupport = also { assertIs<StartupState.Ready>(core.start()) }
+
+    /** Runs one fetch loop, as each app does, until [scope] ends. */
+    fun runFetcher(scope: CoroutineScope): Job =
+        scope.launch {
+            while (true) {
+                val fetch = core.feedChecks.next() ?: break
+                requests += fetch
+                val answer = responses[fetch.url]?.invoke(fetch) ?: body(fetch.url, ByteArray(0), status = 404)
+                completed.send(core.feedChecks.complete(fetch, answer))
+            }
+        }
+
+    fun serve(
+        url: String,
+        resource: String,
+        etag: String? = null,
+    ) {
+        responses[url] = { body(url, testResource("feeds/$resource"), etag = etag) }
+    }
+
+    /** The next check's outcome, waiting in real time (the core works on real threads). */
+    suspend fun nextOutcome(): FeedCheckOutcome = real { completed.receive() }
+
+    fun close() = core.close()
+
+    companion object {
+        @Suppress("LongParameterList") // A response's fields, each with a default, named at each call.
+        fun body(
+            url: String,
+            bytes: ByteArray,
+            status: Int = 200,
+            etag: String? = null,
+            lastModified: String? = null,
+            contentType: String? = "application/rss+xml",
+            finalUrl: String = url,
+            permanentRedirect: Boolean = false,
+            truncated: Boolean = false,
+            challenge: List<String> = emptyList(),
+        ) = FeedResponse.Body(
+            finalUrl = finalUrl,
+            status = status,
+            contentType = contentType,
+            etag = etag,
+            lastModified = lastModified,
+            wwwAuthenticate = challenge,
+            permanentRedirect = permanentRedirect,
+            bytes = bytes,
+            truncated = truncated,
+        )
+    }
+}
+
+/** Runs [block] in real time with a timeout: `runTest`'s virtual clock doesn't see the core's threads. */
+internal suspend fun <T> real(
+    millis: Long = 10_000,
+    block: suspend () -> T,
+): T = withContext(Dispatchers.Default.limitedParallelism(1)) { withTimeout(millis) { block() } }
+
+internal suspend fun pause(millis: Long = 100) = real { delay(millis) }

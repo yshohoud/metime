@@ -1,9 +1,5 @@
 package app.metime.core.shows
 
-import app.metime.core.logging.coreLog
-import nl.adaptivity.xmlutil.EventType
-import nl.adaptivity.xmlutil.XmlException
-import nl.adaptivity.xmlutil.core.KtXmlReader
 import okio.ByteString.Companion.encodeUtf8
 
 /**
@@ -23,12 +19,13 @@ object FeedParser {
     /** Items whose media decide podcast or blog (contracts/feed-format.md "type"). */
     private const val TYPE_WINDOW = 20
 
-    private const val MAX_DEPTH = 64
-    private const val TEXT_CAP = 1_024 * 1_024
     private const val TITLE_MAX = 500
     private const val AUTHOR_MAX = 300
     private const val KEY_MAX = 1_000
     private const val MIME_MAX = 100
+
+    /** How much of a response is looked at to tell HTML from XML. */
+    private const val SNIFF_CHARS = 1_024
 
     /** What a response turned out to be. */
     sealed interface Result {
@@ -55,17 +52,16 @@ object FeedParser {
         if (bytes.size > MAX_BYTES) return Result.TooLarge
         val text = FeedText.decode(bytes)
         if (looksLikeHtml(text, contentType)) return Result.Page(FeedDiscovery.feeds(text, url))
-        val root = Tree.build(FeedText.prepare(text)) ?: return Result.NotAFeed
+        val root = FeedTree.build(FeedText.prepare(text)) ?: return Result.NotAFeed
+        if (root.local.equals("html", ignoreCase = true)) return Result.Page(FeedDiscovery.feeds(text, url))
         val feed =
-            when {
-                root.local == "rss" -> Rss.read(root, url)
-                root.local == "RDF" -> Rss.read(root, url)
-                root.local == "feed" && root.ns == NS.ATOM -> Atom.read(root, url)
-                root.local == "feed" -> Atom.read(root, url) // Atom without its namespace (rare, old generators).
-                root.local.equals("html", ignoreCase = true) -> return Result.Page(FeedDiscovery.feeds(text, url))
+            when (root.local) {
+                "rss", "RDF" -> Rss.read(root, url)
+                // Atom, with or without its namespace (rare, old generators).
+                "feed" -> Atom.read(root, url)
                 else -> null
-            } ?: return Result.NotAFeed
-        return Result.Feed(feed)
+            }
+        return feed?.let(Result::Feed) ?: Result.NotAFeed
     }
 
     private fun looksLikeHtml(
@@ -73,197 +69,10 @@ object FeedParser {
         contentType: String?,
     ): Boolean {
         val type = contentType?.lowercase().orEmpty()
-        val head = text.take(1_024).trimStart().lowercase()
+        val head = text.take(SNIFF_CHARS).trimStart().lowercase()
         if (head.startsWith("<?xml") || head.startsWith("<rss") || head.startsWith("<feed")) return false
         return type.startsWith("text/html") || head.startsWith("<!doctype html") || head.startsWith("<html")
     }
-
-    /** Namespaces feeds use (compared in lower case; some feeds capitalise the iTunes one). */
-    internal object NS {
-        const val ATOM = "http://www.w3.org/2005/atom"
-        const val ITUNES = "http://www.itunes.com/dtds/podcast-1.0.dtd"
-        const val CONTENT = "http://purl.org/rss/1.0/modules/content/"
-        const val MEDIA = "http://search.yahoo.com/mrss/"
-        const val DC = "http://purl.org/dc/elements/1.1/"
-        const val RSS1 = "http://purl.org/rss/1.0/"
-        const val RDF = "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
-        const val GOOGLEPLAY = "http://www.google.com/schemas/play-podcasts/1.0"
-    }
-
-    /** An element of the document, kept only while its parent needs it. */
-    internal class Node(
-        val ns: String,
-        val local: String,
-        val attributes: Map<String, String>,
-        val depth: Int,
-    ) {
-        /** Text and child elements in document order. */
-        val parts = ArrayList<Any>(2)
-        private var textLength = 0
-
-        fun addText(text: String) {
-            if (textLength >= TEXT_CAP) return
-            val kept = text.take(TEXT_CAP - textLength)
-            textLength += kept.length
-            if (parts.lastOrNull() is StringBuilder) (parts.last() as StringBuilder).append(kept) else parts.add(StringBuilder(kept))
-        }
-
-        val children: List<Node> get() = parts.filterIsInstance<Node>()
-
-        /** The element's own text (CDATA included), trimmed. */
-        fun text(): String = parts.filterIsInstance<StringBuilder>().joinToString("").trim()
-
-        /** Text and child markup in order: the HTML of an Atom `type="xhtml"` element. */
-        fun markup(): String = buildString { parts.forEach { appendPart(this, it) } }.trim()
-
-        private fun appendPart(
-            out: StringBuilder,
-            part: Any,
-        ) {
-            when (part) {
-                is StringBuilder -> part.forEach { escapeText(out, it) }
-                is Node -> {
-                    out.append('<').append(part.local)
-                    part.attributes.forEach { (name, value) ->
-                        if (':' !in name) out.append(' ').append(name).append("=\"").append(escapeAttribute(value)).append('"')
-                    }
-                    out.append('>')
-                    part.parts.forEach { appendPart(out, it) }
-                    out.append("</").append(part.local).append('>')
-                }
-            }
-        }
-
-        fun child(
-            ns: String,
-            local: String,
-        ): Node? = parts.firstOrNull { it is Node && it.ns == ns && it.local == local } as Node?
-
-        fun all(
-            ns: String,
-            local: String,
-        ): List<Node> = parts.filter { it is Node && it.ns == ns && it.local == local }.map { it as Node }
-
-        fun attribute(name: String): String? = attributes[name]?.trim()?.takeIf { it.isNotEmpty() }
-    }
-
-    private fun escapeText(
-        out: StringBuilder,
-        c: Char,
-    ) {
-        when (c) {
-            '<' -> out.append("&lt;")
-            '>' -> out.append("&gt;")
-            '&' -> out.append("&amp;")
-            else -> out.append(c)
-        }
-    }
-
-    private fun escapeAttribute(value: String): String =
-        buildString { value.forEach { if (it == '"') append("&quot;") else escapeText(this, it) } }
-
-    /**
-     * Builds the document's tree, handing each finished item to [Tree.items] instead of keeping it
-     * in its channel, so memory stays proportional to one item. Malformed XML after at least one
-     * complete item keeps what was read (contracts/feed-format.md "Parsing").
-     */
-    internal class Tree private constructor() {
-        val items = ArrayList<Node>()
-        var root: Node? = null
-
-        companion object {
-            fun build(text: String): Node? {
-                val tree = Tree()
-                val stack = ArrayList<Node>()
-                var skipDepth = -1
-                val reader = KtXmlReader(text, false, true)
-                try {
-                    while (reader.hasNext()) {
-                        when (reader.next()) {
-                            EventType.START_ELEMENT -> {
-                                if (skipDepth >= 0 || stack.size >= MAX_DEPTH) {
-                                    if (skipDepth < 0) skipDepth = stack.size
-                                    stack.add(Node("", "", emptyMap(), stack.size))
-                                    continue
-                                }
-                                val attributes = LinkedHashMap<String, String>()
-                                for (i in 0 until reader.attributeCount) {
-                                    val ns = reader.getAttributeNamespace(i)
-                                    val name = reader.getAttributeLocalName(i)
-                                    attributes[if (ns.isEmpty()) name else "${ns.lowercase()}|$name"] =
-                                        reader.getAttributeValue(i)
-                                }
-                                val node = Node(namespace(reader.namespaceURI, reader.prefix), reader.localName, attributes, stack.size)
-                                if (stack.isEmpty()) tree.root = node else stack.last().parts.add(node)
-                                stack.add(node)
-                            }
-                            EventType.END_ELEMENT -> {
-                                val node = stack.removeAt(stack.lastIndex)
-                                if (skipDepth >= 0) {
-                                    if (stack.size <= skipDepth) skipDepth = -1
-                                    continue
-                                }
-                                if (isItem(node) && stack.isNotEmpty()) {
-                                    stack.last().parts.remove(node)
-                                    if (tree.items.size < MAX_ITEMS) tree.items.add(node)
-                                }
-                            }
-                            EventType.TEXT, EventType.CDSECT, EventType.ENTITY_REF, EventType.IGNORABLE_WHITESPACE ->
-                                if (skipDepth < 0) stack.lastOrNull()?.addText(reader.text)
-                            else -> Unit
-                        }
-                    }
-                } catch (e: XmlException) {
-                    // Broken: what was read before is kept when it holds an item.
-                    if (!keepPartial(tree, e)) return null
-                } catch (e: IllegalStateException) {
-                    // xmlutil reports a document that ends mid-element ("Unexpected EOF") this way.
-                    if (!keepPartial(tree, e)) return null
-                }
-                val root = tree.root ?: return null
-                root.parts.add(ItemList(tree.items))
-                return root
-            }
-
-            private fun keepPartial(
-                tree: Tree,
-                e: Exception,
-            ): Boolean {
-                coreLog.i { "Feed XML ended early (${e::class.simpleName}); ${tree.items.size} items read" }
-                return tree.items.isNotEmpty()
-            }
-
-            private fun isItem(node: Node): Boolean =
-                (node.local == "item" && (node.ns == "" || node.ns == NS.RSS1)) ||
-                    (node.local == "entry" && (node.ns == NS.ATOM || node.ns == ""))
-
-            /** The namespace in lower case; known prefixes stand in for a missing or misspelled one. */
-            private fun namespace(
-                uri: String,
-                prefix: String,
-            ): String {
-                val lower = uri.lowercase()
-                return when {
-                    lower.isNotEmpty() && lower in KNOWN -> lower
-                    prefix == "itunes" -> NS.ITUNES
-                    prefix == "media" -> NS.MEDIA
-                    prefix == "content" -> NS.CONTENT
-                    prefix == "dc" -> NS.DC
-                    prefix == "atom" -> NS.ATOM
-                    else -> lower
-                }
-            }
-
-            private val KNOWN = setOf(NS.ATOM, NS.ITUNES, NS.CONTENT, NS.MEDIA, NS.DC, NS.RSS1, NS.RDF)
-        }
-    }
-
-    /** The items of a document, in order, attached to its root once read. */
-    internal class ItemList(
-        val items: List<Node>,
-    )
-
-    internal fun Node.items(): List<Node> = (parts.lastOrNull() as? ItemList)?.items.orEmpty()
 
     // ---- Shared field rules (data-model.md Validation) ----
 
@@ -285,7 +94,7 @@ object FeedParser {
             for (c in text) {
                 if (c.isWhitespace()) {
                     space = true
-                } else if (c.code >= 0x20) {
+                } else if (c >= ' ') {
                     if (space && isNotEmpty()) append(' ')
                     space = false
                     append(c)
@@ -313,7 +122,12 @@ object FeedParser {
         }
     }
 
-    internal fun mime(raw: String?): String? = raw?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }?.take(MIME_MAX)
+    internal fun mime(raw: String?): String? =
+        raw
+            ?.trim()
+            ?.lowercase()
+            ?.takeIf { it.isNotEmpty() }
+            ?.take(MIME_MAX)
 
     /** Whether a file can play (contracts/feed-format.md "Playable media"). */
     internal fun mediaKind(
@@ -321,7 +135,7 @@ object FeedParser {
         mime: String?,
     ): MediaKind {
         val type = mime?.substringBefore(';')?.trim()
-        if (type != null && type.isNotEmpty() && type != "application/octet-stream" && type != "binary/octet-stream") {
+        if (!type.isNullOrEmpty() && type !in OCTET_STREAM) {
             return when {
                 type.startsWith("audio/") -> MediaKind.AUDIO
                 type in VIDEO_TYPES -> MediaKind.VIDEO
@@ -347,6 +161,7 @@ object FeedParser {
         }
     }
 
+    private val OCTET_STREAM = setOf("application/octet-stream", "binary/octet-stream")
     private val VIDEO_TYPES = setOf("video/mp4", "video/quicktime", "video/x-m4v", "video/m4v")
     private val HLS_TYPES = setOf("application/x-mpegurl", "application/vnd.apple.mpegurl", "audio/mpegurl")
 

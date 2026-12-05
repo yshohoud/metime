@@ -32,9 +32,15 @@ class ShowsValidationTest {
     fun rfc822Variants() {
         val expected = 1_136_214_245_000L // 2006-01-02T15:04:05Z
         for (text in listOf(
-            "Mon, 02 Jan 2006 15:04:05 GMT", "Mon, 02 Jan 2006 15:04:05 +0000", "02 Jan 2006 15:04:05 Z",
-            "Mon,02 Jan 2006 15:04:05 UT", "Monday, 2 January 2006 15:04:05 UTC", "Mon, 02 Jan 06 15:04:05 GMT",
-            "Mon, 02 Jan 2006 08:04:05 -0700", "Mon, 02 Jan 2006 10:04:05 EST", "Jan 02 2006 15:04:05 GMT",
+            "Mon, 02 Jan 2006 15:04:05 GMT",
+            "Mon, 02 Jan 2006 15:04:05 +0000",
+            "02 Jan 2006 15:04:05 Z",
+            "Mon,02 Jan 2006 15:04:05 UT",
+            "Monday, 2 January 2006 15:04:05 UTC",
+            "Mon, 02 Jan 06 15:04:05 GMT",
+            "Mon, 02 Jan 2006 08:04:05 -0700",
+            "Mon, 02 Jan 2006 10:04:05 EST",
+            "Jan 02 2006 15:04:05 GMT",
             "Mon, 02 Jan 2006 15:04:05",
         )) {
             assertEquals(expected, FeedDates.parse(text), text)
@@ -46,8 +52,12 @@ class ShowsValidationTest {
     fun rfc3339Variants() {
         val expected = 1_136_214_245_000L
         for (text in listOf(
-            "2006-01-02T15:04:05Z", "2006-01-02T15:04:05.999Z", "2006-01-02T17:04:05+02:00", "2006-01-02T15:04:05+0000",
-            "2006-01-02 15:04:05Z", "2006-01-02t15:04:05z".replace('z', 'Z'),
+            "2006-01-02T15:04:05Z",
+            "2006-01-02T15:04:05.999Z",
+            "2006-01-02T17:04:05+02:00",
+            "2006-01-02T15:04:05+0000",
+            "2006-01-02 15:04:05Z",
+            "2006-01-02t15:04:05z".replace('z', 'Z'),
         )) {
             assertEquals(expected, FeedDates.parse(text), text)
         }
@@ -56,7 +66,16 @@ class ShowsValidationTest {
 
     @Test
     fun badDatesAreNull() {
-        for (text in listOf(null, "", "soon", "31 Feb 2006 00:00 GMT", "2006-13-01", "Mon, 02 Foo 2006", "2006-01-02T25:00:00Z", "1 Jan 1066 00:00 GMT")) {
+        for (text in listOf(
+            null,
+            "",
+            "soon",
+            "31 Feb 2006 00:00 GMT",
+            "2006-13-01",
+            "Mon, 02 Foo 2006",
+            "2006-01-02T25:00:00Z",
+            "1 Jan 1066 00:00 GMT",
+        )) {
             assertNull(FeedDates.parse(text), "$text")
         }
     }
@@ -90,8 +109,16 @@ class ShowsValidationTest {
 
     @Test
     fun anUntitledItemUsesItsDateWhenItHasNoText() {
-        val xml = "<rss><channel><item><guid>1</guid><pubDate>Mon, 02 Jan 2006 15:04:05 GMT</pubDate></item><item><guid>2</guid></item></channel></rss>"
-        val items = (FeedParser.read(xml.encodeToByteArray(), "https://a.example/") as FeedParser.Result.Feed).feed.items
+        val xml =
+            "<rss><channel><item><guid>1</guid><pubDate>Mon, 02 Jan 2006 15:04:05 GMT</pubDate></item>" +
+                "<item><guid>2</guid></item></channel></rss>"
+        val items =
+            (
+                FeedParser.read(
+                    xml.encodeToByteArray(),
+                    "https://a.example/",
+                ) as FeedParser.Result.Feed
+            ).feed.items
         assertEquals(listOf("2006-01-02", FeedParser.UNTITLED), items.map { it.title })
     }
 }

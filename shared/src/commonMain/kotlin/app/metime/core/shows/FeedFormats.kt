@@ -1,9 +1,5 @@
 package app.metime.core.shows
 
-import app.metime.core.shows.FeedParser.NS
-import app.metime.core.shows.FeedParser.Node
-import app.metime.core.shows.FeedParser.items
-
 /** RSS 2.0 and RSS 1.0 (contracts/feed-format.md "Show fields", "Item fields"). */
 internal object Rss {
     fun read(
@@ -39,7 +35,8 @@ internal object Rss {
     private fun atomLink(
         node: Node,
         rel: String,
-    ): String? = node.all(NS.ATOM, "link").firstOrNull { (it.attribute("rel") ?: "alternate") == rel }?.attribute("href")
+    ): String? =
+        node.all(NS.ATOM, "link").firstOrNull { (it.attribute("rel") ?: "alternate") == rel }?.attribute("href")
 
     private fun item(
         node: Node,
@@ -119,7 +116,11 @@ internal object Atom {
         ns: String,
         base: String,
     ): ParsedItem {
-        val enclosure = node.all(ns, "link").firstOrNull { it.attribute("rel") == "enclosure" && it.attribute("href") != null }
+        val enclosure =
+            node.all(ns, "link").firstOrNull {
+                it.attribute("rel") == "enclosure" &&
+                    it.attribute("href") != null
+            }
         val alternate = link(node, ns, "alternate")
         val title = text(node.child(ns, "title"))
         val date = node.child(ns, "published")?.text() ?: node.child(ns, "updated")?.text()

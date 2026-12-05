@@ -82,10 +82,8 @@ internal object CardText {
             SourceIcon.GENERIC to R.drawable.icon_source_generic,
         )
 
-    /** Videos, episodes and media files get a play button; not when they're unavailable. */
-    fun isPlayable(item: FeedItem): Boolean =
-        item.availability is FeedAvailability.Available &&
-            (item.kind == ItemKind.Video || item.kind == ItemKind.PodcastEpisode || item.kind == ItemKind.LocalMedia)
+    /** Videos, episodes and media files get a play button; not when they're unavailable (the core's rule). */
+    fun isPlayable(item: FeedItem): Boolean = item.playable
 
     /** The placeholder glyph for a card with no picture. */
     @DrawableRes

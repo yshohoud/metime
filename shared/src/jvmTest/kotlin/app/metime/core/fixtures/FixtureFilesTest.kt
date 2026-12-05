@@ -29,7 +29,11 @@ class FixtureFilesTest {
         val files = FileSystem.SYSTEM.list(fixtures).filter { it.name.matches(Regex("""library-v\d+\.db""")) }
         assertTrue(files.size >= 3, "fixtures for v1, v2 and v3")
         for (fixture in files) {
-            val version = fixture.name.removePrefix("library-v").removeSuffix(".db").toLong()
+            val version =
+                fixture.name
+                    .removePrefix("library-v")
+                    .removeSuffix(".db")
+                    .toLong()
             val driver = JvmDatabaseDriverFactory().open(copied(fixture))
             try {
                 assertEquals(version, LibraryConnection.schemaVersion(driver), fixture.name)

@@ -32,7 +32,9 @@ internal object FeedUrls {
     /** An http(s) address with a host and no user or password, as given. */
     fun isWeb(url: String): Boolean {
         val parts = LinkNormalizer.parse(url) ?: return false
-        return parts.scheme in setOf("http", "https") && parts.userInfo == null && host(url) != null &&
+        return parts.scheme in setOf("http", "https") &&
+            parts.userInfo == null &&
+            host(url) != null &&
             url.length <= URL_MAX
     }
 

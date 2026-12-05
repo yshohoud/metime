@@ -28,7 +28,9 @@ object FeedGoldens {
             .sorted()
 
     fun render(name: String): String {
-        val bytes = app.metime.core.fakes.testResource("feeds/real/$name")
+        val bytes =
+            app.metime.core.fakes
+                .testResource("feeds/real/$name")
         val result = FeedParser.read(bytes, "https://feeds.example/$name")
         val body =
             when (result) {

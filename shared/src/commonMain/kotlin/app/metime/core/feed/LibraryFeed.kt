@@ -8,6 +8,9 @@ import app.metime.core.library.model.EnrichmentStatus
 import app.metime.core.library.model.ItemKind
 import app.metime.core.library.model.ItemState
 import app.metime.core.platform.Clock
+import app.metime.core.shows.CheckOutcome
+import app.metime.core.shows.ShowSummary
+import app.metime.core.shows.ShowType
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.drop
@@ -103,7 +106,26 @@ class LibraryFeed internal constructor(
 
     private fun List<Row>.toFeed(): List<FeedItem> {
         val now = clock.now().toEpochMilliseconds()
-        return map { mapper.map(it.item, it.hasNotes, now) }
+        val shows = showSummaries(filter { it.item.kind == ItemKind.Show }.map { it.item.id })
+        return map { mapper.map(it.item, it.hasNotes, now, shows[it.item.id]) }
+    }
+
+    /** The shows on a page, by primary key (feature 005, research R12): one query, none without shows. */
+    private fun showSummaries(ids: List<String>): Map<String, ShowSummary> {
+        if (ids.isEmpty()) return emptyMap()
+        return connection.database.feedShowQueries
+            .summaries(ids)
+            .executeAsList()
+            .associate {
+                it.item_id to
+                    ShowSummary(
+                        type = ShowType.from(it.show_type),
+                        episodeCount = it.episode_count.toInt(),
+                        newCount = it.new_count.toInt(),
+                        needsSignIn = it.needs_sign_in == 1L,
+                        lastCheckFailed = CheckOutcome.from(it.last_outcome)?.isFailure == true,
+                    )
+            }
     }
 
     private fun List<FeedItem>.nextIfFull(limit: Int): FeedCursor? = if (size == limit) last().cursor else null

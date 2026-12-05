@@ -16,9 +16,22 @@ class FeedContentSanitizerTest {
 
     @Test
     fun allowedTagsStayAndOthersGoKeepingTheirText() {
-        assertEquals("<p>Hi <strong>there</strong></p>", clean("<div class=x><p style='a'>Hi <strong>there</strong></p></div>"))
-        assertEquals("<ul><li>a</li><li>b</li></ul>", clean("<ul><li>a<li>b</ul>").replace("</li><li>", "</li><li>").let { clean("<ul><li>a</li><li>b</li></ul>") })
-        assertEquals("<h2>T</h2><blockquote>q</blockquote><pre><code>x &lt; y</code></pre>", clean("<h2>T</h2><blockquote>q</blockquote><pre><code>x &lt; y</code></pre>"))
+        assertEquals(
+            "<p>Hi <strong>there</strong></p>",
+            clean("<div class=x><p style='a'>Hi <strong>there</strong></p></div>"),
+        )
+        assertEquals(
+            "<ul><li>a</li><li>b</li></ul>",
+            clean(
+                "<ul><li>a<li>b</ul>",
+            ).replace("</li><li>", "</li><li>").let {
+                clean("<ul><li>a</li><li>b</li></ul>")
+            },
+        )
+        assertEquals(
+            "<h2>T</h2><blockquote>q</blockquote><pre><code>x &lt; y</code></pre>",
+            clean("<h2>T</h2><blockquote>q</blockquote><pre><code>x &lt; y</code></pre>"),
+        )
         assertEquals("span text", clean("<span>span</span> <font>text</font>"))
     }
 
@@ -30,17 +43,27 @@ class FeedContentSanitizerTest {
 
     @Test
     fun linksKeepOnlyWebAndMailAddresses() {
-        assertEquals("<a href=\"https://site.example/about\">a</a>", clean("<a href=\"/about\" onclick=\"x\" target=_blank>a</a>"))
+        assertEquals(
+            "<a href=\"https://site.example/about\">a</a>",
+            clean("<a href=\"/about\" onclick=\"x\" target=_blank>a</a>"),
+        )
         assertEquals("<a href=\"https://site.example/posts/two\">r</a>", clean("<a href=two>r</a>"))
         assertEquals("<a>j</a>", clean("<a href=\"java&#x09;script:alert(1)\">j</a>"))
         assertEquals("<a>v</a>", clean("<a href=\"vbscript:x\">v</a>"))
         assertEquals("<a>u</a>", clean("<a href=\"https://user:pw@site.example/\">u</a>"))
-        assertEquals("<a href=\"http://plain.example/\">h</a>", clean("<a href=\"http://plain.example/\">h</a>"), "links may stay http")
+        assertEquals(
+            "<a href=\"http://plain.example/\">h</a>",
+            clean("<a href=\"http://plain.example/\">h</a>"),
+            "links may stay http",
+        )
     }
 
     @Test
     fun picturesAreHttpsOnly() {
-        assertEquals("<img src=\"https://cdn.example/a.png\" alt=\"A\" width=\"10\">", clean("<img src=\"http://cdn.example/a.png\" alt=\"A\" width=\"10\" height=\"99999\" onload=\"x\">"))
+        assertEquals(
+            "<img src=\"https://cdn.example/a.png\" alt=\"A\" width=\"10\">",
+            clean("<img src=\"http://cdn.example/a.png\" alt=\"A\" width=\"10\" height=\"99999\" onload=\"x\">"),
+        )
         assertEquals("", clean("<img src=\"data:image/png;base64,AAA\">"))
         assertEquals("", clean("<img src=\"file:///etc/passwd\">"))
     }
@@ -83,7 +106,12 @@ class FeedContentSanitizerTest {
 
     @Test
     fun plainTextAndSummary() {
-        assertEquals("Title Para one. Para two & more", FeedContentSanitizer.plainText("<h1>Title</h1><p>Para one.</p><p>Para two &amp; more</p><script>x</script>"))
+        assertEquals(
+            "Title Para one. Para two & more",
+            FeedContentSanitizer.plainText(
+                "<h1>Title</h1><p>Para one.</p><p>Para two &amp; more</p><script>x</script>",
+            ),
+        )
         assertNull(FeedContentSanitizer.summary("<p> </p>"))
         val long = FeedContentSanitizer.summary("<p>" + "word ".repeat(200) + "</p>")!!
         assertTrue(long.length <= FeedContentSanitizer.SUMMARY_MAX, "${long.length}")
@@ -95,12 +123,13 @@ class FeedContentSanitizerTest {
         val nested = "<b>".repeat(100_000) + "x" + "</b>".repeat(100_000)
         val unclosed = "<a href=\"".repeat(50_000)
         val lessThans = "<".repeat(200_000)
-        val time = measureTime {
-            clean(nested)
-            clean(unclosed)
-            clean(lessThans)
-            FeedContentSanitizer.plainText(nested)
-        }
+        val time =
+            measureTime {
+                clean(nested)
+                clean(unclosed)
+                clean(lessThans)
+                FeedContentSanitizer.plainText(nested)
+            }
         assertTrue(time < 2.seconds, "took $time")
     }
 }

@@ -79,13 +79,15 @@ object FixtureGenerator {
                 "'https://example.com/art.jpg', '\"abc\"', 'Mon, 01 Dec 2025 10:00:00 GMT', 1764500000000, " +
                 "1764500000000, 'ok', 0, 1, 2, 1, 1, 0, 1764500000000, 1764500000000)",
             "INSERT INTO feed_episode (id, show_id, episode_key, title, summary, content, content_is_full, " +
-                "published_at, feed_order, duration_seconds, media_url, media_type, media_mime, web_url, artwork_url, " +
+                "published_at, feed_order, duration_seconds, media_url, media_type, media_mime, " +
+                "web_url, artwork_url, " +
                 "state, progress_seconds, is_new, in_feed, first_seen_at, updated_at) VALUES ('$played', '$show', " +
                 "'guid-1', 'Episode one', 'Summary', '<p>Notes</p>', 1, 1764400000000, 0, 1800, " +
                 "'https://example.com/1.mp3', 'audio', 'audio/mpeg', 'https://example.com/1', NULL, 'in_progress', " +
                 "300, 0, 1, 1764500000000, 1764500000000)",
             "INSERT INTO feed_episode (id, show_id, episode_key, title, summary, content, content_is_full, " +
-                "published_at, feed_order, duration_seconds, media_url, media_type, media_mime, web_url, artwork_url, " +
+                "published_at, feed_order, duration_seconds, media_url, media_type, media_mime, " +
+                "web_url, artwork_url, " +
                 "state, progress_seconds, is_new, in_feed, first_seen_at, updated_at) VALUES ('$removed', '$show', " +
                 "'guid-0', 'Episode zero', NULL, NULL, 0, NULL, 1, NULL, NULL, NULL, NULL, NULL, NULL, 'finished', " +
                 "0, 1, 0, 1764500000000, 1764500000000)",

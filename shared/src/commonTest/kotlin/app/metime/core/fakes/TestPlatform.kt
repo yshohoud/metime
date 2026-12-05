@@ -138,6 +138,8 @@ class TestPlatformServices(
     val pictures: FakePictureProcessor = FakePictureProcessor(),
     val hasSystemLinkPreview: Boolean = false,
     val libraryLock: FakeLibraryLock = FakeLibraryLock(),
+    val credentials: FakeCredentialStore = FakeCredentialStore(),
+    val supportsShows: Boolean = true,
 ) {
     val services: PlatformServices =
         PlatformServices(
@@ -151,6 +153,8 @@ class TestPlatformServices(
             diagnostics = diagnostics,
             lookup = LookupPlatform(pictures, hasSystemLinkPreview),
             libraryLock = libraryLock,
+            credentials = credentials,
+            supportsShows = supportsShows,
         )
     val locations: AppStorageLocations get() = services.locations
 }

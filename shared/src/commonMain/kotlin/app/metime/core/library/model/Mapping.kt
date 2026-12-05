@@ -82,4 +82,13 @@ fun Engagement_event.toDomain(): EngagementEvent =
     )
 
 fun EngagementEvent.toRow(): Engagement_event =
-    Engagement_event(id, itemId, type.raw, occurredAt, durationSeconds, if (isEstimated) 1L else 0L, createdAt, episodeId)
+    Engagement_event(
+        id,
+        itemId,
+        type.raw,
+        occurredAt,
+        durationSeconds,
+        if (isEstimated) 1L else 0L,
+        createdAt,
+        episodeId,
+    )

@@ -6,6 +6,7 @@ import app.metime.core.library.model.ContentItem
 import app.metime.core.library.model.ItemKind
 import app.metime.core.library.model.ItemState
 import app.metime.core.lookup.Metadata
+import app.metime.core.shows.ShowSummary
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -31,6 +32,7 @@ internal class FeedItemMapper(
         item: ContentItem,
         hasNotes: Boolean,
         now: Long,
+        show: ShowSummary? = null,
     ): FeedItem {
         val length = length(item)
         return FeedItem(
@@ -55,6 +57,7 @@ internal class FeedItemMapper(
                     }?.let { (it / "${item.id}.jpg").toString() },
             state = item.state,
             byline = byline(item),
+            show = show.takeIf { item.kind == ItemKind.Show },
         )
     }
 

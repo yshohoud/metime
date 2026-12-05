@@ -17,7 +17,8 @@ class FeedParserSecurityTest {
     @Test
     fun externalEntitiesAreNeverResolved() {
         val feed = feed(testResource("feeds/hostile/xxe.xml"))
-        val everything = listOf(feed.title, feed.description) + feed.items.flatMap { listOf(it.title, it.summary, it.content) }
+        val everything =
+            listOf(feed.title, feed.description) + feed.items.flatMap { listOf(it.title, it.summary, it.content) }
         assertTrue(everything.none { it != null && ("root:" in it || "attacker" in it) }, everything.toString())
         assertEquals("XXE &xxe; &remote;", feed.title, "an undeclared name stays text")
     }
@@ -38,7 +39,22 @@ class FeedParserSecurityTest {
         assertEquals("Post", item.title, "script text never reaches a title")
         assertEquals(null, item.webUrl)
         val content = item.content!!
-        for (bad in listOf("script", "pwned", "onclick", "style", "svg", "onload", "javascript", "JaVaScRiPt", "data:", "form", "evil.example\"><input", "object", "comment", "<iframe")) {
+        for (bad in listOf(
+            "script",
+            "pwned",
+            "onclick",
+            "style",
+            "svg",
+            "onload",
+            "javascript",
+            "JaVaScRiPt",
+            "data:",
+            "form",
+            "evil.example\"><input",
+            "object",
+            "comment",
+            "<iframe",
+        )) {
             assertFalse(bad in content, "$bad in $content")
         }
         assertTrue("<a href=\"mailto:a@b.c\">m</a>" in content)
@@ -51,24 +67,31 @@ class FeedParserSecurityTest {
     fun aFiftyMegabyteNodeIsRefusedAndAHugeFieldIsCapped() {
         val huge = "<rss><channel><title>${"a".repeat(50 * 1_024 * 1_024)}</title></channel></rss>"
         assertEquals(FeedParser.Result.TooLarge, FeedParser.read(huge.encodeToByteArray(), "https://evil.example/"))
-        val big = "<rss><channel><title>${"t".repeat(10_000)}</title><item><guid>1</guid><title>${"x ".repeat(5_000)}</title>" +
-            "<description>${"d ".repeat(5_000)}</description><content:encoded xmlns:content=\"http://purl.org/rss/1.0/modules/content/\">" +
-            "<![CDATA[<p>${"c".repeat(3 * 1_024 * 1_024)}</p>]]></content:encoded></item></channel></rss>"
-        val time = measureTime {
-            val feed = feed(big.encodeToByteArray())
-            assertEquals(500, feed.title!!.length)
-            val item = feed.items.single()
-            assertTrue(item.title.length <= 500)
-            assertTrue(item.summary!!.length <= FeedContentSanitizer.SUMMARY_MAX)
-            assertTrue(item.content!!.length <= FeedContentSanitizer.CONTENT_MAX + 20, "${item.content!!.length}")
-        }
+        val big =
+            "<rss><channel><title>${"t".repeat(
+                10_000,
+            )}</title><item><guid>1</guid><title>${"x ".repeat(5_000)}</title>" +
+                "<description>${"d ".repeat(
+                    5_000,
+                )}</description><content:encoded xmlns:content=\"http://purl.org/rss/1.0/modules/content/\">" +
+                "<![CDATA[<p>${"c".repeat(3 * 1_024 * 1_024)}</p>]]></content:encoded></item></channel></rss>"
+        val time =
+            measureTime {
+                val feed = feed(big.encodeToByteArray())
+                assertEquals(500, feed.title!!.length)
+                val item = feed.items.single()
+                assertTrue(item.title.length <= 500)
+                assertTrue(item.summary!!.length <= FeedContentSanitizer.SUMMARY_MAX)
+                assertTrue(item.content!!.length <= FeedContentSanitizer.CONTENT_MAX + 20, "${item.content!!.length}")
+            }
         assertTrue(time < 2.seconds, "took $time")
     }
 
     @Test
     fun deepNestingIsBounded() {
-        val deep = "<rss><channel><title>Deep</title><item><guid>1</guid><description>" + "&lt;div&gt;".repeat(20_000) +
-            "</description></item>" + "<x>".repeat(5_000) + "</x>".repeat(5_000) + "</channel></rss>"
+        val deep =
+            "<rss><channel><title>Deep</title><item><guid>1</guid><description>" + "&lt;div&gt;".repeat(20_000) +
+                "</description></item>" + "<x>".repeat(5_000) + "</x>".repeat(5_000) + "</channel></rss>"
         val time = measureTime { assertEquals("Deep", feed(deep.encodeToByteArray()).title) }
         assertTrue(time < 2.seconds, "took $time")
     }
@@ -79,7 +102,10 @@ class FeedParserSecurityTest {
             buildString {
                 append("<rss xmlns:itunes=\"http://www.itunes.com/dtds/podcast-1.0.dtd\"><channel><title>Long</title>")
                 for (n in 1..1_500) {
-                    append("<item><guid>ep-$n</guid><title>Episode $n</title><pubDate>Mon, 01 Dec 2025 00:00:00 GMT</pubDate>")
+                    append(
+                        "<item><guid>ep-$n</guid><title>Episode $n</title>" +
+                            "<pubDate>Mon, 01 Dec 2025 00:00:00 GMT</pubDate>",
+                    )
                     append("<itunes:duration>${n % 3_600 + 60}</itunes:duration>")
                     append("<enclosure url=\"https://cdn.example.com/$n.mp3\" type=\"audio/mpeg\"/>")
                     append("<description>${"Notes for the episode. ".repeat(20)}</description></item>")

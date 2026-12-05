@@ -19,20 +19,71 @@ internal object FeedContentSanitizer {
     private const val TAG_MAX = 16 * 1_024
     private const val TEXT_ATTRIBUTE_MAX = 500
     private const val SIZE_DIGITS_MAX = 4
+    private const val COMMENT_START = "<!--"
+    private const val COMMENT_END = "-->"
+
+    private fun isNameChar(c: Char) = c.isLetterOrDigit() || c == '-' || c == ':'
 
     private val allowed =
         setOf(
-            "p", "br", "hr", "h1", "h2", "h3", "h4", "h5", "h6", "strong", "b", "em", "i", "u", "s",
-            "blockquote", "pre", "code", "ul", "ol", "li", "a", "figure", "figcaption", "img", "table",
-            "thead", "tbody", "tr", "th", "td", "sup", "sub",
+            "p",
+            "br",
+            "hr",
+            "h1",
+            "h2",
+            "h3",
+            "h4",
+            "h5",
+            "h6",
+            "strong",
+            "b",
+            "em",
+            "i",
+            "u",
+            "s",
+            "blockquote",
+            "pre",
+            "code",
+            "ul",
+            "ol",
+            "li",
+            "a",
+            "figure",
+            "figcaption",
+            "img",
+            "table",
+            "thead",
+            "tbody",
+            "tr",
+            "th",
+            "td",
+            "sup",
+            "sub",
         )
     private val void = setOf("br", "hr", "img")
 
     /** Removed with everything inside them. */
     private val dropped =
         setOf(
-            "script", "style", "object", "embed", "form", "svg", "math", "template", "noscript", "head",
-            "title", "select", "textarea", "button", "canvas", "applet", "frameset", "noembed", "xmp",
+            "script",
+            "style",
+            "object",
+            "embed",
+            "form",
+            "svg",
+            "math",
+            "template",
+            "noscript",
+            "head",
+            "title",
+            "select",
+            "textarea",
+            "button",
+            "canvas",
+            "applet",
+            "frameset",
+            "noembed",
+            "xmp",
         )
 
     /** Replaced by a link to their address (research R10). */
@@ -41,8 +92,29 @@ internal object FeedContentSanitizer {
     /** Text inside these is broken onto its own line in plain text. */
     private val blocks =
         setOf(
-            "p", "br", "hr", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "pre", "ul", "ol", "li",
-            "figure", "figcaption", "table", "tr", "div", "section", "article", "header", "footer",
+            "p",
+            "br",
+            "hr",
+            "h1",
+            "h2",
+            "h3",
+            "h4",
+            "h5",
+            "h6",
+            "blockquote",
+            "pre",
+            "ul",
+            "ol",
+            "li",
+            "figure",
+            "figcaption",
+            "table",
+            "tr",
+            "div",
+            "section",
+            "article",
+            "header",
+            "footer",
         )
 
     /** Sanitised HTML of [html], at most [max] characters; relative addresses resolved against [base]. */
@@ -52,7 +124,11 @@ internal object FeedContentSanitizer {
         max: Int = CONTENT_MAX,
     ): String = Sanitizer(html, base, max).run()
 
-    /** Plain text of [html]: tags removed, references decoded, whitespace collapsed. */
+    /**
+     * Plain text of [html]: tags removed, references decoded, whitespace collapsed.
+     * Single pass: its branches are the grammar.
+     */
+    @Suppress("LoopWithTooManyJumpStatements")
     fun plainText(html: String): String {
         val out = StringBuilder(minOf(html.length, CONTENT_MAX))
         var i = 0
@@ -93,9 +169,9 @@ internal object FeedContentSanitizer {
         val out = StringBuilder(text.length)
         var space = false
         for (c in text) {
-            if (c.isWhitespace() || c == ' ') {
+            if (c.isWhitespace() || c == '\u00A0') {
                 space = true
-            } else if (c.code >= 0x20 || c == '\t') {
+            } else if (c >= ' ' || c == '\t') {
                 if (space && out.isNotEmpty()) out.append(' ')
                 space = false
                 out.append(c)
@@ -133,7 +209,11 @@ internal object FeedContentSanitizer {
         val selfClosing: Boolean get() = inside.trimEnd().endsWith("/")
 
         companion object {
-            /** The tag at [start] (a `<`), or null when it isn't one (then `<` is text). */
+            /**
+             * The tag at [start] (a `<`), or null when it isn't one (then `<` is text).
+             * Single pass: its branches are the grammar.
+             */
+            @Suppress("CyclomaticComplexMethod", "ReturnCount")
             fun read(
                 html: String,
                 start: Int,
@@ -141,8 +221,8 @@ internal object FeedContentSanitizer {
                 var i = start + 1
                 if (i >= html.length) return null
                 if (html.startsWith("!--", i)) {
-                    val end = html.indexOf("-->", i + 3)
-                    return Tag("!--", "", closing = true, end = if (end < 0) html.length else end + 3)
+                    val end = html.indexOf(COMMENT_END, i + COMMENT_START.length - 1)
+                    return Tag("!--", "", closing = true, end = if (end < 0) html.length else end + COMMENT_END.length)
                 }
                 if (html[i] == '!' || html[i] == '?') {
                     val end = html.indexOf('>', i)
@@ -152,7 +232,7 @@ internal object FeedContentSanitizer {
                 if (closing) i++
                 if (i >= html.length || !html[i].isLetter()) return null
                 val nameStart = i
-                while (i < html.length && (html[i].isLetterOrDigit() || html[i] == '-' || html[i] == ':')) i++
+                while (i < html.length && isNameChar(html[i])) i++
                 val name = html.substring(nameStart, i).lowercase()
                 // A tag still open after TAG_MAX characters is junk: it's dropped whole, so each
                 // character is looked at once (no rescanning from the next `<`).
@@ -188,6 +268,8 @@ internal object FeedContentSanitizer {
         private val out = StringBuilder(minOf(html.length, max))
         private val open = ArrayList<String>()
 
+        // A single-pass scanner: one branch per construct, each character looked at once.
+        @Suppress("CyclomaticComplexMethod", "LoopWithTooManyJumpStatements")
         fun run(): String {
             var i = 0
             val n = html.length
@@ -239,6 +321,8 @@ internal object FeedContentSanitizer {
             }
         }
 
+        // A single-pass scanner: one branch per construct, each character looked at once.
+        @Suppress("CyclomaticComplexMethod")
         private fun start(tag: Tag) {
             val attributes = HtmlScanner.attributes(tag.inside)
             val kept = StringBuilder()
@@ -262,7 +346,11 @@ internal object FeedContentSanitizer {
                 else -> Unit
             }
             if (tag.name !in void && open.size >= DEPTH_MAX) return
-            out.append('<').append(tag.name).append(kept).append('>')
+            out
+                .append('<')
+                .append(tag.name)
+                .append(kept)
+                .append('>')
             if (tag.name !in void) open.add(tag.name)
         }
 
@@ -289,7 +377,11 @@ internal object FeedContentSanitizer {
             name: String,
             value: String,
         ) {
-            append(' ').append(name).append("=\"").append(escape(value)).append('"')
+            append(' ')
+                .append(name)
+                .append("=\"")
+                .append(escape(value))
+                .append('"')
         }
 
         private fun link(raw: String?): String? {
@@ -307,7 +399,7 @@ internal object FeedContentSanitizer {
         private fun clean(raw: String?): String? =
             raw
                 ?.let(HtmlEntities::decode)
-                ?.filterNot { it.isWhitespace() || it.code < 0x20 }
+                ?.filterNot { it.isWhitespace() || it < ' ' }
                 ?.takeIf { it.isNotEmpty() && it.length <= FeedUrls.URL_MAX }
 
         private fun escape(value: String): String =
@@ -318,7 +410,7 @@ internal object FeedContentSanitizer {
                         '"' -> append("&quot;")
                         '<' -> append("&lt;")
                         '>' -> append("&gt;")
-                        else -> if (c.code >= 0x20) append(c)
+                        else -> if (c >= ' ') append(c)
                     }
                 }
             }

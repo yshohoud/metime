@@ -73,6 +73,7 @@ fun iosPlatformServicesAt(
     imagePixels: ImagePixelSource = ImagePixelSource { _, _ -> null },
     databaseDrivers: DatabaseDriverFactory = NativeDatabaseDriverFactory(),
     lookup: LookupPlatform = LookupPlatform(),
+    credentials: CredentialStore = UnavailableCredentialStore,
 ): PlatformServices =
     PlatformServices(
         fileSystem = FileSystem.SYSTEM,
@@ -93,6 +94,9 @@ fun iosPlatformServicesAt(
         lookup = lookup,
         // Shared with the Share Extension, which runs in its own process (feature 003 review M6).
         libraryLock = FileLibraryLock(root / "library.lock"),
+        credentials = credentials,
+        // iOS offers podcasts and blogs first (feature 005, research R15).
+        supportsShows = true,
     )
 
 /** Sets `isExcludedFromBackup` on [dir] (iCloud and computer backups, Quick Start). */
