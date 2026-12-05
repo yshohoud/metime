@@ -85,6 +85,17 @@ class ShowExportTest {
         }
 
     @Test
+    fun aShowWhoseAddressHasAKeySaysItMayBePrivate() =
+        runTest {
+            t.start().runFetcher(backgroundScope)
+            val address = "https://feeds.example.com/members.xml?api_key=abc123"
+            val id = add(address, served = address)
+            val show = exported().first["items"].single { it["id"].asText() == id }["show"]
+            assertEquals(address, show["feedUrl"].asText(), "kept as given: the user decides what to share")
+            assertTrue(show["feedAddressMayBePrivate"].asBoolean())
+        }
+
+    @Test
     fun anAddressThatLooksPrivateSaysSo() {
         val private =
             listOf(

@@ -15,6 +15,11 @@ struct AddShowSheet: View {
     @State private var task: Task<Void, Never>?
     @State private var found: [FoundFeed] = []
     @State private var message: String?
+    /// "This feed needs a sign-in": set up front, or when the feed asked (scenarios 2.1, 2.2).
+    @State private var needsSignIn = false
+    @State private var signInHost: String?
+    @State private var username = ""
+    @State private var password = ""
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -32,6 +37,22 @@ struct AddShowSheet: View {
                         .accessibilityIdentifier("add_show_address")
                 } footer: {
                     Text(String(localized: "Paste a podcast's feed address, or a blog's website."))
+                }
+                Section {
+                    Toggle(String(localized: "This feed needs a sign-in"), isOn: $needsSignIn)
+                        .accessibilityIdentifier("add_show_needs_sign_in")
+                        // Hidden fields mustn't take a password with them (Save Password, R5).
+                        .onChange(of: needsSignIn) { _, isOn in if !isOn { password = "" } }
+                    if needsSignIn { SignInFields(username: $username, password: $password) }
+                } footer: {
+                    if needsSignIn {
+                        Text(
+                            signInHost.map { host in
+                                String(localized: "\(host) asks for a username and password. They're kept only on this device.")
+                            }
+                                ?? String(localized: "Kept only on this device, and sent only to the feed's own site.")
+                        )
+                    }
                 }
                 if adding {
                     HStack {
@@ -58,15 +79,21 @@ struct AddShowSheet: View {
                     }
                 }
             }
+            // No swipe away with a password typed: iOS would offer to save it (R5, US2 review).
+            .interactiveDismissDisabled(!password.isEmpty)
             .navigationTitle(String(localized: "Add podcast or blog"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(String(localized: "Cancel")) { dismiss() }
+                    Button(String(localized: "Cancel")) {
+                        password = ""
+                        dismiss()
+                    }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(String(localized: "Add")) { add(address) }
-                        .disabled(adding || address.trimmingCharacters(in: .whitespaces).isEmpty)
+                        .disabled(adding || address.trimmingCharacters(in: .whitespaces).isEmpty
+                            || (needsSignIn && (username.isEmpty || password.isEmpty)))
                         .accessibilityIdentifier("add_show_confirm")
                 }
             }
@@ -83,7 +110,8 @@ struct AddShowSheet: View {
             defer { adding = false }
             let result: AddResult
             do {
-                result = try await app.core.shows.add(address: text, credentials: nil)
+                let credentials = needsSignIn && !username.isEmpty ? Credentials(username: username, password: password) : nil
+                result = try await app.core.shows.add(address: text, credentials: credentials)
             } catch is CancellationError {
                 return
             } catch {
@@ -97,14 +125,19 @@ struct AddShowSheet: View {
             case .added(let added): finish(added.itemId)
             case .alreadyThere(let there): finish(there.itemId)
             case .chooseFeed(let choose): found = choose.feeds
-            case .needsSignIn:
-                message = String(localized: "This feed needs a username and password. Signing in comes in a later update.")
+            case .needsSignIn(let asked):
+                signInHost = asked.host
+                needsSignIn = true
+                message = String(localized: "This feed needs a sign-in. Enter the username and password for \(asked.host).")
             case .failed(let failed): message = Self.text(failed.reason)
             }
         }
     }
 
     private func finish(_ itemId: String) {
+        // Emptied first: iOS offers to save a password still in a field as the form closes, and
+        // this one stays on this device only (research R5).
+        password = ""
         dismiss()
         onShow(itemId)
     }

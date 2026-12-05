@@ -124,6 +124,7 @@ class LibraryFeed internal constructor(
                         newCount = it.new_count.toInt(),
                         needsSignIn = it.needs_sign_in == 1L,
                         lastCheckFailed = CheckOutcome.from(it.last_outcome)?.isFailure == true,
+                        hasCredentials = it.has_credentials == 1L,
                     )
             }
     }

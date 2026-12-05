@@ -152,7 +152,9 @@ enum CardText {
             item.title,
             showCount(show),
             show.newCount > 0 ? String(localized: "\(Int(show.newCount)) new") : nil,
-            show.needsSignIn ? String(localized: "Needs sign-in") : nil,
+            show.needsSignIn
+                ? (show.hasCredentials ? String(localized: "Sign-in failed") : String(localized: "Needs sign-in"))
+                : nil,
             show.lastCheckFailed ? String(localized: "Couldn't update") : nil
         ]
         .compactMap { $0 }

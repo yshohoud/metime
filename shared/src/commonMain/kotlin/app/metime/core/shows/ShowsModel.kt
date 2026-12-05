@@ -64,6 +64,8 @@ data class ShowSummary(
     val newCount: Int,
     val needsSignIn: Boolean,
     val lastCheckFailed: Boolean,
+    /** With [needsSignIn]: the stored sign-in was turned down ("Sign-in failed", FR-022). */
+    val hasCredentials: Boolean = false,
 )
 
 /** A show for its screen (contracts/shows-api.md). */

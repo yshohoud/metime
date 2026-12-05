@@ -43,6 +43,7 @@ class MissingAppGroupDriverFactory : DatabaseDriverFactory {
 fun offsetSystemClock(offsetMillis: Long): Clock = Clock { KotlinClock.System.now() + offsetMillis.milliseconds }
 
 /** iOS adapters for the shared core, rooted at [root] (see [iosStorageRoot]). */
+@Suppress("LongParameterList") // One parameter per platform adapter, given by the app or the Share Extension.
 fun iosPlatformServices(
     root: String,
     version: String,
@@ -51,6 +52,7 @@ fun iosPlatformServices(
     diagnostics: DiagnosticsBridge,
     databaseDrivers: DatabaseDriverFactory,
     lookup: LookupPlatform,
+    keychain: KeychainAccess? = null,
 ): PlatformServices =
     iosPlatformServicesAt(
         root.toPath(),
@@ -60,6 +62,7 @@ fun iosPlatformServices(
         clock,
         databaseDrivers = databaseDrivers,
         lookup = lookup,
+        credentials = keychain?.let(::KeychainCredentialStore) ?: UnavailableCredentialStore,
     )
 
 /** Same as [iosPlatformServices] with an okio path (used by tests). */

@@ -157,9 +157,15 @@ private struct ShowCardsPreview: View {
     }
 
     private static let items: [FeedItem] = [
-        card(1, "Slow Mornings", ShowSummary(type: .podcast, episodeCount: 214, newCount: 2, needsSignIn: false, lastCheckFailed: false)),
-        card(2, "Field Notes", ShowSummary(type: .blog, episodeCount: 38, newCount: 0, needsSignIn: false, lastCheckFailed: false)),
-        card(3, "Members' Hour", ShowSummary(type: .podcast, episodeCount: 12, newCount: 0, needsSignIn: true, lastCheckFailed: true))
+        card(1, "Slow Mornings", ShowSummary(
+            type: .podcast, episodeCount: 214, newCount: 2, needsSignIn: false, lastCheckFailed: false, hasCredentials: false
+        )),
+        card(2, "Field Notes", ShowSummary(
+            type: .blog, episodeCount: 38, newCount: 0, needsSignIn: false, lastCheckFailed: false, hasCredentials: false
+        )),
+        card(3, "Members' Hour", ShowSummary(
+            type: .podcast, episodeCount: 12, newCount: 0, needsSignIn: true, lastCheckFailed: true, hasCredentials: false
+        ))
     ]
 
     var body: some View {

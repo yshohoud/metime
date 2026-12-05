@@ -24,6 +24,7 @@ struct LibraryCard: View {
     var onMarkFinished: ((Bool) -> Void)?
     /// Feature 005: "Mark all as seen" on a show's card (FR-004).
     var onMarkAllSeen: (() -> Void)?
+    var onSignIn: (() -> Void)?
 
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -112,6 +113,8 @@ struct LibraryCard: View {
             // A show isn't finished as a whole: its episodes are (FR-004).
             onMarkFinished: item.show == nil ? onMarkFinished : nil,
             onMarkAllSeen: (item.show?.newCount ?? 0) > 0 ? onMarkAllSeen : nil,
+            onSignIn: item.show?.needsSignIn == true ? onSignIn : nil,
+            signInFailed: item.show?.hasCredentials == true,
             onDelete: onDelete
         ))
         #if DEBUG
@@ -213,10 +216,12 @@ private struct CardPicture: View {
         .overlay(alignment: .topLeading) {
             if isUnavailable {
                 Badge(text: String(localized: "Unavailable")).padding(Tokens.Spacing.xs)
+            } else if let show = item.show, show.needsSignIn {
+                // Before the new count: nothing more arrives until the user signs in (FR-022).
+                Badge(text: show.hasCredentials ? String(localized: "Sign-in failed") : String(localized: "Sign in"))
+                    .padding(Tokens.Spacing.xs)
             } else if let show = item.show, show.newCount > 0 {
                 Badge(text: String(localized: "\(Int(show.newCount)) new")).padding(Tokens.Spacing.xs)
-            } else if item.show?.needsSignIn == true {
-                Badge(text: String(localized: "Sign in")).padding(Tokens.Spacing.xs)
             }
         }
         .overlay(alignment: .bottom) {

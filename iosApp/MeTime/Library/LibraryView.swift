@@ -65,6 +65,7 @@ struct LibraryView: View {
                                 Task { await opener?.markFinished(item, finished) }
                             },
                             onMarkAllSeen: { [opener] item in Task { await opener?.markAllSeen(item) } },
+                            onSignIn: { [opener] item in opener?.openShow(item.id, signIn: true) },
                             checkShows: { [app] ids in app.core.feedChecks.libraryShowing(visibleItemIds: ids) }
                         )
                         ForEach(model.items, id: \.id) { @Sendable item in
@@ -183,6 +184,7 @@ private struct FeedCell: View {
         let onOpen: @MainActor (FeedItem) -> Void
         let onMarkFinished: @MainActor (FeedItem, Bool) -> Void
         let onMarkAllSeen: @MainActor (FeedItem) -> Void
+        let onSignIn: @MainActor (FeedItem) -> Void
         /// Shows on or near the screen: the core checks the stale ones (research R11).
         let checkShows: @MainActor (Set<String>) -> Void
     }
@@ -206,7 +208,8 @@ private struct FeedCell: View {
             onDelete: { context.onDelete(item) },
             onOpen: { context.onOpen(item) },
             onMarkFinished: { context.onMarkFinished(item, $0) },
-            onMarkAllSeen: { context.onMarkAllSeen(item) }
+            onMarkAllSeen: { context.onMarkAllSeen(item) },
+            onSignIn: { context.onSignIn(item) }
         )
         .task { await context.model.loadMore(after: item) }
         .onAppear {
@@ -237,7 +240,7 @@ private struct LibraryShows: ViewModifier {
                 }
             }
             .navigationDestination(item: Binding(get: { opener?.openedShow }, set: { opener?.openedShow = $0 })) { itemId in
-                ShowView(itemId: itemId)
+                ShowView(itemId: itemId, signIn: opener?.takeSignIn(itemId) ?? false)
             }
             .toolbar {
                 if app.core.supportsShows {

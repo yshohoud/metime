@@ -31,6 +31,19 @@ final class OpenCoordinator {
     private static var displayed: Set<String> = []
     /// A show's screen to push (feature 005): its card opens the show, not a viewer.
     var openedShow: String?
+    /// The show opened from its card's "Sign in…": its screen opens with the sign-in sheet.
+    @ObservationIgnored private var signInFor: String?
+
+    func openShow(_ itemId: String, signIn: Bool = false) {
+        signInFor = signIn ? itemId : nil
+        openedShow = itemId
+    }
+
+    /// Whether [itemId]'s screen should start with signing in; asked once.
+    func takeSignIn(_ itemId: String) -> Bool {
+        defer { signInFor = nil }
+        return signInFor == itemId
+    }
     /// Something to tell the user after a tap that didn't open a viewer, or a failed change.
     private(set) var message: String?
     private let core: AppCore

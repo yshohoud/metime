@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import Network
 
@@ -5,7 +6,8 @@ import Network
 /// - `/podcast.xml`: "Fake Mornings", three audio episodes (newest first: 3, 2, 1);
 /// - `/blog/`: a page announcing `/podcast.xml` once (followed straight away, research R6);
 /// - `/plain/`: a page announcing no feed;
-/// - `/private.xml`: 401 with a Basic challenge (sign-in, US2);
+/// - `/private.xml` and `/private-audio/<n>.wav`: Basic sign-in (US2), user "ana", password [password];
+/// - `/digest.xml` and `/digest-audio/<n>.wav`: the same with Digest (MD5, qop=auth);
 /// - `/audio/<n>.wav`: one minute of silence, with byte ranges (AVPlayer streams by range);
 /// anything else: 404. Records every request's path and headers.
 final class FakeFeedServer: @unchecked Sendable {
@@ -19,6 +21,15 @@ final class FakeFeedServer: @unchecked Sendable {
     private let lock = NSLock()
     private var recorded: [Request] = []
     private let wav = FakeFeedServer.silence(seconds: 60)
+    private var currentPassword = "right"
+    static let username = "ana"
+    static let nonce = "dcd98b7102dd2f0e8b11d0f600bfb0c093"
+
+    /// The password the private paths accept; a test changes it to make a sign-in fail.
+    var password: String {
+        get { lock.withLock { currentPassword } }
+        set { lock.withLock { currentPassword = newValue } }
+    }
 
     var requests: [Request] { lock.withLock { recorded } }
     var base: String { "http://127.0.0.1:\(listener.port?.rawValue ?? 0)" }
@@ -73,17 +84,26 @@ final class FakeFeedServer: @unchecked Sendable {
             let head = "HTTP/1.1 \(status)\r\nContent-Length: \(body.count)\r\nConnection: close\r\n" + extra + "\r\n"
             connection.send(content: Data(head.utf8) + body, completion: .contentProcessed { _ in connection.cancel() })
         }
+        if let scheme = Self.protection(of: path), !authorized(headers["authorization"], scheme: scheme, path: path) {
+            let challenge = scheme == "Basic"
+                ? "Basic realm=\"Members\""
+                : "Digest realm=\"Members\", qop=\"auth\", nonce=\"\(Self.nonce)\", algorithm=MD5"
+            send("401 Unauthorized", Data(), "WWW-Authenticate: \(challenge)\r\n")
+            return
+        }
         switch path {
         case "/podcast.xml":
-            send("200 OK", Data(podcast.utf8), "Content-Type: application/rss+xml; charset=utf-8\r\n")
+            send("200 OK", Data(podcast().utf8), "Content-Type: application/rss+xml; charset=utf-8\r\n")
+        case "/private.xml":
+            send("200 OK", Data(podcast(title: "Members' Mornings", audio: "private-audio").utf8), "Content-Type: application/rss+xml\r\n")
+        case "/digest.xml":
+            send("200 OK", Data(podcast(title: "Digest Mornings", audio: "digest-audio").utf8), "Content-Type: application/rss+xml\r\n")
         case "/blog/":
             let page = "<html><head><link rel=\"alternate\" type=\"application/rss+xml\" href=\"/podcast.xml\"></head></html>"
             send("200 OK", Data(page.utf8), "Content-Type: text/html; charset=utf-8\r\n")
         case "/plain/":
             send("200 OK", Data("<html><body><p>Hello</p></body></html>".utf8), "Content-Type: text/html\r\n")
-        case "/private.xml":
-            send("401 Unauthorized", Data(), "WWW-Authenticate: Basic realm=\"Members\"\r\n")
-        case let audio where audio.hasPrefix("/audio/"):
+        case let audio where audio.hasPrefix("/audio/") || audio.hasPrefix("/private-audio/") || audio.hasPrefix("/digest-audio/"):
             sendRange(of: wav, type: "audio/wav", range: headers["range"], send: send)
         default:
             send("404 Not Found", Data(), "")
@@ -107,20 +127,45 @@ final class FakeFeedServer: @unchecked Sendable {
         send("206 Partial Content", body.subdata(in: start..<(end + 1)), common + "Content-Range: bytes \(start)-\(end)/\(body.count)\r\n")
     }
 
-    private var podcast: String {
+    /// Which sign-in a path asks for, if any.
+    static func protection(of path: String) -> String? {
+        if path == "/private.xml" || path.hasPrefix("/private-audio/") { return "Basic" }
+        if path == "/digest.xml" || path.hasPrefix("/digest-audio/") { return "Digest" }
+        return nil
+    }
+
+    private func authorized(_ header: String?, scheme: String, path: String) -> Bool {
+        guard let header else { return false }
+        if scheme == "Basic" {
+            return header == "Basic " + Data("\(Self.username):\(password)".utf8).base64EncodedString()
+        }
+        guard header.hasPrefix("Digest ") else { return false }
+        var params: [String: String] = [:]
+        for part in header.dropFirst("Digest ".count).components(separatedBy: ",") {
+            let pair = part.split(separator: "=", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) }
+            if pair.count == 2 { params[pair[0]] = pair[1].trimmingCharacters(in: CharacterSet(charactersIn: "\"")) }
+        }
+        func md5(_ text: String) -> String { Insecure.MD5.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined() }
+        guard let count = params["nc"], let cnonce = params["cnonce"], params["username"] == Self.username else { return false }
+        let ha1 = md5("\(Self.username):Members:\(password)")
+        let ha2 = md5("GET:\(params["uri"] ?? path)")
+        return params["response"] == md5("\(ha1):\(Self.nonce):\(count):\(cnonce):auth:\(ha2)")
+    }
+
+    private func podcast(title: String = "Fake Mornings", audio: String = "audio") -> String {
         let items = (1...3).reversed().map { number in
             """
             <item><guid>fake-\(number)</guid><title>Episode \(number)</title>
             <pubDate>\(["", "Mon, 01 Dec 2025", "Tue, 02 Dec 2025", "Wed, 03 Dec 2025"][number]) 06:00:00 GMT</pubDate>
             <itunes:duration>60</itunes:duration>
             <description>Notes for episode \(number).</description>
-            <enclosure url="\(base)/audio/\(number).wav" type="audio/wav" length="\(wav.count)"/></item>
+            <enclosure url="\(base)/\(audio)/\(number).wav" type="audio/wav" length="\(wav.count)"/></item>
             """
         }
         return """
         <?xml version="1.0" encoding="UTF-8"?>
         <rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel>
-        <title>Fake Mornings</title><link>\(base)/</link><itunes:author>MeTime tests</itunes:author>
+        <title>\(title)</title><link>\(base)/</link><itunes:author>MeTime tests</itunes:author>
         <description>A podcast for the UI tests.</description>
         \(items.joined(separator: "\n"))
         </channel></rss>

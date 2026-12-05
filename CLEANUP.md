@@ -289,3 +289,17 @@ Low findings from the code review of PR #14 (2026-12-03); the medium-or-higher o
 - [ ] Until sign-in lands (US2), credentials typed with an address are never sent, so a private feed answers `SIGN_IN_FAILED`; the message should say sign-in isn't supported yet.
 - [ ] Contract feed-fetch.md names an "invariant 23 (new)" that `docs/REVIEW_INVARIANTS.md` doesn't have yet (Phase 8 docs).
 - [ ] Salvage export (`SalvageSource`) leaves shows and episodes out, as the regular export did before T030.
+
+## Feature 005 US2 review (lows not fixed in the stage)
+
+- `KeychainCredentialStore`: no test maps each `KeychainStatus.UNAVAILABLE` to `CredentialStoreUnavailable` (put/get/remove/removeAll); add one with a fake `KeychainAccess`.
+- Erase: if the Keychain can't be emptied, `eraseAll` still reports Completed (the marker retries at the next start). Report it, or document the retry.
+- The player reads the Keychain itself (`AudioPlayerController.signIn(for:)`), on the main actor, not through the core's `CredentialStore`. Consider a core call.
+- Keychain items survive an uninstall; consider `removeAll` when a fresh, empty library is created.
+- `OpenCoordinator.takeSignIn` changes state inside the destination's view builder; carry the intent in the navigation value instead (`ShowRoute { id, signIn }`).
+- The sign-in banner appearing after a refresh isn't announced to VoiceOver; "Show settings" reads like a verb.
+- `ShowView` reloads the whole loaded episode list on every finished check; reloading the show alone would do.
+- UI test gaps: a redirect to another host for a private episode file (no credentials there), Digest playback.
+- `SignInSheet` and `ShowView.removeSignIn` use a bare `catch` (logs the type and shows a message, as the rest of the file).
+- AirPlay: a private video's address is fetched by the receiver without credentials (401). Turn off external playback while signed in, or document it.
+- "Change sign-in…" doesn't fill in the username.

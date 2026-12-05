@@ -16,10 +16,16 @@ struct ShowView: View {
     @State private var showsFullDescription = false
     /// Snapshots: the show and episodes are given, and nothing is read from the core.
     private let isPreview: Bool
+    /// The sign-in sheet (scenarios 2.3–2.5).
+    @State private var signingIn = false
+    @State private var confirmsRemove = false
+    /// Opened from the card's "Sign in…": the sheet comes up once the show is read (US2 review).
+    private let opensSignIn: Bool
 
-    init(itemId: String) {
+    init(itemId: String, signIn: Bool = false) {
         self.itemId = itemId
         isPreview = false
+        opensSignIn = signIn
     }
 
     /// A fixed show for the snapshot tests (T040).
@@ -29,6 +35,7 @@ struct ShowView: View {
         _episodes = State(initialValue: episodes)
         _loaded = State(initialValue: true)
         isPreview = true
+        opensSignIn = false
     }
 
     var body: some View {
@@ -36,6 +43,7 @@ struct ShowView: View {
             if let show {
                 ShowHeader(show: show, status: status, expanded: $showsFullDescription)
                     .listRowSeparator(.hidden)
+                if show.needsSignIn { SignInBanner(show: show) { signingIn = true }.listRowSeparator(.hidden) }
                 Section {
                     ForEach(episodes, id: \.id) { episode in
                         EpisodeRow(
@@ -72,11 +80,16 @@ struct ShowView: View {
             if isPreview { return }
             app.core.feedChecks.showOpened(itemId: itemId)
             await reload()
+            if opensSignIn, show?.needsSignIn == true { signingIn = true }
             for await _ in app.core.shows.changes(itemId: itemId) { await reload() }
         }
         .task(id: itemId) {
             if isPreview { return }
-            for await next in app.core.feedChecks.status(itemId: itemId) { status = next }
+            for await next in app.core.feedChecks.status(itemId: itemId) {
+                status = next
+                // A check may change the show itself (a sign-in failed), not only its episodes.
+                if next is CheckStatusDone { await reload() }
+            }
         }
         .alert(
             message ?? "",
@@ -84,7 +97,47 @@ struct ShowView: View {
         ) {
             Button(String(localized: "OK"), role: .cancel) { message = nil }
         }
+        .toolbar { if let show, !isPreview { signInMenu(show) } }
+        .confirmationDialog(
+            String(localized: "Remove the sign-in?"),
+            isPresented: $confirmsRemove,
+            titleVisibility: .visible
+        ) {
+            Button(String(localized: "Remove sign-in"), role: .destructive) { Task { await removeSignIn() } }
+        } message: {
+            Text(String(localized: "MeTime forgets the username and password, and stops updating this show."))
+        }
+        .sheet(isPresented: $signingIn) {
+            if let show { SignInSheet(itemId: show.itemId, host: show.feedHost) }
+        }
         .accessibilityIdentifier("show_screen")
+    }
+
+    /// The show's sign-in settings: change it, or remove it (FR-022).
+    @ToolbarContentBuilder
+    private func signInMenu(_ show: Show) -> some ToolbarContent {
+        ToolbarItem(placement: .primaryAction) {
+            Menu(String(localized: "Show settings"), systemImage: "ellipsis.circle") {
+                Button(show.hasCredentials ? String(localized: "Change sign-in…") : String(localized: "Sign in…")) {
+                    signingIn = true
+                }
+                if show.hasCredentials {
+                    Button(String(localized: "Remove sign-in"), role: .destructive) { confirmsRemove = true }
+                }
+            }
+            .accessibilityIdentifier("show_settings")
+        }
+    }
+
+    private func removeSignIn() async {
+        do {
+            let result = try await app.core.shows.removeSignIn(itemId: itemId)
+            if result is ChangeResultFailed { message = String(localized: "Couldn't remove the sign-in. Try again.") }
+            await reload()
+        } catch {
+            AppModel.log.error("Removing a sign-in failed: \(String(describing: type(of: error)), privacy: .public)")
+            message = String(localized: "Couldn't remove the sign-in. Try again.")
+        }
     }
 
     /// Reads the show and as many episodes as are on screen again, so the place in the list stays.
@@ -153,6 +206,37 @@ struct ShowView: View {
             AppModel.log.error("Marking an episode failed: \(String(describing: type(of: error)), privacy: .public)")
             message = String(localized: "Couldn't change the episode. Try again.")
         }
+    }
+}
+
+/// "Sign-in failed" or "needs a sign-in", with the way to fix it (scenario 2.4, FR-022).
+private struct SignInBanner: View {
+    let show: Show
+    let onSignIn: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Tokens.Spacing.xs) {
+            Label(
+                show.hasCredentials ? String(localized: "Sign-in failed") : String(localized: "This show needs a sign-in"),
+                systemImage: "lock"
+            )
+            .font(.headline)
+            Text(
+                show.hasCredentials
+                    ? String(localized: "\(show.feedHost) didn't accept the username and password. They may have changed.")
+                    : String(localized: "\(show.feedHost) asks for a username and password.")
+            )
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+            Button(show.hasCredentials ? String(localized: "Update sign-in") : String(localized: "Sign in"), action: onSignIn)
+                .buttonStyle(.borderedProminent)
+                .accessibilityIdentifier("show_sign_in")
+        }
+        .padding(Tokens.Spacing.m)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.quaternary, in: RoundedRectangle(cornerRadius: Tokens.Radius.m, style: .continuous))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("sign_in_banner")
     }
 }
 

@@ -46,7 +46,7 @@ WHERE feed_show.item_id = ?;
 
 -- Library cards (research R12): the shows among a page's items, one primary-key probe each.
 summaries:
-SELECT item_id, show_type, episode_count, new_count, needs_sign_in, last_outcome
+SELECT item_id, show_type, episode_count, new_count, needs_sign_in, has_credentials, last_outcome
 FROM feed_show WHERE item_id IN ?;
 
 -- Shows to check, among the given ones, last checked before :before or never (research R11).

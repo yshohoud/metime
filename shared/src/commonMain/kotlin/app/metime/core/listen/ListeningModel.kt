@@ -14,6 +14,8 @@ sealed interface PlayPlan {
         val startAtSeconds: Long,
         /** The only host the show's credentials may be sent to (research R5); null without credentials. */
         val signInHost: String?,
+        /** The show, whose credentials the player reads for [signInHost] (R9). */
+        val showId: String,
         val title: String,
         val showTitle: String,
         val artworkUrl: String?,

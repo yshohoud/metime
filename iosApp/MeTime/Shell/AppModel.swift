@@ -96,7 +96,8 @@ final class AppModel {
             clock: IosPlatformServicesKt.offsetSystemClock(offsetMillis: overrides.clockOffsetMillis),
             diagnostics: SentryBridge.shared,
             databaseDrivers: drivers,
-            lookup: LookupPlatform(pictures: ImageIOPictureProcessor(), hasSystemLinkPreview: true)
+            lookup: LookupPlatform(pictures: ImageIOPictureProcessor(), hasSystemLinkPreview: true),
+            keychain: Keychain()
         )
         let core = AppCore(platform: platform, schema: DefaultLibrarySchema.shared)
         overrides.applyTestAddresses(to: core)

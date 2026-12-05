@@ -35,7 +35,15 @@ struct CardMenu: ViewModifier {
     let state: ItemState
     let onMarkFinished: ((Bool) -> Void)?
     var onMarkAllSeen: (() -> Void)?
+    /// A show that needs a sign-in (feature 005 T048).
+    var onSignIn: (() -> Void)?
+    /// The stored sign-in was turned down: "Update sign-in…" (FR-022).
+    var signInFailed = false
     let onDelete: (() -> Void)?
+
+    private var signInLabel: String {
+        signInFailed ? String(localized: "Update sign-in…") : String(localized: "Sign in…")
+    }
 
     /// true: offer "Mark as finished"; false: "Mark as not finished"; nil: neither.
     private var markFinished: Bool? {
@@ -47,7 +55,7 @@ struct CardMenu: ViewModifier {
         }
     }
 
-    private var hasMenu: Bool { markFinished != nil || onMarkAllSeen != nil || onDelete != nil }
+    private var hasMenu: Bool { markFinished != nil || onMarkAllSeen != nil || onSignIn != nil || onDelete != nil }
 
     func body(content: Content) -> some View {
         if hasMenu {
@@ -67,6 +75,12 @@ struct CardMenu: ViewModifier {
                         }
                         .accessibilityIdentifier("menu_mark_all_seen")
                     }
+                    if let onSignIn {
+                        Button(action: onSignIn) {
+                            Label(signInLabel, systemImage: "lock")
+                        }
+                        .accessibilityIdentifier("menu_sign_in")
+                    }
                     if let onDelete {
                         Button(role: .destructive, action: onDelete) {
                             Label(String(localized: "Delete"), systemImage: "trash")
@@ -78,6 +92,8 @@ struct CardMenu: ViewModifier {
                     markFinished: markFinished,
                     onMarkFinished: onMarkFinished,
                     onMarkAllSeen: onMarkAllSeen,
+                    onSignIn: onSignIn,
+                    signInLabel: signInLabel,
                     onDelete: onDelete
                 ))
         } else {
@@ -91,6 +107,8 @@ private struct MenuActions: ViewModifier {
     let markFinished: Bool?
     let onMarkFinished: ((Bool) -> Void)?
     let onMarkAllSeen: (() -> Void)?
+    let onSignIn: (() -> Void)?
+    let signInLabel: String
     let onDelete: (() -> Void)?
 
     func body(content: Content) -> some View {
@@ -98,6 +116,9 @@ private struct MenuActions: ViewModifier {
             .accessibilityActions {
                 if let onMarkAllSeen {
                     Button(String(localized: "Mark all as seen"), action: onMarkAllSeen)
+                }
+                if let onSignIn {
+                    Button(signInLabel, action: onSignIn)
                 }
                 if let finish = markFinished, let onMarkFinished {
                     Button(finish ? String(localized: "Mark as finished") : String(localized: "Mark as not finished")) {

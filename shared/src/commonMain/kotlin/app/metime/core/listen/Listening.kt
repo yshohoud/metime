@@ -90,6 +90,7 @@ class Listening internal constructor(
                 kind = kind,
                 startAtSeconds = ListeningRules.startAt(episode.progress_seconds, state == ItemState.Finished),
                 signInHost = if (show?.has_credentials == 1L) signInHost(episode.show_id) else null,
+                showId = episode.show_id,
                 title = nowPlaying.title,
                 showTitle = nowPlaying.showTitle,
                 artworkUrl = nowPlaying.artworkUrl,

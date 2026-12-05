@@ -12,6 +12,19 @@ extension AudioPlayerController {
         let artworkUrl: String?
     }
 
+    /// The loader that answers the feed host's challenge, when the show has credentials (R5, R9).
+    func signIn(for stream: PlayPlanStream) -> AuthenticatingLoader? {
+        guard let host = stream.signInHost else { return nil }
+        let entry = Keychain().get(showId: stream.showId)
+        guard entry.status == .ok, let username = entry.username, let password = entry.password else { return nil }
+        return AuthenticatingLoader(host: host, username: username, password: password)
+    }
+
+    /// Whether [episodeId] is the episode loaded.
+    func isLoaded(episodeId: String) -> Bool { current?.session.episodeId == episodeId }
+
+    func skip(by seconds: Double) { seek(to: position + seconds) }
+
     static let rates: [Float] = [0.8, 1.0, 1.2, 1.5, 1.75, 2.0]
     /// Waiting for data this long counts as a pause: no listening time while stalled (FR-045).
     static let stallSeconds: Double = 10

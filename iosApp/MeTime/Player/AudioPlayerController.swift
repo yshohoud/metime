@@ -48,6 +48,7 @@ final class AudioPlayerController {
     @ObservationIgnored let player = AVPlayer()
     @ObservationIgnored private var session: (any EpisodeFacts)?
     @ObservationIgnored private var item: AVPlayerItem?
+    @ObservationIgnored private var loader: AuthenticatingLoader?
     @ObservationIgnored private var timeObserver: Any?
     @ObservationIgnored private var statusObservation: NSKeyValueObservation?
     @ObservationIgnored private var itemObservation: NSKeyValueObservation?
@@ -95,11 +96,11 @@ final class AudioPlayerController {
             return
         }
         current = stream
-        load(url, facts: stream.session, startAt: stream.startAtSeconds, video: stream.kind == .video)
+        load(url, facts: stream.session, startAt: stream.startAtSeconds, video: stream.kind == .video, signIn: signIn(for: stream))
     }
 
     /// Loads and plays [url], reporting to [facts]. Tests call it directly, with recorded facts.
-    func load(_ url: URL, facts: any EpisodeFacts, startAt: Int64, video: Bool = false) {
+    func load(_ url: URL, facts: any EpisodeFacts, startAt: Int64, video: Bool = false, signIn: AuthenticatingLoader? = nil) {
         stopCurrent()
         activateAudioSession(video: video)
         session = facts
@@ -109,6 +110,9 @@ final class AudioPlayerController {
         seeking = startAt > 0
         // No cookies: a tracking redirect's cookie never comes back on a later play (F6, US1 review).
         let asset = AVURLAsset(url: url, options: [AVURLAssetHTTPCookiesKey: [HTTPCookie]()])
+        // The resource loader holds its delegate weakly: kept here while the item plays.
+        loader = signIn
+        if let signIn { asset.resourceLoader.setDelegate(signIn, queue: signIn.queue) }
         let item = AVPlayerItem(asset: asset)
         self.item = item
         observe(item)
@@ -149,8 +153,6 @@ final class AudioPlayerController {
         lockScreen.update(from: self)
     }
 
-    func skip(by seconds: Double) { seek(to: position + seconds) }
-
     func seek(to seconds: Double) {
         guard isLoaded, !seeking else { return }
         let target = max(0, min(seconds, duration ?? seconds))
@@ -181,9 +183,6 @@ final class AudioPlayerController {
         deactivateAudioSession()
     }
 
-    /// Whether [episodeId] is the episode loaded.
-    func isLoaded(episodeId: String) -> Bool { current?.session.episodeId == episodeId }
-
     private func stopCurrent() {
         guard let session else { return }
         // Before the saved place was reached, the place is still where it started.
@@ -195,6 +194,7 @@ final class AudioPlayerController {
         session = nil
         current = nil
         item = nil
+        loader = nil
         isPlaying = false
         reportedPlaying = false
         seeking = false
