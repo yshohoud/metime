@@ -54,7 +54,7 @@ targets:
     info:
       path: MeTime/Info.plist
       properties:
-        CFBundleDisplayName: MeTime
+        CFBundleDisplayName: Me Time
         UILaunchScreen:
           UIColorName: LaunchBackground
         UIApplicationSceneManifest:
@@ -158,7 +158,7 @@ targets:
     info:
       path: MeTimeShare/Info.plist
       properties:
-        CFBundleDisplayName: MeTime
+        CFBundleDisplayName: Me Time
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleDevelopmentRegion: en

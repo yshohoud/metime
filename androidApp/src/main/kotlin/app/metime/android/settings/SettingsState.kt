@@ -9,8 +9,8 @@ data class SettingsState(
     val storageFinal: Boolean = false,
     val version: String = "",
     val build: String = "",
-    /** Feature 004 (FR-055): items open in their source app instead of in MeTime. */
-    val openInSourceApp: Boolean = false,
+    /** Feature 004 (FR-055): items open in their source app instead of in MeTime. On by default. */
+    val openInSourceApp: Boolean = true,
 )
 
 /** What the user can do on the Settings screen. */

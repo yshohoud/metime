@@ -40,7 +40,10 @@ Facebook posts. Instagram, TikTok, X, Spotify, podcasts, local files will be bui
 The constitution sets the preference order for how content plays (Platform & Data Constraints,
 Content model): downloaded content in the app, then in the app through the source's embed when the
 source supports it, and only last in the source's own app, "the least desirable mode because it
-allows the user to be distracted by other content". This spec follows that order.
+allows the user to be distracted by other content". This spec follows that order whenever MeTime
+opens an item itself. Since 2026-12-04 (Constitution v2.4.0) "Open items in their apps" (FR-055) is
+on by default, so an item whose source app is installed opens there first; the scenarios below
+about MeTime's own viewers apply when that setting is off or the app isn't installed.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -114,8 +117,8 @@ end: the card shows it finished.
 
 **Acceptance Scenarios**:
 
-1. **Given** a saved YouTube video (including Shorts and links shared from the YouTube app),
-   **When** the user taps its card, **Then** it opens in MeTime's video viewer with YouTube's
+1. **Given** a saved YouTube video (including Shorts and links shared from the YouTube app), and
+   "Open items in their apps" is off or the YouTube app isn't installed, **When** the user taps its card, **Then** it opens in MeTime's video viewer with YouTube's
    embedded player, and starts playing within 3 seconds on a typical connection.
 2. **Given** the user watched part of a video and closes the viewer, **When** they look at the
    Library, **Then** the card shows the progress bar for how far they got, and the item is in
@@ -155,7 +158,9 @@ feed. If Facebook doesn't let the post be shown that way (it's private, removed,
 signed-in friends), MeTime lets the user log in to Facebook within the in-app browser or open it in the Facebook app instead.
 
 **Why this priority**: Facebook is a common source of saved items, and its app is exactly the kind
-of distraction MeTime aims to avoid, but its posts are harder to show than YouTube videos.
+of distraction MeTime aims to avoid, but its posts are harder to show than YouTube videos. (With
+"Open items in their apps" on, the default since 2026-12-04, a post opens in the Facebook app when
+it's installed; this story covers opening it in MeTime.)
 
 **Independent Test**: Save a public Facebook post and a public Facebook video, tap each card: each
 shows inside MeTime; save a post that isn't public, tap it: MeTime explains and offers to open it
@@ -223,7 +228,8 @@ in the in-app browser (where the user can sign in to Facebook and see it) or in 
 - **FR-002**: MeTime MUST choose how to open an item by its source, in the constitution's order:
   the source's in-app viewer where this feature provides one (YouTube: User Story 2; Facebook:
   User Story 3), otherwise the in-app browser (User Story 1). It MUST NOT open the source's own app
-  unless the user chooses "Open in <source>" (FR-012, FR-025, FR-032).
+  unless the user chooses "Open in <source>" (FR-012, FR-025, FR-032) or "Open items in their
+  apps" is on (FR-055, on by default since 2026-12-04).
 - **FR-003**: Only web addresses (`http` and `https`) MUST ever be opened, by any viewer or
   hand-off; anything else is refused with a message.
 - **FR-004**: Opening MUST record an "opened" event for the item, once per opening, at the time it
@@ -334,7 +340,8 @@ in the in-app browser (where the user can sign in to Facebook and see it) or in 
 - **FR-054**: The privacy policy and store privacy declarations MUST say that opening an item loads
   it from its source (and, for YouTube and Facebook, through their embedded players), and the
   no-network tests MUST confirm that nothing is loaded until the user opens an item.
-- **FR-055**: Settings MUST offer "Open items in their apps", off by default. When on, tapping an
+- **FR-055**: Settings MUST offer "Open items in their apps", on by default (owner's decision,
+  2026-12-04; it was off by default before). When on, tapping an
   item opens it in its source app (YouTube, Facebook, Spotify and the others with an app) when that
   app is installed, at the player's place where the app takes one, instead of in MeTime; items with
   no source app, or whose app isn't installed, open in MeTime as usual. MeTime records the opening
@@ -367,13 +374,13 @@ in the in-app browser (where the user can sign in to Facebook and see it) or in 
 
 - **SC-001**: From a tap on any available card, its viewer is on screen within 1 second on a
   mid-range device, for 95% of openings.
-- **SC-002**: A saved YouTube video starts playing within 3 seconds of the tap on a typical
+- **SC-002**: When it opens in MeTime (FR-055 off, or the app not installed), a saved YouTube video starts playing within 3 seconds of the tap on a typical
   connection for 90% of openings; a public Facebook post shows within 3 seconds for 90% of
   openings.
 - **SC-003**: Every saved item with a web address can be opened in some way: 100% of openings end
   in the content, or in a message with at least one working alternative — never a blank screen or
   a crash.
-- **SC-004**: Re-opening a YouTube video in progress continues within 5 seconds of where it was
+- **SC-004**: In MeTime's video viewer, re-opening a YouTube video in progress continues within 5 seconds of where it was
   stopped, in 95% of cases, including after the app was closed.
 - **SC-005**: In usability checks, 9 out of 10 people find "Open in browser" without help within
   10 seconds.

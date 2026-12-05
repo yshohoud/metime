@@ -48,6 +48,7 @@ class YouTubeViewerTest {
     @Before
     fun setUp() {
         TestApp.freshInstall()
+        TestApp.openInMeTime()
         id = OpenTestItems.add("https://www.youtube.com/watch?v=dQw4w9WgXcQ", "youtube", ItemKind.Video, "A video")
         Intents.init()
         Intents

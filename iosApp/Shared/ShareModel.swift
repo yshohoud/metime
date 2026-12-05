@@ -17,13 +17,13 @@ final class ShareModel {
 
         var text: String {
             switch self {
-            case .saved: String(localized: "Saved to MeTime")
-            case .alreadySaved: String(localized: "Item was already in MeTime")
-            case .noLink: String(localized: "MeTime can only save links for now. There's no link in what was shared.")
+            case .saved: String(localized: "Saved to Me Time")
+            case .alreadySaved: String(localized: "Item was already in Me Time")
+            case .noLink: String(localized: "Me Time can only save links for now. There's no link in what was shared.")
             case .unsupportedLink:
-                String(localized: "MeTime can't save this link. It needs to be a web address (starting with https).")
+                String(localized: "Me Time can't save this link. It needs to be a web address (starting with https).")
             case .outOfSpace: String(localized: "Not saved. Your device is out of storage. Free up some space and share again.")
-            case .storageError: String(localized: "Not saved. MeTime couldn't write to its library. Try sharing again.")
+            case .storageError: String(localized: "Not saved. Me Time couldn't write to its library. Try sharing again.")
             }
         }
 

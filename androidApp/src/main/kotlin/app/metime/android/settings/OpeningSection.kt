@@ -12,7 +12,7 @@ import androidx.compose.ui.semantics.Role
 import app.metime.android.R
 
 /**
- * Opening items (feature 004, FR-055): off by default, items open in MeTime; on, each opens in its
+ * Opening items (feature 004, FR-055): on by default, each item opens in its
  * source app when that app is installed, and in MeTime otherwise.
  */
 fun LazyListScope.openingSection(

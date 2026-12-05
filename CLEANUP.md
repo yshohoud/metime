@@ -257,3 +257,8 @@ Low findings from the code review of PR #14 (2026-12-03); the medium-or-higher o
 - FR-004/FR-012 Library position tests (`LibraryScreenTest`, `LibraryAfterShareTest`) only check
   which card is on top, so a move of less than one card would pass. Record the top card's
   `positionInRoot.y` before the change and assert it is unchanged afterwards.
+
+## iOS dropped tab taps (review lows)
+
+- `AppLauncher.open`'s iPad floating-bar branch (`app.buttons[area]`) taps once with no retry. Give it
+  the same wait-then-retap if iPad CI shows the tab bar dropping a tap there.

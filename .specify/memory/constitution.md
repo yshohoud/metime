@@ -1,5 +1,18 @@
 <!--
-Sync Impact Report (2.3.0, 2026-12-01)
+Sync Impact Report (2.4.0, 2026-12-04)
+- Changed: Platform & Data Constraints, Content model. The preference order stays MeTime's own
+  order when it opens an item itself, but the user decides whether items open in their source app
+  first: a setting ("Open items in their apps") does that when the source's app is installed, and
+  it MAY be on by default (owner's decision, 2026-12-04).
+- Changed: III. Privacy & User Data Ownership, "Content the user opens". Handing an item the user
+  opened to its installed source app is the user's own use of that app, like the in-app browser:
+  MeTime passes only the item's own address and nothing else.
+- MINOR: widens what's allowed with its own limits; nothing allowed before is now forbidden.
+- Affected: spec 004 (Context, FR-002, FR-055, User Stories 2–3, SC-002, SC-004),
+  docs/REVIEW_INVARIANTS.md 8, docs/store-privacy.md (Opening items text). Updated in the same
+  change.
+
+Previous: 2.3.0, 2026-12-01
 - Changed: III. Privacy & User Data Ownership, "Needed for app functionality". States plainly that
   the app sends only the data necessary for the function the user is using. Adds "Content the user
   opens": when the user opens an item to play or view it in MeTime, the app MAY send what the
@@ -171,7 +184,10 @@ save that is slow, fiddly or lost breaks the product's core promise.
   - be listed in the privacy policy (with the service's own terms and privacy policy where they
     require it) and be covered by the no-network tests.
   Pages opened in the platform's own in-app browser are the user's browsing: its cookies and
-  sign-ins belong to the user and the app never reads them.
+  sign-ins belong to the user and the app never reads them. Likewise, handing an item the user
+  opened to its source's own app installed on the device (Content model) is the user's own use of
+  that app: the app passes only the item's own address, only when the user opens it, and nothing
+  else (no notes, library or history); what the source's app does is under its own terms.
   This exception does not cover third-party analytics, crash or experiment services, other
   companies' preview or metadata services, or MeTime's own servers; those follow the third-party
   service rules above, and a MeTime server needs its own amendment (Simplicity).
@@ -359,7 +375,7 @@ app an unreported failure usually means a lost item.
   are out of scope unless a spec explicitly adds them.
 - **Content model**: MeTime saves *references* (URL, title, source, thumbnail, duration,
   user-added notes and state) plus the user's engagement events (saved, opened, finished, time
-  spent) and derived topics. The user may choose to download content (e.g. audio, video, HTML) if the content is downloadable. If the content is downloaded then playback happens within the app. Otherwise playback can happen within the app (through embed links) if the content source supports it. Otherwise playback will happen through the app that sourced the content which is the least desirable mode because it allows the user to be distracted by other content.
+  spent) and derived topics. The user may choose to download content (e.g. audio, video, HTML) if the content is downloadable. If the content is downloaded then playback happens within the app. Otherwise playback can happen within the app (through embed links) if the content source supports it. Otherwise playback will happen through the app that sourced the content which is the least desirable mode because it allows the user to be distracted by other content. The user decides whether items open in their source app first: a setting ("Open items in their apps") opens an item in its source's app when that app is installed, and otherwise in MeTime in the order above. That setting MAY be on by default (owner's decision, 2026-12-04), and the user MUST be able to turn it off in Settings.
 - **Source support**: Recognized sources (e.g. YouTube, TikTok, Facebook, Spotify, major podcast apps, RSS Feeds,
   article URLs and local folders) get richer metadata. Supporting a new source MUST NOT require changing the
   storage schema; source-specific data belongs in extensible metadata.
@@ -458,4 +474,4 @@ app an unreported failure usually means a lost item.
   against the principles. Complexity or deviations MUST be documented and justified in the
   relevant plan. Compliance is reviewed again whenever this constitution is amended.
 
-**Version**: 2.3.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-12-01
+**Version**: 2.4.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-12-04

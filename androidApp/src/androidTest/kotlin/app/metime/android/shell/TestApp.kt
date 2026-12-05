@@ -34,6 +34,17 @@ object TestApp {
         }
     }
 
+    /**
+     * Items open in MeTime's own viewers, not their source apps: for tests of those viewers, now
+     * that "Open items in their apps" is on by default (feature 004 FR-055).
+     */
+    fun openInMeTime() {
+        runBlocking {
+            app.session.value.core.settings
+                .setOpenInSourceApp(false)
+        }
+    }
+
     /** Replaces the library with the sample, then damages it ("pages" or "header"), with the core closed. */
     fun damagedSampleLibrary(kind: String) {
         runBlocking {

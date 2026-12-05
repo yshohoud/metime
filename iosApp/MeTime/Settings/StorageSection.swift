@@ -6,7 +6,7 @@ struct StorageSection: View {
 
     var body: some View {
         Section {
-            LabeledContent(String(localized: "Used by MeTime")) {
+            LabeledContent(String(localized: "Used by Me Time")) {
                 if let bytes = model.storageBytes {
                     Text(ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file))
                 } else {

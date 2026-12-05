@@ -16,7 +16,7 @@ struct EraseConfirmation: ViewModifier {
             } message: {
                 Text(String(localized: """
                 This permanently deletes from this device: every saved item with its notes, your playlists, your viewing \
-                history and insights, your settings, and the backups and repair copies MeTime keeps.
+                history and insights, your settings, and the backups and repair copies Me Time keeps.
 
                 Files in your own folders aren’t touched. If you want a copy, export your library first.
                 """))

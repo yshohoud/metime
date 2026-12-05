@@ -51,7 +51,7 @@ struct RepairProgressView: View {
             title: String(localized: "Repairing your library…"),
             message: String(
                 localized: """
-                Your library was damaged. MeTime is recovering everything it can. \
+                Your library was damaged. Me Time is recovering everything it can. \
                 This takes no more than 30 seconds.
                 """
             )
@@ -80,7 +80,7 @@ struct MigrationFailedView: View {
             title: String(localized: "Your library couldn’t be updated"),
             message: String(
                 localized: """
-                MeTime couldn’t update your library to work with this version. Your saved items are safe and haven’t been \
+                Me Time couldn’t update your library to work with this version. Your saved items are safe and haven’t been \
                 changed. A future update can try again.
                 """
             )
@@ -101,11 +101,11 @@ struct UnexpectedErrorView: View {
     var body: some View {
         FullScreenMessage(
             identifier: "screen_unexpected_error",
-            title: String(localized: "MeTime couldn’t start"),
+            title: String(localized: "Me Time couldn’t start"),
             message: String(
                 localized: """
                 Something went wrong while opening your library. Your data hasn’t been deleted. \
-                Try opening MeTime again.
+                Try opening Me Time again.
                 """
             )
         ) {
@@ -123,7 +123,7 @@ struct RepairNeedsSpaceView: View {
         let size = ByteCountFormatter.string(fromByteCount: neededBytes, countStyle: .file)
         FullScreenMessage(
             identifier: "screen_repair_needs_space",
-            title: String(localized: "MeTime needs more space"),
+            title: String(localized: "Me Time needs more space"),
             message: String(
                 localized: """
                 Your library needs a repair, but your device doesn’t have enough free space for it. Free up at \
@@ -228,7 +228,7 @@ private struct RecoveredAlertContent {
             title = String(localized: "We repaired your library")
             let counts = String(
                 localized: """
-                Your library was damaged, so MeTime repaired it. Recovered: \(Count.items(items)), \(Count.playlists(playlists)) \
+                Your library was damaged, so Me Time repaired it. Recovered: \(Count.items(items)), \(Count.playlists(playlists)) \
                 and \(Count.notes(notes)). Some items may be missing. A copy of the damaged library was kept.
                 """
             )
@@ -240,7 +240,7 @@ private struct RecoveredAlertContent {
             title = String(localized: "We started a fresh library")
             message = String(
                 localized: """
-                Your library was damaged and couldn’t be repaired, so MeTime started a new, empty one. A copy of the damaged \
+                Your library was damaged and couldn’t be repaired, so Me Time started a new, empty one. A copy of the damaged \
                 library was kept.
                 """
             )

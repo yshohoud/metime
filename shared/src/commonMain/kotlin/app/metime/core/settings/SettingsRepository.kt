@@ -20,8 +20,11 @@ data class Settings(
     val usageDiagnostics: Consent,
     /** Feature 004 (FR-026): when the one-time YouTube notice was accepted, or null. */
     val youtubeNoticeAcceptedAt: Instant? = null,
-    /** Feature 004 (FR-055): items open in their source app, when it's installed, instead of in MeTime. */
-    val openInSourceApp: Boolean = false,
+    /**
+     * Feature 004 (FR-055): items open in their source app, when it's installed, instead of in MeTime.
+     * On by default.
+     */
+    val openInSourceApp: Boolean = true,
 )
 
 /** Typed access to the settings stored in the library (T029, contracts/shared-core-api.md, Settings). */
