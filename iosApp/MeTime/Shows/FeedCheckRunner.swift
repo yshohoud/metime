@@ -46,10 +46,15 @@ final class FeedCheckRunner {
     private func loop() async {
         while !Task.isCancelled {
             do {
-                guard let fetch = try await checks.next() else { return }
-                let response: FeedResponse = isOnline() ? await fetcher.fetch(fetch) : FeedResponseOffline.shared
-                let outcome = try await checks.complete(fetch: fetch, response: response)
-                AppModel.log.info("feed check: \(outcome.outcome.raw, privacy: .public)")
+                guard var fetch = try await checks.next() else { return }
+                // A check's follow-up (its one sign-in retry, research R5) is sent at once.
+                while true {
+                    let response: FeedResponse = isOnline() ? await fetcher.fetch(fetch) : FeedResponseOffline.shared
+                    let outcome = try await checks.complete(fetch: fetch, response: response)
+                    AppModel.log.info("feed check: \(outcome.outcome.raw, privacy: .public)")
+                    guard let next = outcome.next else { break }
+                    fetch = next
+                }
             } catch is CancellationError {
                 return
             } catch let error as NSError {

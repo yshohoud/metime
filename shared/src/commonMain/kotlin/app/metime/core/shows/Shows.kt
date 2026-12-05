@@ -22,11 +22,14 @@ import kotlinx.coroutines.withContext
  * Podcasts and blogs followed through their feeds (contracts/shows-api.md `Shows`). Suspend
  * functions run on the library thread or, for parsing, a background one; none blocks the caller.
  */
+@Suppress("TooManyFunctions") // The contract's Shows API (contracts/shows-api.md) and its private steps, in one owner.
 class Shows internal constructor(
     private val platform: PlatformServices,
     private val dispatcher: CoroutineDispatcher,
     private val connection: () -> LibraryConnection?,
     private val checks: FeedChecks,
+    /** Called on the library thread: closes the playing session of an episode marked from its list. */
+    private val closeLiveSession: (episodeId: String) -> Unit = {},
 ) {
     private fun repository(): ShowsRepository? = connection()?.let(::ShowsRepository)
 
@@ -109,14 +112,98 @@ class Shows internal constructor(
         return when (val outcome = FeedAnswers.outcomeOf(body)) {
             CheckOutcome.OK -> Fetched.Answer(body)
             CheckOutcome.SIGN_IN_FAILED ->
-                Fetched.Refused(
-                    if (credentials == null) {
-                        AddResult.NeedsSignIn(FeedUrls.host(body.finalUrl).orEmpty())
-                    } else {
-                        AddResult.Failed(AddFailure.SIGN_IN_FAILED)
-                    },
-                )
+                if (credentials == null) {
+                    Fetched.Refused(AddResult.NeedsSignIn(FeedUrls.host(body.finalUrl).orEmpty()))
+                } else {
+                    signedIn(url, body, credentials)
+                }
             else -> Fetched.Refused(AddResult.Failed(failureOf(outcome)))
+        }
+    }
+
+    /**
+     * The one retry after [challenged]'s challenge, with [credentials] for [url]'s host only
+     * (research R5, F8). A second refusal, or a challenge MeTime can't answer, is a failed sign-in.
+     */
+    private suspend fun signedIn(
+        url: String,
+        challenged: FeedResponse.Body,
+        credentials: Credentials,
+    ): Fetched {
+        val host = FeedUrls.host(url)
+        val header =
+            host?.let {
+                AuthChallenge.answer(
+                    challenged.wwwAuthenticate,
+                    credentials,
+                    challenged.finalUrl,
+                    it,
+                )
+            }
+        if (host == null || header == null) return Fetched.Refused(AddResult.Failed(AddFailure.SIGN_IN_FAILED))
+        val response = checks.probe(challenged.finalUrl, header, host, attempt = 1)
+        val outcome = FeedAnswers.outcomeOf(response)
+        return when {
+            response is FeedResponse.Body && outcome == CheckOutcome.OK -> Fetched.Answer(response)
+            response is FeedResponse.Offline -> Fetched.Refused(AddResult.Failed(AddFailure.OFFLINE))
+            else -> Fetched.Refused(AddResult.Failed(failureOf(outcome)))
+        }
+    }
+
+    /**
+     * Signs in to a show that needs it, or changes its sign-in (scenarios 2.3–2.5): checked with
+     * the feed at once; kept only when the feed accepts it, and then the show is checked.
+     */
+    @Throws(Exception::class)
+    suspend fun signIn(
+        itemId: String,
+        credentials: Credentials,
+    ): SignInResult {
+        val info =
+            withContext(dispatcher) { repository()?.fetchInfo(itemId) } ?: return SignInResult.Failed(AddFailure.GONE)
+        val host = FeedUrls.host(info.feedUrl) ?: return SignInResult.Failed(AddFailure.GONE)
+        when (val fetched = fetch(info.feedUrl, credentials)) {
+            is Fetched.Refused -> {
+                val failure = (fetched.result as? AddResult.Failed)?.reason ?: AddFailure.SIGN_IN_FAILED
+                return if (failure == AddFailure.SIGN_IN_FAILED) SignInResult.Rejected else SignInResult.Failed(failure)
+            }
+            is Fetched.Answer -> Unit
+        }
+        try {
+            platform.credentials.put(itemId, host, credentials)
+        } catch (e: CredentialStoreUnavailable) {
+            coreLog.w { "Credentials not kept: ${e::class.simpleName}" }
+            return SignInResult.Failed(AddFailure.STORAGE)
+        }
+        val saved =
+            change { connection ->
+                ShowsRepository(connection).setSignIn(itemId, needsSignIn = false, hasCredentials = true, now = now())
+                ChangeResult.Changed
+            }
+        if (saved != ChangeResult.Changed) return SignInResult.Failed(AddFailure.STORAGE)
+        checks.refresh(itemId)
+        return SignInResult.Ok
+    }
+
+    /** "Remove sign-in" in the show's settings: the credentials are forgotten at once. */
+    @Throws(Exception::class)
+    suspend fun removeSignIn(itemId: String): ChangeResult {
+        try {
+            platform.credentials.remove(itemId)
+        } catch (e: CredentialStoreUnavailable) {
+            coreLog.w { "Credentials not removed: ${e::class.simpleName}" }
+            return ChangeResult.Failed(CaptureFailure.STORAGE_ERROR)
+        }
+        return change { connection ->
+            if (connection.database.feedShowQueries
+                    .selectById(itemId)
+                    .executeAsOneOrNull() == null
+            ) {
+                ChangeResult.NotFound
+            } else {
+                ShowsRepository(connection).setSignIn(itemId, needsSignIn = false, hasCredentials = false, now = now())
+                ChangeResult.Changed
+            }
         }
     }
 
@@ -177,6 +264,8 @@ class Shows internal constructor(
                 episode == null -> ChangeResult.NotFound
                 isFinished == finished -> ChangeResult.Unchanged
                 else -> {
+                    // A live session would write its own place over this (US1 review): it ends first.
+                    closeLiveSession(episodeId)
                     val at = now()
                     val state = if (finished) ItemState.Finished else ItemState.Unplayed
                     db.feedEpisodeQueries.setPlayback(state.raw, 0, at, episodeId)
@@ -262,7 +351,7 @@ private fun sameHost(
     givenFor: String,
     sentTo: String,
 ): Credentials? {
-    if (credentials == null || FeedUrls.host(givenFor) == FeedUrls.host(sentTo)) return credentials
+    if (credentials == null || FeedUrls.origin(givenFor) == FeedUrls.origin(sentTo)) return credentials
     coreLog.i { "Credentials not kept: the feed is on another host" }
     return null
 }

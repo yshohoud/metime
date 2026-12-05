@@ -250,4 +250,75 @@ class ListeningSessionTest {
             assertEquals(0L, row(id).progress_seconds)
             assertNull(t.core.listening.nowPlaying.value)
         }
+
+    /** US1 review: the 10 s rule counts the whole session, across pauses. */
+    @Test
+    fun playingInShortBurstsStillCountsTowardsInProgress() =
+        runTest {
+            setUp(backgroundScope)
+            val id = episode("Episode 2").id
+            val session = stream(id).session
+            session.started(0)
+            advance(8)
+            session.paused(8)
+            session.started(8)
+            advance(8)
+            session.paused(16)
+            session.settled()
+            assertEquals("in_progress", row(id).state)
+            assertEquals(16L, row(id).progress_seconds)
+        }
+
+    /** US1 review: replaying a finished episode keeps its place again (FR-043). */
+    @Test
+    fun replayingAFinishedEpisodeKeepsItsPlace() =
+        runTest {
+            setUp(backgroundScope)
+            val id = episode("Episode 2").id
+            t.core.shows.setEpisodeFinished(id, finished = true)
+            val session = stream(id).session
+            session.started(0)
+            advance(20)
+            session.stopped(20)
+            session.settled()
+            assertEquals("in_progress", row(id).state)
+            assertEquals(20L, row(id).progress_seconds)
+        }
+
+    /** US1 review: "Mark as finished" in the list isn't undone by the playing session. */
+    @Test
+    fun markingThePlayingEpisodeFinishedFromTheListSticks() =
+        runTest {
+            setUp(backgroundScope)
+            val id = episode("Episode 2").id
+            val session = stream(id).session
+            session.started(0)
+            advance(15)
+            session.position(15, null)
+            t.core.shows.setEpisodeFinished(id, finished = true)
+            advance(15)
+            session.position(30, null)
+            session.paused(30)
+            session.settled()
+            assertEquals("finished", row(id).state)
+            assertEquals(0L, row(id).progress_seconds)
+            assertNull(t.core.listening.nowPlaying.value)
+        }
+
+    /** US1 review: an episode removed by a check while playing gets nothing written, and nothing crashes. */
+    @Test
+    fun anEpisodeRemovedWhilePlayingIsLeftAlone() =
+        runTest {
+            setUp(backgroundScope)
+            val id = episode("Episode 2").id
+            val session = stream(id).session
+            t.core.connection.database.feedEpisodeQueries
+                .deleteById(id)
+            session.started(0)
+            advance(15)
+            session.paused(15)
+            session.settled()
+            assertTrue(events(id).isEmpty())
+            assertNull(t.core.listening.nowPlaying.value)
+        }
 }

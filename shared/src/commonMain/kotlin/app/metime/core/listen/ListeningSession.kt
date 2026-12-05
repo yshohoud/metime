@@ -39,6 +39,9 @@ class ListeningSession internal constructor(
     private var opened = false
     private var playingSince: Long? = null
     private var playedMillis = 0L
+
+    /** Everything played this session, for the 10 s rule; pauses don't reset it (US1 review). */
+    private var sessionPlayedMillis = 0L
     private var lastSaveAt: Long? = null
     private var position: Long? = null
     private var lengthReported = false
@@ -123,7 +126,11 @@ class ListeningSession internal constructor(
     }
 
     private fun stopClock(at: Long) {
-        playingSince?.let { playedMillis += (at - it).coerceAtLeast(0) }
+        playingSince?.let {
+            val played = (at - it).coerceAtLeast(0)
+            playedMillis += played
+            sessionPlayedMillis += played
+        }
         playingSince = null
     }
 
@@ -132,8 +139,10 @@ class ListeningSession internal constructor(
     private fun save(at: Long) {
         val seconds = position ?: return
         lastSaveAt = at
-        if (state != ItemState.Finished && playedBy(at) >= ListeningRules.ENGAGED_MILLIS) state = ItemState.InProgress
-        // An unplayed episode keeps no place until it's in progress; a finished one only when replayed.
+        val sessionPlayed = sessionPlayedMillis + (playingSince?.let { (at - it).coerceAtLeast(0) } ?: 0)
+        // Unplayed or finished, an episode keeps a place once this session has played it for 10 s:
+        // a replayed finished episode is in progress again (as feature 004's viewing, US1 review).
+        if (sessionPlayed >= ListeningRules.ENGAGED_MILLIS) state = ItemState.InProgress
         if (state != ItemState.InProgress) return
         write { database.feedEpisodeQueries.setPlayback(state.raw, seconds.coerceAtLeast(0), at, episodeId) }
     }
@@ -177,9 +186,20 @@ class ListeningSession internal constructor(
         seconds: Long?,
     ) = episodeEvent(showId, episodeId, type, at, seconds)
 
-    /** A failed write is logged by kind and never stops playback (contracts/shows-api.md Errors). */
+    /**
+     * A failed write is logged by kind and never stops playback (contracts/shows-api.md Errors). An
+     * episode a feed check removed meanwhile gets nothing written (US1 review).
+     */
     private fun write(block: LibraryConnection.() -> Unit) {
         val connection = listening.library() ?: return
+        if (connection.database.feedEpisodeQueries
+                .selectById(episodeId)
+                .executeAsOneOrNull() == null
+        ) {
+            closed = true
+            listening.ended(this)
+            return
+        }
         storageWrite(listening.isCorruption, { coreLog.w { "Listening couldn't be recorded ($it)" } }) {
             connection.database.transaction { connection.block() }
         }

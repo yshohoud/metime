@@ -33,10 +33,15 @@ internal class ShowsTestSupport(
     fun runFetcher(scope: CoroutineScope): Job =
         scope.launch {
             while (true) {
-                val fetch = core.feedChecks.next() ?: break
-                requests += fetch
-                val answer = responses[fetch.url]?.invoke(fetch) ?: body(fetch.url, ByteArray(0), status = 404)
-                completed.send(core.feedChecks.complete(fetch, answer))
+                var fetch: FeedFetch? = core.feedChecks.next() ?: break
+                // A check's follow-up (a sign-in retry) is sent at once, as the apps do.
+                while (fetch != null) {
+                    requests += fetch
+                    val answer = responses[fetch.url]?.invoke(fetch) ?: body(fetch.url, ByteArray(0), status = 404)
+                    val outcome = core.feedChecks.complete(fetch, answer)
+                    completed.send(outcome)
+                    fetch = outcome.next
+                }
             }
         }
 

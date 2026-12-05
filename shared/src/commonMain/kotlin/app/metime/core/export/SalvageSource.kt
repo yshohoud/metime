@@ -9,6 +9,7 @@ import app.metime.core.library.LibraryConnection
 import app.metime.core.library.TolerantReader
 import app.metime.core.library.model.Validation
 import app.metime.core.platform.Clock
+import app.metime.core.shows.FeedContentSanitizer
 import kotlinx.serialization.json.JsonElement
 import kotlin.time.Duration.Companion.minutes
 
@@ -80,6 +81,7 @@ internal class SalvageSource(
                     notes = emptyList(),
                 )
             }.map { item -> item.copy(notes = notes[item.id].orEmpty()) }
+                .let(::withShows)
 
         val entries =
             read("playlist_entry", listOf("playlist_id", "item_id", "position")) { c ->
@@ -107,7 +109,7 @@ internal class SalvageSource(
         events =
             read(
                 "engagement_event",
-                listOf("id", "item_id", "type", "occurred_at", "duration_seconds", "is_estimated"),
+                listOf("id", "item_id", "type", "occurred_at", "duration_seconds", "is_estimated", "episode_id"),
             ) { c ->
                 EventDto(
                     id = c.uuid(0) ?: return@read null,
@@ -116,6 +118,7 @@ internal class SalvageSource(
                     occurredAt = isoTime(c.getLong(3) ?: return@read null),
                     durationSeconds = c.getLong(4)?.takeIf { it >= 0 },
                     isEstimated = (c.getLong(5) ?: 0L) != 0L,
+                    episodeId = c.uuid(6),
                 )
             }
         settings =
@@ -124,6 +127,61 @@ internal class SalvageSource(
                 key to settingValue(c.getString(1) ?: return@read null)
             }.toMap()
     }
+
+    /** Feature 005 (US1 review): shows get their feed and episodes, when those tables can be read. */
+    private fun withShows(items: List<ItemDto>): List<ItemDto> {
+        if (reader.hasTable("feed_show") != true) return items
+        val shows = readShows()
+        val episodes = if (reader.hasTable("feed_episode") == true) readEpisodes() else emptyMap()
+        return items.map { item ->
+            val show = shows[item.id] ?: return@map item
+            val mine = episodes[item.id].orEmpty().sortedByDescending { it.first ?: Long.MIN_VALUE }.map { it.second }
+            val privateFile = mine.any { e -> e.mediaUrl?.let(ExportShows::feedAddressMayBePrivate) == true }
+            item.copy(
+                show = show.copy(feedAddressMayBePrivate = show.feedAddressMayBePrivate || privateFile),
+                episodes = mine,
+            )
+        }
+    }
+
+    private fun readShows(): Map<String, ShowDto> =
+        read("feed_show", SHOW_COLUMNS) { c ->
+            val id = c.uuid(0) ?: return@read null
+            val feedUrl = c.getString(1) ?: return@read null
+            id to
+                ShowDto(
+                    feedUrl = feedUrl,
+                    type = c.getString(2) ?: "pending",
+                    author = c.getString(3),
+                    description = c.getString(4)?.let(FeedContentSanitizer::plainText)?.ifEmpty { null },
+                    webUrl = c.getString(5),
+                    lastCheckedAt = c.getLong(6)?.let(::isoTime),
+                    feedAddressMayBePrivate = ExportShows.feedAddressMayBePrivate(feedUrl),
+                )
+        }.toMap()
+
+    /** Episodes by show, each with its publication time for ordering. */
+    private fun readEpisodes(): Map<String, List<Pair<Long?, EpisodeDto>>> =
+        read("feed_episode", EPISODE_COLUMNS) { c ->
+            val showId = c.uuid(1) ?: return@read null
+            val title = c.getString(3)?.takeIf { Validation.codePoints(it) in 1..TITLE_MAX } ?: return@read null
+            val state = c.getString(8) ?: "unplayed"
+            val episode =
+                EpisodeDto(
+                    id = c.uuid(0) ?: return@read null,
+                    key = c.getString(2) ?: return@read null,
+                    title = title,
+                    publishedAt = c.getLong(4)?.let(::isoTime),
+                    durationSeconds = c.getLong(5)?.takeIf { it >= 0 },
+                    mediaUrl = c.getString(6),
+                    webUrl = c.getString(7),
+                    state = state,
+                    progressSeconds = (c.getLong(9) ?: 0).coerceAtLeast(0),
+                    finished = state == "finished",
+                    inFeed = (c.getLong(10) ?: 1L) != 0L,
+                )
+            Triple(showId, c.getLong(4), episode)
+        }.groupBy({ it.first }) { it.second to it.third }
 
     override val itemCount: Int get() = items.size
 
@@ -160,6 +218,22 @@ internal class SalvageSource(
         const val NOTE_MAX = 20_000
         const val NAME_MAX = 100
         val uuidPattern = Regex("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+        val SHOW_COLUMNS =
+            listOf("item_id", "feed_url", "show_type", "author", "description", "web_url", "last_checked_at")
+        val EPISODE_COLUMNS =
+            listOf(
+                "id",
+                "show_id",
+                "episode_key",
+                "title",
+                "published_at",
+                "duration_seconds",
+                "media_url",
+                "web_url",
+                "state",
+                "progress_seconds",
+                "in_feed",
+            )
         val ITEM_COLUMNS =
             listOf(
                 "id",

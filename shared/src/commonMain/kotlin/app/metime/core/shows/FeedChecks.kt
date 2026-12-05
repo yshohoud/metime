@@ -55,6 +55,7 @@ class FeedChecks internal constructor(
             val url: String,
             val authorization: String?,
             val authorizationHost: String?,
+            val attempt: Int,
             val answer: CompletableDeferred<FeedResponse>,
         ) : Queued
     }
@@ -143,6 +144,7 @@ class FeedChecks internal constructor(
             accept = ACCEPT_FEED,
             authorization = probe.authorization,
             authorizationHost = probe.authorizationHost,
+            attempt = probe.attempt,
             checkId = checkId,
         )
     }
@@ -210,7 +212,19 @@ class FeedChecks internal constructor(
         } finally {
             // Any other failure (or cancellation) propagates; the show doesn't stay "Checking" (stage 1 review).
             val status = outcome?.let { CheckStatus.Done(it.outcome, now()) } ?: CheckStatus.Idle
-            withContext(NonCancellable) { lock.withLock { statusOf(fetch.showId).value = status } }
+            withContext(NonCancellable) {
+                lock.withLock {
+                    // A sign-in retry continues this check: still in flight, still "Checking", unless
+                    // another check of the show started meanwhile (then the retry isn't sent).
+                    val retry = outcome?.next
+                    if (retry != null && fetch.showId !in inFlight) {
+                        inFlight[fetch.showId] = fetch.checkId
+                    } else {
+                        if (retry != null) outcome = outcome?.copy(next = null)
+                        statusOf(fetch.showId).value = status
+                    }
+                }
+            }
         }
         val result = requireNotNull(outcome) // Set, or the try above threw.
         coreLog.i { "feed check: ${result.outcome.raw}, ${result.added} added" }
@@ -222,6 +236,9 @@ class FeedChecks internal constructor(
         response: FeedResponse,
     ): FeedCheckOutcome {
         val outcome = FeedAnswers.outcomeOf(response)
+        if (outcome == CheckOutcome.SIGN_IN_FAILED && response is FeedResponse.Body) {
+            signInRetry(fetch, response)?.let { return FeedCheckOutcome(outcome, next = it) }
+        }
         if (response !is FeedResponse.Body || outcome != CheckOutcome.OK) {
             return recordFailure(fetch.showId, response, outcome)
         }
@@ -274,6 +291,31 @@ class FeedChecks internal constructor(
         return FeedCheckOutcome(CheckOutcome.OK, added)
     }
 
+    /**
+     * The check's one retry with the show's credentials, answering the challenge (research R5, F8),
+     * or null: already retried, no credentials, the store locked, or a challenge or host that
+     * can't be answered. Then the 401 stands and the show asks for a sign-in.
+     */
+    private suspend fun signInRetry(
+        fetch: FeedFetch,
+        response: FeedResponse.Body,
+    ): FeedFetch? {
+        if (fetch.attempt != 0 || response.wwwAuthenticate.isEmpty()) return null
+        val info = withContext(dispatcher) { repository()?.fetchInfo(fetch.showId) } ?: return null
+        if (!info.hasCredentials) return null
+        val stored =
+            try {
+                platform.credentials.get(fetch.showId)
+            } catch (e: CredentialStoreUnavailable) {
+                coreLog.w { "Credentials unavailable: ${e::class.simpleName}" }
+                null
+            } ?: return null
+        val header =
+            AuthChallenge.answer(response.wwwAuthenticate, stored.credentials, response.finalUrl, stored.host)
+                ?: return null
+        return fetch.copy(url = response.finalUrl, authorization = header, authorizationHost = stored.host, attempt = 1)
+    }
+
     private suspend fun recorded(
         itemId: String,
         outcome: CheckOutcome,
@@ -304,11 +346,12 @@ class FeedChecks internal constructor(
         url: String,
         authorization: String? = null,
         authorizationHost: String? = null,
+        attempt: Int = 0,
     ): FeedResponse {
         val answer = CompletableDeferred<FeedResponse>()
         lock.withLock {
             if (connection() == null) return FeedResponse.Offline
-            queue["add:${++lastCheckId}"] = Queued.Probe(url, authorization, authorizationHost, answer)
+            queue["add:${++lastCheckId}"] = Queued.Probe(url, authorization, authorizationHost, attempt, answer)
         }
         wake.trySend(Unit)
         return answer.await()

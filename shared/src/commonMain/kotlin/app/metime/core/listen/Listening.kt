@@ -8,6 +8,7 @@ import app.metime.core.platform.PlatformServices
 import app.metime.core.shows.MediaKind
 import app.metime.core.shows.NotPlayableReason
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,7 +26,15 @@ class Listening internal constructor(
     internal val dispatcher: CoroutineDispatcher,
     private val connection: () -> LibraryConnection?,
 ) {
-    internal val scope = CoroutineScope(SupervisorJob() + dispatcher)
+    /**
+     * Facts run here. A fact that fails with something other than a storage error (handled in each
+     * write) is logged by type and ends that fact, never the app (US1 review).
+     */
+    internal val scope =
+        CoroutineScope(
+            SupervisorJob() + dispatcher +
+                CoroutineExceptionHandler { _, e -> coreLog.e { "A listening fact failed: ${e::class.simpleName}" } },
+        )
     private var current: ListeningSession? = null
     private val playing = MutableStateFlow<NowPlaying?>(null)
 
@@ -106,6 +115,11 @@ class Listening internal constructor(
             current = null
             playing.value = null
         }
+    }
+
+    /** Called on the library thread: the episode was marked from its list; its session saves and ends. */
+    internal fun closeIfLive(episodeId: String) {
+        current?.takeIf { it.episodeId == episodeId }?.close(now())
     }
 
     /** The core is closing or erasing: drop the session without writing. */

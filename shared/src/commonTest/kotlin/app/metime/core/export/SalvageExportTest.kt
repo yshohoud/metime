@@ -116,6 +116,58 @@ class SalvageExportTest {
             assertEquals(before, bytes(quarantined), "the quarantined copy is never modified")
         }
 
+    /** US1 review (invariant 6, R14): a salvage keeps shows' feeds, episodes and the episode on each event. */
+    @Test
+    fun aSalvageKeepsShowsAndTheirEpisodes() =
+        runTest {
+            val shows =
+                app.metime.core.shows
+                    .ShowsTestSupport(platform)
+            cores += shows.core
+            shows.start().runFetcher(backgroundScope)
+            val feed = "https://slow.example.com/feed.xml"
+            shows.serve(feed, "cases/rss-podcast.xml")
+            val showId = assertIs<app.metime.core.shows.AddResult.Added>(shows.core.shows.add(feed)).itemId
+            val episodes =
+                shows.core.shows
+                    .episodes(showId)
+                    .episodes
+            val played = episodes.first { it.isPlayable }
+            shows.core.shows.setEpisodeFinished(played.id, finished = true)
+            shows.core.shutdown()
+
+            val c = core(TestSchemaV2(fail = true))
+            assertIs<StartupState.MigrationFailed>(c.start())
+            val done = assertIs<ExportProgress.Completed>(c.export.salvageExport().last())
+
+            val json = read(done.path)
+            val item =
+                json
+                    .getValue("items")
+                    .jsonArray
+                    .single()
+                    .jsonObject
+            assertEquals(
+                feed,
+                item
+                    .getValue("show")
+                    .jsonObject
+                    .getValue("feedUrl")
+                    .jsonPrimitive.content,
+            )
+            val exported = item.getValue("episodes").jsonArray.map { it.jsonObject }
+            assertEquals(episodes.size, exported.size)
+            val finished = exported.single { it.getValue("id").jsonPrimitive.content == played.id }
+            assertEquals("finished", finished.getValue("state").jsonPrimitive.content)
+            val event =
+                json
+                    .getValue("engagementEvents")
+                    .jsonArray
+                    .single()
+                    .jsonObject
+            assertEquals(played.id, event.getValue("episodeId").jsonPrimitive.content)
+        }
+
     @Test
     fun salvageIsOnlyOfferedAfterAProblem() =
         runTest {

@@ -237,7 +237,13 @@ class LibraryRepairer(
             if (reader.hasTable("feed_show") == false) return
             copy(SHOWS, "feed_show", SHOW_COLUMNS.map { it.name }, raw(SHOW_COLUMNS)) { row ->
                 val itemId = row[0] as String
-                (itemId in itemIds && showIds.add(itemId)).also { if (it) insertRaw("feed_show", SHOW_COLUMNS, row) }
+                // Marked copied only once the insert succeeded, so a rejected row doesn't block a valid duplicate.
+                (itemId in itemIds && itemId !in showIds).also {
+                    if (it) {
+                        insertRaw("feed_show", SHOW_COLUMNS, row)
+                        showIds += itemId
+                    }
+                }
             }
         }
 
@@ -248,10 +254,12 @@ class LibraryRepairer(
             copy(EPISODES, "feed_episode", EPISODE_COLUMNS.map { it.name }, raw(EPISODE_COLUMNS)) { row ->
                 val id = row[0] as String
                 val showId = row[1] as String
-                val ok = showId in showIds && id !in episodeIds && keys.add(showId to row[2] as String)
+                val key = showId to row[2] as String
+                val ok = showId in showIds && id !in episodeIds && key !in keys
                 if (ok) {
                     insertRaw("feed_episode", EPISODE_COLUMNS, row)
                     episodeIds += id
+                    keys += key
                 }
                 ok
             }

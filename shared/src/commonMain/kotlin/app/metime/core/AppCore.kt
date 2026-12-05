@@ -139,11 +139,11 @@ class AppCore(
     /** Feed requests the apps make for shows (feature 005, contracts/shows-api.md). Idle until the library opens. */
     val feedChecks: FeedChecks = FeedChecks(platform, libraryDispatcher, { library })
 
-    /** Podcasts and blogs followed through their feeds (feature 005). Usable once the library is open. */
-    val shows: Shows = Shows(platform, libraryDispatcher, { library }, feedChecks)
-
     /** Playing episodes in MeTime's own player (feature 005, research R8). */
     val listening: Listening = Listening(platform, libraryDispatcher, { library })
+
+    /** Podcasts and blogs followed through their feeds (feature 005). Usable once the library is open. */
+    val shows: Shows = Shows(platform, libraryDispatcher, { library }, feedChecks, listening::closeIfLive)
 
     /** Whether this app offers podcasts and blogs yet (feature 005, research R15). */
     val supportsShows: Boolean get() = platform.supportsShows
@@ -319,7 +319,13 @@ class AppCore(
                     FeedItemMapper(testPictures, platform.locations.picturesDir),
                 )
             itemStore =
-                LibraryItems(connection, libraryDispatcher, platform.clock, platform.databaseDrivers::isCorruption)
+                LibraryItems(
+                    connection,
+                    libraryDispatcher,
+                    platform.clock,
+                    platform.databaseDrivers::isCorruption,
+                    platform.credentials,
+                )
             itemOpener =
                 ItemOpener(
                     connection,

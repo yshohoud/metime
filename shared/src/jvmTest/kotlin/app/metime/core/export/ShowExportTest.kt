@@ -92,12 +92,20 @@ class ShowExportTest {
                 "https://example.com/feed.xml?Key=1",
                 "https://example.com/p/a8F3kQ9zLm2Xv7Rt1Yc5Wn0B/feed",
                 "https://example.com/feed?auth=x&sig=y",
+                "https://example.com/feed?auth_token=x",
+                "https://example.com/feed?private_key=x",
+                "https://example.substack.com/private/1f2e3d4c-aaaa-bbbb-cccc-0123456789ab.rss",
+                "https://feeds.example.com/p/0a1b2c3d4e5f60718293a4b5c6d7e8f9/feed.xml",
+                "https://media.example.com/a8F3kQ9zLm2Xv7Rt1Yc5Wn0B.mp3",
             )
         val public =
             listOf(
                 "https://example.com/feed.xml",
                 "https://example.com/podcasts/the-daily-show-with-a-long-name/feed",
                 "https://example.com/feed?page=2",
+                "https://example.com/podcasts/the-daily-show-2024-episodes/feed.xml",
+                "https://feeds.example.com/rss/2024/12/05/episodes.xml",
+                "https://example.com/feed?monkey=1",
             )
         private.forEach { assertTrue(ExportShows.feedAddressMayBePrivate(it), it) }
         public.forEach { assertFalse(ExportShows.feedAddressMayBePrivate(it), it) }

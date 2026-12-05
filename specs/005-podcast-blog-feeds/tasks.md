@@ -113,14 +113,14 @@ Story 6 brings them to Android. Until T106, `PlatformServices.supportsShows` is 
 
 ### Tests first
 
-- [ ] T042 [P] [US2] Write `AuthChallengeTest`: parse `WWW-Authenticate` (Basic, Digest with `qop=auth`, MD5 and SHA-256, quoted/unquoted params, multiple challenges); build headers matching RFC 7617 and RFC 7616 test vectors; refuse non-https and other hosts (research R5)
-- [ ] T043 [P] [US2] Write `ShowsSignInTest`: 401 without credentials → `NeedsSignIn(host)`; with credentials → one retry with `Authorization`, second 401 → `sign_in_failed` and `needs_sign_in` (data-model.md `feed_show.needs_sign_in`, `feed_show.has_credentials`); `signIn` checks at once; `removeSignIn`; store unavailable → needs sign-in, never a send without; moved feed to another host drops credentials (FR-063); delete holds credentials for Undo and restores them; Erase calls `removeAll`
+- [X] T042 [P] [US2] Write `AuthChallengeTest`: parse `WWW-Authenticate` (Basic, Digest with `qop=auth`, MD5 and SHA-256, quoted/unquoted params, multiple challenges); build headers matching RFC 7617 and RFC 7616 test vectors; refuse non-https and other hosts (research R5)
+- [X] T043 [P] [US2] Write `ShowsSignInTest`: 401 without credentials → `NeedsSignIn(host)`; with credentials → one retry with `Authorization`, second 401 → `sign_in_failed` and `needs_sign_in` (data-model.md `feed_show.needs_sign_in`, `feed_show.has_credentials`); `signIn` checks at once; `removeSignIn`; store unavailable → needs sign-in, never a send without; moved feed to another host drops credentials (FR-063); delete holds credentials for Undo and restores them; Erase calls `removeAll`
 
 ### Implementation
 
-- [ ] T044 [US2] Implement `shows/AuthChallenge.kt` with okio's MD5/SHA-256 (T042 passes) and sign-in handling in `ShowRefresher`, `Shows.signIn`/`removeSignIn`, delete/undo hold, and `erase/EraseService.kt` `removeAll` (T043 passes)
+- [X] T044 [US2] Implement `shows/AuthChallenge.kt` with okio's MD5/SHA-256 (T042 passes) and sign-in handling in `ShowRefresher`, `Shows.signIn`/`removeSignIn`, delete/undo hold, and `erase/EraseService.kt` `removeAll` (T043 passes)
 - [ ] T045 [P] [US2] `iosApp/MeTime/Platform/KeychainCredentialStore.swift`: internet-password items, `AfterFirstUnlockThisDeviceOnly`, app-only access group, specific `OSStatus` handling mapped to `CredentialStoreUnavailable`; Swift Testing in `iosApp/MeTimeTests/KeychainCredentialStoreTests.swift`
-- [ ] T046 [P] [US2] Credentials in the fetcher: `fetchFeed` returns `WWW-Authenticate`; sends `Authorization` only when the core put one on the fetch and the final host matches (contracts/feed-fetch.md F8); never logs headers
+- [X] T046 [P] [US2] Credentials in the fetcher: `fetchFeed` returns `WWW-Authenticate`; sends `Authorization` only when the core put one on the fetch and the final host matches (contracts/feed-fetch.md F8); never logs headers
 - [ ] T047 [US2] `iosApp/MeTime/Player/AuthenticatingLoader.swift`: `AVAssetResourceLoaderDelegate` answering the challenge with a `URLCredential` only for `PlayPlan.signInHost` (research R9)
 - [ ] T048 [US2] `iosApp/MeTime/Shows/SignInSheet.swift` (host named, password field secure, never shown in full) used from the add sheet ("This feed needs a sign-in" and on `NeedsSignIn`), the show's screen and the card menu ("Sign in…"); show settings to change or remove; failure banner "Sign-in failed" with "Update sign-in" (scenarios 2.1–2.6, FR-022)
 - [ ] T049 [US2] UI tests in `ShowsUITests.swift` with the fake server's Basic and Digest switches: asked, entered, plays; password changed → banner → update works; export contains no username or password (quickstart 9, 11, 12); `FakeFeedServer` asserts no `Authorization` header ever reached a host that didn't challenge

@@ -47,7 +47,8 @@ object UnavailableCredentialStore : CredentialStore {
 
     override fun get(showId: String): StoredCredentials? = unavailable()
 
-    override fun remove(showId: String) = unavailable()
+    // It holds nothing, so there's nothing to remove: erasing and deleting succeed.
+    override fun remove(showId: String) = Unit
 
-    override fun removeAll() = unavailable()
+    override fun removeAll() = Unit
 }
