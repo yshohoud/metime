@@ -1,0 +1,411 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+
+<rdf:RDF
+ xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+ xmlns="http://purl.org/rss/1.0/"
+ xmlns:admin="http://webns.net/mvcb/"
+ xmlns:content="http://purl.org/rss/1.0/modules/content/"
+ xmlns:dc="http://purl.org/dc/elements/1.1/"
+ xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+ xmlns:syn="http://purl.org/rss/1.0/modules/syndication/"
+ xmlns:taxo="http://purl.org/rss/1.0/modules/taxonomy/"
+>
+
+<channel rdf:about="https://slashdot.org/">
+<title>Slashdot</title>
+<link>https://slashdot.org/</link>
+<description>News for nerds, stuff that matters</description>
+<dc:language>en-us</dc:language>
+<dc:rights>Copyright Slashdot Media. All Rights Reserved.</dc:rights>
+<dc:date>2026-12-05T19:18:20+00:00</dc:date>
+<dc:publisher>Slashdot Media</dc:publisher>
+<dc:creator>feedback@slashdot.org</dc:creator>
+<dc:subject>Technology</dc:subject>
+<syn:updateBase>1970-01-01T00:00+00:00</syn:updateBase>
+<syn:updateFrequency>1</syn:updateFrequency>
+<syn:updatePeriod>hourly</syn:updatePeriod>
+<items>
+ <rdf:Seq>
+  <rdf:li rdf:resource="https://tech.slashdot.org/story/26/12/05/0515239/china-may-have-tested-a-new-space-weapon-in-orbit-continuing-militarization-of-space?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed" />
+  <rdf:li rdf:resource="https://news.slashdot.org/story/26/12/05/0429221/hottest-november-follows-hottest-october-with-two-weeks-2c-above-preindustrial-levels?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed" />
+  <rdf:li rdf:resource="https://news.slashdot.org/story/26/12/05/0951207/nvidia-sent-drafts-of-americas-export-control-rules-to-chinese-companies-for-review?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed" />
+  <rdf:li rdf:resource="https://news.slashdot.org/story/26/12/05/008207/tsmc-adds-100-billion-to-arizona-chipmaking-buildout?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed" />
+  <rdf:li rdf:resource="https://it.slashdot.org/story/26/12/05/0514221/bitcoin-fell-65-and-nobody-hacked-it?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed" />
+  <rdf:li rdf:resource="https://games.slashdot.org/story/26/12/05/0525246/gamestops-game-informer-vault-auction-hits-ebays-100-million-limit?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed" />
+  <rdf:li rdf:resource="https://yro.slashdot.org/story/26/12/04/2340251/california-to-chatbot-weary-customers-starting-in-2027-you-can-demand-a-human-agent?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed" />
+  <rdf:li rdf:resource="https://news.slashdot.org/story/26/12/04/2328221/nvidia-delays-quarterly-earnings-filing-investigates-ex-sales-chief-for-relationship-with-customer?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed" />
+  <rdf:li rdf:resource="https://tech.slashdot.org/story/26/12/04/229201/trumps-ai-rebrand-has-created-a-new-domain-name-gold-rush?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed" />
+  <rdf:li rdf:resource="https://it.slashdot.org/story/26/12/04/2157220/chinese-linked-hackers-said-to-have-used-artex-ai-tool-to-breach-us-agencies?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed" />
+  <rdf:li rdf:resource="https://tech.slashdot.org/story/26/12/04/1849226/only-us-teens-can-opt-out-of-the-instagram-algorithm?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed" />
+  <rdf:li rdf:resource="https://slashdot.org/story/26/12/04/1838200/developer-of-ai-uncensoring-tool-heretic-found-dead?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed" />
+  <rdf:li rdf:resource="https://it.slashdot.org/story/26/12/04/1829229/doordash-says-automated-ai-tools-were-used-to-hack-customers?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed" />
+  <rdf:li rdf:resource="https://tech.slashdot.org/story/26/12/04/1814215/google-chrome-to-stop-trusting-certain-https-certificates-in-march-2027?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed" />
+  <rdf:li rdf:resource="https://slashdot.org/story/26/12/04/172233/amazon-removes-ai-toys-and-tightens-rules?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed" />
+ </rdf:Seq>
+</items>
+<image rdf:resource="https://a.fsdn.com/sd/topics/topicslashdot.gif" />
+<textinput rdf:resource="https://slashdot.org/search.pl" />
+</channel>
+<image rdf:about="https://a.fsdn.com/sd/topics/topicslashdot.gif">
+<title>Slashdot</title>
+<url>https://a.fsdn.com/sd/topics/topicslashdot.gif</url>
+<link>https://slashdot.org/</link>
+</image>
+<item rdf:about="https://tech.slashdot.org/story/26/12/05/0515239/china-may-have-tested-a-new-space-weapon-in-orbit-continuing-militarization-of-space?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed">
+<title>China May Have Tested a New Space Weapon in Orbit, Continuing Militarization of Space</title>
+<link>https://tech.slashdot.org/story/26/12/05/0515239/china-may-have-tested-a-new-space-weapon-in-orbit-continuing-militarization-of-space?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed</link>
+<description>"China in recent weeks tested a space weapon in Earth's orbit that alarmed US officials," reports Reuters, citing four people familiar with the matter. 
+
+"The test adds to long-standing concerns among military leaders about the militarization of space as the US, China and Russia develop weapons capable of disabling or destroying satellites..."
+
+The test, which has not been previously reported, took place in late October in low-Earth orbit, a few hundred kilometers above the planet, the people said. One of the people said the capability was part of a kinetic weapon system capable of attacking another satellite with a missile or physical projectile. China launched the weapon into orbit several months ago, two of the people said, without providing a specific date. The October test did not create a debris field that would endanger other spacecraft, according to two of the people... 
+
+A Pentagon official confirmed the department was aware of China's space weapon test. "This event demonstrates that space is broadly recognized and treated as a warfighting domain and emphasizes that China is actively developing weapons capabilities that threaten U.S. national security interests," the official said, adding that the US also has weapons in space... China's test is the latest in a series of military maneuvers in space that have alarmed Western governments. Beijing has deployed space planes capable of releasing objects in orbit and spacecraft that have latched onto other Chinese satellites and moved them into different orbits. 
+
+In September, US Air Force Secretary Troy Meink disclosed for the first time that the US operates weapons in space, acknowledging "on-orbit space control weapons capable of defending the Joint Force against hostile adversary action." Russia's moves have also raised US and NATO officials' concerns. In October, a Russian military satellite approached a commercial satellite operated by ICEYE US in a maneuver that analysts said could have been a rehearsal for an attack. Russia's defense ministry did not respond to a request for comment after that incident. 
+
+Last week, NATO officials raised alarms over German media reports that Russia was preparing to launch a nuclear-armed satellite, a weapon US officials have previously said could threaten entire satellite networks such as SpaceX's Starlink. Russia has not commented on those reports.
+
+
+&lt;p&gt;&lt;div class="share_submission" style="position:relative;"&gt;
+&lt;a class="slashpop" href="http://twitter.com/home?status=China+May+Have+Tested+a+New+Space+Weapon+in+Orbit%2C+Continuing+Militarization+of+Space%3A+https%3A%2F%2Ftech.slashdot.org%2Fstory%2F26%2F12%2F05%2F0515239%2F%3Futm_source%3Dtwitter%26utm_medium%3Dtwitter"&gt;&lt;img src="https://a.fsdn.com/sd/twitter_icon_large.png"&gt;&lt;/a&gt;
+&lt;a class="slashpop" href="http://www.facebook.com/sharer.php?u=https%3A%2F%2Ftech.slashdot.org%2Fstory%2F26%2F12%2F05%2F0515239%2Fchina-may-have-tested-a-new-space-weapon-in-orbit-continuing-militarization-of-space%3Futm_source%3Dslashdot%26utm_medium%3Dfacebook"&gt;&lt;img src="https://a.fsdn.com/sd/facebook_icon_large.png"&gt;&lt;/a&gt;
+
+
+
+&lt;/div&gt;&lt;/p&gt;&lt;p&gt;&lt;a href="https://tech.slashdot.org/story/26/12/05/0515239/china-may-have-tested-a-new-space-weapon-in-orbit-continuing-militarization-of-space?utm_source=rss1.0moreanon&amp;amp;utm_medium=feed"&gt;Read more of this story&lt;/a&gt; at Slashdot.&lt;/p&gt;&lt;iframe src="https://slashdot.org/slashdot-it.pl?op=discuss&amp;amp;id=24169231&amp;amp;smallembed=1" style="height: 300px; width: 100%; border: none;"&gt;&lt;/iframe&gt;</description>
+<dc:creator>EditorDavid</dc:creator>
+<dc:date>2026-12-05T19:00:00+00:00</dc:date>
+<dc:subject>china</dc:subject>
+<slash:department>game-of-space-war</slash:department>
+<slash:section>technology</slash:section>
+<slash:comments>1</slash:comments>
+<slash:hit_parade>1,1,1,1,0,0,0</slash:hit_parade>
+</item>
+<item rdf:about="https://news.slashdot.org/story/26/12/05/0429221/hottest-november-follows-hottest-october-with-two-weeks-2c-above-preindustrial-levels?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed">
+<title>Hottest November Follows Hottest October, with Two Weeks 2C Above Preindustrial Levels</title>
+<link>https://news.slashdot.org/story/26/12/05/0429221/hottest-november-follows-hottest-october-with-two-weeks-2c-above-preindustrial-levels?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed</link>
+<description>The world experienced six consecutive days of temperatures 2C warmer than preindustrial levels last week. But it was much worse than that, reports Scientific American:
+
+
+
+"November 2026 didn't just break the record; it shattered it," says climate scientist Zeke Hausfather, who tracks global temperature data for his newsletter The Climate Brink. "At 2.05 C above preindustrial levels, it beat the previous warmest month by 0.27 C." That's the biggest margin in the data record collected by the European Union's Copernicus Climate Change Service (C3S); that record dates back to 1940. The grim milestone has arrived days after the planet saw its single hottest day above preindustrial levels: November 28 reached a whopping 2.3 degrees C (about 4.14 degrees F) above historical levels, a greater anomaly than any other day, according to C3S's dataset. In fact, about half of November's days exceeded two degrees C above preindustrial levels. [And October was also the hottest October ever recorded.] 
+The blistering weather comes courtesy of climate change and is exacerbated by a particularly strong El Ni&amp;ntilde;o &amp;mdash; a climate event that causes abnormally high ocean temperatures in the equatorial Pacific &amp;mdash; which has supercharged air temperatures globally, experts say. This El Ni&amp;ntilde;o is among the strongest on record, on top of "a warming trend that is now happening roughly twice as fast as it did in the late 20th century," Hausfather says. "And we may not have seen the worst of it yet since global temperatures tend to lag the tropical Pacific by about three months."
+ 
+
+In fact before this year, the world had recorded just five days above that threshold, Hausfather told Wired 
+
+"What's much more worrying is how hot it's been since 2023," adds Andrew Dessler, a professor of atmospheric science at Texas A&amp;amp;M University. "The longer this goes on, the more it seems something fundamentally has changed in our climate system."
+Hausfather points out the first time the world experienced a month with temperatures 1 degree Celsius hotter than preindustrial levels was 1990; it took more than two decades for the world to consistently be above that mark year after year. In 2015, the global monthly average passed 1.5 degrees Celsius for the first time, and models project it will become the annual norm in 2026 to 2027 &amp;mdash; much less time than needed for the first milestone. This accelerated rate of warming is something climate models have failed to fully capture. An analysis run by Dessler shows that this month's 2 degrees Celsius anomaly occurred eight years sooner than what 45 climate models projected under a mild-to-moderate warming scenario. 
+Still, Hausfather says that he's confident that "the long-term rate of warming is still very much in line with model expectations." The best available projections indicate the world will regularly surpass the 2 degree Celsius mark closer to 2050... In addition to the unprecedented El Ni&amp;ntilde;o, a reduction in reflective particles in the atmosphere and other changing feedbacks in the climate system may be playing a role in November's startling record. "I don't think we are able to disentangle those sort of factors quite yet," Hausfather says. 
+One thing is for sure: The heat won't stop soon. The Super El Ni&amp;ntilde;o is forecast to strengthen further in the coming months, meaning the world is likely in for at least another month above 2 degrees Celsius.&lt;p&gt;&lt;div class="share_submission" style="position:relative;"&gt;
+&lt;a class="slashpop" href="http://twitter.com/home?status=Hottest+November+Follows+Hottest+October%2C+with+Two+Weeks+2C+Above+Preindustrial+Levels%3A+https%3A%2F%2Fnews.slashdot.org%2Fstory%2F26%2F12%2F05%2F0429221%2F%3Futm_source%3Dtwitter%26utm_medium%3Dtwitter"&gt;&lt;img src="https://a.fsdn.com/sd/twitter_icon_large.png"&gt;&lt;/a&gt;
+&lt;a class="slashpop" href="http://www.facebook.com/sharer.php?u=https%3A%2F%2Fnews.slashdot.org%2Fstory%2F26%2F12%2F05%2F0429221%2Fhottest-november-follows-hottest-october-with-two-weeks-2c-above-preindustrial-levels%3Futm_source%3Dslashdot%26utm_medium%3Dfacebook"&gt;&lt;img src="https://a.fsdn.com/sd/facebook_icon_large.png"&gt;&lt;/a&gt;
+
+
+
+&lt;/div&gt;&lt;/p&gt;&lt;p&gt;&lt;a href="https://news.slashdot.org/story/26/12/05/0429221/hottest-november-follows-hottest-october-with-two-weeks-2c-above-preindustrial-levels?utm_source=rss1.0moreanon&amp;amp;utm_medium=feed"&gt;Read more of this story&lt;/a&gt; at Slashdot.&lt;/p&gt;&lt;iframe src="https://slashdot.org/slashdot-it.pl?op=discuss&amp;amp;id=24169199&amp;amp;smallembed=1" style="height: 300px; width: 100%; border: none;"&gt;&lt;/iframe&gt;</description>
+<dc:creator>EditorDavid</dc:creator>
+<dc:date>2026-12-05T18:00:00+00:00</dc:date>
+<dc:subject>earth</dc:subject>
+<slash:department>weather-or-not</slash:department>
+<slash:section>news</slash:section>
+<slash:comments>10</slash:comments>
+<slash:hit_parade>10,8,8,8,0,0,0</slash:hit_parade>
+</item>
+<item rdf:about="https://news.slashdot.org/story/26/12/05/0951207/nvidia-sent-drafts-of-americas-export-control-rules-to-chinese-companies-for-review?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed">
+<title>Nvidia Sent Drafts of America's Export Control Rules to Chinese Companies for Review</title>
+<link>https://news.slashdot.org/story/26/12/05/0951207/nvidia-sent-drafts-of-americas-export-control-rules-to-chinese-companies-for-review?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed</link>
+<description>Nvidia may not be the only problem, reports Axios:
+According to this extraordinary GOP summary of [Nvidia general counsel Tim] Teter's testimony, the [U.S.] Commerce Department's top export-control official, Jeffrey Kessler, sent Nvidia a draft of the rules that would govern sales of its powerful H200 chips to China. Teter circulated the proposed conditions among Chinese companies, collected their edits and, at Kessler's request, presented their positions on a U.S. government interagency call. 
+
+Think about that: Chinese tech giants were helping craft the very safeguards intended to protect America from China. 
+Here's what Republicans fear, and some even suspect: The Trump administration knew American chips were being used to strengthen China's military and intelligence capabilities &amp;mdash; and Commerce Department officials were impeding efforts to stop the flow. Trump's own Treasury secretary, Scott Bessent, publicly blamed the Commerce Department last month for delaying restrictions on Megaspeed that four other agencies had supported for months. 
+Maybe that's why Jensen Huang is quick to say "Nvidia has complied with export control laws" when questioned about the larger issue of whether their chips were being diverted into China. In Friday's newly-released Committee transcript, Jensen even insisted one dubious statement &amp;mdash; that he hadn't seen evidence of Nvidia's chips being diverted to China &amp;mdash; was addressing a much more limited question: Is Nvidia responsible for chip diversion into China? "And I will state emphatically, Nvidia has complied with export control laws." 
+
+With more on the story, CBS News reported Friday that the U.S. Commerce Department "impeded probes into Nvidia chip smuggling, insiders say:
+
+U.S. Commerce Department investigators looking into suspicious Nvidia chip exports last year grew so frustrated by interference from [Commerce] Secretary Howard Lutnick and others that they began channeling probes to the FBI, multiple sources told CBS News. Investigations involving export control violations are typically the domain of Commerce Department investigators. But dozens of those probes involving alleged transfers of Nvidia chips to China ground virtually to a halt last year, according to four individuals familiar with the department's enforcement arm. "Cases died inside Commerce," said one former official, who described a chilled atmosphere around anything that touched Nvidia. "We were not empowered to pursue the enforcement of the law to its fullest extent." 
+A spokesman for Lutnick told CBS News that any allegations he interfered in cases are "completely false...." 
+
+Both Lutnick and his deputy, Undersecretary Jeffrey Kessler, who is in charge of [the Commerce Department's enforcement arm] BIS, regularly stymied officers' examination of foreign entities that investigators suspected of selling chips to China, the sources claimed. "There were 50 or 60 investigations" involving Nvidia chips and third-party companies, said a source familiar with the department, who did not want to be identified for fear of retaliation, adding that the cases were "macheted down" following repeated meetings with Nvidia executives, including chief counsel Tim Teter and CEO Jensen Huang. One source told CBS News that Teter and Kessler spoke multiple times a day. 
+A spokesperson for Nvidia did not respond to requests for comment Thursday... 
+
+CBS News previously reported that there were no companies added to a trade blacklist at Lutnick's Commerce Department in 18 months, the longest gap in over a decade, sources told CBS News. That ended last month when the Commerce Department, under pressure from lawmakers following the revelation of Huang's affair, announced it had blacklisted Megaspeed. 
+
+President Trump and Commerce Secretary Lutnick were described by Jensen Huang as "my two primary contacts" in the new transcript released Friday. But during Thursday's hearing, Nvidia's Jensen Huang seemed to evade the issue of possible special favors from the White House during questioning from Georgia Senator Raphael Warnock:
+
+
+Senator Warnock: Did your company donate $25 million to build the ballroom? 
+
+Jensen Huang: We donated $25 million, not for President Trump's ballroom, for the United States' ballroom, because we believe it's such a beautiful symbol &amp;mdash; the White House is such a beautiful symbol of the United States... 
+
+Senator Warnock: I have limited time... 
+
+Jensen Huang: ... and it was our honor to help upgrade the White House for the American people...
+ 
+
+CNBC reported Friday that traders on prediction market platforms see nearly a 50% chance Jensen Huang won't be Nvidia's CEO by the end of 2027. (Kalshi: 48%, Polymarket: 46%)&lt;p&gt;&lt;div class="share_submission" style="position:relative;"&gt;
+&lt;a class="slashpop" href="http://twitter.com/home?status=Nvidia+Sent+Drafts+of+America's+Export+Control+Rules+to+Chinese+Companies+for+Review%3A+https%3A%2F%2Fnews.slashdot.org%2Fstory%2F26%2F12%2F05%2F0951207%2F%3Futm_source%3Dtwitter%26utm_medium%3Dtwitter"&gt;&lt;img src="https://a.fsdn.com/sd/twitter_icon_large.png"&gt;&lt;/a&gt;
+&lt;a class="slashpop" href="http://www.facebook.com/sharer.php?u=https%3A%2F%2Fnews.slashdot.org%2Fstory%2F26%2F12%2F05%2F0951207%2Fnvidia-sent-drafts-of-americas-export-control-rules-to-chinese-companies-for-review%3Futm_source%3Dslashdot%26utm_medium%3Dfacebook"&gt;&lt;img src="https://a.fsdn.com/sd/facebook_icon_large.png"&gt;&lt;/a&gt;
+
+
+
+&lt;/div&gt;&lt;/p&gt;&lt;p&gt;&lt;a href="https://news.slashdot.org/story/26/12/05/0951207/nvidia-sent-drafts-of-americas-export-control-rules-to-chinese-companies-for-review?utm_source=rss1.0moreanon&amp;amp;utm_medium=feed"&gt;Read more of this story&lt;/a&gt; at Slashdot.&lt;/p&gt;&lt;iframe src="https://slashdot.org/slashdot-it.pl?op=discuss&amp;amp;id=24169319&amp;amp;smallembed=1" style="height: 300px; width: 100%; border: none;"&gt;&lt;/iframe&gt;</description>
+<dc:creator>EditorDavid</dc:creator>
+<dc:date>2026-12-05T17:00:00+00:00</dc:date>
+<dc:subject>usa</dc:subject>
+<slash:department>I-don't-recall</slash:department>
+<slash:section>news</slash:section>
+<slash:comments>15</slash:comments>
+<slash:hit_parade>15,14,14,13,4,2,0</slash:hit_parade>
+</item>
+<item rdf:about="https://news.slashdot.org/story/26/12/05/008207/tsmc-adds-100-billion-to-arizona-chipmaking-buildout?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed">
+<title>TSMC Adds $100 Billion To Arizona Chipmaking Buildout</title>
+<link>https://news.slashdot.org/story/26/12/05/008207/tsmc-adds-100-billion-to-arizona-chipmaking-buildout?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed</link>
+<description>Longtime Slashdot reader schwit1 shares a report from CNBC: Taiwan Semiconductor Manufacturing Company announced an additional $100 billion investment at the groundbreaking ceremony on Friday for the fifth factory at its massive campus in Phoenix, Arizona, where it began producing the country's most advanced chips for artificial intelligence in 2024. "The American workers who are building this engineering marvel will change the entire world," President Donald Trump said from the stage Friday. The Arizona campus is expected to create 18,000 direct jobs, with another 20,000 jobs supported indirectly in the region, TSMC CEO C.C. Wei said Friday. [...]
+ 
+TSMC is the world's leading manufacturer of the most advanced chips that power AI and all the world's electronics. Only two other companies in the world, Samsung
+ and Intel, make chips at the leading edge, but TSMC makes more than 90% of them. It currently makes nearly all of its most advanced 2nm chips in Taiwan, but that is poised to change with the third fab in Arizona that broke ground last year. "Less than 2% of chips that we use in America, those cutting-edge chips, were made in America," said U.S. Commerce Secretary Howard Lutnick. "And now we are building, going to 40, and then 50% of our demand will be built right here in America, protecting us."
+ 
+[...] The Taiwanese chip giant first announced the Arizona project in 2020, and broke ground the next year on the first of four fabrication plants now on the site. The site has grown from an initial $12 billion investment to more than $265 billion over the past six years, and the fourth fab broke ground in March. The site will also include at least two fabs for advanced packaging, the next step after the chips are manufactured, in which they are connected together so they can communicate to each other and the broader system where they're deployed. TSMC currently does all of its advanced packaging in Asia, forcing chips to make a trip to Taiwan even when they're manufactured in Arizona. Packaging has become another bottleneck in the chip manufacturing process, creating a window for top packaging rival Intel to gain customers. Speakers at the groundbreaking ceremony included President Trump, Commerce Secretary Howard Lutnick, TSMC's Wei, former Apple CEO Tim Cook, AMD CEO Lisa Su, Broadcom CEO Hock Tan and Qualcomm CEO Cristiano Amon. A recording of the ceremony is available on YouTube.&lt;p&gt;&lt;div class="share_submission" style="position:relative;"&gt;
+&lt;a class="slashpop" href="http://twitter.com/home?status=TSMC+Adds+%24100+Billion+To+Arizona+Chipmaking+Buildout%3A+https%3A%2F%2Fnews.slashdot.org%2Fstory%2F26%2F12%2F05%2F008207%2F%3Futm_source%3Dtwitter%26utm_medium%3Dtwitter"&gt;&lt;img src="https://a.fsdn.com/sd/twitter_icon_large.png"&gt;&lt;/a&gt;
+&lt;a class="slashpop" href="http://www.facebook.com/sharer.php?u=https%3A%2F%2Fnews.slashdot.org%2Fstory%2F26%2F12%2F05%2F008207%2Ftsmc-adds-100-billion-to-arizona-chipmaking-buildout%3Futm_source%3Dslashdot%26utm_medium%3Dfacebook"&gt;&lt;img src="https://a.fsdn.com/sd/facebook_icon_large.png"&gt;&lt;/a&gt;
+
+
+
+&lt;/div&gt;&lt;/p&gt;&lt;p&gt;&lt;a href="https://news.slashdot.org/story/26/12/05/008207/tsmc-adds-100-billion-to-arizona-chipmaking-buildout?utm_source=rss1.0moreanon&amp;amp;utm_medium=feed"&gt;Read more of this story&lt;/a&gt; at Slashdot.&lt;/p&gt;&lt;iframe src="https://slashdot.org/slashdot-it.pl?op=discuss&amp;amp;id=24169057&amp;amp;smallembed=1" style="height: 300px; width: 100%; border: none;"&gt;&lt;/iframe&gt;</description>
+<dc:creator>BeauHD</dc:creator>
+<dc:date>2026-12-05T16:00:00+00:00</dc:date>
+<dc:subject>usa</dc:subject>
+<slash:department>record-breaking</slash:department>
+<slash:section>news</slash:section>
+<slash:comments>9</slash:comments>
+<slash:hit_parade>9,9,8,8,2,2,0</slash:hit_parade>
+</item>
+<item rdf:about="https://it.slashdot.org/story/26/12/05/0514221/bitcoin-fell-65-and-nobody-hacked-it?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed">
+<title>Bitcoin Fell 65% and Nobody Hacked It</title>
+<link>https://it.slashdot.org/story/26/12/05/0514221/bitcoin-fell-65-and-nobody-hacked-it?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed</link>
+<description>Longtime Slashdot reader Ammalgam writes: Nothing was stolen and no exchange failed, yet Bitcoin fell to $41,666 on Friday, roughly 65% below its October 2025 peak, with $3.62 billion in positions liquidated in 24 hours. One analysis argues that the market is not pricing a hack, it is pricing a patch deadline. The trigger was not about Bitcoin at all. On Nov. 30, Anthropic published four papers describing a theoretical quantum attack, found by an unreleased Claude model, on the lattice math underneath the post-quantum standards ML-KEM and ML-DSA. Two days later the NSA, CISA and the White House cyber office issued a joint statement saying AI companies had privately disclosed discoveries affecting "some cryptography currently in use," while judging the threat not immediate. The NSA told operators of national security systems to accelerate their post-quantum migration immediately. Eight companies, including Google, Microsoft, Apple, Cloudflare and OpenAI, co-signed. Nobody has said publicly what was found.
+
+Cybersecurity stocks closed at record highs. Bitcoin lost more than 11% in a day. "Investors sorted the world into two piles: things that can simply install an update, and things that must first convince millions of strangers to agree," reports TrustSswap. "Bitcoin is in the second pile. A bank's encryption is one layer of protection among many. Bitcoin was designed to have no human who can step in. The lock is the whole product." The fix is not close. Nine core contributors, including Pieter Wuille and Matt Corallo, named post-quantum signatures their top priority on Thursday and set the end of January 2027 for draft proposals. The existing draft, BIP-360, adds no post-quantum signature scheme. And the efficient candidates for a replacement come from the same lattice family the Anthropic papers just dented, while the hash-based alternatives are bulky on a chain that fights over every byte. 
+Even after a soft fork activates, every holder has to move coins to new outputs, and coins whose keys are lost or whose owners are dead never will. How long does a network with no maintainer-in-chief need to agree on new math, when the deadline is set by findings its developers are not allowed to read?&lt;p&gt;&lt;div class="share_submission" style="position:relative;"&gt;
+&lt;a class="slashpop" href="http://twitter.com/home?status=Bitcoin+Fell+65%25+and+Nobody+Hacked+It%3A+https%3A%2F%2Fit.slashdot.org%2Fstory%2F26%2F12%2F05%2F0514221%2F%3Futm_source%3Dtwitter%26utm_medium%3Dtwitter"&gt;&lt;img src="https://a.fsdn.com/sd/twitter_icon_large.png"&gt;&lt;/a&gt;
+&lt;a class="slashpop" href="http://www.facebook.com/sharer.php?u=https%3A%2F%2Fit.slashdot.org%2Fstory%2F26%2F12%2F05%2F0514221%2Fbitcoin-fell-65-and-nobody-hacked-it%3Futm_source%3Dslashdot%26utm_medium%3Dfacebook"&gt;&lt;img src="https://a.fsdn.com/sd/facebook_icon_large.png"&gt;&lt;/a&gt;
+
+
+
+&lt;/div&gt;&lt;/p&gt;&lt;p&gt;&lt;a href="https://it.slashdot.org/story/26/12/05/0514221/bitcoin-fell-65-and-nobody-hacked-it?utm_source=rss1.0moreanon&amp;amp;utm_medium=feed"&gt;Read more of this story&lt;/a&gt; at Slashdot.&lt;/p&gt;&lt;iframe src="https://slashdot.org/slashdot-it.pl?op=discuss&amp;amp;id=24169229&amp;amp;smallembed=1" style="height: 300px; width: 100%; border: none;"&gt;&lt;/iframe&gt;</description>
+<dc:creator>BeauHD</dc:creator>
+<dc:date>2026-12-05T11:00:00+00:00</dc:date>
+<dc:subject>bitcoin</dc:subject>
+<slash:department>time-to-change-the-locks</slash:department>
+<slash:section>it</slash:section>
+<slash:comments>69</slash:comments>
+<slash:hit_parade>69,68,64,54,19,10,7</slash:hit_parade>
+</item>
+<item rdf:about="https://games.slashdot.org/story/26/12/05/0525246/gamestops-game-informer-vault-auction-hits-ebays-100-million-limit?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed">
+<title>GameStop's Game Informer Vault Auction Hits eBay's $100 Million Limit</title>
+<link>https://games.slashdot.org/story/26/12/05/0525246/gamestops-game-informer-vault-auction-hits-ebays-100-million-limit?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed</link>
+<description>eBay has pulled the plug on GameStop's auction of more than 14,000 video games and collectibles amassed over Game Informer's 33-year run after bidding reached the platform's $100 million limit. "We have been vetting the listing and bidders, and have determined to take the listing down due to [a] policy violation," a spokesperson for eBay told Bloomberg. Kotaku reports: The company reportedly reached out to GameStop once the bidding had hit a certain dollar threshold to move the collection over to a different process reserved for higher-value auctions, but the meme-stock gaming retailer refused. The Game Informer Vault had reached the highest value of any auction on eBay, and it's not immediately clear what policy was violated. Some observers have suggested that phony bids were submitted in order to drive up the price. The listing, with over 14,000 items included in the collection, was also made using a public Google spreadsheet with limited details or descriptions. The feud between GameStop and eBay dates back to the spring, when eBay rejected GameStop CEO Ryan Cohen's acquisition bid. Caught in the middle is the Game Informer Vault, a collection of thousands of vintage games, marketing materials, and rare artifacts spanning roughly 30 years of video game history that GameStop retained after shuttering the magazine in 2024.&lt;p&gt;&lt;div class="share_submission" style="position:relative;"&gt;
+&lt;a class="slashpop" href="http://twitter.com/home?status=GameStop's+Game+Informer+Vault+Auction+Hits+eBay's+%24100+Million+Limit%3A+https%3A%2F%2Fgames.slashdot.org%2Fstory%2F26%2F12%2F05%2F0525246%2F%3Futm_source%3Dtwitter%26utm_medium%3Dtwitter"&gt;&lt;img src="https://a.fsdn.com/sd/twitter_icon_large.png"&gt;&lt;/a&gt;
+&lt;a class="slashpop" href="http://www.facebook.com/sharer.php?u=https%3A%2F%2Fgames.slashdot.org%2Fstory%2F26%2F12%2F05%2F0525246%2Fgamestops-game-informer-vault-auction-hits-ebays-100-million-limit%3Futm_source%3Dslashdot%26utm_medium%3Dfacebook"&gt;&lt;img src="https://a.fsdn.com/sd/facebook_icon_large.png"&gt;&lt;/a&gt;
+
+
+
+&lt;/div&gt;&lt;/p&gt;&lt;p&gt;&lt;a href="https://games.slashdot.org/story/26/12/05/0525246/gamestops-game-informer-vault-auction-hits-ebays-100-million-limit?utm_source=rss1.0moreanon&amp;amp;utm_medium=feed"&gt;Read more of this story&lt;/a&gt; at Slashdot.&lt;/p&gt;&lt;iframe src="https://slashdot.org/slashdot-it.pl?op=discuss&amp;amp;id=24169233&amp;amp;smallembed=1" style="height: 300px; width: 100%; border: none;"&gt;&lt;/iframe&gt;</description>
+<dc:creator>BeauHD</dc:creator>
+<dc:date>2026-12-05T07:00:00+00:00</dc:date>
+<dc:subject>money</dc:subject>
+<slash:department>petty-feuds</slash:department>
+<slash:section>games</slash:section>
+<slash:comments>7</slash:comments>
+<slash:hit_parade>7,7,7,7,3,2,0</slash:hit_parade>
+</item>
+<item rdf:about="https://yro.slashdot.org/story/26/12/04/2340251/california-to-chatbot-weary-customers-starting-in-2027-you-can-demand-a-human-agent?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed">
+<title>California To Chatbot-Weary Customers: Starting In 2027, You Can Demand a Human Agent</title>
+<link>https://yro.slashdot.org/story/26/12/04/2340251/california-to-chatbot-weary-customers-starting-in-2027-you-can-demand-a-human-agent?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed</link>
+<description>An anonymous reader quotes a report from Ars Technica: Starting January 1, 2027, Californians will have the right to speak to a real, live, actual, embodied, human customer service agent. The request must be met within 15 minutes of requesting a human or it can be scheduled within one business day. The new law, which only applies to large companies -- defined as those that take in at least $500 million in annual revenue -- allows residents of the Golden State to bypass AI-only chatbots. Additionally, the law says businesses operating in California may not "represent that a customer service chatbot is a human," and chatbots must provide "a clear and conspicuous disclosure that the customer service chatbot is artificially generated." [...] The Right to Human Customer Service Act, formally known as Assembly Bill 1609, also authorizes local prosecutors to enforce the law by imposing a penalty of up to $5,000 for an initial violation and $10,000 more for each subsequent violation. The bill was signed into law in late September by outgoing Gov. Gavin Newsom and authored by Assemblymember Rick Chavez Zbur. "I gotta tell you, this is probably the most popular bill that I had last cycle!" said Zbur. "All you have to do is talk about customer service platforms, any workplace, any party -- and everyone will have complaints about the inability to have simple needs resolved through customer service platforms."&lt;p&gt;&lt;div class="share_submission" style="position:relative;"&gt;
+&lt;a class="slashpop" href="http://twitter.com/home?status=California+To+Chatbot-Weary+Customers%3A+Starting+In+2027%2C+You+Can+Demand+a+Human+Agent%3A+https%3A%2F%2Fyro.slashdot.org%2Fstory%2F26%2F12%2F04%2F2340251%2F%3Futm_source%3Dtwitter%26utm_medium%3Dtwitter"&gt;&lt;img src="https://a.fsdn.com/sd/twitter_icon_large.png"&gt;&lt;/a&gt;
+&lt;a class="slashpop" href="http://www.facebook.com/sharer.php?u=https%3A%2F%2Fyro.slashdot.org%2Fstory%2F26%2F12%2F04%2F2340251%2Fcalifornia-to-chatbot-weary-customers-starting-in-2027-you-can-demand-a-human-agent%3Futm_source%3Dslashdot%26utm_medium%3Dfacebook"&gt;&lt;img src="https://a.fsdn.com/sd/facebook_icon_large.png"&gt;&lt;/a&gt;
+
+
+
+&lt;/div&gt;&lt;/p&gt;&lt;p&gt;&lt;a href="https://yro.slashdot.org/story/26/12/04/2340251/california-to-chatbot-weary-customers-starting-in-2027-you-can-demand-a-human-agent?utm_source=rss1.0moreanon&amp;amp;utm_medium=feed"&gt;Read more of this story&lt;/a&gt; at Slashdot.&lt;/p&gt;&lt;iframe src="https://slashdot.org/slashdot-it.pl?op=discuss&amp;amp;id=24169039&amp;amp;smallembed=1" style="height: 300px; width: 100%; border: none;"&gt;&lt;/iframe&gt;</description>
+<dc:creator>BeauHD</dc:creator>
+<dc:date>2026-12-05T03:30:00+00:00</dc:date>
+<dc:subject>government</dc:subject>
+<slash:department>humans-required</slash:department>
+<slash:section>yro</slash:section>
+<slash:comments>36</slash:comments>
+<slash:hit_parade>36,34,28,26,8,2,1</slash:hit_parade>
+</item>
+<item rdf:about="https://news.slashdot.org/story/26/12/04/2328221/nvidia-delays-quarterly-earnings-filing-investigates-ex-sales-chief-for-relationship-with-customer?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed">
+<title>Nvidia Delays Quarterly Earnings Filing, Investigates Ex-Sales Chief For Relationship With Customer</title>
+<link>https://news.slashdot.org/story/26/12/04/2328221/nvidia-delays-quarterly-earnings-filing-investigates-ex-sales-chief-for-relationship-with-customer?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed</link>
+<description>Nvidia is delaying its quarterly 10-Q filing for the first time in 20 years as its board investigates CEO Jensen Huang's personal relationships, potential export control violations and former sales chief Ajay Puri's relationship with former Super Micro executive Cenly Chen, whom he married in March. The chipmaker also identified "material weaknesses" in its financial reporting controls, acknowledging that it "failed to set an appropriate tone at the top." The filing is expected to be submitted by next Wednesday. CNBC reports: It's the first time Nvidia has failed to submit its quarterly filing on time since September 2006, when the board's audit committee and outside counsel were reviewing Nvidia's stock-option rules. The company later restated financial results, but not before getting a warning about a potential Nasdaq delisting. Nvidia indicated the quarterly filing should be submitted by Wednesday.
+ 
+Nvidia reported results for its fiscal third quarter on Nov. 17, but hasn't released its 10-Q filing for the period, which will contain additional details. The company typically issues the filing on the same day as its earnings report. [...] Nvidia said it's reevaluating disclosures after this week's Congressional hearings and shipments of products in Taiwan. The company said it found material weaknesses in its control over financial reporting, and that the company "failed to set an appropriate tone at the top." The filing said the board's independent members "have retained outside counsel to conduct the investigation under their oversight." Nvidia was "well into completing our 10-Q," said Colette Kress, Nvidia's finance chief and the interim CEO during Huang's absence, said at a UBS conference on Tuesday. "It's an important fact to understand that as much as we have normally tried to get our 10-Q available on the day of earnings, we needed to work through a little bit more of our risks, given all of the different things that were happening at that same time. We just needed to follow through with more diligence that we needed to disclose. And we've pretty much almost completed that and got that ready."&lt;p&gt;&lt;div class="share_submission" style="position:relative;"&gt;
+&lt;a class="slashpop" href="http://twitter.com/home?status=Nvidia+Delays+Quarterly+Earnings+Filing%2C+Investigates+Ex-Sales+Chief+For+Relationship+With+Customer%3A+https%3A%2F%2Fnews.slashdot.org%2Fstory%2F26%2F12%2F04%2F2328221%2F%3Futm_source%3Dtwitter%26utm_medium%3Dtwitter"&gt;&lt;img src="https://a.fsdn.com/sd/twitter_icon_large.png"&gt;&lt;/a&gt;
+&lt;a class="slashpop" href="http://www.facebook.com/sharer.php?u=https%3A%2F%2Fnews.slashdot.org%2Fstory%2F26%2F12%2F04%2F2328221%2Fnvidia-delays-quarterly-earnings-filing-investigates-ex-sales-chief-for-relationship-with-customer%3Futm_source%3Dslashdot%26utm_medium%3Dfacebook"&gt;&lt;img src="https://a.fsdn.com/sd/facebook_icon_large.png"&gt;&lt;/a&gt;
+
+
+
+&lt;/div&gt;&lt;/p&gt;&lt;p&gt;&lt;a href="https://news.slashdot.org/story/26/12/04/2328221/nvidia-delays-quarterly-earnings-filing-investigates-ex-sales-chief-for-relationship-with-customer?utm_source=rss1.0moreanon&amp;amp;utm_medium=feed"&gt;Read more of this story&lt;/a&gt; at Slashdot.&lt;/p&gt;&lt;iframe src="https://slashdot.org/slashdot-it.pl?op=discuss&amp;amp;id=24169019&amp;amp;smallembed=1" style="height: 300px; width: 100%; border: none;"&gt;&lt;/iframe&gt;</description>
+<dc:creator>BeauHD</dc:creator>
+<dc:date>2026-12-05T00:00:00+00:00</dc:date>
+<dc:subject>business</dc:subject>
+<slash:department>latest-developments</slash:department>
+<slash:section>news</slash:section>
+<slash:comments>38</slash:comments>
+<slash:hit_parade>38,37,27,25,8,3,3</slash:hit_parade>
+</item>
+<item rdf:about="https://tech.slashdot.org/story/26/12/04/229201/trumps-ai-rebrand-has-created-a-new-domain-name-gold-rush?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed">
+<title>Trump's AI Rebrand Has Created a New Domain-Name Gold Rush</title>
+<link>https://tech.slashdot.org/story/26/12/04/229201/trumps-ai-rebrand-has-created-a-new-domain-name-gold-rush?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed</link>
+<description>President Trump's decision to rebrand "artificial intelligence" (AI) as "super intelligence" (SI) has sparked a domain-name gold rush, with registrations of Slovenia's .si domains surging from roughly 200,000 to more than 500,000 since September. In the 50 days following Trump's announcement, more than 500 .si domains changed hands for nearly $2.1 million, including Lambda.si for $100,000. Bloomberg reports: Earlier this year, some so-called domainers began buying .si web addresses from Slovenia, which controls their issuance, chasing the same boom that Anguilla's .ai web domains have seen in recent years. One web address, truenorth.si, sold in October for $10,000, a 9,990% return from its $100 June purchase price. On X, an account called @sidomains took credit for the sale. "It's not every day your president pumps your bags, so enjoy every moment," the account posted on X.
+ 
+Marisa Mancino, director at registrar 101domain.com, said her business registered 827 .si web addresses between Sept. 22 and Oct. 19, roughly 90 times its previous pace. "The .ai boom built over more than a year," she says. ".Si did something similar in about four weeks." [...] In the 50 days following Trump's UN speech, industry tracker NameBio recorded more than 500 sales of .si domains totaling almost $2.1 million, compared to just four such sales between May and July. The largest so far, Lambda.si, sold for $100,000 on Nov. 2. Prior to September, Slovenia had registered about 200,000 .si web addresses. There are now more than half a million.
+ 
+"I've never seen anything like it, nor has anyone else in the business," says John Kenney, an American domain-name investor. "It has spread like absolute wildfire." [...] The market for .si domains "has slowed down from the peak period right after Trump's announcement," says Kenney. But it was "hard for it not to -- that was an insane level of activity." [...] "There seems to be some sort of view that if .si doesn't completely trounce everything else and dominate the universe at the level of intensity of those early days, that it is a flop," Kenney says. "That's unrealistic thinking."&lt;p&gt;&lt;div class="share_submission" style="position:relative;"&gt;
+&lt;a class="slashpop" href="http://twitter.com/home?status=Trump's+AI+Rebrand+Has+Created+a+New+Domain-Name+Gold+Rush%3A+https%3A%2F%2Ftech.slashdot.org%2Fstory%2F26%2F12%2F04%2F229201%2F%3Futm_source%3Dtwitter%26utm_medium%3Dtwitter"&gt;&lt;img src="https://a.fsdn.com/sd/twitter_icon_large.png"&gt;&lt;/a&gt;
+&lt;a class="slashpop" href="http://www.facebook.com/sharer.php?u=https%3A%2F%2Ftech.slashdot.org%2Fstory%2F26%2F12%2F04%2F229201%2Ftrumps-ai-rebrand-has-created-a-new-domain-name-gold-rush%3Futm_source%3Dslashdot%26utm_medium%3Dfacebook"&gt;&lt;img src="https://a.fsdn.com/sd/facebook_icon_large.png"&gt;&lt;/a&gt;
+
+
+
+&lt;/div&gt;&lt;/p&gt;&lt;p&gt;&lt;a href="https://tech.slashdot.org/story/26/12/04/229201/trumps-ai-rebrand-has-created-a-new-domain-name-gold-rush?utm_source=rss1.0moreanon&amp;amp;utm_medium=feed"&gt;Read more of this story&lt;/a&gt; at Slashdot.&lt;/p&gt;&lt;iframe src="https://slashdot.org/slashdot-it.pl?op=discuss&amp;amp;id=24168945&amp;amp;smallembed=1" style="height: 300px; width: 100%; border: none;"&gt;&lt;/iframe&gt;</description>
+<dc:creator>BeauHD</dc:creator>
+<dc:date>2026-12-04T23:00:00+00:00</dc:date>
+<dc:subject>internet</dc:subject>
+<slash:department>artificial-scarcity</slash:department>
+<slash:section>technology</slash:section>
+<slash:comments>75</slash:comments>
+<slash:hit_parade>75,75,63,58,24,12,8</slash:hit_parade>
+</item>
+<item rdf:about="https://it.slashdot.org/story/26/12/04/2157220/chinese-linked-hackers-said-to-have-used-artex-ai-tool-to-breach-us-agencies?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed">
+<title>Chinese-Linked Hackers Said to Have Used Artex AI Tool To Breach US Agencies</title>
+<link>https://it.slashdot.org/story/26/12/04/2157220/chinese-linked-hackers-said-to-have-used-artex-ai-tool-to-breach-us-agencies?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed</link>
+<description>U.S. officials believe China-linked hackers used an advanced AI-powered hacking tool called Artex to breach several federal agencies (source may be paywalled; alternative source), including the CIA, FBI and Department of Agriculture. The extent of the intrusions remains unclear. The New York Times reports: Artex was released this summer by a Chinese engineer and was originally designed to aid organizations with cyberdefense, but it has been adapted by hackers to carry out attacks, according to U.S. officials and security experts. Over the past few months it has increasingly provoked alarm for how easily it can be deployed to launch widespread hacking operations. Warnings have piled up about Artex and other A.I. tools like it that can automate attacks against hundreds of potential victims either simultaneously or in quick succession.
+ 
+[...] SpyCloud, a Texas-based cybersecurity company, shared research with The Times about the use of the hacking tool in late October and November on a server the hackers appeared to be renting. SpyCloud was able to see data indicating who was being targeted by examining that server, and concluded with high confidence the victims included the Agriculture Department and the major telecommunications company Charter Communications. Trevor Hilligoss, the chief intelligence officer at SpyCloud, said that multiple clues pointed to a state actor in China being responsible for those breaches, including hours of activity aligning with working hours in China and the networks that were targeted. "China obviously has interest in U.S. agriculture," Mr. Hilligoss said. "They have for a long time."
+ 
+It was not clear whether the hackers were able to pilfer any data from Charter. The company declined to comment. Current and former U.S. officials said that China is constantly trying to infiltrate U.S. government agencies and businesses, and it was not clear what prompted the apparent recent successes or if the activity was increasing. Instead, the officials said, it was more likely that A.I. had allowed the hackers to pull off several intrusions in rapid succession.&lt;p&gt;&lt;div class="share_submission" style="position:relative;"&gt;
+&lt;a class="slashpop" href="http://twitter.com/home?status=Chinese-Linked+Hackers+Said+to+Have+Used+Artex+AI+Tool+To+Breach+US+Agencies%3A+https%3A%2F%2Fit.slashdot.org%2Fstory%2F26%2F12%2F04%2F2157220%2F%3Futm_source%3Dtwitter%26utm_medium%3Dtwitter"&gt;&lt;img src="https://a.fsdn.com/sd/twitter_icon_large.png"&gt;&lt;/a&gt;
+&lt;a class="slashpop" href="http://www.facebook.com/sharer.php?u=https%3A%2F%2Fit.slashdot.org%2Fstory%2F26%2F12%2F04%2F2157220%2Fchinese-linked-hackers-said-to-have-used-artex-ai-tool-to-breach-us-agencies%3Futm_source%3Dslashdot%26utm_medium%3Dfacebook"&gt;&lt;img src="https://a.fsdn.com/sd/facebook_icon_large.png"&gt;&lt;/a&gt;
+
+
+
+&lt;/div&gt;&lt;/p&gt;&lt;p&gt;&lt;a href="https://it.slashdot.org/story/26/12/04/2157220/chinese-linked-hackers-said-to-have-used-artex-ai-tool-to-breach-us-agencies?utm_source=rss1.0moreanon&amp;amp;utm_medium=feed"&gt;Read more of this story&lt;/a&gt; at Slashdot.&lt;/p&gt;&lt;iframe src="https://slashdot.org/slashdot-it.pl?op=discuss&amp;amp;id=24168943&amp;amp;smallembed=1" style="height: 300px; width: 100%; border: none;"&gt;&lt;/iframe&gt;</description>
+<dc:creator>BeauHD</dc:creator>
+<dc:date>2026-12-04T22:00:00+00:00</dc:date>
+<dc:subject>china</dc:subject>
+<slash:department>behind-the-scenes</slash:department>
+<slash:section>it</slash:section>
+<slash:comments>7</slash:comments>
+<slash:hit_parade>7,7,4,3,0,0,0</slash:hit_parade>
+</item>
+<item rdf:about="https://tech.slashdot.org/story/26/12/04/1849226/only-us-teens-can-opt-out-of-the-instagram-algorithm?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed">
+<title>Only US Teens Can Opt Out of the Instagram Algorithm</title>
+<link>https://tech.slashdot.org/story/26/12/04/1849226/only-us-teens-can-opt-out-of-the-instagram-algorithm?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed</link>
+<description>Meta is allowing Instagram users aged 13 to 17 in "most" U.S. states to opt out of algorithmically recommended content and instead set their default Home and Reels feeds to display posts from accounts they follow in reverse chronological order. The change, part of Meta's multibillion-dollar settlement with state attorneys general over teen safety, will not be available to adults despite longstanding requests for the feature. Engadget reports: With the change, teens can opt "to see a Home and/or Reels feed with content only from accounts you follow, with the newest content first," Meta explains. Parents that supervise a teen on Instagram can also choose to set their child's default feed to "following." The algorithmic "for you" feeds will still be available to teens to browse, according to the company. Meta introduced similar changes for US teens on Facebook as well.
+ 
+[...] Recommendation-free feeds will only be available to teens between 13 and 17 in the US who have teen accounts, though Meta notes in its help center that it may opt in users it believes to be teens even if they have listed an adult birthday on their profile. [...] The company also agreed to implement several other changes for teens on its platform, including an overnight blackout and tighter limits on screentime. The settlement also included an unusual provision in which Meta will further tighten some of these limits if TikTok, YouTube and Snap agree to do the same. So far, they haven't.&lt;p&gt;&lt;div class="share_submission" style="position:relative;"&gt;
+&lt;a class="slashpop" href="http://twitter.com/home?status=Only+US+Teens+Can+Opt+Out+of+the+Instagram+Algorithm%3A+https%3A%2F%2Ftech.slashdot.org%2Fstory%2F26%2F12%2F04%2F1849226%2F%3Futm_source%3Dtwitter%26utm_medium%3Dtwitter"&gt;&lt;img src="https://a.fsdn.com/sd/twitter_icon_large.png"&gt;&lt;/a&gt;
+&lt;a class="slashpop" href="http://www.facebook.com/sharer.php?u=https%3A%2F%2Ftech.slashdot.org%2Fstory%2F26%2F12%2F04%2F1849226%2Fonly-us-teens-can-opt-out-of-the-instagram-algorithm%3Futm_source%3Dslashdot%26utm_medium%3Dfacebook"&gt;&lt;img src="https://a.fsdn.com/sd/facebook_icon_large.png"&gt;&lt;/a&gt;
+
+
+
+&lt;/div&gt;&lt;/p&gt;&lt;p&gt;&lt;a href="https://tech.slashdot.org/story/26/12/04/1849226/only-us-teens-can-opt-out-of-the-instagram-algorithm?utm_source=rss1.0moreanon&amp;amp;utm_medium=feed"&gt;Read more of this story&lt;/a&gt; at Slashdot.&lt;/p&gt;&lt;iframe src="https://slashdot.org/slashdot-it.pl?op=discuss&amp;amp;id=24168793&amp;amp;smallembed=1" style="height: 300px; width: 100%; border: none;"&gt;&lt;/iframe&gt;</description>
+<dc:creator>BeauHD</dc:creator>
+<dc:date>2026-12-04T21:00:00+00:00</dc:date>
+<dc:subject>social</dc:subject>
+<slash:department>algorithmically-grounded</slash:department>
+<slash:section>technology</slash:section>
+<slash:comments>23</slash:comments>
+<slash:hit_parade>23,22,20,16,3,2,1</slash:hit_parade>
+</item>
+<item rdf:about="https://slashdot.org/story/26/12/04/1838200/developer-of-ai-uncensoring-tool-heretic-found-dead?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed">
+<title>Developer of AI Uncensoring Tool 'Heretic' Found Dead</title>
+<link>https://slashdot.org/story/26/12/04/1838200/developer-of-ai-uncensoring-tool-heretic-found-dead?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed</link>
+<description>"The author of the first and most popular tool for removing intentional refusals from large language models, 'Heretic,' is reported to have have been found dead in his room in Bhopal, India," writes Slashdot reader ffkom. Heise reports: German mathematician and software developer Philipp Emanuel Weidmann was found dead in his home in Bhopal, India, on the evening of Nov. 29. He was known as the creator and lead developer of Heretic, open-source software that uses abliteration to bypass content restrictions in language models. [Weidmann released the first version of Heretic last November. The software automates the mathematically complex process of abliteration: It changes language models' weights to weaken the mechanisms that cause models to refuse to answer. Heretic seeks to affect the model's other capabilities as little as possible.]
+ 
+The exact circumstances of his death remain unclear. According to Indian newspapers Indian Express and Times of India, citing police, his wife was unable to reach the 41-year-old for hours and eventually alerted police. Officers broke down the door to a room locked from the inside and found Weidmann dead. Police suspect suicide; the investigation is ongoing. Weidmann studied mathematics and philosophy at Heidelberg University and made a name for himself in the Linux community in 2013 with his terminal emulator, Final Term. According to the report, he had lived with his wife in Bhopal, India, since 2015, working as a software developer and conducting independent AI research.&lt;p&gt;&lt;div class="share_submission" style="position:relative;"&gt;
+&lt;a class="slashpop" href="http://twitter.com/home?status=Developer+of+AI+Uncensoring+Tool+'Heretic'+Found+Dead%3A+https%3A%2F%2Fslashdot.org%2Fstory%2F26%2F12%2F04%2F1838200%2F%3Futm_source%3Dtwitter%26utm_medium%3Dtwitter"&gt;&lt;img src="https://a.fsdn.com/sd/twitter_icon_large.png"&gt;&lt;/a&gt;
+&lt;a class="slashpop" href="http://www.facebook.com/sharer.php?u=https%3A%2F%2Fslashdot.org%2Fstory%2F26%2F12%2F04%2F1838200%2Fdeveloper-of-ai-uncensoring-tool-heretic-found-dead%3Futm_source%3Dslashdot%26utm_medium%3Dfacebook"&gt;&lt;img src="https://a.fsdn.com/sd/facebook_icon_large.png"&gt;&lt;/a&gt;
+
+
+
+&lt;/div&gt;&lt;/p&gt;&lt;p&gt;&lt;a href="https://slashdot.org/story/26/12/04/1838200/developer-of-ai-uncensoring-tool-heretic-found-dead?utm_source=rss1.0moreanon&amp;amp;utm_medium=feed"&gt;Read more of this story&lt;/a&gt; at Slashdot.&lt;/p&gt;&lt;iframe src="https://slashdot.org/slashdot-it.pl?op=discuss&amp;amp;id=24168791&amp;amp;smallembed=1" style="height: 300px; width: 100%; border: none;"&gt;&lt;/iframe&gt;</description>
+<dc:creator>BeauHD</dc:creator>
+<dc:date>2026-12-04T20:00:00+00:00</dc:date>
+<dc:subject>ai</dc:subject>
+<slash:department>rest-in-peace</slash:department>
+<slash:section>slashdot</slash:section>
+<slash:comments>51</slash:comments>
+<slash:hit_parade>51,50,47,38,19,10,5</slash:hit_parade>
+</item>
+<item rdf:about="https://it.slashdot.org/story/26/12/04/1829229/doordash-says-automated-ai-tools-were-used-to-hack-customers?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed">
+<title>DoorDash Says 'Automated AI Tools' Were Used to Hack Customers</title>
+<link>https://it.slashdot.org/story/26/12/04/1829229/doordash-says-automated-ai-tools-were-used-to-hack-customers?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed</link>
+<description>BrianFagioli writes: DoorDash says attackers used automated AI tools to access user information, including names, email addresses, phone numbers, and delivery addresses or drop-off locations. For a small subset of Dashers, the exposed data may also have included delivery counts, first delivery dates, and referral bonus amounts. DoorDash says the attackers did not access passwords, payment card information, or full bank account details. DoorDash says it discovered the breach in November, cut off access, and patched the affected systems. The company was already using AI to find vulnerabilities, but its disclosure leaves open a technical question. Did AI help the attackers discover the flaw, or did it help them take advantage of one they already knew about?&lt;p&gt;&lt;div class="share_submission" style="position:relative;"&gt;
+&lt;a class="slashpop" href="http://twitter.com/home?status=DoorDash+Says+'Automated+AI+Tools'+Were+Used+to+Hack+Customers%3A+https%3A%2F%2Fit.slashdot.org%2Fstory%2F26%2F12%2F04%2F1829229%2F%3Futm_source%3Dtwitter%26utm_medium%3Dtwitter"&gt;&lt;img src="https://a.fsdn.com/sd/twitter_icon_large.png"&gt;&lt;/a&gt;
+&lt;a class="slashpop" href="http://www.facebook.com/sharer.php?u=https%3A%2F%2Fit.slashdot.org%2Fstory%2F26%2F12%2F04%2F1829229%2Fdoordash-says-automated-ai-tools-were-used-to-hack-customers%3Futm_source%3Dslashdot%26utm_medium%3Dfacebook"&gt;&lt;img src="https://a.fsdn.com/sd/facebook_icon_large.png"&gt;&lt;/a&gt;
+
+
+
+&lt;/div&gt;&lt;/p&gt;&lt;p&gt;&lt;a href="https://it.slashdot.org/story/26/12/04/1829229/doordash-says-automated-ai-tools-were-used-to-hack-customers?utm_source=rss1.0moreanon&amp;amp;utm_medium=feed"&gt;Read more of this story&lt;/a&gt; at Slashdot.&lt;/p&gt;&lt;iframe src="https://slashdot.org/slashdot-it.pl?op=discuss&amp;amp;id=24168787&amp;amp;smallembed=1" style="height: 300px; width: 100%; border: none;"&gt;&lt;/iframe&gt;</description>
+<dc:creator>BeauHD</dc:creator>
+<dc:date>2026-12-04T19:00:00+00:00</dc:date>
+<dc:subject>security</dc:subject>
+<slash:department>another-day-another-breach</slash:department>
+<slash:section>it</slash:section>
+<slash:comments>8</slash:comments>
+<slash:hit_parade>8,8,7,6,4,2,0</slash:hit_parade>
+</item>
+<item rdf:about="https://tech.slashdot.org/story/26/12/04/1814215/google-chrome-to-stop-trusting-certain-https-certificates-in-march-2027?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed">
+<title>Google Chrome To Stop Trusting Certain HTTPS Certificates In March 2027</title>
+<link>https://tech.slashdot.org/story/26/12/04/1814215/google-chrome-to-stop-trusting-certain-https-certificates-in-march-2027?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed</link>
+<description>Starting March 15, 2027, Google Chrome will stop trusting HTTPS certificate chains that rely on certificate authority (CA) keys using ECDSA P-256 as it transitions toward post-quantum cryptography. Websites that fail to replace affected certificates will trigger full-page security warnings. From Windows Report: Google says it has already contacted affected certificate authorities. Website operators should check their certificate chains and contact their CA or hosting provider for replacements. The company also recommends moving server keys away from ECDSA P-256. It encourages adopting hybrid ML-KEM key agreement, specifically X25519MLKEM768, to strengthen protection against emerging attacks. That being said, Google's broader plan goes beyond replacing existing certificates. Chrome is preparing support for Merkle Tree Certificates (MTCs), which enable post-quantum authentication. Google expects availability early next year, with interoperability testing already underway. Mozilla also plans to turn its back on P-256, but it's taking a more measured approach that doesn't impose a hard deadline. While both companies favor hybrid post-quantum encryption for TLS key exchange, Mozilla is still weighing whether to invest in stronger classical algorithms as an interim measure or transition directly to post-quantum alternatives.
+ 
+"The nature of the discoveries has not been disclosed to Mozilla, but we understand there has been a substantial advance in classical cryptanalysis of at least one widely deployed public-key cryptosystem," said Dennis Jackson and John Schanck, two of Mozilla's cryptography engineers. "A joint statement from NSA and other US agencies notes that the cryptanalytic advances do not present an immediate and widespread threat. While we do not want to speculate on the exact form of the threat, Mozilla's cryptography engineering team assumes at least one widely deployed asymmetric cryptosystem could now be within reach of well-resourced state actors. Such a capability would present an 'immediate but narrow threat' to high-value targets."&lt;p&gt;&lt;div class="share_submission" style="position:relative;"&gt;
+&lt;a class="slashpop" href="http://twitter.com/home?status=Google+Chrome+To+Stop+Trusting+Certain+HTTPS+Certificates+In+March+2027%3A+https%3A%2F%2Ftech.slashdot.org%2Fstory%2F26%2F12%2F04%2F1814215%2F%3Futm_source%3Dtwitter%26utm_medium%3Dtwitter"&gt;&lt;img src="https://a.fsdn.com/sd/twitter_icon_large.png"&gt;&lt;/a&gt;
+&lt;a class="slashpop" href="http://www.facebook.com/sharer.php?u=https%3A%2F%2Ftech.slashdot.org%2Fstory%2F26%2F12%2F04%2F1814215%2Fgoogle-chrome-to-stop-trusting-certain-https-certificates-in-march-2027%3Futm_source%3Dslashdot%26utm_medium%3Dfacebook"&gt;&lt;img src="https://a.fsdn.com/sd/facebook_icon_large.png"&gt;&lt;/a&gt;
+
+
+
+&lt;/div&gt;&lt;/p&gt;&lt;p&gt;&lt;a href="https://tech.slashdot.org/story/26/12/04/1814215/google-chrome-to-stop-trusting-certain-https-certificates-in-march-2027?utm_source=rss1.0moreanon&amp;amp;utm_medium=feed"&gt;Read more of this story&lt;/a&gt; at Slashdot.&lt;/p&gt;&lt;iframe src="https://slashdot.org/slashdot-it.pl?op=discuss&amp;amp;id=24168783&amp;amp;smallembed=1" style="height: 300px; width: 100%; border: none;"&gt;&lt;/iframe&gt;</description>
+<dc:creator>BeauHD</dc:creator>
+<dc:date>2026-12-04T18:15:00+00:00</dc:date>
+<dc:subject>chrome</dc:subject>
+<slash:department>PSA</slash:department>
+<slash:section>technology</slash:section>
+<slash:comments>38</slash:comments>
+<slash:hit_parade>38,38,32,29,7,4,2</slash:hit_parade>
+</item>
+<item rdf:about="https://slashdot.org/story/26/12/04/172233/amazon-removes-ai-toys-and-tightens-rules?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed">
+<title>Amazon Removes AI Toys and Tightens Rules</title>
+<link>https://slashdot.org/story/26/12/04/172233/amazon-removes-ai-toys-and-tightens-rules?utm_source=rss1.0mainlinkanon&amp;utm_medium=feed</link>
+<description>Amazon has removed most AI-enabled toys from its marketplace and is requiring sellers to obtain advance approval before listing such products after investigations by NBC News and independent researchers uncovered disturbing and inappropriate responses. Ars Technica reports: Amazon's Seller Central page on children's toys now notes that sellers of AI-enabled products in the category must first provide "evidence that the toy (1) complies with applicable privacy laws and age-appropriate design codes, and (2) includes child safety and privacy features such as content filtering designed for children, parental controls over activity, limits, and content, and parental review and deletion of their child's data." The new policy applies to products that are intended for children under 14 years of age and which "use generative artificial intelligence (AI) to create new, non-repeating responses or content based on a child's voice, text, drawings, photos, or gestures," Amazon writes. That includes toys that "require a companion app with AI functionality" but excludes AI-enabled products designed for adults or products with optional AI features that can be turned off.
+ 
+The additional restrictions group AI-enabled toys with other products that Amazon subjects to additional safety-related listing requirements, including fire extinguishers, over-the-counter medication, water heaters, electric cutting tools, and flotation devices. "Brands selling AI-enabled toys in our store must be pre-approved and meet additional safety and privacy requirements," an Amazon spokesperson told NBC News this week. "We support efforts across the industry to put appropriate guardrails in place as this technology develops."&lt;p&gt;&lt;div class="share_submission" style="position:relative;"&gt;
+&lt;a class="slashpop" href="http://twitter.com/home?status=Amazon+Removes+AI+Toys+and+Tightens+Rules%3A+https%3A%2F%2Fslashdot.org%2Fstory%2F26%2F12%2F04%2F172233%2F%3Futm_source%3Dtwitter%26utm_medium%3Dtwitter"&gt;&lt;img src="https://a.fsdn.com/sd/twitter_icon_large.png"&gt;&lt;/a&gt;
+&lt;a class="slashpop" href="http://www.facebook.com/sharer.php?u=https%3A%2F%2Fslashdot.org%2Fstory%2F26%2F12%2F04%2F172233%2Famazon-removes-ai-toys-and-tightens-rules%3Futm_source%3Dslashdot%26utm_medium%3Dfacebook"&gt;&lt;img src="https://a.fsdn.com/sd/facebook_icon_large.png"&gt;&lt;/a&gt;
+
+
+
+&lt;/div&gt;&lt;/p&gt;&lt;p&gt;&lt;a href="https://slashdot.org/story/26/12/04/172233/amazon-removes-ai-toys-and-tightens-rules?utm_source=rss1.0moreanon&amp;amp;utm_medium=feed"&gt;Read more of this story&lt;/a&gt; at Slashdot.&lt;/p&gt;&lt;iframe src="https://slashdot.org/slashdot-it.pl?op=discuss&amp;amp;id=24168723&amp;amp;smallembed=1" style="height: 300px; width: 100%; border: none;"&gt;&lt;/iframe&gt;</description>
+<dc:creator>BeauHD</dc:creator>
+<dc:date>2026-12-04T17:05:00+00:00</dc:date>
+<dc:subject>ai</dc:subject>
+<slash:department>cease-and-desist</slash:department>
+<slash:section>slashdot</slash:section>
+<slash:comments>22</slash:comments>
+<slash:hit_parade>22,22,22,20,2,1,0</slash:hit_parade>
+</item>
+<textinput rdf:about="https://slashdot.org/search.pl">
+<title>Search Slashdot</title>
+<description>Search Slashdot stories</description>
+<name>query</name>
+<link>https://slashdot.org/search.pl</link>
+</textinput>
+</rdf:RDF>

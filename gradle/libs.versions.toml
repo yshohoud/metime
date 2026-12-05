@@ -16,6 +16,7 @@ coroutines = "1.11.0"
 serialization = "1.13.0"
 datetime = "0.8.0"
 okio = "3.18.2"
+xmlutil = "1.0.2"
 kermit = "2.2.0"
 material-color-utilities = "6.1.0"
 detekt = "1.23.8"
@@ -55,6 +56,7 @@ kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutine
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "datetime" }
 okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
+xmlutil-core = { module = "io.github.pdvrieze.xmlutil:core", version.ref = "xmlutil" }
 kermit = { module = "co.touchlab:kermit", version.ref = "kermit" }
 material-color-utilities = { module = "com.materialkolor:material-color-utilities", version.ref = "material-color-utilities" }
 sqldelight-runtime = { module = "app.cash.sqldelight:runtime", version.ref = "sqldelight" }

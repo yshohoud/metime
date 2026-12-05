@@ -1,0 +1,926 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:media="http://www.rssboard.org/media-rss">
+    <channel>
+		<title>The Talk Show With John Gruber</title>
+		<description>The director’s commentary track for Daring Fireball. Long digressions on Apple, technology, design, movies, and more.</description>
+		<link>https://daringfireball.net/thetalkshow</link>
+		<language>en</language>
+		<lastBuildDate>Fri, 4 Dec 2026 21:11:53 EDT</lastBuildDate>
+		<itunes:new-feed-url>https://daringfireball.net/thetalkshow/rss</itunes:new-feed-url>
+		<itunes:author>Daring Fireball / John Gruber</itunes:author>
+		<itunes:image href="https://daringfireball.net/thetalkshow/graphics/df-the-talk-show-album-art.png" />
+		<itunes:explicit>false</itunes:explicit>
+		<itunes:owner>
+			<itunes:name>John Gruber</itunes:name>
+			<itunes:email>comments@daringfireball.net</itunes:email>
+		</itunes:owner>
+		<itunes:category text="Technology" />
+		<copyright>Copyright 2026 John Gruber</copyright>
+<!-- Latest -->
+		<item>
+			<title>459: ‘Make Oscar Sing’, With John Moltz</title>
+			<link>https://daringfireball.net/thetalkshow/2026/12/04/ep-459</link>
+			<guid>https://daringfireball.net/thetalkshow/2026/12/04/ep-459</guid>
+			<pubDate>Fri, 4 Dec 2026 21:11:53 EDT</pubDate>
+			<enclosure url="https://traffic.libsyn.com/secure/daringfireball/thetalkshow-459-john-moltz.mp3" length="46497208" type="audio/mpeg" />
+			<itunes:duration>01:36:19</itunes:duration>
+			<itunes:explicit>false</itunes:explicit>
+			<itunes:author>Daring Fireball / John Gruber</itunes:author>
+			<description>John Moltz returns to the show. We troubleshoot printers, discuss Apple Watch’s new “Siri Recap” and “Live Rewind” features, and recommend some good TV shows.</description>
+			<itunes:image href="https://daringfireball.net/thetalkshow/graphics/df-the-talk-show-album-art.png" />
+			<content:encoded><![CDATA[
+
+<p>John Moltz returns to the show. We troubleshoot printers, discuss Apple Watch’s new “Siri Recap” and “Live Rewind” features, and recommend some good TV shows.</p>
+
+<p><strong>Sponsored by:</strong></p>
+
+<ul>
+<li><a href="https://paper.design/talkshow">Paper</a>: The design tool for builders who use agents <em>and</em> care about quality. Because the world needs better software, not just more software.</li>
+<li><a href="https://uncommongoods.com/talkshow">Uncommon Goods</a>: Out of the ordinary gifts, great for the holidays. Save 15% off your next purchase after following that link.</li>
+</ul>
+
+<p><strong>Transcripts:</strong> <a href="http://podsearch.david-smith.org/shows/11">Unofficial but surprisingly good</a>.</p>
+
+<p><strong>Links:</strong></p>
+
+<ul>
+<li>My printer from 2010: the <a href="https://support.hp.com/us-en/drivers/hp-laserjet-pro-cp1525-color-printer-series/model/4052979">HP LaserJet CP1525nw</a>, and its <a href="https://www.amazon.com/HP-CF371AM-Magenta-Cartridges-LaserJet/dp/B00BQTIZY2?ufe=app_do%3Aamzn1.fos.5998aa40-ec6f-4947-a68f-cd087fee0848/?tag=df-amzn-20">liquid-gold-priced toner cartridges</a>.</li>
+<li>Apple Watch Series 12 and Ultra 4 <a href="https://support.apple.com/en-us/148354">Siri Recap and Live Rewind</a>.
+<ul><li>Juli Clover’s review: “<a href="https://www.macrumors.com/2026/11/20/siri-recap-hands-on/">Private, But Not Very Useful</a>”.</li>
+<li>Joseph Cox at 404 Media, under the headline “<a href="https://www.404media.co/my-apple-watch-recorded-other-peoples-conversations/">My Apple Watch Recorded Other Peoples’ Conversations</a>”, which I think would much more fairly be described as “Joseph Cox’s Apple Watch summarized other peoples’ conversations”.</li></ul></li>
+<li><a href="https://www.hbomax.com/show/8c11d041-6b71-4e54-8369-fdb310e063b8">“Lanterns”</a></li>
+<li><a href="https://tv.apple.com/us/show/dark-matter/umc.cmc.4luj45vtqpmjsvb6sc2675oeg">“Dark Matter”</a></li>
+<li><a href="https://tv.apple.com/us/show/12-12-12/umc.cmc.2xeasogpeiwbaegczytrdg1uh">“12 12 12”</a></li>
+<li><a href="https://www.netflix.com/title/81288983">“The Diplomat”</a></li>
+<li><a href="https://www.paramountplus.com/shows/mobland/">“MobLand”</a></li>
+<li><a href="https://www.netflix.com/title/81437051">“The Gentlemen”</a></li>
+<li><a href="https://tv.apple.com/us/show/neuromancer/umc.cmc.ym2z4w07kwsi1wywwxtyckr">“Neuromancer”</a></li>
+<li><a href="https://www.amazon.com/gp/video/detail/B0B8TFMYXZ">“The Peripheral”</a></li>
+<li><a href="https://tv.apple.com/us/show/slow-horses/umc.cmc.2szz3fdt71tl1ulnbp8utgq5o">“Slow Horses”</a></li>
+<li>The classic, delightful, notorious <a href="https://daringfireball.net/linked/2019/12/09/the-grouch">The Grouch system extension</a> for classic Mac OS.</li>
+</ul>
+
+<p><em>This episode of The Talk Show was edited by Caleb Sexton.</em></p>
+
+]]>
+			</content:encoded>
+		</item>
+
+<!-- /Latest -->
+		<item>
+			<title>458: ‘Lick Fewer Things’, With David Pierce</title>
+			<link>https://daringfireball.net/thetalkshow/2026/11/30/ep-458</link>
+			<guid>https://daringfireball.net/thetalkshow/2026/11/30/ep-458</guid>
+			<pubDate>Mon, 30 Nov 2026 22:27:10 EDT</pubDate>
+			<enclosure url="https://traffic.libsyn.com/secure/daringfireball/thetalkshow-458-david-pierce.mp3" length="53656429" type="audio/mpeg" />
+			<itunes:duration>01:51:14</itunes:duration>
+			<itunes:explicit>false</itunes:explicit>
+			<itunes:author>Daring Fireball / John Gruber</itunes:author>
+			<description>David Pierce joins the show to discuss whether X marks the spot, or is just a stain on the social media carpet. Also: the ongoing soap opera at Nvidia.</description>
+			<itunes:image href="https://daringfireball.net/thetalkshow/graphics/df-the-talk-show-album-art.png" />
+			<content:encoded><![CDATA[
+
+<p>David Pierce joins the show to discuss whether X marks the spot, or is just a stain on the social media carpet. Also: the ongoing soap opera at Nvidia.</p>
+
+<p><strong>Sponsored by:</strong></p>
+
+<ul>
+<li><a href="https://uncommongoods.com/talkshow">Uncommon Goods</a>: Out of the ordinary gifts, great for the holidays. Save 15% off your next purchase after following that link.</li>
+</ul>
+
+<p><strong>Transcripts:</strong> <a href="http://podsearch.david-smith.org/shows/11">Unofficial but surprisingly good</a>.</p>
+
+<p><strong>Links:</strong></p>
+
+<ul>
+<li><a href="https://www.theverge.com/the-vergecast">The Vergecast</a>.</li>
+<li>Yours truly on the Vergecast: “<a href="https://www.theverge.com/podcast/950082/markdown-history-gruber-vergecast">The **epic** story of Markdown</a>”, <a href="https://www.theverge.com/podcast/917965/apple-ceo-cook-ternus-transition">Tim Cook’s legacy</a>, and <a href="https://www.theverge.com/podcast/903068/macintosh-1984-version-history">how the Mac changed history</a>.</li>
+<li><a href="https://modretro.com/collections/chromatic-consoles">ModRetro’s Chromatic modern GameBoy handheld</a>.</li>
+<li><a href="https://x.com/patrickc/status/2125430547237216488">Stripe co-founder Patrick Collison’s thoughtful essay on travel writing</a>, which he posted, alas but understandably, on X.</li>
+</ul>
+
+<p><em>This episode of The Talk Show was edited by Caleb Sexton.</em></p>
+
+]]>
+		</content:encoded>
+		</item>
+		<item>
+			<title>457: ‘A  Whoopsie Treason’, With Christina Warren</title>
+			<link>https://daringfireball.net/thetalkshow/2026/11/20/ep-457</link>
+			<guid>https://daringfireball.net/thetalkshow/2026/11/20/ep-457</guid>
+			<pubDate>Fri, 20 Nov 2026 18:24:24 EDT</pubDate>
+			<enclosure url="https://traffic.libsyn.com/secure/daringfireball/thetalkshow-457-christina-warren.mp3" length="60242876" type="audio/mpeg" />
+			<itunes:duration>02:04:57</itunes:duration>
+			<itunes:explicit>true</itunes:explicit>
+			<itunes:author>Daring Fireball / John Gruber</itunes:author>
+			<description>Christina Warren returns for a jam-packed show: Jensen Huang-gate at Nvidia, the HomeView, the new iPad Mini, more on the iPhone Duo, and Robert "R-Patz" Pattinson taking the role of James Bond.</description>
+			<itunes:image href="https://daringfireball.net/thetalkshow/graphics/df-the-talk-show-album-art.png" />
+			<content:encoded><![CDATA[
+
+<p>Christina Warren returns for a jam-packed show: Jensen Huang-gate at Nvidia, the HomeView, the new iPad Mini, more on the iPhone Duo, and Robert "R-Patz" Pattinson taking the role of James Bond.</p>
+
+<p><strong>Sponsored by:</strong></p>
+
+<ul>
+<li><a href="https://uncommongoods.com/talkshow">Uncommon Goods</a>: Out of the ordinary gifts, great for the holidays. Save 15% off your next purchase after following that link.</li>
+<li><a href="https://workos.com/auth-md?utm_source=daringfireball&amp;utm_medium=newsletter&amp;utm_campaign=q42026">WorkOS</a>: Let agents sign up for your app without a browser.</li>
+</ul>
+
+<p><strong>Transcripts:</strong> <a href="http://podsearch.david-smith.org/shows/11">Unofficial but surprisingly good</a>.</p>
+
+<p><strong>Links:</strong></p>
+
+<ul>
+<li><a href="https://macroscope.com/">Macroscrope</a>: Christina's new gig.</li>
+<li><a href="https://pilotmoon.com/scrollreverser/">Scroll Reverser</a>: Free and open source Mac app by Nick Moore that lets you set the scrolling direction independently for each trackpad and mouse. Christina and I have both been using it for years. I don't know what I'd do without it.</li>
+<li>Movies to watch:
+<ul><li><a href="https://www.themoviedb.org/movie/273481-sicario?language=en-US">"Sicario"</a> -- Denis Villeneuve's 2015 crime thriller about Mexican drug cartels.</li>
+<li><a href="https://www.themoviedb.org/movie/1375441-primetime">"Primetime"</a> -- Lance Oppenheim's new movie, starring Robert Pattinson as TV host Chris Hansen.</li></ul></li>
+</ul>
+
+<p><em>This episode of The Talk Show was edited by Caleb Sexton.</em></p>
+
+]]>
+		</content:encoded>
+		</item>
+		<item>
+			<title>456: ‘Lubricate the Inside of the Hinge’, With Joanna Stern</title>
+			<link>https://daringfireball.net/thetalkshow/2026/10/25/ep-456</link>
+			<guid>https://daringfireball.net/thetalkshow/2026/10/25/ep-456</guid>
+			<pubDate>Sun, 25 Oct 2026 14:55:04 EDT</pubDate>
+			<enclosure url="https://traffic.libsyn.com/secure/daringfireball/thetalkshow-456-joanna-stern.mp3" length="57440366" type="audio/mpeg" />
+			<itunes:duration>01:59:07</itunes:duration>
+			<itunes:explicit>false</itunes:explicit>
+			<itunes:author>Daring Fireball / John Gruber</itunes:author>
+			<description>Special guest: Joanna Stern. Special topic: The iPhone Duo.</description>
+			<itunes:image href="https://daringfireball.net/thetalkshow/graphics/df-the-talk-show-album-art.png" />
+			<content:encoded><![CDATA[
+
+<p>Special guest: Joanna Stern. <br />
+Special topic: The iPhone Duo.</p>
+
+<p><strong>Sponsored by:</strong></p>
+
+<ul>
+<li><a href="https://factormeals.com/talkshow50off">Factor</a>: Healthy eating, made easy. Get 50% off and one free breakfast item per box for one year, while supplies last, with code <strong>talkshow50off</strong>.</li>
+<li><a href="https://notion.com/talkshow">Notion</a>: The collaborative AI workspace where teams and agents work side by side, with a developer platform teams can build on.</li>
+</ul>
+
+<p><strong>Transcripts:</strong> <a href="http://podsearch.david-smith.org/shows/11">Unofficial but surprisingly good</a>.</p>
+
+<p><strong>Links:</strong></p>
+
+<ul>
+<li><a href="https://www.youtube.com/watch?v=bxDTWuL9GxY">Joanna's Duo review on YouTube</a> and <a href="https://thenewthings.com/p/iphone-duo-review-the-good-bad-and-buggy">at The New Things</a>.</li>
+<li>You should <a href="https://thenewthings.com/upgrade">subscribe to The New Things</a> if you haven't already.</li>
+<li>Joanna's <a href="https://www.youtube.com/shorts/d1N-V5Y80ts">bonus video</a> and <a href="https://thenewthings.com/p/best-iphone-duo-apps">article</a> on the spate of fun Duo-specific apps and games, with clever gimmicks for the fold.</li>
+<li><a href="https://daringfireball.net/2026/10/the_iphone_duo">My Duo review</a>.</li>
+</ul>
+
+<p><em>This episode of The Talk Show was edited by Caleb Sexton.</em></p>
+
+]]>
+		</content:encoded>
+		</item>
+		<item>
+			<title>455: ‘I’m Thinking X, Not X’, With Andru Edwards</title>
+			<link>https://daringfireball.net/thetalkshow/2026/09/25/ep-455</link>
+			<guid>https://daringfireball.net/thetalkshow/2026/09/25/ep-455</guid>
+			<pubDate>Fri, 25 Sep 2026 23:59:59 EDT</pubDate>
+			<enclosure url="https://traffic.libsyn.com/secure/daringfireball/thetalkshow-455-andru-edwards.mp3" length="76827286" type="audio/mpeg" />
+			<itunes:duration>02:39:30</itunes:duration>
+			<itunes:explicit>false</itunes:explicit>
+			<itunes:author>Daring Fireball / John Gruber</itunes:author>
+			<description>Andru Edwards returns to the show to discuss Apple's big September event and their new products: the iPhones 18 Pro and Duo, AirPods 5, and Apple Watch Series 12/Ultra 4.</description>
+			<itunes:image href="https://daringfireball.net/thetalkshow/graphics/df-the-talk-show-album-art.png" />
+			<content:encoded><![CDATA[
+
+<p>Andru Edwards returns to the show to discuss Apple's big September event and their new products: the iPhones 18 Pro and Duo, AirPods 5, and Apple Watch Series 12/Ultra 4.</p>
+
+<p><strong>Sponsored by:</strong></p>
+
+<ul>
+<li><a href="https://factormeals.com/talkshow50off">Factor</a>: Healthy eating, made easy. Get 50% off and one free breakfast item per box for one year, while supplies last, with code <strong>talkshow50off</strong>.</li>
+<li><a href="https://notion.com/talkshow">Notion</a>: The collaborative AI workspace where teams and
+agents work side by side, with a developer platform teams can build on.</li>
+</ul>
+
+<p><strong>Transcripts:</strong> <a href="http://podsearch.david-smith.org/shows/11">Unofficial but surprisingly good</a>.</p>
+
+<p><strong>Links:</strong></p>
+
+<ul>
+<li><a href="https://www.youtube.com/watch?v=39BalPDuTo0">Apple’s “Surprise and Shine” keynote</a>.</li>
+<li><a href="https://www.youtube.com/@Andru/">Andru's YouTube channel</a>:
+<ul><li><a href="https://www.youtube.com/watch?v=k-J3UZtZbMA">Andru's iPhone 18 Pro review</a>.</li>
+<li><a href="https://www.youtube.com/watch?v=HTxGdXmbozQ">His Duo first impressions</a>.</li></ul></li>
+<li><a href="https://threads.com/@Andru">Andru on Threads</a>.</li>
+<li><a href="https://daringfireball.net/2026/09/the_iphones_18_pro">Yours truly's iPhone 18 Pro review</a>.</li>
+<li><a href="https://daringfireball.net/2026/09/thoughts_and_observations_on_apples_surprise_and_shine_event">My take on the "Surprise and Shine" event and announcements</a>.</li>
+<li><a href="https://support.apple.com/en-us/111812">Apple's 2020 MagSafe Duo Charger for iPhones and Apple Watches</a>.</li>
+</ul>
+
+<p><em>This episode of The Talk Show was edited by Caleb Sexton.</em></p>
+
+]]>
+		</content:encoded>
+		</item>
+		<item>
+			<title>454: ‘Getting the Snack Right’, With Chance Miller</title>
+			<link>https://daringfireball.net/thetalkshow/2026/08/10/ep-454</link>
+			<guid>https://daringfireball.net/thetalkshow/2026/08/10/ep-454</guid>
+			<pubDate>Mon, 10 Aug 2026 22:45:18 EDT</pubDate>
+			<enclosure url="https://traffic.libsyn.com/secure/daringfireball/thetalkshow-454-chance-miller.mp3" length="112742982" type="audio/mpeg" />
+			<itunes:duration>01:57:09</itunes:duration>
+			<itunes:explicit>false</itunes:explicit>
+			<itunes:author>Daring Fireball / John Gruber</itunes:author>
+			<description>Chance Miller returns to the show. Topics include iOS 27’s progress over summer, live baseball in Vision Pro, the RAM crisis, Apple’s trade secret lawsuit against OpenAI and io, and the EU/DMA situation.</description>
+			<itunes:image href="https://daringfireball.net/thetalkshow/graphics/df-the-talk-show-album-art.png" />
+			<content:encoded><![CDATA[
+
+<p>Chance Miller returns to the show. Topics include iOS 27’s progress over summer, live baseball in Vision Pro, the RAM crisis, Apple’s trade secret lawsuit against OpenAI and io, and the EU/DMA situation.</p>
+
+<p><strong>Sponsored by:</strong></p>
+
+<ul>
+<li><a href="https://squarespace.com/talkshow">Squarespace</a>: Save 10% off your first purchase of a website or domain using code <strong>TALKSHOW</strong>.</li>
+<li><a href="https://factormeals.com/talkshow50off">Factor</a>: Healthy eating, made easy. Get 50% off and one free breakfast item per box for one year, with code <strong>talkshow50off</strong>.</li>
+<li><a href="https://notion.com/talkshow">Notion</a>: The collaborative AI workspace where teams and
+agents work side by side, with a Developer Platform teams can build on.</li>
+</ul>
+
+<p><strong>Transcripts:</strong> <a href="http://podsearch.david-smith.org/shows/11">Unofficial but surprisingly good</a>.</p>
+
+<p><strong>Links:</strong></p>
+
+<ul>
+<li><a href="https://www.apple.com/newsroom/2026/08/apple-mlb-announce-september-friday-night-baseball-schedule/">“Friday Night Baseball” to Begin Apple Immersive Broadcasts for Vision Pro</a>.</li>
+<li><a href="https://daringfireball.net/2026/08/openai_apple_is_getting_this_wrong">OpenAI Responds to Apple’s Lawsuit and Motion for Preliminary Injunction</a>.</li>
+<li><a href="https://daringfireball.net/linked/2026/08/06/openai-files-motion-to-dismiss">OpenAI Files 28-Page Motion to Dismiss Apple’s Lawsuit</a>.</li>
+<li><a href="https://daringfireball.net/linked/2018/06/19/kotoba">Kotoba: The Best iOS Dictionary App You’ve Never Heard Of</a>.</li>
+<li><a href="https://willhains.com/iOS-version-history">Will Hains: iOS Version History</a>.</li>
+<li>Apple Newsroom in November 2022: “<a href="https://www.apple.com/newsroom/2022/11/update-on-supply-of-iphone-14-pro-and-iphone-14-pro-max/">Update on Supply of iPhone 14 Pro and iPhone 14 Pro Max</a>”.</li>
+<li><a href="https://daringfireball.net/2026/07/ec_google_guidance_android_ai_and_search_sharing">European Commission: ‘Guidance to Google for AI Interoperability on Android &amp; Sharing of Google Search’</a>.</li>
+<li>Chance’s regular podcasts: <a href="https://9to5mac.com/podcasts/9to5mac-daily/">9to5Mac Daily</a>, and <a href="https://9to5mac.com/podcasts/9to5mac-happy-hour/">9to5Mac Happy Hour</a>.</li>
+</ul>
+
+<p><em>This episode of The Talk Show was edited by Jim Metzendorf.</em></p>
+
+]]>	
+		</content:encoded>
+		</item>
+		<item>
+			<title>453: ‘What’s in Louie’s Wallet’, With Louie Mantia</title>
+			<link>https://daringfireball.net/thetalkshow/2026/07/31/ep-453</link>
+			<guid>https://daringfireball.net/thetalkshow/2026/07/31/ep-453</guid>
+			<pubDate>Fri, 31 Jul 2026 18:43:13 EDT</pubDate>
+			<enclosure url="https://traffic.libsyn.com/secure/daringfireball/thetalkshow-453-louie-mantia.mp3" length="69877580" type="audio/mpeg" />
+			<itunes:duration>02:25:01</itunes:duration>
+			<itunes:explicit>false</itunes:explicit>
+			<itunes:author>Daring Fireball / John Gruber</itunes:author>
+			<description>Louie Mantia returns to the show to talk about the state of UI and icon design on Apple’s platforms, and some speculation on Apple’s trade secret lawsuit against OpenAI.</description>
+			<itunes:image href="https://daringfireball.net/thetalkshow/graphics/df-the-talk-show-album-art.png" />
+			<content:encoded><![CDATA[
+
+<p>Louie Mantia returns to the show to talk about the state of UI and icon design on Apple's platforms, and some speculation on Apple's trade secret lawsuit against OpenAI.</p>
+
+<p><strong>Sponsored by:</strong></p>
+
+<ul>
+<li><a href="https://notion.com/talkshow">Notion</a>: The collaborative AI workspace where teams and
+agents work side by side, with a Developer Platform teams can build on.</li>
+<li><a href="https://evenrealities.com/">Even Realities</a>: Even G2, the everyday display smart glasses. Use promo code <strong>talkshow</strong> to save 10% off the R1 Ring and/or Even Clip.</li>
+<li><a href="https://squarespace.com/talkshow">Squarespace</a>: Save 10% off your first purchase of a website or domain using code <strong>TALKSHOW</strong>.</li>
+</ul>
+
+<p><strong>Transcripts:</strong> <a href="http://podsearch.david-smith.org/shows/11">Unofficial but surprisingly good</a>.</p>
+
+<p><strong>Links:</strong></p>
+
+<ul>
+<li>Louie on the squircle: “<a href="https://parakeet.co/blog/the-shape-of-apps/">The Shape of Apps</a>”.</li>
+<li><a href="https://daringfireball.net/linked/2026/07/16/mantia-shape-of-apps">Me, linking to Louie on the squircle</a>.</li>
+<li>Louie on Alan Dye: “<a href="https://lmnt.me/blog/a-responsibility-to-the-industry.html">A Responsibility to the Industry</a>”.</li>
+<li>Me: “<a href="https://daringfireball.net/2025/12/bad_dye_job">Bad Dye Job</a>”.</li>
+<li>Me, after WWDC 2025, <a href="https://daringfireball.net/2025/06/some_brief_thoughts_and_observations_on_wwdc_2025">comparing Dye’s introduction of Liquid Glass to Steve Jobs’s introduction of Aqua</a> back in January 2000.</li>
+<li>UI designer <a href="https://x.com/chan_k/status/1996825927561658854">Chan Karunamuni’s tweet on Steve Lemay</a>: “Steve’s been my manager for my entire 15 year career so far at Apple and I could not be more excited for this new era.”.</li>
+<li><a href="https://x.com/chan_k">Karunamuni’s Twitter/X account</a>, with links regarding Liquid Glass, the Dynamic Island, and the cool Flashlight beam UI.</li>
+<li><a href="https://daringfireball.net/thetalkshow/2025/07/31/ep-428">Louie on The Talk Show last year</a>.</li>
+</ul>
+
+<p><em>This episode of The Talk Show was edited by Caleb Sexton.</em></p>
+
+]]>
+		</content:encoded>
+		</item>
+		<item>
+			<title>452: ‘A Scam Held Together With Patriotism and Golden Paint’, With Quinn Nelson</title>
+			<link>https://daringfireball.net/thetalkshow/2026/07/23/ep-452</link>
+			<guid>https://daringfireball.net/thetalkshow/2026/07/23/ep-452</guid>
+			<pubDate>Thu, 23 Jul 2026 21:59:06 EDT</pubDate>
+			<enclosure url="https://traffic.libsyn.com/secure/daringfireball/thetalkshow-452-quinn-nelson.mp3" length="75253613" type="audio/mpeg" />
+			<itunes:duration>02:44:45</itunes:duration>
+			<itunes:explicit>false</itunes:explicit>
+			<itunes:author>Daring Fireball / John Gruber</itunes:author>
+			<description>Quinn Nelson returns to the show to discuss OpenAI’s ChatGPT/Codex “native” app migration fiasco, Siri AI in Apple’s OS 27 betas, MacOS 27 Golden Gate, and the hottest new cell phone of the year, the Trump T1.</description>
+			<itunes:image href="https://daringfireball.net/thetalkshow/graphics/df-the-talk-show-album-art.png" />
+			<content:encoded><![CDATA[
+
+<p>Quinn Nelson returns to the show to discuss OpenAI’s ChatGPT/Codex “native” app migration fiasco, Siri AI in Apple’s OS 27 betas, MacOS 27 Golden Gate, and the hottest new cell phone of the year, the Trump T1.</p>
+
+<p><strong>Sponsored by:</strong></p>
+
+<ul>
+<li><a href="https://notion.com/talkshow">Notion</a>: Try the powerful, all-in-one Notion AI today.</li>
+<li><a href="https://factormeals.com/talkshow50off">Factor</a>: Healthy eating, made easy. Get 50% off your first box, plus free daily greens, with code <strong>talkshow50off</strong>.</li>
+<li><a href="https://squarespace.com/talkshow">Squarespace</a>: Save 10% off your first purchase of a website or domain using code <strong>TALKSHOW</strong>.</li>
+</ul>
+
+<p><strong>Transcripts:</strong> <a href="http://podsearch.david-smith.org/shows/11">Unofficial but surprisingly good</a>.</p>
+
+<p><strong>Links:</strong></p>
+
+<ul>
+<li><a href="https://www.youtube.com/watch?v=b1ytw85Npt8">Quinn’s hilarious but utterly fair review of the Trump T1</a>.</li>
+<li><a href="https://www.youtube.com/watch?v=3ZlPEsiaGiQ">Quinn: “Apple Just Fixed Mac Gaming and Said Nothing”</a>.</li>
+<li><a href="https://atp.fm/699">John Siracusa on ATP endorsing Quinn’s idea for an Apple gaming console</a>.</li>
+<li><a href="https://games.kikizo.com/features/gabenewell_valve_iv_sep07_p1.asp">Valve founder/CEO Gabe Newell on working with Apple</a>.</li>
+<li>“<a href="https://www.reddit.com/r/thebulwark/comments/1ljbvtw/hottest_take_stupidamericans_are_the_new/?solution=c8f2a473cafcdb24c8f2a473cafcdb24&amp;js_challenge=1&amp;token=7afd7253fec22262ff1c52b1703fe9eccaf249a0c2fe1666f487258141b1e5d9&amp;jsc_orig_r=">Stupid-Americans are the New Irish-Americans, Trump is Their JFK</a>”, by “tarltontarlton” on Reddit (and <a href="https://daringfireball.net/linked/2025/06/27/trump-stupid-americans">posted here on Daring Fireball</a>).</li>
+</ul>
+
+<p><em>This episode of The Talk Show was edited by Caleb Sexton.</em></p>
+
+]]>
+		</content:encoded>
+		</item>
+
+<!-- /Latest -->
+		<item>
+			<title>451: ‘Taking Drugs to Get Fat’, With John Moltz</title>
+			<link>https://daringfireball.net/thetalkshow/2026/06/30/ep-451</link>
+			<guid>https://daringfireball.net/thetalkshow/2026/06/30/ep-451</guid>
+			<pubDate>Tue, 30 Jun 2026 22:16:35 EDT</pubDate>
+			<enclosure url="https://traffic.libsyn.com/secure/daringfireball/thetalkshow-451-john-moltz.mp3" length="53766311" type="audio/mpeg" />
+			<itunes:duration>01:51:27</itunes:duration>
+			<itunes:explicit>false</itunes:explicit>
+			<itunes:author>Daring Fireball / John Gruber</itunes:author>
+			<description>The great John Moltz returns to the show. Topics include Apple’s hardware price hikes in response to the global RAM/SSD shortage, and some spitballing on what we like about the UI changes in the MacOS 27 Golden Gate beta.</description>
+			<itunes:image href="https://daringfireball.net/thetalkshow/graphics/df-the-talk-show-album-art.png" />
+			<content:encoded><![CDATA[
+
+<p>The great John Moltz returns to the show. Topics include Apple’s hardware price hikes in response to the global RAM/SSD shortage, and some spitballing on what we like about the UI changes in the MacOS 27 Golden Gate beta.</p>
+
+<p><strong>Sponsored by:</strong></p>
+
+<ul>
+<li><a href="https://coaxtheapp.com">Coax</a>: Defeat the tyranny of choice. Channel surf your Plex server. Relax with Coax.</li>
+<li><a href="https://evenrealities.com/">Even Realities</a>: Even G2, the everyday display smart glasses. Use promo code <strong>talkshow</strong> to save 10% off the R1 Ring and/or Even Clip.</li>
+<li><a href="https://squarespace.com/talkshow">Squarespace</a>: Save 10% off your first purchase of a website or domain using code <strong>TALKSHOW</strong>.</li>
+</ul>
+
+<p><strong>Transcripts:</strong> <a href="http://podsearch.david-smith.org/shows/11">Unofficial but surprisingly good</a>.</p>
+
+<p><strong>Links:</strong></p>
+
+<ul>
+<li><a href="https://tidbits.com/2019/01/24/25-years-ago-in-tidbits-ram-doubler-debuts/">RAM Doubler</a> and <a href="https://tidbits.com/1991/01/21/double-stuff/">DiskDoubler</a>, which came from two different developers.</li>
+<li><a href="https://en.wikipedia.org/wiki/StuffIt">StuffIt</a> and <a href="https://en.wikipedia.org/wiki/Compact_Pro">Compact Pro</a>.</li>
+<li>“<a href="https://www.amazon.com/Apple-China-Capture-Greatest-Company/dp/1668053373/?tag=df-amzn-20">Apple in China</a>” by Patrick McGee.</li>
+<li><a href="https://daringfireball.net/thetalkshow/2025/05/29/ep-423">Patrick McGee on The Talk Show last year</a>.</li>
+<li>“<a href="https://gocomputernow.com">Go Computer Now!</a>”, Ben Zotto’s book on Sphere Computer Corporation.</li>
+<li>Movies:
+<ul><li><a href="https://www.themoviedb.org/movie/10403-the-player?language=en-US">The Player</a></li>
+<li><a href="https://www.themoviedb.org/movie/813-airplane">Airplane!</a></li>
+<li><a href="https://www.themoviedb.org/movie/762-monty-python-and-the-holy-grail?language=en-US">Monty Python and the Holy Grail</a></li></ul></li>
+<li>"<a href="https://daringfireball.net/linked/2026/06/27/apple-faced-bipartisan-opposition-to-chinese-ram">Apple Faced Bipartisan Opposition When It Last Lobbied to Buy Chinese RAM in 2022</a>".</li>
+<li><a href="https://lexfriedman.com/gnome/">Gnome</a>, Lex Friedman's clever new animated GIF search/library utility for Mac and iOS. (Also: <a href="https://daringfireball.net/linked/2026/06/30/gnome">My link to Gnome at DF</a>.)</li>
+<li><a href="https://www.theincomparable.com/biff/">Biff!</a> -- Moltz's fun superhero TV/movie podcast cohosted with Dan Moren and Guy English.</li>
+</ul>
+
+<p><em>This episode of The Talk Show was edited by Caleb Sexton.</em></p>
+
+]]>
+		</content:encoded>
+		</item>
+		<item>
+			<title>450: ‘Perp Walk for Selfies’, With Jason Snell</title>
+			<link>https://daringfireball.net/thetalkshow/2026/06/23/ep-450</link>
+			<guid>https://daringfireball.net/thetalkshow/2026/06/23/ep-450</guid>
+			<pubDate>Tue, 23 Jun 2026 12:18:08 EDT</pubDate>
+			<enclosure url="https://traffic.libsyn.com/secure/daringfireball/thetalkshow-450-jason-snell.mp3" length="79348637" type="audio/mpeg" />
+			<itunes:duration>02:44:45</itunes:duration>
+			<itunes:explicit>false</itunes:explicit>
+			<itunes:author>Daring Fireball / John Gruber</itunes:author>
+			<description>Jason Snell returns to the show for a look back at WWDC 2026, and a look ahead to “Designed in California”, his and Myke Hurley’s upcoming 50-episode Apple history podcast.</description>
+			<itunes:image href="https://daringfireball.net/thetalkshow/graphics/df-the-talk-show-album-art.png" />
+			<content:encoded><![CDATA[
+
+<p>Jason Snell returns to the show for a look back at WWDC 2026, and a look ahead to <a href="https://designed.fm/">Designed in California</a>, his and Myke Hurley’s upcoming 50-episode Apple history podcast.</p>
+
+<p><strong>Sponsored by:</strong></p>
+
+<ul>
+<li><a href="https://factormeals.com/talkshow50off">Factor</a>: Healthy eating, made easy. Get 50% off your first box, plus free daily greens, with code <strong>talkshow50off</strong>.</li>
+<li><a href="https://squarespace.com/talkshow">Squarespace</a>: Save 10% off your first purchase of a website or domain using code <strong>TALKSHOW</strong>.</li>
+<li><a href="https://www.finalist.works/talkshow/">Finalist</a> — A daily planner for iPhone, iPad and Mac, built on proven paper-based planning methods. DF readers get six months free; see details at the link.</li>
+</ul>
+
+<p><strong>Transcripts:</strong> <a href="http://podsearch.david-smith.org/shows/11">Unofficial but surprisingly good</a>.</p>
+
+<p><strong>Links:</strong></p>
+
+<ul>
+<li>“<a href="https://designed.fm/">Designed in California</a>” — Kickstarter campaign running through the end of June 2026 to fund Jason and Myke Hurley’s 50-episode Apple history podcast. If you don’t back this you’re not hooked up right.</li>
+<li><a href="https://webkit.org/blog/17967/news-from-wwdc26-webkit-in-safari-27-beta/">WebKit in Safari 27 changes and notes, from the WebKit blog</a>.</li>
+<li><a href="https://helium.computer/">Helium</a> — My favorite Chromium browser for the Mac. Fast, free, no bloat.</li>
+<li><a href="https://caminobrowser.org">Camino</a> — An open source Mac-assed web browser based on the Mozilla engine from the 2000s. Last updated in 2012, but, blessedly, the website still works. When it was discontinued <a href="https://daringfireball.net/linked/2013/05/31/camino">I described it as</a> “like a glass of ice water on a hot day for Mac users who wanted a modern but Mac-like browser in the early years of Mac OS X.”.</li>
+<li>Photos of John Ternus and Tim Cook at Apple’s WWDC post-Keynote “Tech Talk”:
+<ul><li><a href="https://mastodon.social/@gruber/116716136011031585">Mine</a>.</li>
+<li><a href="https://mastodon.macstories.net/@viticci/116716053755250919">Federico Viticci’s</a>.</li></ul></li>
+<li><a href="https://sixcolors.com/post/2026/05/bbedit-16-offers-speed-boosts-and-shortcuts-and-emoji-upgrades/">Jason on BBEdit 16</a>, the world’s greatest text editor.</li>
+<li><a href="https://sixcolors.com/post/2026/05/bbedit-16-offers-speed-boosts-and-shortcuts-and-emoji-upgrades/">Jason, writing at Macworld, on the foundation of Apple’s OS 27 updates</a>.</li>
+<li><a href="https://www.macworld.com/article/3162444">Jason, writing at Macworld, on Mac OS X Snow Leopard back in 2009</a>. (The update cost $29 — which we thought was cheap, because previous Mac OS X updates cost $129.)</li>
+<li><a href="https://www.bc.edu/bc-web/bcnews/campus-community/announcements/iiss.html">Boston College’s Schiller Institute for Integrated Science and Society</a>.</li>
+</ul>
+
+<p><em>This episode of The Talk Show was edited by Caleb Sexton.</em></p>
+
+]]>
+		</content:encoded>
+		</item>
+		<item>
+			<title>449: ‘Live From WWDC 2026’, With Joanna Stern and Nilay Patel</title>
+			<link>https://daringfireball.net/thetalkshow/2026/06/14/ep-449</link>
+			<guid>https://daringfireball.net/thetalkshow/2026/06/14/ep-449</guid>
+			<pubDate>Tue, 9 Jun 2026 22:00:00 EDT</pubDate>
+			<enclosure url="https://traffic.libsyn.com/secure/daringfireball/thetalkshow-449-live-from-wwdc-2026.mp3" length="114976010" type="audio/mpeg" />
+			<itunes:duration>01:59:29</itunes:duration>
+			<itunes:explicit>false</itunes:explicit>
+			<itunes:author>Daring Fireball / John Gruber</itunes:author>
+			<description>Recorded in front of a live audience at The California Theatre in San Jose on Tuesday 9 June 2026, special guests Joanna Stern and Nilay Patel join John Gruber to discuss Apple’s announcements at WWDC 2026.</description>
+			<itunes:image href="https://daringfireball.net/thetalkshow/graphics/df-the-talk-show-album-art.png" />
+			<content:encoded><![CDATA[
+
+<p>Recorded in front of a live audience at The California Theatre in San Jose on Tuesday 9 June 2026, special guests Joanna Stern and Nilay Patel join John Gruber to discuss Apple’s announcements at WWDC 2026.</p>
+
+<p><strong>Video:</strong> <a href="https://www.youtube.com/watch?v=osBiD_XxrjQ">This show is available to watch on YouTube</a>.</p>
+
+<p><strong>3D video with spatial audio:</strong> Exclusively in <a href="https://sandwich.vision/">Sandwich Vision</a>'s <a href="https://apps.apple.com/app/theater-the-future-of-cinema/id6502666560">Theater</a> on Vision Pro, available on the App Store.</p>
+
+<p><strong>Sponsored by:</strong></p>
+
+<ul>
+<li><a href="https://detailspro.app/talkshow/">DetailsPro</a> — Design with SwiftUI anytime, anywhere: on iPhone, iPad, Mac, or Apple Vision Pro. Get one year of DetailsPro Premium for $26 (normally $59.99) with this link.</li>
+<li><a href="https://flighty.com/careers">Flighty</a> — The world’s best flight tracker and travel app. Now hiring one Senior Product Designer and one Senior Full-Stack iOS Engineer.</li>
+<li><a href="https://www.finalist.works/talkshow/">Finalist</a> — A daily planner for iPhone, iPad and Mac, built on proven paper-based planning methods. DF readers get six months free; details at the link.</li>
+</ul>
+
+<p><strong>Transcripts:</strong> <a href="http://podsearch.david-smith.org/shows/11">Unofficial but surprisingly good</a>.</p>
+
+<p><strong>Links:</strong></p>
+
+<ul>
+<li><a href="https://daringfireball.net/linked/2026/06/12/the-wwdc-2026-keynote-on-youtube">Apple’s WWDC keynote and State of the Union videos</a>.</li>
+<li><a href="https://thenewthings.com/">New Things</a> — Joanna’s new thing.
+<ul><li><a href="https://thenewthings.com/p/apple-siri-ios-27-and-wwdc2026">Joanna’s first take on Apple’s announcements</a>.</li></ul></li>
+<li><a href="https://joannastern.com/#preorder"><em>I Am Not a Robot</em></a> — Joanna’s new bestselling book on consumer AI.</li>
+<li><a href="https://sandwich.co/">Sandwich</a> — the team behind the video version of this show.</li>
+</ul>
+
+<p><em>This episode of The Talk Show was edited by Caleb Sexton.</em></p>
+
+]]>
+		</content:encoded>
+		</item>
+		<item>
+			<title>448: ‘Twins Named John’, With Stephen Hackett</title>
+			<link>https://daringfireball.net/thetalkshow/2026/05/31/ep-448</link>
+			<guid>https://daringfireball.net/thetalkshow/2026/05/31/ep-448</guid>
+			<pubDate>Sun, 31 May 2026 22:42:46 EDT</pubDate>
+			<enclosure url="https://traffic.libsyn.com/secure/daringfireball/thetalkshow-448-stephen-hackett.mp3" length="53499479" type="audio/mpeg" />
+			<itunes:duration>01:50:54</itunes:duration>
+			<itunes:explicit>false</itunes:explicit>
+			<itunes:author>Daring Fireball / John Gruber</itunes:author>
+			<description>Stephen Hackett returns to the show to help me make sense of a problem that is hard even to describe, let alone solve, regarding Apple One, family sharing, a separate Media &amp; Purchasing account, and iCloud storage space. Also: what we're expecting from WWDC 2026.</description>
+			<itunes:image href="https://daringfireball.net/thetalkshow/graphics/df-the-talk-show-album-art.png" />
+			<content:encoded><![CDATA[
+
+<p>Stephen Hackett returns to the show to help me make sense of a problem that is hard even to describe, let alone solve, regarding Apple One, family sharing, a separate Media &amp; Purchasing account, and iCloud storage space. Also: what we’re expecting from WWDC 2026.</p>
+
+<p><strong>Sponsored by:</strong></p>
+
+<ul>
+<li><a href="https://notion.com/talkshow">Notion</a>: Try the powerful, all-in-one Notion AI today.</li>
+<li><a href="https://factormeals.com/talkshow50off">Factor</a>: Healthy eating, made easy. Get 50% off your first box, plus free daily greens, with code <strong>talkshow50off</strong>.</li>
+<li><a href="https://evenrealities.com/">Even Realities</a>: Even G2, the everyday display smart glasses. Use promo code <strong>talkshow</strong> to save 10% off the R1 Ring and/or Even Clip.</li>
+<li><a href="https://squarespace.com/talkshow">Squarespace</a>: Save 10% off your first purchase of a website or domain using code <strong>TALKSHOW</strong>.</li>
+</ul>
+
+<p><strong>Transcripts:</strong> <a href="http://podsearch.david-smith.org/shows/11">Unofficial but surprisingly good</a>.</p>
+
+<p><strong>Links:</strong></p>
+
+<ul>
+<li><a href="https://crossforward.com/about.html">Cross Forward</a> — David Smith’s suite of iOS apps, where Stephen is now managing director.</li>
+<li><a href="https://512pixels.net/">512 Pixels</a>.</li>
+<li><a href="https://www.relay.fm/connected">Connected</a> — The weekly podcast Stephen co-hosts with Myke Hurley and Federico Viticci.</li>
+<li>Apple Support:
+<ul><li><a href="https://support.apple.com/en-us/117294">Migrate purchases from one Apple Account to another Apple Account</a>.</li>
+<li><a href="https://support.apple.com/en-us/108104">What happens to your iCloud storage when you sign up for Apple One</a>.</li></ul></li>
+<li><a href="https://512pixels.net/2025/02/apple-updates-purchase-migration-requirements/">Stephen’s post on the restrictions around Apple Account migration</a>.</li>
+</ul>
+
+<p><em>This episode of The Talk Show was edited by Caleb Sexton.</em></p>
+
+]]>
+		</content:encoded>
+		</item>
+		<item>
+			<title>447: ‘A Sociopathic Father’, With Adam Lisagor</title>
+			<link>https://daringfireball.net/thetalkshow/2026/05/15/ep-447</link>
+			<guid>https://daringfireball.net/thetalkshow/2026/05/15/ep-447</guid>
+			<pubDate>Fri, 15 May 2026 21:06:47 EDT</pubDate>
+			<enclosure url="https://traffic.libsyn.com/secure/daringfireball/thetalkshow-447-adam-lisagor.mp3" length="65171089" type="audio/mpeg" />
+			<itunes:duration>02:15:13</itunes:duration>
+			<itunes:explicit>false</itunes:explicit>
+			<itunes:author>Daring Fireball / John Gruber</itunes:author>
+			<description>Adam Lisagor returns to the show to talk about Hovercraft, his new virtual presentation camera app for Mac, and how he's developing it with AI coding tools. Also, delicious Japanese spite sandwich cookies.</description>
+			<itunes:image href="https://daringfireball.net/thetalkshow/graphics/df-the-talk-show-album-art.png" />
+			<content:encoded><![CDATA[
+
+<p>Adam Lisagor returns to the show to talk about <a href="https://sandwich.vision/hovercraft">Hovercraft</a>, his new virtual presentation camera app for Mac, and how he's developing it with AI coding tools. Also, delicious Japanese spite sandwich cookies.</p>
+
+<p><strong>Sponsored by:</strong></p>
+
+<ul>
+<li><a href="https://parcel.app">Parcel</a>: Track your packages in one place, with native apps for iPhone, iPad, Apple Watch, and Mac.</li>
+<li><a href="https://scribe.how/talkshow">Scribe</a>: Instantly capture and optimize workflows so your teams and AI agents do their best work.</li>
+<li><a href="https://squarespace.com/talkshow">Squarespace</a>: Save 10% off your first purchase of a website or domain using code <strong>TALKSHOW</strong>.</li>
+</ul>
+
+<p><strong>Transcripts:</strong> <a href="http://podsearch.david-smith.org/shows/11">Unofficial but surprisingly good</a>.</p>
+
+<p><strong>Links:</strong></p>
+
+<ul>
+<li><a href="https://sandwich.vision/hovercraft">Hovercraft — A virtual presentation camera for Mac</a>.
+<ul><li><a href="https://x.com/adamlisagor/status/2052057904174489723">Adam’s intro video, on Twitter/X</a>.</li>
+<li><a href="https://x.com/adamlisagor/status/2055046267659817357">Version 1.1 is already out with some cool new features</a>.</li></ul></li>
+<li><a href="https://theater.sandwich.vision/">Theater</a> — Sandwich Vision’s theater experience app for VisionOS.</li>
+<li><a href="https://television.sandwich.vision">Television</a> — Sandwich’s, well, television experience app.</li>
+<li><a href="https://cursor.com/">Cursor</a> — Adam’s preferred coding agent.</li>
+<li><a href="https://web.archive.org/web/20090802142606/https://birdhouseapp.com/">Birdhouse, Adam and Cameron Hunt’s “Notepad for Twitter” from 2009</a>.
+<ul><li><a href="https://sandwich.co/work/a-notepad-for-twitter/">The Birdhouse launch video, which launched Sandwich Video</a>.</li>
+<li><a href="https://daringfireball.net/linked/2009/04/13/birdhouse">Daring Fireball: Birdhouse — A Notepad for Twitter</a>.</li></ul></li>
+<li><a href="https://daringfireball.net/linked/2026/05/04/noir-japanese-cookies">Noir — Delicious Japanese spite sandwich cookies</a>.</li>
+<li><a href="https://allenpike.com/">Allen Pike</a>.
+<ul><li><a href="https://daringfireball.net/thetalkshow/2024/12/02/ep-415">Allen on The Talk Show, back in December 2024</a>.</li></ul></li>
+<li><a href="https://www.barebones.com/products/yojimbo/">Yojimbo</a>.
+<ul><li><a href="https://daringfireball.net/misc/2026/05/gruber-yojimbo-items-per-year.pdf">The graph I generated</a>, using AppleScript and Numbers, of the new Yojimbo items I’ve created per year.</li></ul></li>
+<li><a href="https://global.canon/en/c-museum/product/dvc666.html">Canon’s XL1 digital video camera from 1998</a>.</li>
+</ul>
+
+<p><em>This episode of The Talk Show was edited by Caleb Sexton.</em></p>
+
+]]>
+		</content:encoded>
+		</item>
+		<item>
+			<title>446: ‘Food and Beverage Director’, With MG Siegler</title>
+			<link>https://daringfireball.net/thetalkshow/2026/04/30/ep-446</link>
+			<guid>https://daringfireball.net/thetalkshow/2026/04/30/ep-446</guid>
+			<pubDate>Thu, 30 Apr 2026 21:51:24 EDT</pubDate>
+			<enclosure url="https://traffic.libsyn.com/secure/daringfireball/thetalkshow-446-mg-siegler.mp3" length="80312984" type="audio/mpeg" />
+			<itunes:duration>02:46:46</itunes:duration>
+			<itunes:explicit>false</itunes:explicit>
+			<itunes:author>Daring Fireball / John Gruber</itunes:author>
+			<description>MG Siegler returns to the show to discuss Apple’s announcement that Tim Cook is stepping aside (into the role of executive chairman) and John Ternus will become CEO.</description>
+			<itunes:image href="https://daringfireball.net/thetalkshow/graphics/df-the-talk-show-album-art.png" />
+			<content:encoded><![CDATA[
+
+<p>MG Siegler returns to the show to discuss Apple’s announcement that Tim Cook is stepping aside (into the role of executive chairman) and John Ternus will become CEO.</p>
+
+<p><strong>Sponsored by:</strong></p>
+
+<ul>
+<li><a href="https://squarespace.com/talkshow">Squarespace</a>: Save 10% off your first purchase of a website or domain using code <strong>TALKSHOW</strong>.</li>
+<li><a href="https://getdrafts.com/thetalkshow">Drafts</a>: The Swiss Army knife for text on all your Apple devices. Act now to get your first year of Drafts Pro for 50% off.</li>
+<li><a href="https://finalist.works/talkshow">Finalist</a>: A daily planner for iPhone, iPad and Mac, built on proven paper-based planning methods. Use this link to get six months free.</li>
+</ul>
+
+<p><strong>Transcripts:</strong> <a href="http://podsearch.david-smith.org/shows/11">Unofficial but surprisingly good</a>.</p>
+
+<p><strong>Links:</strong></p>
+
+<ul>
+<li>Apple Newsroom:
+<ul><li>“<a href="https://www.apple.com/newsroom/2026/04/tim-cook-to-become-apple-executive-chairman-john-ternus-to-become-apple-ceo/">Tim Cook to become Apple Executive Chairman; John Ternus to become Apple CEO</a>”.</li>
+<li>“<a href="https://www.apple.com/newsroom/2026/04/johny-srouji-named-apples-chief-hardware-officer/">Johny Srouji named Apple’s Chief Hardware Officer</a>”.</li></ul></li>
+<li>MG, at Spyglass:
+<ul><li>“<a href="https://spyglass.org/tim-cook-steps-down-as-ceo-of-apple/">A Cook’s Tour</a>”.</li>
+<li>“<a href="https://spyglass.org/the-pledge-the-ternus-the-prestige/">John Ternus’s Magic Show</a>”.</li></ul></li>
+<li>Yours truly:
+<ul><li>“<a href="https://daringfireball.net/2026/04/another_day_has_come">Another Day Has Come</a>”.</li>
+<li>“<a href="https://daringfireball.net/2026/04/delicious_claim_chowder_regarding_the_cook-ternus_ceo_transition">Time to Serve Some Delicious Claim Chowder Regarding the Cook-Ternus CEO Transition</a>”.</li>
+<li>“<a href="https://daringfireball.net/2026/04/nyt_wrong_crossword_grid">The New York Times Printed the Wrong Crossword Grid Last Sunday, and I Find That Timing Serendipitous</a>”.</li></ul></li>
+<li>Steven Levy:
+<ul><li>“<a href="https://www.wired.com/story/apples-next-ceo-needs-to-launch-a-killer-ai-product/">Apple’s Next CEO Needs to Launch a Killer AI Product</a>” (<a href="https://apple.news/AdCC7y43rTQq6SZH2bDmqxA">paywall-busting Apple News+ link</a>).</li></ul></li>
+<li>2008: “<a href="https://daringfireball.net/linked/2008/07/26/nocera-jobs">Joe Nocera Gets a Call From Steve Jobs</a>”.</li>
+<li>2010, regarding Mark Papermaster, whom Steve Jobs fired just weeks after the iPhone 4 antennagate press conference: “<a href="https://daringfireball.net/2010/08/papermaster_damn_antenna">Papermaster and That Damn Antenna</a>.”</li>
+<li>“<a href="https://www.youtube.com/watch?v=5oF1Rd5kis4">Look at how many blueberries your muffin has, and how many mine has. Yours is falling apart. I have nothing.</a>”</li>
+</ul>
+
+<p><em>This episode of The Talk Show was edited by Caleb Sexton.</em></p>
+
+]]>
+		</content:encoded>
+		</item>
+		<item>
+			<title>445: ‘Apple at 50’, With John Siracusa</title>
+			<link>https://daringfireball.net/thetalkshow/2026/04/01/ep-445</link>
+			<guid>https://daringfireball.net/thetalkshow/2026/04/01/ep-445</guid>
+			<pubDate>Wed, 1 Apr 2026 18:58:14 EDT</pubDate>
+			<enclosure url="https://traffic.libsyn.com/secure/daringfireball/thetalkshow-445-john-siracusa.mp3" length="74404178" type="audio/mpeg" />
+			<itunes:duration>02:34:27</itunes:duration>
+			<itunes:explicit>false</itunes:explicit>
+			<itunes:author>Daring Fireball / John Gruber</itunes:author>
+			<description>Who better to join the show to commemorate Apple’s 50th anniversary than John Siracusa?</description>
+			<itunes:image href="https://daringfireball.net/thetalkshow/graphics/df-the-talk-show-album-art.png" />
+			<content:encoded><![CDATA[
+
+<p>Who better to join the show to commemorate Apple’s 50th anniversary than John Siracusa?</p>
+
+<p><strong>Sponsored by:</strong></p>
+
+<ul>
+<li><a href="https://sentry.io/talkshow">Sentry</a>: A real-time error monitoring and tracing platform. Use code <strong>TALKSHOW</strong> for $80 in free credits.</li>
+<li><a href="https://notion.com/talkshow">Notion</a>: The AI workspace where teams and AI agents get more done together.</li>
+<li><a href="https://factormeals.com/talkshow50off">Factor</a>: Healthy eating, made easy. Get 50% off your first box, plus free breakfast for 1 year, with code <strong>talkshow50off</strong>.</li>
+<li><a href="https://squarespace.com/talkshow">Squarespace</a>: Save 10% off your first purchase of a website or domain using code <strong>TALKSHOW</strong>.</li>
+</ul>
+
+<p><strong>Transcripts:</strong> <a href="http://podsearch.david-smith.org/shows/11">Unofficial but surprisingly good</a>.</p>
+
+<p><strong>Links:</strong></p>
+
+<ul>
+<li><a href="https://en.wikipedia.org/wiki/VIC-20">The Commodore VIC-20</a>.</li>
+<li>Apple’s looks-good-to-this-day <a href="https://en.wikipedia.org/wiki/Snow_White_design_language">“Snow White” hardware design language</a> from the 1980s, created in collaboration with Frog Design.</li>
+<li><a href="https://www.oldcomputers.net/appleiic.html">The Apple IIc</a> — in my opinion, the epitome of “Snow White”.</li>
+<li><a href="https://www.theverge.com/design/2019/6/26/18758789/apple-mac-design-snow-white-frog-polk-photo-essay">Frog Designed turned 50 back in 2019</a>, and The Verge has some amazing photos from their collection, including a jaw-dropping prototype for the Lisa.</li>
+<li><a href="https://en.wikipedia.org/wiki/Star_Blazers">Star Blazers</a>.</li>
+<li>Yours truly, back in 2014, <a href="https://daringfireball.net/2014/01/special">on the Finder’s “Special” menu</a>.</li>
+<li><a href="https://daringfireball.net/linked/2026/03/29/version-history-macintosh">Yours truly guesting on The Verge’s Version History podcast</a>, to talk about the original Macintosh.</li>
+<li><a href="https://hypercritical.co/hyperspace/">Hyperspace</a> — Siracusa’s perfectly-named Mac utility for saving space via APFS magic.</li>
+<li><a href="https://atp.fm/">ATP</a> (a pretty good podcast), and <a href="https://atp.fm/683">episode 683</a> in particular (a pretty good episode of that podcast, wherein Marco Arment tells the tale of the Mac Mini server farm he built for Overcast’s now-in-beta generated-transcripts feature).</li>
+<li><a href="https://infinitemac.org/">Infinite Mac</a> — classic Mac (and NeXTStep) emulators that run in your web browser.</li>
+<li>“<a href="https://www.theverge.com/2013/6/10/4412350/apple-new-mac-pro-wwdc-2013">Can’t innovate anymore, my ass.</a>”</li>
+<li><a href="https://developer.apple.com/library/archive/documentation/mac/pdf/ResEditReference.pdf">ResEdit 2.1 Reference</a> — still hosted at Apple’s website.</li>
+<li><a href="https://www.reddit.com/r/VintageApple/comments/bq4ucw/mcintosh_jr_vintage_apple_parody/">SNL’s “McIntosh Jr.” commercial</a>, the best Apple parody ad ever made.</li>
+</ul>
+
+<p><em>This episode of The Talk Show was edited by Caleb Sexton.</em></p>
+
+]]>
+		</content:encoded>
+		</item>
+		<item>
+			<title>444: ‘You’re Going to Have the Niggles’, With Christina Warren</title>
+			<link>https://daringfireball.net/thetalkshow/2026/03/29/ep-444</link>
+			<guid>https://daringfireball.net/thetalkshow/2026/03/29/ep-444</guid>
+			<pubDate>Sun, 29 Mar 2026 15:25:13 EDT</pubDate>
+			<enclosure url="https://traffic.libsyn.com/secure/daringfireball/thetalkshow-444-christina-warren.mp3" length="46916033" type="audio/mpeg" />
+			<itunes:duration>01:37:11</itunes:duration>
+			<itunes:explicit>false</itunes:explicit>
+			<itunes:author>Daring Fireball / John Gruber</itunes:author>
+			<description>Christina Warren returns to the show to discuss Apple’s big month of product announcements — in particular, the iPhone 17e and MacBook Neo. And we pour one out for the Mac Pro.</description>
+			<itunes:image href="https://daringfireball.net/thetalkshow/graphics/df-the-talk-show-album-art.png" />
+			<content:encoded><![CDATA[
+
+<p>Christina Warren returns to the show to discuss Apple’s big month of product announcements — in particular, the iPhone 17e and MacBook Neo. And we pour one out for the Mac Pro.</p>
+
+<p><strong>Sponsored by:</strong></p>
+
+<ul>
+<li><a href="https://squarespace.com/talkshow">Squarespace</a>: Save 10% off your first purchase of a website or domain using code <strong>TALKSHOW</strong>.</li>
+<li><a href="https://sentry.io/talkshow">Sentry</a>: A real-time error monitoring and tracing platform. Use code <strong>TALKSHOW</strong> for $80 in free credits.</li>
+</ul>
+
+<p><strong>Transcripts:</strong> <a href="http://podsearch.david-smith.org/shows/11">Unofficial but surprisingly good</a>.</p>
+
+<p><strong>Links:</strong></p>
+
+<ul>
+<li><a href="https://daringfireball.net/2026/03/the_iphone_17e">The iPhone 17e</a>.</li>
+<li><a href="https://daringfireball.net/2026/03/599_not_a_piece_of_junk_macbook_neo">Thoughts and Observations on the MacBook Neo</a>.</li>
+<li>My review: <a href="https://daringfireball.net/2026/03/the_macbook_neo">The MacBook Neo</a>.</li>
+<li><a href="https://daringfireball.net/linked/2026/03/26/apple-discontinues-the-mac-pro-with-no-plans-to-bring-it-back">Apple Discontinues the Mac Pro With No Plans to Bring It Back</a>.</li>
+<li><a href="https://daringfireball.net/linked/2026/03/26/yankees-best-record-in-baseball">Yankees-Giants opens MLB season, on Netflix</a>.</li>
+<li><a href="https://nomadgoods.com/products/ac-adapter-65w-usb-c-slim">Nomad 65W Slim Power Adapter</a>.</li>
+</ul>
+
+<p><em>This episode of The Talk Show was edited by Caleb Sexton.</em></p>
+
+]]>
+		</content:encoded>
+		</item>
+		<item>
+			<title>443: ‘The Pogue Feature’, With David Pogue</title>
+			<link>https://daringfireball.net/thetalkshow/2026/03/18/ep-443</link>
+			<guid>https://daringfireball.net/thetalkshow/2026/03/18/ep-443</guid>
+			<pubDate>Wed, 18 Mar 2026 17:53:41 EDT</pubDate>
+			<enclosure url="https://traffic.libsyn.com/secure/daringfireball/thetalkshow-443-david-pogue.mp3" length="41903679" type="audio/mpeg" />
+			<itunes:duration>01:25:41</itunes:duration>
+			<itunes:explicit>false</itunes:explicit>
+			<itunes:author>Daring Fireball / John Gruber</itunes:author>
+			<description>Special guest David Pogue discusses his excellent, entertaining, and amazingly comprehensive new book, “Apple: The First 50 Years”.</description>
+			<itunes:image href="https://daringfireball.net/thetalkshow/graphics/df-the-talk-show-album-art.png" />
+			<content:encoded><![CDATA[
+
+<p>Special guest David Pogue discusses his excellent and amazingly comprehensive new book, <em>Apple: The First 50 Years</em>.</p>
+
+<p><strong>Sponsored by:</strong></p>
+
+<ul>
+<li><a href="https://notion.com/talkshow">Notion</a>: The AI workspace where teams and AI agents get more done together.</li>
+<li><a href="https://squarespace.com/talkshow">Squarespace</a>: Save 10% off your first purchase of a website or domain using code <strong>talkshow</strong>.</li>
+<li><a href="https://factormeals.com/talkshow50off">Factor</a>: Healthy eating, made easy. Get 50% off your first box, plus free breakfast for 1 year, with code <strong>talkshow50off</strong>.</li>
+</ul>
+
+<p><strong>Transcripts:</strong> <a href="http://podsearch.david-smith.org/shows/11">Unofficial but surprisingly good</a>.</p>
+
+<p><strong>Links:</strong></p>
+
+<ul>
+<li>“<a href="https://www.applefirst50.com">Apple: The First 50 Years</a>” official website.
+<ul><li>Hardcover:
+<ul><li><a href="https://amzn.to/479Cp8v">Amazon</a></li>
+<li><a href="https://bookshop.org/a/56320/9781982134594">Bookshop.org</a></li></ul></li>
+<li>E-book:
+<ul><li><a href="https://amzn.to/4sKCjfK">Kindle</a></li>
+<li><a href="https://books.apple.com/us/book/apple/id6749329845">Apple Books</a></li></ul></li></ul></li>
+<li><a href="https://daringfireball.net/misc/2026/03/sculley-exec-team-p251.jpeg">Photo of Sculley and the other white dude in suits</a> on his executive team, circa 1993, from page 251. (My son Jonas quipped that they look like the executives from the company that made Robocop.)</li>
+<li><a href="https://www.youtube.com/live/eCSNJgI2LFI">The “Apple at 50” event David hosted at the Computer History Museum</a> earlier this month.</li>
+<li>The similar event David hosted two years ago, <a href="https://computerhistory.org/blog/insanely-great/">to commemorate the 40th anniversary of the Macintosh</a>.</li>
+<li>Matt Neuberg, back in 1998 (!), <a href="https://tidbits.com/1998/09/14/nice-catch-conflict-catcher/">reviewing Conflict Catcher for TidBITS</a>, with mention of the user manual.</li>
+</ul>
+
+<p><em>This episode of The Talk Show was edited by Caleb Sexton.</em></p>
+
+]]>
+		</content:encoded>
+		</item>
+		<item>
+			<title>442: ‘Bad Dates’, With Jason Snell</title>
+			<link>https://daringfireball.net/thetalkshow/2026/02/28/ep-442</link>
+			<guid>https://daringfireball.net/thetalkshow/2026/02/28/ep-442</guid>
+			<pubDate>Sat, 28 Feb 2026 21:09:45 EDT</pubDate>
+			<enclosure url="https://traffic.libsyn.com/secure/daringfireball/thetalkshow-442-jason-snell.mp3" length="66004700" type="audio/mpeg" />
+			<itunes:duration>02:16:57</itunes:duration>
+			<itunes:explicit>false</itunes:explicit>
+			<itunes:author>Daring Fireball / John Gruber</itunes:author>
+			<description>Jason Snell returns to the show to discuss the 2025 Six Colors Apple Report Card, MacOS 26 Tahoe, Apple Creator Studio, along with what we expect/hope for in next week’s Apple product announcements.</description>
+			<itunes:image href="https://daringfireball.net/thetalkshow/graphics/df-the-talk-show-album-art.png" />
+			<content:encoded><![CDATA[
+
+<p>Jason Snell returns to the show to discuss the 2025 Six Colors Apple Report Card, MacOS 26 Tahoe, Apple Creator Studio, along with what we expect/hope for in next week’s Apple product announcements.</p>
+
+<p><strong>Sponsored by:</strong></p>
+
+<ul>
+<li><a href="https://notion.com/talkshow">Notion</a>: The AI workspace where teams and AI agents get more done together.</li>
+<li><a href="https://squarespace.com/talkshow">Squarespace</a>: Save 10% off your first purchase of a website or domain using code <strong>talkshow</strong>.</li>
+<li><a href="https://sentry.io/talkshow">Sentry</a>: A real-time error monitoring and tracing platform. Use code <strong>TALKSHOW</strong> for $80 in free credits.</li>
+</ul>
+
+<p><strong>Transcripts:</strong> <a href="http://podsearch.david-smith.org/shows/11">Unofficial but surprisingly good</a>.</p>
+
+<p><strong>Links:</strong></p>
+
+<ul>
+<li><a href="https://sixcolors.com/post/2026/02/2025reportcard/">Apple in 2025: The Six Colors Report Card</a>.</li>
+<li>Kieran Healy, in a post at Six Colors published after we recorded the show: “<a href="https://sixcolors.com/post/2026/02/charting-the-vibes-in-the-2025-apple-report-card/">Charting the Vibes in the 2025 Apple Report Card</a>”.</li>
+<li><a href="https://kieranhealy.org/blog/">Kieran Healy’s homepage/weblog</a>.</li>
+<li><a href="https://daringfireball.net/2026/02/my_2025_apple_report_card">My 2025 Apple Report Card</a>.</li>
+<li><a href="https://sixcolors.com/post/2026/02/charting-the-vibes-in-the-2025-apple-report-card/">Upgrade: “The Shifting Sands of Liquid Glass”</a>, wherein Jason and Myke discuss this year’s report card, and Jason makes rascally comments supporting MacOS 26 Tahoe. (And Myke isn’t much better.)</li>
+<li><a href="https://www.apple.com/newsroom/2025/07/apple-manufacturing-academy-opens-in-detroit-on-august-19/">Apple’s July 2025 announcement of the Apple Manufacturing Academy in Detroit</a>.</li>
+<li>Derek Sivers, in 2005: “<a href="https://sive.rs/multiply">Ideas Are Just a Multiplier of Execution</a>”.</li>
+<li><a href="https://underpassapp.com/ChangeTheHeaders/">ChangeTheHeaders</a> — a Safari extension I convinced Jeff Johnson to build, which, among other things, allows me never to be served WebP images in lieu of PNG or JPEG.
+<ul><li><a href="https://underpassapp.com/StopTheMadness/">StopTheMadness</a> — the older sibling, companion Safari Extension to ChangeTheHeaders that gives you explicit control over all sorts of web features, on a per-website basis. (I conflated the two during the show.)</li></ul></li>
+<li><a href="https://developers.google.com/speed/webp">WebP</a>.</li>
+<li>Mac Launchers:
+<ul><li><a href="https://www.obdev.at/launchbar">LaunchBar (my favorite, and until Tahoe, Jason’s too)</a>.</li>
+<li><a href="https://www.alfredapp.com/">Alfred</a>.</li>
+<li><a href="https://www.raycast.com/">Raycast</a>.</li>
+<li><a href="https://tunaformac.com/">Tuna</a>.</li>
+<li><a href="https://qsapp.com/">Quicksilver</a>.</li></ul></li>
+<li>Incomplete list of what’s wrong with MacOS 26 Tahoe:
+<ul><li><a href="https://daringfireball.net/linked/2025/11/07/tahoes-terrible-icons">Terrible app icons</a>.</li>
+<li>The terrible idea to include inscrutable, inconsistent icons next to just about every menu item in every app, as documented by <a href="https://blog.jim-nielsen.com/2025/icons-in-menus/">Jim Nielsen</a> and <a href="https://tonsky.me/blog/tahoe-icons/">Nikita Prokopov</a>, and linked to by yours truly <a href="https://daringfireball.net/linked/2026/01/06/nielsen-icons-in-menus">here</a> and <a href="https://daringfireball.net/linked/2026/01/05/hard-to-justify-tahoe-icons">here</a>, respectively.</li>
+<li>Norbert Heger: “<a href="https://noheger.at/blog/2026/01/11/the-struggle-of-resizing-windows-on-macos-tahoe/">The Struggle of Resizing Windows on macOS Tahoe</a>” — <a href="https://noheger.at/blog/2026/02/12/resizing-windows-on-macos-tahoe-the-saga-continues/">and a follow-up</a>.</li>
+<li>Daring Fireball: “<a href="https://daringfireball.net/2026/01/resizing_windows_macos_26">Why It’s Difficult to Resize Windows on MacOS 26 Dyehoe</a>”.</li>
+<li>Daring Fireball: “<a href="https://daringfireball.net/2025/12/bad_dye_job">Bad Dye Job</a>”.</li></ul></li>
+<li><a href="https://512pixels.net/projects/aqua-screenshot-library/">Stephen Hackett’s MacOS Screenshot Library at 512 Pixels</a>.</li>
+<li><a href="https://www.amazon.com/Dont-Make-Think-Revisited-Usability/dp/0321965515">Steve Krug’s classic book, “Don’t Make Me Think”</a>.</li>
+<li><a href="https://atpm.com/6.08/gui-junkie.shtml">The Appearance Manager and the themes that never actually shipped for classic Mac OS</a>.</li>
+<li><a href="https://daringfireball.net/2025/06/some_brief_thoughts_and_observations_on_wwdc_2025">Comparing Alan Dye’s horseshitty introduction of Liquid Glass at WWDC 2025 to Steve Jobs’s introduction of Aqua back in 2000</a>.</li>
+<li><a href="https://ritholtz.com/2011/07/organizational-charts-in-major-tech/">Manu Cornet’s 2011 classic: “Organizational Charts In Major Tech”</a>.</li>
+</ul>
+
+<p><em>This episode of The Talk Show was edited by Caleb Sexton.</em></p>
+
+]]>
+		</content:encoded>
+		</item>
+		<item>
+			<title>441: ‘Serious Opinionators’, With Adam Engst</title>
+			<link>https://daringfireball.net/thetalkshow/2026/02/25/ep-441</link>
+			<guid>https://daringfireball.net/thetalkshow/2026/02/25/ep-441</guid>
+			<pubDate>Wed, 25 Feb 2026 17:13:29 EDT</pubDate>
+			<enclosure url="https://traffic.libsyn.com/secure/daringfireball/thetalkshow-441-adam-engst.mp3" length="63037417" type="audio/mpeg" />
+			<itunes:duration>02:10:46</itunes:duration>
+			<itunes:explicit>false</itunes:explicit>
+			<itunes:author>Daring Fireball / John Gruber</itunes:author>
+			<description>Adam Engst returns to the show to talk, in detail, about certain of the UI changes in iOS 26 and Apple's version 26 OSes overall. In particular, the new Unified view in the Phone app, and the Filter pop-up menu in both the Phone and Messages apps. Also: a shoutout to Balloon Help.</description>
+			<itunes:image href="https://daringfireball.net/thetalkshow/graphics/df-the-talk-show-album-art.png" />
+			<content:encoded><![CDATA[
+
+<p>Adam Engst returns to the show to talk, in detail, about certain of the UI changes in iOS 26 and Apple's version 26 OSes overall. In particular, the new Unified view in the Phone app, and the Filter pop-up menu in both the Phone and Messages apps. Also: a shoutout to <a href="https://512pixels.net/2020/09/kbase-week-balloon-help/">Balloon Help</a>.</p>
+
+<p><strong>Sponsored by:</strong></p>
+
+<ul>
+<li><a href="https://sentry.io/talkshow">Sentry</a>: A real-time error monitoring and tracing platform. Use code <strong>TALKSHOW</strong> for $80 in free credits.</li>
+<li><a href="https://squarespace.com/talkshow">Squarespace</a>: Save 10% off your first purchase of a website or domain using code <strong>talkshow</strong>.</li>
+<li><a href="https://factormeals.com/talkshow50off">Factor</a>: Healthy eating, made easy. Get 50% off your first box, plus free breakfast for 1 year, with code <strong>talkshow50off</strong>.</li>
+</ul>
+
+<p><strong>Transcripts:</strong> <a href="http://podsearch.david-smith.org/shows/11">Unofficial but surprisingly good</a>.</p>
+
+<p><strong>Links:</strong></p>
+
+<ul>
+<li>Adam’s two pieces on the Classic and Unified views in the iOS 26 Phone app:
+<ul><li>“<a href="https://tidbits.com/2025/12/07/hidden-setting-controls-what-happens-when-you-tap-a-call-in-the-phone-app/">Hidden Setting Controls What Happens When You Tap a Call in the Phone App</a>”.</li>
+<li>“<a href="https://tidbits.com/2025/11/10/comparing-the-classic-and-unified-views-in-ios-26s-phone-app/">Comparing the Classic and Unified Views in iOS 26’s Phone App</a>”.</li>
+<li><a href="https://daringfireball.net/linked/2026/01/28/comparing-the-classic-and-unified-views-in-ios-26s-phone-app">My link post, with some commentary</a>.</li></ul></li>
+<li><a href="https://tidbits.com/2025/12/08/tidbits-needs-your-support-in-2026/">Reader support for TidBITS in 2026</a>.</li>
+<li><a href="https://indieweb.social/@brentsimmons/115846213935605782">Brent Simmons, linking to code, on how to eliminate all the menu item icons in a Mac app built for MacOS 26 Tahoe</a>.</li>
+<li><a href="https://onefoottsunami.com/">Paul Kafasis’s One Foot Tsunami</a>.</li>
+<li>Nikita Prokopov: “<a href="https://tonsky.me/blog/tahoe-icons/">It’s Hard to Justify Tahoe (Menu Bar) Icons</a>”.
+<ul><li><a href="https://daringfireball.net/linked/2026/01/05/hard-to-justify-tahoe-icons">Yours truly, linking to Prokopov</a>: “A shitty idea that works against usability, inconsistently implemented, all in the name of adding some ugly visual bling to the UI.”</li></ul></li>
+<li>Jim Nielsen on Tahoe’s menu-item icons: “<a href="https://blog.jim-nielsen.com/2025/icons-in-menus/">Icons in Menus Everywhere — Send Help</a>”.
+<ul><li><a href="https://daringfireball.net/linked/2026/01/06/nielsen-icons-in-menus">Yours truly, linking to Nielsen</a>: “Well, who’s laughing now?”</li></ul></li>
+<li>Norbert Heger: “<a href="https://noheger.at/blog/2026/01/11/the-struggle-of-resizing-windows-on-macos-tahoe/">The Struggle of Resizing Windows on macOS Tahoe</a>” — <a href="https://noheger.at/blog/2026/02/12/resizing-windows-on-macos-tahoe-the-saga-continues/">and a follow-up</a>.</li>
+<li>Daring Fireball: “<a href="https://daringfireball.net/2026/01/resizing_windows_macos_26">Why It’s Difficult to Resize Windows on MacOS 26 Dyehoe</a>”.</li>
+<li>Daring Fireball: “<a href="https://daringfireball.net/2025/12/bad_dye_job">Bad Dye Job</a>”.</li>
+<li>Episode sponsor Sentry’s two-minute video <a href="https://www.youtube.com/watch?v=awpCpQPQxbE">showing how to use Seer, their AI debugging agent</a>.</li>
+<li><a href="https://developer.apple.com/documentation/tipkit/">TipKit Apple Developer documentation</a>.</li>
+<li><a href="https://512pixels.net/2020/09/kbase-week-balloon-help/">Balloon Help in System 7</a>.</li>
+<li><a href="https://www.applefirst50.com">David Pogue’s soon-to-be-released book: “Apple: The First 50 Years”</a>.</li>
+</ul>
+
+<p><em>This episode of The Talk Show was edited by Caleb Sexton.</em></p>
+
+]]>
+		</content:encoded>
+		</item>
+		<item>
+			<title>440: ‘Flush a Radar’, With Brent Simmons</title>
+			<link>https://daringfireball.net/thetalkshow/2026/01/31/ep-440</link>
+			<guid>https://daringfireball.net/thetalkshow/2026/01/31/ep-440</guid>
+			<pubDate>Sat, 31 Jan 2026 22:52:39 EDT</pubDate>
+			<enclosure url="https://traffic.libsyn.com/secure/daringfireball/thetalkshow-440-brent-simmons.mp3" length="60890492" type="audio/mpeg" />
+			<itunes:duration>02:06:18</itunes:duration>
+			<itunes:explicit>false</itunes:explicit>
+			<itunes:author>Daring Fireball / John Gruber</itunes:author>
+			<description>Brent Simmons returns to the show. Topics include NetNewsWire 7, MacOS 26 Tahoe, and I guess, some other stuff.</description>
+			<itunes:image href="https://daringfireball.net/thetalkshow/graphics/df-the-talk-show-album-art.png" />
+			<content:encoded><![CDATA[
+
+<p>Brent Simmons returns to the show. Topics include NetNewsWire 7, MacOS 26 Tahoe, and I guess, some other stuff.</p>
+
+<p><strong>Sponsored by:</strong></p>
+
+<ul>
+<li><a href="https://squarespace.com/talkshow">Squarespace</a>: Save 10% off your first purchase of a website or domain using code <strong>talkshow</strong>.</li>
+<li><a href="https://sentry.io/talkshow">Sentry</a>: A real-time error monitoring and tracing platform. Use code <strong>TALKSHOW</strong> for $80 in free credits.</li>
+</ul>
+
+<p><strong>Transcripts:</strong> <a href="http://podsearch.david-smith.org/shows/11">Unofficial but surprisingly good</a>.</p>
+
+<p><strong>Links:</strong></p>
+
+<ul>
+<li><a href="https://netnewswire.blog/2026/01/27/netnewswire-for-mac.html">NetNewsWire 7</a>.</li>
+<li><a href="https://indieweb.social/@brentsimmons/115846213935605782">How to omit menu item icons on Tahoe</a>.</li>
+<li><a href="https://weblog.rogueamoeba.com/2026/01/10/removing-tahoes-unwanted-menu-icons/">Rogue Amoeba, on omitting those icons</a>.</li>
+</ul>
+
+<p><em>This episode of The Talk Show was edited by Caleb Sexton.</em></p>
+
+]]>	
+		</content:encoded>
+		</item>
+</channel>
+</rss>

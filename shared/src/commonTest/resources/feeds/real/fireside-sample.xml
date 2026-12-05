@@ -1,0 +1,843 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/css" href="/feed.css"?>
+<?xml-stylesheet type="text/css" href="data:text/css,%3Aroot%7B--cover%3Aurl%28%22https%3A%2F%2Fcdn.fireside.fm%2Ffile%2Ffireside-images-2024%2Fpodcasts%2Fimages%2Fc%2Fc6354d0d-bd10-4eed-b811-1bb569d46efd%2Fcover_small.jpg%3Fv%3D3%22%29%7D"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:sy="http://purl.org/rss/1.0/modules/syndication/" xmlns:admin="http://webns.net/mvcb/" xmlns:atom="http://www.w3.org/2005/Atom/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:googleplay="http://www.google.com/schemas/play-podcasts/1.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:podcast="https://podcastindex.org/namespace/1.0" xmlns:fireside="https://fireside.fm/modules/rss/fireside" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <channel>
+    <fireside:hostname>app02</fireside:hostname>
+    <fireside:genDate>Sat, 05 Dec 2026 08:31:07 +0000</fireside:genDate>
+    <fireside:feedURL>https://feeds.fireside.fm/bibleinayear/rss</fireside:feedURL>
+    <xhtml:nav aria-label="Listen">
+      <xhtml:a href="https://open.spotify.com/show/4Pppt42NPK2XzKwNIoW7BR">Spotify</xhtml:a>
+      <xhtml:a href="https://bibleinayear.fireside.fm">Website</xhtml:a>
+    </xhtml:nav>
+    <generator>Fireside (https://fireside.fm)</generator>
+    <title>The Bible in a Year (with Fr. Mike Schmitz)</title>
+    <link>https://bibleinayear.fireside.fm</link>
+    <atom:link href="https://feeds.fireside.fm/bibleinayear/rss" rel="self" type="application/rss+xml"/>
+    <atom:link href="https://pubsubhubbub.appspot.com/" rel="hub"/>
+    <pubDate>Sat, 05 Dec 2026 03:30:08 -0500</pubDate>
+    <description>In The Bible in a Year podcast, Fr. Mike Schmitz walks you through the entire Bible in 365 episodes, providing commentary, reflection, and prayer along the way. Unlike any other Bible podcast, Ascension’s Bible in a Year podcast follows a reading plan inspired by The Great Adventure Bible Timeline, a ground-breaking approach to understanding salvation history developed by renowned Catholic Bible scholar Jeff Cavins. For each period in the timeline, Jeff will join Fr. Mike for a special episode that will help you understand the context of each reading. With this podcast, you won’t just read the Bible in a year … you’ll finally understand how all the pieces of the Bible fit together to tell an amazing story that continues in your life today! Listen and… Read the ENTIRE Bible Feel more confident about your understanding of Scripture Experience the transformative power of God’s Word in your daily life Start seeing the world through the lens of Scripture Each 20-25 minute episode includes: Two to three scripture readings A reflection from Fr. Mike Schmitz A guided prayer to help you hear God’s voice in his Word The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</description>
+    <language>en-us</language>
+    <copyright>© 2026 Ascension Catholic Faith Formation</copyright>
+    <itunes:type>episodic</itunes:type>
+    <itunes:subtitle>The definitive Catholic Bible in a year podcast, brought to you by Ascension</itunes:subtitle>
+    <itunes:author>Ascension</itunes:author>
+    <itunes:summary>In The Bible in a Year podcast, Fr. Mike Schmitz walks you through the entire Bible in 365 episodes, providing commentary, reflection, and prayer along the way. Unlike any other Bible podcast, Ascension’s Bible in a Year podcast follows a reading plan inspired by The Great Adventure Bible Timeline, a ground-breaking approach to understanding salvation history developed by renowned Catholic Bible scholar Jeff Cavins. For each period in the timeline, Jeff will join Fr. Mike for a special episode that will help you understand the context of each reading. With this podcast, you won’t just read the Bible in a year … you’ll finally understand how all the pieces of the Bible fit together to tell an amazing story that continues in your life today! Listen and… Read the ENTIRE Bible Feel more confident about your understanding of Scripture Experience the transformative power of God’s Word in your daily life Start seeing the world through the lens of Scripture Each 20-25 minute episode includes: Two to three scripture readings A reflection from Fr. Mike Schmitz A guided prayer to help you hear God’s voice in his Word The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</itunes:summary>
+    <itunes:image href="https://cdn.fireside.fm/file/fireside-images-2024/podcasts/images/c/c6354d0d-bd10-4eed-b811-1bb569d46efd/cover.jpg?v=3"/>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:keywords> catholic, bible, bible in a year, bible in a year with fr.mike, bible in a year with fr.mike schmitz, bible in a year with fr mike, bible in a year with father mike, bible in a year with father mike schmitz, the bible in a year with fr.mike schmitz, the bible in a year with fr mike, the bible in a year with father mike, the bible in a year with father mike schmitz, father mike, fr.mike, fr mike, fr. mike schmitz, father mike schmitz, bible podcast, read the bible, read the bible in a year, bible in a year podcast, bible podcast fr mike, bible podcast fr.mike, bible podcast fr.mike schmitz, bible podcast father mike, bible podcast father mike schmitz, scripture, god’s word, the word of god, Catholic Church, catholicism, catholic faith, catholic priest, ascension, ascension press, christianity, catholic bible,roman catholic, christian, catholics, catholic bible, totus tuus, bible study, Catholic Bible Study, ascension presents, salvation history, the great adventure bible, the great adventure timeline, catholics, ascension catholic, religion, jesus, jesus christ, catholic religion, god, </itunes:keywords>
+    <itunes:owner>
+      <itunes:name>Ascension</itunes:name>
+      <itunes:email>podcasts@ascensionpress.com</itunes:email>
+    </itunes:owner>
+    <podcast:locked>yes</podcast:locked>
+    <podcast:podping usesPodping="true"/>
+    <podcast:funding url="https://ascensionpress.com/products/support-ascension">Support the show!</podcast:funding>
+<itunes:category text="Religion &amp; Spirituality">
+  <itunes:category text="Christianity"/>
+</itunes:category>
+<itunes:category text="History"/>
+    <item>
+      <title>Day 339: Priscilla and Aquila (2026)</title>
+      <link>https://bibleinayear.fireside.fm/day-339-2028</link>
+      <guid isPermaLink="false">1caa587b-9210-42fd-8e20-59625ddb924f</guid>
+      <pubDate>Sat, 05 Dec 2026 03:15:00 -0500</pubDate>
+      <author>podcasts@ascensionpress.com (Ascension)</author>
+      <enclosure url="https://dts.podtrac.com/redirect.mp3/aphid.fireside.fm/d/1437767933/c6354d0d-bd10-4eed-b811-1bb569d46efd/1caa587b-9210-42fd-8e20-59625ddb924f.mp3" length="17303391" type="audio/mpeg"/>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>Ascension</itunes:author>
+      <itunes:subtitle>Fr. Mike reminds us that God uses crooked lines to make a straight story, like Paul’s witness to Priscilla and Aquila as they encounter the person of Christ and become missionaries. Just like Apollos accepted correction, Fr. Mike invites us to courageously open ourselves up to learning and growing. Today’s readings are Acts 18, 1 Corinthians 16, and Proverbs 28:19-21.</itunes:subtitle>
+      <itunes:duration>15:50</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      <itunes:image href="https://cdn.fireside.fm/file/fireside-images-2024/podcasts/images/c/c6354d0d-bd10-4eed-b811-1bb569d46efd/cover.jpg?v=3"/>
+      <description>
+        <![CDATA[<p>Fr. Mike reminds us that God uses crooked lines to make a straight story, like Paul’s witness to Priscilla and Aquila as they encounter the person of Christ and become missionaries. Just like Apollos accepted correction, Fr. Mike invites us to courageously open ourselves up to learning and growing. Today’s readings are Acts 18, 1 Corinthians 16, and Proverbs 28:19-21.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p>]]>
+      </description>
+      <itunes:keywords> catholic, bible, bible in a year, bible in a year with fr.mike, bible in a year with fr.mike schmitz, bible in a year with fr mike, bible in a year with father mike, bible in a year with father mike schmitz, the bible in a year with fr.mike schmitz, the bible in a year with fr mike, the bible in a year with father mike, the bible in a year with father mike schmitz, father mike, fr.mike, fr mike, fr. mike schmitz, father mike schmitz, bible podcast, read the bible, read the bible in a year, bible in a year podcast, bible podcast fr mike, bible podcast fr.mike, bible podcast fr.mike schmitz, bible podcast father mike, bible podcast father mike schmitz, scripture, god’s word, the word of god, Catholic Church, catholicism, catholic faith, catholic priest, ascension, ascension press, christianity, catholic bible,roman catholic, christian, catholics, catholic bible, totus tuus, bible study, Catholic Bible Study, ascension presents, salvation history, the great adventure bible, the great adventure timeline, catholics, ascension catholic, religion, jesus, jesus christ, catholic religion, god, </itunes:keywords>
+      <content:encoded>
+        <![CDATA[<p>Fr. Mike reminds us that God uses crooked lines to make a straight story, like Paul’s witness to Priscilla and Aquila as they encounter the person of Christ and become missionaries. Just like Apollos accepted correction, Fr. Mike invites us to courageously open ourselves up to learning and growing. Today’s readings are Acts 18, 1 Corinthians 16, and Proverbs 28:19-21.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </content:encoded>
+      <itunes:summary>
+        <![CDATA[<p>Fr. Mike reminds us that God uses crooked lines to make a straight story, like Paul’s witness to Priscilla and Aquila as they encounter the person of Christ and become missionaries. Just like Apollos accepted correction, Fr. Mike invites us to courageously open ourselves up to learning and growing. Today’s readings are Acts 18, 1 Corinthians 16, and Proverbs 28:19-21.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </itunes:summary>
+      <xhtml:audio controls="controls" preload="none" src="https://dts.podtrac.com/redirect.mp3/aphid.fireside.fm/d/1437767933/c6354d0d-bd10-4eed-b811-1bb569d46efd/1caa587b-9210-42fd-8e20-59625ddb924f.mp3" aria-label="Latest Episode"/>
+      <xhtml:a href="https://dts.podtrac.com/redirect.mp3/aphid.fireside.fm/d/1437767933/c6354d0d-bd10-4eed-b811-1bb569d46efd/1caa587b-9210-42fd-8e20-59625ddb924f.mp3">Play in Browser</xhtml:a>
+      <fireside:playerURL>https://fireside.fm/player/v2/pkZrCg5G+OM8uopae</fireside:playerURL>
+      <fireside:playerEmbedCode>
+        <![CDATA[<iframe src="https://fireside.fm/player/v2/pkZrCg5G+OM8uopae" width="740" height="200" frameborder="0" scrolling="no"></iframe>]]>
+      </fireside:playerEmbedCode>
+    </item>
+    <item>
+      <title>Day 338: Death Defeated (2026)</title>
+      <link>https://bibleinayear.fireside.fm/day-338-2028</link>
+      <guid isPermaLink="false">b14369ae-eb06-4e35-8884-eff8c69b17b0</guid>
+      <pubDate>Fri, 04 Dec 2026 03:15:00 -0500</pubDate>
+      <author>podcasts@ascensionpress.com (Ascension)</author>
+      <enclosure url="https://dts.podtrac.com/redirect.mp3/aphid.fireside.fm/d/1437767933/c6354d0d-bd10-4eed-b811-1bb569d46efd/b14369ae-eb06-4e35-8884-eff8c69b17b0.mp3" length="22931741" type="audio/mpeg"/>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>Ascension</itunes:author>
+      <itunes:subtitle>As we continue along the path of our forefathers in faith, Fr. Mike reminds us that we live in the same era as the Apostles and have the same Holy Spirit. Just like St. Paul stood out by imitating Jesus and sharing the Gospel, we are called to do the same. Fr. Mike also discusses our duality as both body and soul as it relates to Christ’s resurrection. Today’s readings are Acts 17, 1 Corinthians 15, and Proverbs 28:16-18.</itunes:subtitle>
+      <itunes:duration>21:41</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      <itunes:image href="https://cdn.fireside.fm/file/fireside-images-2024/podcasts/images/c/c6354d0d-bd10-4eed-b811-1bb569d46efd/cover.jpg?v=3"/>
+      <description>
+        <![CDATA[<p>As we continue along the path of our forefathers in faith, Fr. Mike reminds us that we live in the same era as the Apostles and have the same Holy Spirit. Just like St. Paul stood out by imitating Jesus and sharing the Gospel, we are called to do the same. Fr. Mike also discusses our duality as both body and soul as it relates to Christ’s resurrection. Today’s readings are Acts 17, 1 Corinthians 15, and Proverbs 28:16-18.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p>]]>
+      </description>
+      <itunes:keywords> catholic, bible, bible in a year, bible in a year with fr.mike, bible in a year with fr.mike schmitz, bible in a year with fr mike, bible in a year with father mike, bible in a year with father mike schmitz, the bible in a year with fr.mike schmitz, the bible in a year with fr mike, the bible in a year with father mike, the bible in a year with father mike schmitz, father mike, fr.mike, fr mike, fr. mike schmitz, father mike schmitz, bible podcast, read the bible, read the bible in a year, bible in a year podcast, bible podcast fr mike, bible podcast fr.mike, bible podcast fr.mike schmitz, bible podcast father mike, bible podcast father mike schmitz, scripture, god’s word, the word of god, Catholic Church, catholicism, catholic faith, catholic priest, ascension, ascension press, christianity, catholic bible,roman catholic, christian, catholics, catholic bible, totus tuus, bible study, Catholic Bible Study, ascension presents, salvation history, the great adventure bible, the great adventure timeline, catholics, ascension catholic, religion, jesus, jesus christ, catholic religion, god, </itunes:keywords>
+      <content:encoded>
+        <![CDATA[<p>As we continue along the path of our forefathers in faith, Fr. Mike reminds us that we live in the same era as the Apostles and have the same Holy Spirit. Just like St. Paul stood out by imitating Jesus and sharing the Gospel, we are called to do the same. Fr. Mike also discusses our duality as both body and soul as it relates to Christ’s resurrection. Today’s readings are Acts 17, 1 Corinthians 15, and Proverbs 28:16-18.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </content:encoded>
+      <itunes:summary>
+        <![CDATA[<p>As we continue along the path of our forefathers in faith, Fr. Mike reminds us that we live in the same era as the Apostles and have the same Holy Spirit. Just like St. Paul stood out by imitating Jesus and sharing the Gospel, we are called to do the same. Fr. Mike also discusses our duality as both body and soul as it relates to Christ’s resurrection. Today’s readings are Acts 17, 1 Corinthians 15, and Proverbs 28:16-18.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </itunes:summary>
+      <fireside:playerURL>https://fireside.fm/player/v2/pkZrCg5G+St8FIZMY</fireside:playerURL>
+      <fireside:playerEmbedCode>
+        <![CDATA[<iframe src="https://fireside.fm/player/v2/pkZrCg5G+St8FIZMY" width="740" height="200" frameborder="0" scrolling="no"></iframe>]]>
+      </fireside:playerEmbedCode>
+    </item>
+    <item>
+      <title>Day 337: The Importance of Love (2026)</title>
+      <link>https://bibleinayear.fireside.fm/day-337-2026</link>
+      <guid isPermaLink="false">accc97c7-d970-47c0-bd89-e05311aa968b</guid>
+      <pubDate>Thu, 03 Dec 2026 03:15:00 -0500</pubDate>
+      <author>podcasts@ascensionpress.com (Ascension)</author>
+      <enclosure url="https://dts.podtrac.com/redirect.mp3/aphid.fireside.fm/d/1437767933/c6354d0d-bd10-4eed-b811-1bb569d46efd/accc97c7-d970-47c0-bd89-e05311aa968b.mp3" length="24251398" type="audio/mpeg"/>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>Ascension</itunes:author>
+      <itunes:subtitle>Fr. Mike unpacks the events in Acts 16, describing Paul’s trust in the Lord as God frees him from prison. He connects St. Paul’s conversation about spiritual gifts to the well-known “love” chapter in 1 Corinthians, explaining how love and donation of self gives purpose to the spiritual gifts. Today’s readings are Acts 16, 1 Corinthians 13-14, and Proverbs 28:13-15.</itunes:subtitle>
+      <itunes:duration>23:31</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      <itunes:image href="https://cdn.fireside.fm/file/fireside-images-2024/podcasts/images/c/c6354d0d-bd10-4eed-b811-1bb569d46efd/cover.jpg?v=3"/>
+      <description>
+        <![CDATA[<p>Fr. Mike unpacks the events in Acts 16, describing Paul’s trust in the Lord as God frees him from prison. He connects St. Paul’s conversation about spiritual gifts to the well-known “love” chapter in 1 Corinthians, explaining how love and donation of self gives purpose to the spiritual gifts. Today’s readings are Acts 16, 1 Corinthians 13-14, and Proverbs 28:13-15.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p>]]>
+      </description>
+      <itunes:keywords> catholic, bible, bible in a year, bible in a year with fr.mike, bible in a year with fr.mike schmitz, bible in a year with fr mike, bible in a year with father mike, bible in a year with father mike schmitz, the bible in a year with fr.mike schmitz, the bible in a year with fr mike, the bible in a year with father mike, the bible in a year with father mike schmitz, father mike, fr.mike, fr mike, fr. mike schmitz, father mike schmitz, bible podcast, read the bible, read the bible in a year, bible in a year podcast, bible podcast fr mike, bible podcast fr.mike, bible podcast fr.mike schmitz, bible podcast father mike, bible podcast father mike schmitz, scripture, god’s word, the word of god, Catholic Church, catholicism, catholic faith, catholic priest, ascension, ascension press, christianity, catholic bible,roman catholic, christian, catholics, catholic bible, totus tuus, bible study, Catholic Bible Study, ascension presents, salvation history, the great adventure bible, the great adventure timeline, catholics, ascension catholic, religion, jesus, jesus christ, catholic religion, god, </itunes:keywords>
+      <content:encoded>
+        <![CDATA[<p>Fr. Mike unpacks the events in Acts 16, describing Paul’s trust in the Lord as God frees him from prison. He connects St. Paul’s conversation about spiritual gifts to the well-known “love” chapter in 1 Corinthians, explaining how love and donation of self gives purpose to the spiritual gifts. Today’s readings are Acts 16, 1 Corinthians 13-14, and Proverbs 28:13-15.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </content:encoded>
+      <itunes:summary>
+        <![CDATA[<p>Fr. Mike unpacks the events in Acts 16, describing Paul’s trust in the Lord as God frees him from prison. He connects St. Paul’s conversation about spiritual gifts to the well-known “love” chapter in 1 Corinthians, explaining how love and donation of self gives purpose to the spiritual gifts. Today’s readings are Acts 16, 1 Corinthians 13-14, and Proverbs 28:13-15.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </itunes:summary>
+      <fireside:playerURL>https://fireside.fm/player/v2/pkZrCg5G+mMyJ7MNb</fireside:playerURL>
+      <fireside:playerEmbedCode>
+        <![CDATA[<iframe src="https://fireside.fm/player/v2/pkZrCg5G+mMyJ7MNb" width="740" height="200" frameborder="0" scrolling="no"></iframe>]]>
+      </fireside:playerEmbedCode>
+    </item>
+    <item>
+      <title>Day 336: The Council at Jerusalem (2026)</title>
+      <link>https://bibleinayear.fireside.fm/day-336-2026</link>
+      <guid isPermaLink="false">004fc904-6c9a-4ce7-8794-c1cca69dc526</guid>
+      <pubDate>Wed, 02 Dec 2026 03:15:00 -0500</pubDate>
+      <author>podcasts@ascensionpress.com (Ascension)</author>
+      <enclosure url="https://dts.podtrac.com/redirect.mp3/aphid.fireside.fm/d/1437767933/c6354d0d-bd10-4eed-b811-1bb569d46efd/004fc904-6c9a-4ce7-8794-c1cca69dc526.mp3" length="31880278" type="audio/mpeg"/>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>Ascension</itunes:author>
+      <itunes:subtitle>Fr. Mike walks us through the Church’s first council in Acts 15 and highlights the importance of the Church’s authority in the question of circumcision for Gentile converts. He also draws our attention to Paul’s treatment of God the Father and God the Son as equal but not the same. This sheds light on Paul’s conversation about head coverings for women in our reading from 1 Corinthians and reassures female believers about their roles in marriage and the Church. Today’s readings are Acts 15, 1 Corinthians 11-12, Proverbs 28:10-12.</itunes:subtitle>
+      <itunes:duration>29:05</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      <itunes:image href="https://cdn.fireside.fm/file/fireside-images-2024/podcasts/images/c/c6354d0d-bd10-4eed-b811-1bb569d46efd/cover.jpg?v=3"/>
+      <description>
+        <![CDATA[<p>Fr. Mike walks us through the Church’s first council in Acts 15 and highlights the importance of the Church’s authority in the question of circumcision for Gentile converts. He also draws our attention to Paul’s treatment of God the Father and God the Son as equal but not the same. This sheds light on Paul’s conversation about head coverings for women in our reading from 1 Corinthians and reassures female believers about their roles in marriage and the Church. Today’s readings are Acts 15, 1 Corinthians 11-12, Proverbs 28:10-12.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p>]]>
+      </description>
+      <itunes:keywords>, catholic, bible, bible in a year, bible in a year with fr.mike, bible in a year with fr.mike schmitz, bible in a year with fr mike, bible in a year with father mike, bible in a year with father mike schmitz, the bible in a year with fr.mike schmitz, the bible in a year with fr mike, the bible in a year with father mike, the bible in a year with father mike schmitz, father mike, fr.mike, fr mike, fr. mike schmitz, father mike schmitz, bible podcast, read the bible, read the bible in a year, bible in a year podcast, bible podcast fr mike, bible podcast fr.mike, bible podcast fr.mike schmitz, bible podcast father mike, bible podcast father mike schmitz, scripture, god’s word, the word of god, Catholic Church, catholicism, catholic faith, catholic priest, ascension, ascension press, christianity, catholic bible,roman catholic, christian, catholics, catholic bible, totus tuus, bible study, Catholic Bible Study, ascension presents, salvation history, the great adventure bible, the great adventure timeline, catholics, ascension catholic, religion, jesus, jesus christ, catholic religion, god, </itunes:keywords>
+      <content:encoded>
+        <![CDATA[<p>Fr. Mike walks us through the Church’s first council in Acts 15 and highlights the importance of the Church’s authority in the question of circumcision for Gentile converts. He also draws our attention to Paul’s treatment of God the Father and God the Son as equal but not the same. This sheds light on Paul’s conversation about head coverings for women in our reading from 1 Corinthians and reassures female believers about their roles in marriage and the Church. Today’s readings are Acts 15, 1 Corinthians 11-12, Proverbs 28:10-12.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </content:encoded>
+      <itunes:summary>
+        <![CDATA[<p>Fr. Mike walks us through the Church’s first council in Acts 15 and highlights the importance of the Church’s authority in the question of circumcision for Gentile converts. He also draws our attention to Paul’s treatment of God the Father and God the Son as equal but not the same. This sheds light on Paul’s conversation about head coverings for women in our reading from 1 Corinthians and reassures female believers about their roles in marriage and the Church. Today’s readings are Acts 15, 1 Corinthians 11-12, Proverbs 28:10-12.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </itunes:summary>
+      <fireside:playerURL>https://fireside.fm/player/v2/pkZrCg5G+xce0heZT</fireside:playerURL>
+      <fireside:playerEmbedCode>
+        <![CDATA[<iframe src="https://fireside.fm/player/v2/pkZrCg5G+xce0heZT" width="740" height="200" frameborder="0" scrolling="no"></iframe>]]>
+      </fireside:playerEmbedCode>
+    </item>
+    <item>
+      <title>Day 335: Run the Race (2026)</title>
+      <link>https://bibleinayear.fireside.fm/day-335-2026</link>
+      <guid isPermaLink="false">3647f6cd-9988-4c18-822b-2f31d3326a54</guid>
+      <pubDate>Tue, 01 Dec 2026 03:15:00 -0500</pubDate>
+      <author>podcasts@ascensionpress.com (Ascension)</author>
+      <enclosure url="https://dts.podtrac.com/redirect.mp3/aphid.fireside.fm/d/1437767933/c6354d0d-bd10-4eed-b811-1bb569d46efd/3647f6cd-9988-4c18-822b-2f31d3326a54.mp3" length="25558229" type="audio/mpeg"/>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>Ascension</itunes:author>
+      <itunes:subtitle>As we continue to follow the missions of Paul and Barnabas, Fr. Mike highlights the fickle nature of humanity and the futility of striving for the praise of men. He also encourages us to remain courageous in the tribulations we face, finding strength in other believers, and running toward the eternal and imperishable goal of salvation. Today’s readings are Acts 14, 1 Corinthians 9-10, and Proverbs 28:7-9.</itunes:subtitle>
+      <itunes:duration>22:33</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      <itunes:image href="https://cdn.fireside.fm/file/fireside-images-2024/podcasts/images/c/c6354d0d-bd10-4eed-b811-1bb569d46efd/cover.jpg?v=3"/>
+      <description>
+        <![CDATA[<p>As we continue to follow the missions of Paul and Barnabas, Fr. Mike highlights the fickle nature of humanity and the futility of striving for the praise of men. He also encourages us to remain courageous in the tribulations we face, finding strength in other believers, and running toward the eternal and imperishable goal of salvation. Today’s readings are Acts 14, 1 Corinthians 9-10, and Proverbs 28:7-9.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p>]]>
+      </description>
+      <itunes:keywords>acts 14, 1 corinthians 9, 1 corinthians 10, proverbs 28, acts of the apostles, paul, barnabas, iconium, jews, greek, gentiles, lystra, derbe, gospel, apostle, apostleship, warnings, temptation, immorality, idolatry, one body, body of christ, perfect love, tribulation, suffering, fickle, fickleness, surrender, strength, endure, run the race, catholic, bible, bible in a year, bible in a year with fr.mike, bible in a year with fr.mike schmitz, bible in a year with fr mike, bible in a year with father mike, bible in a year with father mike schmitz, the bible in a year with fr.mike schmitz, the bible in a year with fr mike, the bible in a year with father mike, the bible in a year with father mike schmitz, father mike, fr.mike, fr mike, fr. mike schmitz, father mike schmitz, bible podcast, read the bible, read the bible in a year, bible in a year podcast, bible podcast fr mike, bible podcast fr.mike, bible podcast fr.mike schmitz, bible podcast father mike, bible podcast father mike schmitz, scripture, god’s word, the word of god, Catholic Church, catholicism, catholic faith, catholic priest, ascension, ascension press, christianity, catholic bible,roman catholic, christian, catholics, catholic bible, totus tuus, bible study, Catholic Bible Study, ascension presents, salvation history, the great adventure bible, the great adventure timeline, catholics, ascension catholic, religion, jesus, jesus christ, catholic religion, god, </itunes:keywords>
+      <content:encoded>
+        <![CDATA[<p>As we continue to follow the missions of Paul and Barnabas, Fr. Mike highlights the fickle nature of humanity and the futility of striving for the praise of men. He also encourages us to remain courageous in the tribulations we face, finding strength in other believers, and running toward the eternal and imperishable goal of salvation. Today’s readings are Acts 14, 1 Corinthians 9-10, and Proverbs 28:7-9.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </content:encoded>
+      <itunes:summary>
+        <![CDATA[<p>As we continue to follow the missions of Paul and Barnabas, Fr. Mike highlights the fickle nature of humanity and the futility of striving for the praise of men. He also encourages us to remain courageous in the tribulations we face, finding strength in other believers, and running toward the eternal and imperishable goal of salvation. Today’s readings are Acts 14, 1 Corinthians 9-10, and Proverbs 28:7-9.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </itunes:summary>
+      <fireside:playerURL>https://fireside.fm/player/v2/pkZrCg5G+wqUmpSe5</fireside:playerURL>
+      <fireside:playerEmbedCode>
+        <![CDATA[<iframe src="https://fireside.fm/player/v2/pkZrCg5G+wqUmpSe5" width="740" height="200" frameborder="0" scrolling="no"></iframe>]]>
+      </fireside:playerEmbedCode>
+    </item>
+    <item>
+      <title>Day 334: The Meaning of Fasting (2026)</title>
+      <link>https://bibleinayear.fireside.fm/day-334-2026</link>
+      <guid isPermaLink="false">5c2df0bd-f3e2-41e2-83a0-13bd990dac0d</guid>
+      <pubDate>Mon, 30 Nov 2026 03:15:00 -0500</pubDate>
+      <author>podcasts@ascensionpress.com (Ascension)</author>
+      <enclosure url="https://dts.podtrac.com/redirect.mp3/aphid.fireside.fm/d/1437767933/c6354d0d-bd10-4eed-b811-1bb569d46efd/5c2df0bd-f3e2-41e2-83a0-13bd990dac0d.mp3" length="24686616" type="audio/mpeg"/>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>Ascension</itunes:author>
+      <itunes:subtitle>Fr. Mike highlights the importance of prayer and fasting, instructing us how to fast and empty ourselves to feel our spiritual need for Christ. He also discusses faithfulness in vocations and living out the life God has called you to. Today’s readings are from Acts 13, 1 Corinthians 7-8, and Proverbs 28:4-6.</itunes:subtitle>
+      <itunes:duration>23:58</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      <itunes:image href="https://cdn.fireside.fm/file/fireside-images-2024/podcasts/images/c/c6354d0d-bd10-4eed-b811-1bb569d46efd/cover.jpg?v=3"/>
+      <description>
+        <![CDATA[<p>Fr. Mike highlights the importance of prayer and fasting, instructing us how to fast and empty ourselves to feel our spiritual need for Christ. He also discusses faithfulness in vocations and living out the life God has called you to. Today’s readings are from Acts 13, 1 Corinthians 7-8, and Proverbs 28:4-6.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p>]]>
+      </description>
+      <itunes:keywords>acts 13, acts of the apostles, 1 corinthians 7, 1 corinthians 8, proverbs 28, paul, saul, barnabas, fasting, prayer, cyprus, antioch, marriage, food, evangelism, evangelistic outreach, jews, gentiles, circumcision, vocation, husband, wife, faithful, promises, holiness, mission, catholic, bible, bible in a year, bible in a year with fr.mike, bible in a year with fr.mike schmitz, bible in a year with fr mike, bible in a year with father mike, bible in a year with father mike schmitz, the bible in a year with fr.mike schmitz, the bible in a year with fr mike, the bible in a year with father mike, the bible in a year with father mike schmitz, father mike, fr.mike, fr mike, fr. mike schmitz, father mike schmitz, bible podcast, read the bible, read the bible in a year, bible in a year podcast, bible podcast fr mike, bible podcast fr.mike, bible podcast fr.mike schmitz, bible podcast father mike, bible podcast father mike schmitz, scripture, god’s word, the word of god, Catholic Church, catholicism, catholic faith, catholic priest, ascension, ascension press, christianity, catholic bible,roman catholic, christian, catholics, catholic bible, totus tuus, bible study, Catholic Bible Study, ascension presents, salvation history, the great adventure bible, the great adventure timeline, catholics, ascension catholic, religion, jesus, jesus christ, catholic religion, god, </itunes:keywords>
+      <content:encoded>
+        <![CDATA[<p>Fr. Mike highlights the importance of prayer and fasting, instructing us how to fast and empty ourselves to feel our spiritual need for Christ. He also discusses faithfulness in vocations and living out the life God has called you to. Today’s readings are from Acts 13, 1 Corinthians 7-8, and Proverbs 28:4-6.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </content:encoded>
+      <itunes:summary>
+        <![CDATA[<p>Fr. Mike highlights the importance of prayer and fasting, instructing us how to fast and empty ourselves to feel our spiritual need for Christ. He also discusses faithfulness in vocations and living out the life God has called you to. Today’s readings are from Acts 13, 1 Corinthians 7-8, and Proverbs 28:4-6.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </itunes:summary>
+      <fireside:playerURL>https://fireside.fm/player/v2/pkZrCg5G+O4PcVHOG</fireside:playerURL>
+      <fireside:playerEmbedCode>
+        <![CDATA[<iframe src="https://fireside.fm/player/v2/pkZrCg5G+O4PcVHOG" width="740" height="200" frameborder="0" scrolling="no"></iframe>]]>
+      </fireside:playerEmbedCode>
+    </item>
+    <item>
+      <title>Day 333: Peter Is Rescued from Prison (2026)</title>
+      <link>https://bibleinayear.fireside.fm/day-333-2026</link>
+      <guid isPermaLink="false">fc2d4631-9576-4c44-b87c-0075c745dddb</guid>
+      <pubDate>Sun, 29 Nov 2026 03:15:00 -0500</pubDate>
+      <author>podcasts@ascensionpress.com (Ascension)</author>
+      <enclosure url="https://dts.podtrac.com/redirect.mp3/aphid.fireside.fm/d/1437767933/c6354d0d-bd10-4eed-b811-1bb569d46efd/fc2d4631-9576-4c44-b87c-0075c745dddb.mp3" length="23097037" type="audio/mpeg"/>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>Ascension</itunes:author>
+      <itunes:subtitle>Today begins with Acts 12 and the miraculous rescue of Peter from prison by an angel. Reflecting on this story, Fr. Mike helps us grapple with the mysterious reality that we are each called to say "Yes" to God’s destination for us, even when we might not know the way. Lastly, Fr. Mike delves into St. Paul's hard teachings to the Corinthians on sexuality morality and excommunication. Today's readings are Acts 12, 1 Corinthians 5-6, and Proverbs 28:1-3.</itunes:subtitle>
+      <itunes:duration>22:11</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      <itunes:image href="https://cdn.fireside.fm/file/fireside-images-2024/podcasts/images/c/c6354d0d-bd10-4eed-b811-1bb569d46efd/cover.jpg?v=3"/>
+      <description>
+        <![CDATA[<p>Today begins with Acts 12 and the miraculous rescue of Peter from prison by an angel. Reflecting on this story, Fr. Mike helps us grapple with the mysterious reality that we are each called to say "Yes" to God’s destination for us, even when we might not know the way. Lastly, Fr. Mike delves into St. Paul's hard teachings to the Corinthians on sexuality morality and excommunication. Today's readings are Acts 12, 1 Corinthians 5-6, and Proverbs 28:1-3.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p>]]>
+      </description>
+      <itunes:keywords>acts of the apostles, acts, acts 12,1 Corinthians, new testament, proverbs 28, Peter's rescue from prison, sexual morality, excommunication, destination is heaven, , catholic, bible, bible in a year, bible in a year with fr.mike, bible in a year with fr.mike schmitz, bible in a year with fr mike, bible in a year with father mike, bible in a year with father mike schmitz, the bible in a year with fr.mike schmitz, the bible in a year with fr mike, the bible in a year with father mike, the bible in a year with father mike schmitz, father mike, fr.mike, fr mike, fr. mike schmitz, father mike schmitz, bible podcast, read the bible, read the bible in a year, bible in a year podcast, bible podcast fr mike, bible podcast fr.mike, bible podcast fr.mike schmitz, bible podcast father mike, bible podcast father mike schmitz, scripture, god’s word, the word of god, Catholic Church, catholicism, catholic faith, catholic priest, ascension, ascension press, christianity, catholic bible,roman catholic, christian, catholics, catholic bible, totus tuus, bible study, Catholic Bible Study, ascension presents, salvation history, the great adventure bible, the great adventure timeline, catholics, ascension catholic, religion, jesus, jesus christ, catholic religion, god, </itunes:keywords>
+      <content:encoded>
+        <![CDATA[<p>Today begins with Acts 12 and the miraculous rescue of Peter from prison by an angel. Reflecting on this story, Fr. Mike helps us grapple with the mysterious reality that we are each called to say "Yes" to God’s destination for us, even when we might not know the way. Lastly, Fr. Mike delves into St. Paul's hard teachings to the Corinthians on sexuality morality and excommunication. Today's readings are Acts 12, 1 Corinthians 5-6, and Proverbs 28:1-3.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </content:encoded>
+      <itunes:summary>
+        <![CDATA[<p>Today begins with Acts 12 and the miraculous rescue of Peter from prison by an angel. Reflecting on this story, Fr. Mike helps us grapple with the mysterious reality that we are each called to say "Yes" to God’s destination for us, even when we might not know the way. Lastly, Fr. Mike delves into St. Paul's hard teachings to the Corinthians on sexuality morality and excommunication. Today's readings are Acts 12, 1 Corinthians 5-6, and Proverbs 28:1-3.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </itunes:summary>
+      <fireside:playerURL>https://fireside.fm/player/v2/pkZrCg5G+xJU5u_QS</fireside:playerURL>
+      <fireside:playerEmbedCode>
+        <![CDATA[<iframe src="https://fireside.fm/player/v2/pkZrCg5G+xJU5u_QS" width="740" height="200" frameborder="0" scrolling="no"></iframe>]]>
+      </fireside:playerEmbedCode>
+    </item>
+    <item>
+      <title>Day 332: Barnabas and Paul On Mission (2026)</title>
+      <link>https://bibleinayear.fireside.fm/day-332-2026</link>
+      <guid isPermaLink="false">60536097-dbc2-499b-b5e0-1eca67634c2a</guid>
+      <pubDate>Sat, 28 Nov 2026 03:15:00 -0500</pubDate>
+      <author>podcasts@ascensionpress.com (Ascension)</author>
+      <enclosure url="https://dts.podtrac.com/redirect.mp3/aphid.fireside.fm/d/1437767933/c6354d0d-bd10-4eed-b811-1bb569d46efd/60536097-dbc2-499b-b5e0-1eca67634c2a.mp3" length="25781925" type="audio/mpeg"/>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>Ascension</itunes:author>
+      <itunes:subtitle>Fr. Mike begins by explaining the confusion experienced by the early Christians as they struggled to integrate the Gentiles into the Church. We also hear more about Barnabas, missionary companion of St. Paul, who was named by God as the "Son of Encouragement." Lastly, Fr. Mike delves into the history surrounding paganism and hedonism in pre-Christian Corinth and the need to encourage the Greeks to leave their old ways of worship. Today's readings are Acts 11, 1 Corinthians 3-4, Proverbs  27:23-27.</itunes:subtitle>
+      <itunes:duration>24:52</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      <itunes:image href="https://cdn.fireside.fm/file/fireside-images-2024/podcasts/images/c/c6354d0d-bd10-4eed-b811-1bb569d46efd/cover.jpg?v=3"/>
+      <description>
+        <![CDATA[<p>Fr. Mike begins by explaining the confusion experienced by the early Christians as they struggled to integrate the Gentiles into the Church. We also hear more about Barnabas, missionary companion of St. Paul, who was named by God as the "Son of Encouragement." Lastly, Fr. Mike delves into the history surrounding paganism and hedonism in pre-Christian Corinth and the need to encourage the Greeks to leave their old ways of worship. Today's readings are Acts 11, 1 Corinthians 3-4, Proverbs  27:23-27.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p>]]>
+      </description>
+      <itunes:keywords>acts of the apostles, acts, acts 11,1 Corinthians, new testament, proverbs 27, peter's dream, barnabas, son of encouragement, kosher laws, preaching to the Gentiles, preaching the Gospel, the Corinthians, new covenant, unity, division among Christians, , catholic, bible, bible in a year, bible in a year with fr.mike, bible in a year with fr.mike schmitz, bible in a year with fr mike, bible in a year with father mike, bible in a year with father mike schmitz, the bible in a year with fr.mike schmitz, the bible in a year with fr mike, the bible in a year with father mike, the bible in a year with father mike schmitz, father mike, fr.mike, fr mike, fr. mike schmitz, father mike schmitz, bible podcast, read the bible, read the bible in a year, bible in a year podcast, bible podcast fr mike, bible podcast fr.mike, bible podcast fr.mike schmitz, bible podcast father mike, bible podcast father mike schmitz, scripture, god’s word, the word of god, Catholic Church, catholicism, catholic faith, catholic priest, ascension, ascension press, christianity, catholic bible,roman catholic, christian, catholics, catholic bible, totus tuus, bible study, Catholic Bible Study, ascension presents, salvation history, the great adventure bible, the great adventure timeline, catholics, ascension catholic, religion, jesus, jesus christ, catholic religion, god, </itunes:keywords>
+      <content:encoded>
+        <![CDATA[<p>Fr. Mike begins by explaining the confusion experienced by the early Christians as they struggled to integrate the Gentiles into the Church. We also hear more about Barnabas, missionary companion of St. Paul, who was named by God as the "Son of Encouragement." Lastly, Fr. Mike delves into the history surrounding paganism and hedonism in pre-Christian Corinth and the need to encourage the Greeks to leave their old ways of worship. Today's readings are Acts 11, 1 Corinthians 3-4, Proverbs  27:23-27.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </content:encoded>
+      <itunes:summary>
+        <![CDATA[<p>Fr. Mike begins by explaining the confusion experienced by the early Christians as they struggled to integrate the Gentiles into the Church. We also hear more about Barnabas, missionary companion of St. Paul, who was named by God as the "Son of Encouragement." Lastly, Fr. Mike delves into the history surrounding paganism and hedonism in pre-Christian Corinth and the need to encourage the Greeks to leave their old ways of worship. Today's readings are Acts 11, 1 Corinthians 3-4, Proverbs  27:23-27.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </itunes:summary>
+      <fireside:playerURL>https://fireside.fm/player/v2/pkZrCg5G+Dc4CZDHX</fireside:playerURL>
+      <fireside:playerEmbedCode>
+        <![CDATA[<iframe src="https://fireside.fm/player/v2/pkZrCg5G+Dc4CZDHX" width="740" height="200" frameborder="0" scrolling="no"></iframe>]]>
+      </fireside:playerEmbedCode>
+    </item>
+    <item>
+      <title>Day 331: Peter Preaches to the Gentiles (2026)</title>
+      <link>https://bibleinayear.fireside.fm/day-331-2026</link>
+      <guid isPermaLink="false">3f93070e-579d-4fce-9a8e-ee8e867dd126</guid>
+      <pubDate>Fri, 27 Nov 2026 03:15:00 -0500</pubDate>
+      <author>podcasts@ascensionpress.com (Ascension)</author>
+      <enclosure url="https://dts.podtrac.com/redirect.mp3/aphid.fireside.fm/d/1437767933/c6354d0d-bd10-4eed-b811-1bb569d46efd/3f93070e-579d-4fce-9a8e-ee8e867dd126.mp3" length="23313542" type="audio/mpeg"/>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>Ascension</itunes:author>
+      <itunes:subtitle>In today’s reading from Acts, the Holy Spirit guides Peter to initiate ministry to the Gentiles, beginning with the family of Cornelius, a Roman centurion. Upon hearing Peter preach, Cornelius’ entire household receive the Holy Spirit and are baptized. Commenting on today's second reading from 1 Corinthians, Fr. Mike reminds us to pursue Christian unity and avoid the dissension and infighting we see in the Church of Corinth. Today's readings are Acts 10, 1 Corinthians 1-2, Proverbs 27:21-22. </itunes:subtitle>
+      <itunes:duration>22:15</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      <itunes:image href="https://cdn.fireside.fm/file/fireside-images-2024/podcasts/images/c/c6354d0d-bd10-4eed-b811-1bb569d46efd/cover.jpg?v=3"/>
+      <description>
+        <![CDATA[<p>In today’s reading from Acts, the Holy Spirit guides Peter to initiate ministry to the Gentiles, beginning with the family of Cornelius, a Roman centurion. Upon hearing Peter preach, Cornelius’ entire household receive the Holy Spirit and are baptized. Commenting on today's second reading from 1 Corinthians, Fr. Mike reminds us to pursue Christian unity and avoid the dissension and infighting we see in the Church of Corinth. Today's readings are Acts 10, 1 Corinthians 1-2, Proverbs 27:21-22. </p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p>]]>
+      </description>
+      <itunes:keywords>acts of the apostles, acts, acts 10,1 Corinthians, new testament, proverbs 27, peter, peter's dream, kosher laws, preaching to the Gentiles, preaching the Gospel, the Corinthians, new covenant, , catholic, bible, bible in a year, bible in a year with fr.mike, bible in a year with fr.mike schmitz, bible in a year with fr mike, bible in a year with father mike, bible in a year with father mike schmitz, the bible in a year with fr.mike schmitz, the bible in a year with fr mike, the bible in a year with father mike, the bible in a year with father mike schmitz, father mike, fr.mike, fr mike, fr. mike schmitz, father mike schmitz, bible podcast, read the bible, read the bible in a year, bible in a year podcast, bible podcast fr mike, bible podcast fr.mike, bible podcast fr.mike schmitz, bible podcast father mike, bible podcast father mike schmitz, scripture, god’s word, the word of god, Catholic Church, catholicism, catholic faith, catholic priest, ascension, ascension press, christianity, catholic bible,roman catholic, christian, catholics, catholic bible, totus tuus, bible study, Catholic Bible Study, ascension presents, salvation history, the great adventure bible, the great adventure timeline, catholics, ascension catholic, religion, jesus, jesus christ, catholic religion, god, </itunes:keywords>
+      <content:encoded>
+        <![CDATA[<p>In today’s reading from Acts, the Holy Spirit guides Peter to initiate ministry to the Gentiles, beginning with the family of Cornelius, a Roman centurion. Upon hearing Peter preach, Cornelius’ entire household receive the Holy Spirit and are baptized. Commenting on today's second reading from 1 Corinthians, Fr. Mike reminds us to pursue Christian unity and avoid the dissension and infighting we see in the Church of Corinth. Today's readings are Acts 10, 1 Corinthians 1-2, Proverbs 27:21-22. </p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </content:encoded>
+      <itunes:summary>
+        <![CDATA[<p>In today’s reading from Acts, the Holy Spirit guides Peter to initiate ministry to the Gentiles, beginning with the family of Cornelius, a Roman centurion. Upon hearing Peter preach, Cornelius’ entire household receive the Holy Spirit and are baptized. Commenting on today's second reading from 1 Corinthians, Fr. Mike reminds us to pursue Christian unity and avoid the dissension and infighting we see in the Church of Corinth. Today's readings are Acts 10, 1 Corinthians 1-2, Proverbs 27:21-22. </p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </itunes:summary>
+      <fireside:playerURL>https://fireside.fm/player/v2/pkZrCg5G+R9J9uEoR</fireside:playerURL>
+      <fireside:playerEmbedCode>
+        <![CDATA[<iframe src="https://fireside.fm/player/v2/pkZrCg5G+R9J9uEoR" width="740" height="200" frameborder="0" scrolling="no"></iframe>]]>
+      </fireside:playerEmbedCode>
+    </item>
+    <item>
+      <title>Day 330: Saul's Conversion (2026)</title>
+      <link>https://bibleinayear.fireside.fm/day-330-2026</link>
+      <guid isPermaLink="false">f90ee1af-77bb-4ca2-bf8e-398ae9c8f5b5</guid>
+      <pubDate>Thu, 26 Nov 2026 03:15:00 -0500</pubDate>
+      <author>podcasts@ascensionpress.com (Ascension)</author>
+      <enclosure url="https://dts.podtrac.com/redirect.mp3/aphid.fireside.fm/d/1437767933/c6354d0d-bd10-4eed-b811-1bb569d46efd/f90ee1af-77bb-4ca2-bf8e-398ae9c8f5b5.mp3" length="31880938" type="audio/mpeg"/>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>Ascension</itunes:author>
+      <itunes:subtitle>Fr. Mike breaks down Saul's miraculous conversion, explaining the significance of Jesus sending Ananias to heal Saul, and how it reveals that Jesus works through his Church just as powerfully as he worked through the incarnation. Fr. Mike also reminds us that if we belong to the Lord, we will have to participate in his suffering. Lastly, as we conclude St. Paul's letter to the Romans, Fr. Mike leaves us with the exhortation that the Gospel advances primarily through family and friendship. Today's readings are Acts 9, Romans 15-16, and Proverbs 27:18-20.</itunes:subtitle>
+      <itunes:duration>20:59</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      <itunes:image href="https://cdn.fireside.fm/file/fireside-images-2024/podcasts/images/c/c6354d0d-bd10-4eed-b811-1bb569d46efd/cover.jpg?v=3"/>
+      <description>
+        <![CDATA[<p>Fr. Mike breaks down Saul's miraculous conversion, explaining the significance of Jesus sending Ananias to heal Saul, and how it reveals that Jesus works through his Church just as powerfully as he worked through the incarnation. Fr. Mike also reminds us that if we belong to the Lord, we will have to participate in his suffering. Lastly, as we conclude St. Paul's letter to the Romans, Fr. Mike leaves us with the exhortation that the Gospel advances primarily through family and friendship. Today's readings are Acts 9, Romans 15-16, and Proverbs 27:18-20.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p>]]>
+      </description>
+      <itunes:keywords>acts of the apostles, acts, acts 9, romans 15, romans 16,  new testament, proverbs 27, saul, sauls conversion, ananias heals saul, the church, the power of the church, suffering for christ, friendship, family, disciple of christ,, catholic, bible, bible in a year, bible in a year with fr.mike, bible in a year with fr.mike schmitz, bible in a year with fr mike, bible in a year with father mike, bible in a year with father mike schmitz, the bible in a year with fr.mike schmitz, the bible in a year with fr mike, the bible in a year with father mike, the bible in a year with father mike schmitz, father mike, fr.mike, fr mike, fr. mike schmitz, father mike schmitz, bible podcast, read the bible, read the bible in a year, bible in a year podcast, bible podcast fr mike, bible podcast fr.mike, bible podcast fr.mike schmitz, bible podcast father mike, bible podcast father mike schmitz, scripture, god’s word, the word of god, Catholic Church, catholicism, catholic faith, catholic priest, ascension, ascension press, christianity, catholic bible,roman catholic, christian, catholics, catholic bible, totus tuus, bible study, Catholic Bible Study, ascension presents, salvation history, the great adventure bible, the great adventure timeline, catholics, ascension catholic, religion, jesus, jesus christ, catholic religion, god, </itunes:keywords>
+      <content:encoded>
+        <![CDATA[<p>Fr. Mike breaks down Saul's miraculous conversion, explaining the significance of Jesus sending Ananias to heal Saul, and how it reveals that Jesus works through his Church just as powerfully as he worked through the incarnation. Fr. Mike also reminds us that if we belong to the Lord, we will have to participate in his suffering. Lastly, as we conclude St. Paul's letter to the Romans, Fr. Mike leaves us with the exhortation that the Gospel advances primarily through family and friendship. Today's readings are Acts 9, Romans 15-16, and Proverbs 27:18-20.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </content:encoded>
+      <itunes:summary>
+        <![CDATA[<p>Fr. Mike breaks down Saul's miraculous conversion, explaining the significance of Jesus sending Ananias to heal Saul, and how it reveals that Jesus works through his Church just as powerfully as he worked through the incarnation. Fr. Mike also reminds us that if we belong to the Lord, we will have to participate in his suffering. Lastly, as we conclude St. Paul's letter to the Romans, Fr. Mike leaves us with the exhortation that the Gospel advances primarily through family and friendship. Today's readings are Acts 9, Romans 15-16, and Proverbs 27:18-20.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </itunes:summary>
+      <fireside:playerURL>https://fireside.fm/player/v2/pkZrCg5G+fX4HCEvK</fireside:playerURL>
+      <fireside:playerEmbedCode>
+        <![CDATA[<iframe src="https://fireside.fm/player/v2/pkZrCg5G+fX4HCEvK" width="740" height="200" frameborder="0" scrolling="no"></iframe>]]>
+      </fireside:playerEmbedCode>
+    </item>
+    <item>
+      <title>Day 329: The Ethiopian Eunuch (2026)</title>
+      <link>https://bibleinayear.fireside.fm/day-329-2026</link>
+      <guid isPermaLink="false">414a9e20-6da9-4c23-a9e8-2cb58da94cdc</guid>
+      <pubDate>Wed, 25 Nov 2026 03:15:00 -0500</pubDate>
+      <author>podcasts@ascensionpress.com (Ascension)</author>
+      <enclosure url="https://dts.podtrac.com/redirect.mp3/aphid.fireside.fm/d/1437767933/c6354d0d-bd10-4eed-b811-1bb569d46efd/414a9e20-6da9-4c23-a9e8-2cb58da94cdc.mp3" length="32075171" type="audio/mpeg"/>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>Ascension</itunes:author>
+      <itunes:subtitle>Fr. Mike focuses on the story of Philip and the Ethiopian Eunuch and how it demonstrates the importance of having guidance when reading Scripture. Although God's Word is infallible, we can easily misunderstand it without proper interpretation, which is why we have the Magisterium of the Church.  Lastly, Fr. Mike also touches on the role of persecution in the life of the Church, and St. Paul's encouragement to abide by the law of love. Today we read Acts 8, Romans 13-14, and Proverbs 27:15-17.</itunes:subtitle>
+      <itunes:duration>21:07</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      <itunes:image href="https://cdn.fireside.fm/file/fireside-images-2024/podcasts/images/c/c6354d0d-bd10-4eed-b811-1bb569d46efd/cover.jpg?v=3"/>
+      <description>
+        <![CDATA[<p>Fr. Mike focuses on the story of Philip and the Ethiopian Eunuch and how it demonstrates the importance of having guidance when reading Scripture. Although God's Word is infallible, we can easily misunderstand it without proper interpretation, which is why we have the Magisterium of the Church.  Lastly, Fr. Mike also touches on the role of persecution in the life of the Church, and St. Paul's encouragement to abide by the law of love. Today we read Acts 8, Romans 13-14, and Proverbs 27:15-17.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p>]]>
+      </description>
+      <itunes:keywords>acts of the apostles, acts, acts 8, romans 13, romans 14,  new testament, philip and the ethiopian eunuch, guidance in scripture, word of god, magisterium of the church, persecution, and the law of love, paul, , catholic, bible, bible in a year, bible in a year with fr.mike, bible in a year with fr.mike schmitz, bible in a year with fr mike, bible in a year with father mike, bible in a year with father mike schmitz, the bible in a year with fr.mike schmitz, the bible in a year with fr mike, the bible in a year with father mike, the bible in a year with father mike schmitz, father mike, fr.mike, fr mike, fr. mike schmitz, father mike schmitz, bible podcast, read the bible, read the bible in a year, bible in a year podcast, bible podcast fr mike, bible podcast fr.mike, bible podcast fr.mike schmitz, bible podcast father mike, bible podcast father mike schmitz, scripture, god’s word, the word of god, Catholic Church, catholicism, catholic faith, catholic priest, ascension, ascension press, christianity, catholic bible,roman catholic, christian, catholics, catholic bible, totus tuus, bible study, Catholic Bible Study, ascension presents, salvation history, the great adventure bible, the great adventure timeline, catholics, ascension catholic, religion, jesus, jesus christ, catholic religion, god, </itunes:keywords>
+      <content:encoded>
+        <![CDATA[<p>Fr. Mike focuses on the story of Philip and the Ethiopian Eunuch and how it demonstrates the importance of having guidance when reading Scripture. Although God's Word is infallible, we can easily misunderstand it without proper interpretation, which is why we have the Magisterium of the Church.  Lastly, Fr. Mike also touches on the role of persecution in the life of the Church, and St. Paul's encouragement to abide by the law of love. Today we read Acts 8, Romans 13-14, and Proverbs 27:15-17.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </content:encoded>
+      <itunes:summary>
+        <![CDATA[<p>Fr. Mike focuses on the story of Philip and the Ethiopian Eunuch and how it demonstrates the importance of having guidance when reading Scripture. Although God's Word is infallible, we can easily misunderstand it without proper interpretation, which is why we have the Magisterium of the Church.  Lastly, Fr. Mike also touches on the role of persecution in the life of the Church, and St. Paul's encouragement to abide by the law of love. Today we read Acts 8, Romans 13-14, and Proverbs 27:15-17.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </itunes:summary>
+      <fireside:playerURL>https://fireside.fm/player/v2/pkZrCg5G+Q5_GEsO6</fireside:playerURL>
+      <fireside:playerEmbedCode>
+        <![CDATA[<iframe src="https://fireside.fm/player/v2/pkZrCg5G+Q5_GEsO6" width="740" height="200" frameborder="0" scrolling="no"></iframe>]]>
+      </fireside:playerEmbedCode>
+    </item>
+    <item>
+      <title>Day 328: Stephen Is Martyred (2026)</title>
+      <link>https://bibleinayear.fireside.fm/day-328-2026</link>
+      <guid isPermaLink="false">9c51cd08-df2c-4ee9-b624-67ff69f0e789</guid>
+      <pubDate>Tue, 24 Nov 2026 03:15:00 -0500</pubDate>
+      <author>podcasts@ascensionpress.com (Ascension)</author>
+      <enclosure url="https://dts.podtrac.com/redirect.mp3/aphid.fireside.fm/d/1437767933/c6354d0d-bd10-4eed-b811-1bb569d46efd/9c51cd08-df2c-4ee9-b624-67ff69f0e789.mp3" length="37333290" type="audio/mpeg"/>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>Ascension</itunes:author>
+      <itunes:subtitle>Fr. Mike reflects on Stephen's heroic martyrdom and points out how those around him refused to hear him and hardened their hearts, something we too can do with the Word of God. In the book of Romans, Fr. Mike also highlights the importance of offering our bodies as a living sacrifice, responding to the call to love and to not be conformed to this world, and remembering that Christians have been grafted onto the tree of Israel. Today we read Acts 7, Romans 11-12, and Proverbs 27:13-14. </itunes:subtitle>
+      <itunes:duration>24:46</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      <itunes:image href="https://cdn.fireside.fm/file/fireside-images-2024/podcasts/images/c/c6354d0d-bd10-4eed-b811-1bb569d46efd/cover.jpg?v=3"/>
+      <description>
+        <![CDATA[<p>Fr. Mike reflects on Stephen's heroic martyrdom and points out how those around him refused to hear him and hardened their hearts, something we too can do with the Word of God. In the book of Romans, Fr. Mike also highlights the importance of offering our bodies as a living sacrifice, responding to the call to love and to not be conformed to this world, and remembering that Christians have been grafted onto the tree of Israel. Today we read Acts 7, Romans 11-12, and Proverbs 27:13-14. </p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p>]]>
+      </description>
+      <itunes:keywords>acts of the apostles, acts, romans 11, romans 12, acts 7, proverbs 27, new testament, stephen is martyred, martyrdom, new testament, tree of israel, christians, love, grafted onto the vine, hardened hearts, story of salvation, , catholic, bible, bible in a year, bible in a year with fr.mike, bible in a year with fr.mike schmitz, bible in a year with fr mike, bible in a year with father mike, bible in a year with father mike schmitz, the bible in a year with fr.mike schmitz, the bible in a year with fr mike, the bible in a year with father mike, the bible in a year with father mike schmitz, father mike, fr.mike, fr mike, fr. mike schmitz, father mike schmitz, bible podcast, read the bible, read the bible in a year, bible in a year podcast, bible podcast fr mike, bible podcast fr.mike, bible podcast fr.mike schmitz, bible podcast father mike, bible podcast father mike schmitz, scripture, god’s word, the word of god, Catholic Church, catholicism, catholic faith, catholic priest, ascension, ascension press, christianity, catholic bible,roman catholic, christian, catholics, catholic bible, totus tuus, bible study, Catholic Bible Study, ascension presents, salvation history, the great adventure bible, the great adventure timeline, catholics, ascension catholic, religion, jesus, jesus christ, catholic religion, god, </itunes:keywords>
+      <content:encoded>
+        <![CDATA[<p>Fr. Mike reflects on Stephen's heroic martyrdom and points out how those around him refused to hear him and hardened their hearts, something we too can do with the Word of God. In the book of Romans, Fr. Mike also highlights the importance of offering our bodies as a living sacrifice, responding to the call to love and to not be conformed to this world, and remembering that Christians have been grafted onto the tree of Israel. Today we read Acts 7, Romans 11-12, and Proverbs 27:13-14. </p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </content:encoded>
+      <itunes:summary>
+        <![CDATA[<p>Fr. Mike reflects on Stephen's heroic martyrdom and points out how those around him refused to hear him and hardened their hearts, something we too can do with the Word of God. In the book of Romans, Fr. Mike also highlights the importance of offering our bodies as a living sacrifice, responding to the call to love and to not be conformed to this world, and remembering that Christians have been grafted onto the tree of Israel. Today we read Acts 7, Romans 11-12, and Proverbs 27:13-14. </p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </itunes:summary>
+      <fireside:playerURL>https://fireside.fm/player/v2/pkZrCg5G+NYYidTly</fireside:playerURL>
+      <fireside:playerEmbedCode>
+        <![CDATA[<iframe src="https://fireside.fm/player/v2/pkZrCg5G+NYYidTly" width="740" height="200" frameborder="0" scrolling="no"></iframe>]]>
+      </fireside:playerEmbedCode>
+    </item>
+    <item>
+      <title>Day 327: Origin of the Diaconate (2026)</title>
+      <link>https://bibleinayear.fireside.fm/day-327-2026</link>
+      <guid isPermaLink="false">9aecea01-a45e-493d-9a0d-e1acf5687877</guid>
+      <pubDate>Mon, 23 Nov 2026 03:15:00 -0500</pubDate>
+      <author>podcasts@ascensionpress.com (Ascension)</author>
+      <enclosure url="https://dts.podtrac.com/redirect.mp3/aphid.fireside.fm/d/1437767933/c6354d0d-bd10-4eed-b811-1bb569d46efd/9aecea01-a45e-493d-9a0d-e1acf5687877.mp3" length="34487441" type="audio/mpeg"/>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>Ascension</itunes:author>
+      <itunes:subtitle>Fr. Mike draws our attention to the cultural division present in the early Church and the origin of the ordination to the diaconate. He also discusses Paul’s frustration with those who didn’t recognize Jesus as the Christ and offers consolation to those who experience this in the hearts and minds of those close to them, as Paul did. Today’s readings are Acts 6, Romans 9-10, and Proverbs 27:10-12.</itunes:subtitle>
+      <itunes:duration>22:47</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      <itunes:image href="https://cdn.fireside.fm/file/fireside-images-2024/podcasts/images/c/c6354d0d-bd10-4eed-b811-1bb569d46efd/cover.jpg?v=3"/>
+      <description>
+        <![CDATA[<p>Fr. Mike draws our attention to the cultural division present in the early Church and the origin of the ordination to the diaconate. He also discusses Paul’s frustration with those who didn’t recognize Jesus as the Christ and offers consolation to those who experience this in the hearts and minds of those close to them, as Paul did. Today’s readings are Acts 6, Romans 9-10, and Proverbs 27:10-12.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p>]]>
+      </description>
+      <itunes:keywords>acts 6, romans 9, romans 10, proverbs 27, stephen, seven chosen, hellenists, rebecca, isaac, sarah, abraham, god’s wrath and mercy, israel, lack of faith, salvation, believers, ordination, diaconate, martyr, martyrdom, jesus christ, sonship, fulfillment of the old testament, cultural division, the early church, catholic, bible, bible in a year, bible in a year with fr.mike, bible in a year with fr.mike schmitz, bible in a year with fr mike, bible in a year with father mike, bible in a year with father mike schmitz, the bible in a year with fr.mike schmitz, the bible in a year with fr mike, the bible in a year with father mike, the bible in a year with father mike schmitz, father mike, fr.mike, fr mike, fr. mike schmitz, father mike schmitz, bible podcast, read the bible, read the bible in a year, bible in a year podcast, bible podcast fr mike, bible podcast fr.mike, bible podcast fr.mike schmitz, bible podcast father mike, bible podcast father mike schmitz, scripture, god’s word, the word of god, Catholic Church, catholicism, catholic faith, catholic priest, ascension, ascension press, christianity, catholic bible,roman catholic, christian, catholics, catholic bible, totus tuus, bible study, Catholic Bible Study, ascension presents, salvation history, the great adventure bible, the great adventure timeline, catholics, ascension catholic, religion, jesus, jesus christ, catholic religion, god, </itunes:keywords>
+      <content:encoded>
+        <![CDATA[<p>Fr. Mike draws our attention to the cultural division present in the early Church and the origin of the ordination to the diaconate. He also discusses Paul’s frustration with those who didn’t recognize Jesus as the Christ and offers consolation to those who experience this in the hearts and minds of those close to them, as Paul did. Today’s readings are Acts 6, Romans 9-10, and Proverbs 27:10-12.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </content:encoded>
+      <itunes:summary>
+        <![CDATA[<p>Fr. Mike draws our attention to the cultural division present in the early Church and the origin of the ordination to the diaconate. He also discusses Paul’s frustration with those who didn’t recognize Jesus as the Christ and offers consolation to those who experience this in the hearts and minds of those close to them, as Paul did. Today’s readings are Acts 6, Romans 9-10, and Proverbs 27:10-12.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </itunes:summary>
+      <fireside:playerURL>https://fireside.fm/player/v2/pkZrCg5G+Z9J1PJ2G</fireside:playerURL>
+      <fireside:playerEmbedCode>
+        <![CDATA[<iframe src="https://fireside.fm/player/v2/pkZrCg5G+Z9J1PJ2G" width="740" height="200" frameborder="0" scrolling="no"></iframe>]]>
+      </fireside:playerEmbedCode>
+    </item>
+    <item>
+      <title>Day 326: Life in the Spirit (2026)</title>
+      <link>https://bibleinayear.fireside.fm/day-326-2026</link>
+      <guid isPermaLink="false">4907e345-9fb9-415d-beaf-7a06b746f797</guid>
+      <pubDate>Sun, 22 Nov 2026 03:15:00 -0500</pubDate>
+      <author>podcasts@ascensionpress.com (Ascension)</author>
+      <enclosure url="https://dts.podtrac.com/redirect.mp3/aphid.fireside.fm/d/1437767933/c6354d0d-bd10-4eed-b811-1bb569d46efd/4907e345-9fb9-415d-beaf-7a06b746f797.mp3" length="38196874" type="audio/mpeg"/>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>Ascension</itunes:author>
+      <itunes:subtitle>Fr. Mike discusses the ministry of the apostles and encourages us to allow God to work in our lives in the same way. He also reminds us that through Baptism, we are set free from our fallen human nature and given the freedom to live according to the spirit. Today’s readings are from Acts 5, Romans 8, and Proverbs 27:7-9.</itunes:subtitle>
+      <itunes:duration>25:22</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      <itunes:image href="https://cdn.fireside.fm/file/fireside-images-2024/podcasts/images/c/c6354d0d-bd10-4eed-b811-1bb569d46efd/cover.jpg?v=3"/>
+      <description>
+        <![CDATA[<p>Fr. Mike discusses the ministry of the apostles and encourages us to allow God to work in our lives in the same way. He also reminds us that through Baptism, we are set free from our fallen human nature and given the freedom to live according to the spirit. Today’s readings are from Acts 5, Romans 8, and Proverbs 27:7-9.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p>]]>
+      </description>
+      <itunes:keywords>acts 5, romans 8, proverbs 27, ananias, sapphira, apostles, healing, imprisonment, sufferings of the present, boldness, glory to be revealed, life in the spirit, heirs with christ, in the name of jesus, law of the spirit, fallen human nature, children of god, catholic, bible, bible in a year, bible in a year with fr.mike, bible in a year with fr.mike schmitz, bible in a year with fr mike, bible in a year with father mike, bible in a year with father mike schmitz, the bible in a year with fr.mike schmitz, the bible in a year with fr mike, the bible in a year with father mike, the bible in a year with father mike schmitz, father mike, fr.mike, fr mike, fr. mike schmitz, father mike schmitz, bible podcast, read the bible, read the bible in a year, bible in a year podcast, bible podcast fr mike, bible podcast fr.mike, bible podcast fr.mike schmitz, bible podcast father mike, bible podcast father mike schmitz, scripture, god’s word, the word of god, Catholic Church, catholicism, catholic faith, catholic priest, ascension, ascension press, christianity, catholic bible,roman catholic, christian, catholics, catholic bible, totus tuus, bible study, Catholic Bible Study, ascension presents, salvation history, the great adventure bible, the great adventure timeline, catholics, ascension catholic, religion, jesus, jesus christ, catholic religion, god, </itunes:keywords>
+      <content:encoded>
+        <![CDATA[<p>Fr. Mike discusses the ministry of the apostles and encourages us to allow God to work in our lives in the same way. He also reminds us that through Baptism, we are set free from our fallen human nature and given the freedom to live according to the spirit. Today’s readings are from Acts 5, Romans 8, and Proverbs 27:7-9.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </content:encoded>
+      <itunes:summary>
+        <![CDATA[<p>Fr. Mike discusses the ministry of the apostles and encourages us to allow God to work in our lives in the same way. He also reminds us that through Baptism, we are set free from our fallen human nature and given the freedom to live according to the spirit. Today’s readings are from Acts 5, Romans 8, and Proverbs 27:7-9.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </itunes:summary>
+      <fireside:playerURL>https://fireside.fm/player/v2/pkZrCg5G+9hchEWw4</fireside:playerURL>
+      <fireside:playerEmbedCode>
+        <![CDATA[<iframe src="https://fireside.fm/player/v2/pkZrCg5G+9hchEWw4" width="740" height="200" frameborder="0" scrolling="no"></iframe>]]>
+      </fireside:playerEmbedCode>
+    </item>
+    <item>
+      <title>Day 325: Boldness in Faith (2026)</title>
+      <link>https://bibleinayear.fireside.fm/day-325-2026</link>
+      <guid isPermaLink="false">2429966b-e8c1-4014-bc7f-8b93ebb00438</guid>
+      <pubDate>Sat, 21 Nov 2026 03:15:00 -0500</pubDate>
+      <author>podcasts@ascensionpress.com (Ascension)</author>
+      <enclosure url="https://dts.podtrac.com/redirect.mp3/aphid.fireside.fm/d/1437767933/c6354d0d-bd10-4eed-b811-1bb569d46efd/2429966b-e8c1-4014-bc7f-8b93ebb00438.mp3" length="37966855" type="audio/mpeg"/>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>Ascension</itunes:author>
+      <itunes:subtitle>Fr. Mike highlights the boldness of Peter and John in our reading from Acts as they stand before the council of church leaders and defend the name of Jesus. He also addresses Paul’s writings on God’s grace given to us in our sinfulness and the war between good and evil present within ourselves. Today’s readings are Acts 4, Romans 6-7, and Proverbs 27:4-6.</itunes:subtitle>
+      <itunes:duration>25:12</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      <itunes:image href="https://cdn.fireside.fm/file/fireside-images-2024/podcasts/images/c/c6354d0d-bd10-4eed-b811-1bb569d46efd/cover.jpg?v=3"/>
+      <description>
+        <![CDATA[<p>Fr. Mike highlights the boldness of Peter and John in our reading from Acts as they stand before the council of church leaders and defend the name of Jesus. He also addresses Paul’s writings on God’s grace given to us in our sinfulness and the war between good and evil present within ourselves. Today’s readings are Acts 4, Romans 6-7, and Proverbs 27:4-6.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p>]]>
+      </description>
+      <itunes:keywords>acts 4, romans 6, romans 7, proverbs 27, peter, john, healed, council, boldness, prayer, believers, good and evil, righteousness, sin, grace, war within ourselves, interior conflict, slaves of sin, slaves of righteousness, boldness in christ, boldness in faith, pray for boldness, dying and rising with christ, sadducees, pharisees, catholic, bible, bible in a year, bible in a year with fr.mike, bible in a year with fr.mike schmitz, bible in a year with fr mike, bible in a year with father mike, bible in a year with father mike schmitz, the bible in a year with fr.mike schmitz, the bible in a year with fr mike, the bible in a year with father mike, the bible in a year with father mike schmitz, father mike, fr.mike, fr mike, fr. mike schmitz, father mike schmitz, bible podcast, read the bible, read the bible in a year, bible in a year podcast, bible podcast fr mike, bible podcast fr.mike, bible podcast fr.mike schmitz, bible podcast father mike, bible podcast father mike schmitz, scripture, god’s word, the word of god, Catholic Church, catholicism, catholic faith, catholic priest, ascension, ascension press, christianity, catholic bible,roman catholic, christian, catholics, catholic bible, totus tuus, bible study, Catholic Bible Study, ascension presents, salvation history, the great adventure bible, the great adventure timeline, catholics, ascension catholic, religion, jesus, jesus christ, catholic religion, god, </itunes:keywords>
+      <content:encoded>
+        <![CDATA[<p>Fr. Mike highlights the boldness of Peter and John in our reading from Acts as they stand before the council of church leaders and defend the name of Jesus. He also addresses Paul’s writings on God’s grace given to us in our sinfulness and the war between good and evil present within ourselves. Today’s readings are Acts 4, Romans 6-7, and Proverbs 27:4-6.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </content:encoded>
+      <itunes:summary>
+        <![CDATA[<p>Fr. Mike highlights the boldness of Peter and John in our reading from Acts as they stand before the council of church leaders and defend the name of Jesus. He also addresses Paul’s writings on God’s grace given to us in our sinfulness and the war between good and evil present within ourselves. Today’s readings are Acts 4, Romans 6-7, and Proverbs 27:4-6.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </itunes:summary>
+      <fireside:playerURL>https://fireside.fm/player/v2/pkZrCg5G+y_SGs_RD</fireside:playerURL>
+      <fireside:playerEmbedCode>
+        <![CDATA[<iframe src="https://fireside.fm/player/v2/pkZrCg5G+y_SGs_RD" width="740" height="200" frameborder="0" scrolling="no"></iframe>]]>
+      </fireside:playerEmbedCode>
+    </item>
+    <item>
+      <title>Day 324: The Name of Jesus (2026)</title>
+      <link>https://bibleinayear.fireside.fm/day-324-2026</link>
+      <guid isPermaLink="false">71c1d68a-a176-47e8-90c9-a8630d8f295a</guid>
+      <pubDate>Fri, 20 Nov 2026 03:15:00 -0500</pubDate>
+      <author>podcasts@ascensionpress.com (Ascension)</author>
+      <enclosure url="https://dts.podtrac.com/redirect.mp3/aphid.fireside.fm/d/1437767933/c6354d0d-bd10-4eed-b811-1bb569d46efd/71c1d68a-a176-47e8-90c9-a8630d8f295a.mp3" length="24868180" type="audio/mpeg"/>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>Ascension</itunes:author>
+      <itunes:subtitle>In Acts 3, Peter used God’s gift of healing to allow God to restore a lame man. Fr. Mike reminds us that God gives us gifts so he can be known in the world and all great miracles are attributed to the name of Jesus. Fr. Mike also tells us why our suffering matters, and how God wastes nothing. Today’s readings are Acts 3, Romans 4-5, and Proverbs 27:1-3.</itunes:subtitle>
+      <itunes:duration>23:59</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      <itunes:image href="https://cdn.fireside.fm/file/fireside-images-2024/podcasts/images/c/c6354d0d-bd10-4eed-b811-1bb569d46efd/cover.jpg?v=3"/>
+      <description>
+        <![CDATA[<p>In Acts 3, Peter used God’s gift of healing to allow God to restore a lame man. Fr. Mike reminds us that God gives us gifts so he can be known in the world and all great miracles are attributed to the name of Jesus. Fr. Mike also tells us why our suffering matters, and how God wastes nothing. Today’s readings are Acts 3, Romans 4-5, and Proverbs 27:1-3.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p>]]>
+      </description>
+      <itunes:keywords>Acts, Acts 3, Romans, Romans 4, Romans 5, Proverbs, Proverbs 27, healing, gift, Jesus, Name of Jesus, miracles, suffering, hope, perseverance, redemptive suffering, , catholic, bible, bible in a year, bible in a year with fr.mike, bible in a year with fr.mike schmitz, bible in a year with fr mike, bible in a year with father mike, bible in a year with father mike schmitz, the bible in a year with fr.mike schmitz, the bible in a year with fr mike, the bible in a year with father mike, the bible in a year with father mike schmitz, father mike, fr.mike, fr mike, fr. mike schmitz, father mike schmitz, bible podcast, read the bible, read the bible in a year, bible in a year podcast, bible podcast fr mike, bible podcast fr.mike, bible podcast fr.mike schmitz, bible podcast father mike, bible podcast father mike schmitz, scripture, god’s word, the word of god, Catholic Church, catholicism, catholic faith, catholic priest, ascension, ascension press, christianity, catholic bible,roman catholic, christian, catholics, catholic bible, totus tuus, bible study, Catholic Bible Study, ascension presents, salvation history, the great adventure bible, the great adventure timeline, catholics, ascension catholic, religion, jesus, jesus christ, catholic religion, god, </itunes:keywords>
+      <content:encoded>
+        <![CDATA[<p>In Acts 3, Peter used God’s gift of healing to allow God to restore a lame man. Fr. Mike reminds us that God gives us gifts so he can be known in the world and all great miracles are attributed to the name of Jesus. Fr. Mike also tells us why our suffering matters, and how God wastes nothing. Today’s readings are Acts 3, Romans 4-5, and Proverbs 27:1-3.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </content:encoded>
+      <itunes:summary>
+        <![CDATA[<p>In Acts 3, Peter used God’s gift of healing to allow God to restore a lame man. Fr. Mike reminds us that God gives us gifts so he can be known in the world and all great miracles are attributed to the name of Jesus. Fr. Mike also tells us why our suffering matters, and how God wastes nothing. Today’s readings are Acts 3, Romans 4-5, and Proverbs 27:1-3.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </itunes:summary>
+      <fireside:playerURL>https://fireside.fm/player/v2/pkZrCg5G+vP7uwoeB</fireside:playerURL>
+      <fireside:playerEmbedCode>
+        <![CDATA[<iframe src="https://fireside.fm/player/v2/pkZrCg5G+vP7uwoeB" width="740" height="200" frameborder="0" scrolling="no"></iframe>]]>
+      </fireside:playerEmbedCode>
+    </item>
+    <item>
+      <title>Day 323: Pentecost (2026)</title>
+      <link>https://bibleinayear.fireside.fm/day-323-2026</link>
+      <guid isPermaLink="false">e046b727-02cb-47c0-9403-803f3add9f3b</guid>
+      <pubDate>Thu, 19 Nov 2026 03:15:00 -0500</pubDate>
+      <author>podcasts@ascensionpress.com (Ascension)</author>
+      <enclosure url="https://dts.podtrac.com/redirect.mp3/aphid.fireside.fm/d/1437767933/c6354d0d-bd10-4eed-b811-1bb569d46efd/e046b727-02cb-47c0-9403-803f3add9f3b.mp3" length="24778594" type="audio/mpeg"/>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>Ascension</itunes:author>
+      <itunes:subtitle>Fr. Mike shares the powerful story of the Holy Spirit coming upon the apostles in the upper room. He emphasizes how God calls us to go out into the world with his Spirit and live in community and with devotion to the apostles’ teaching, fellowship, the Eucharist, and prayer just like the first Christians. Today’s readings are Acts 2, Romans 2-3, and Proverbs 26:27-28.</itunes:subtitle>
+      <itunes:duration>23:52</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      <itunes:image href="https://cdn.fireside.fm/file/fireside-images-2024/podcasts/images/c/c6354d0d-bd10-4eed-b811-1bb569d46efd/cover.jpg?v=3"/>
+      <description>
+        <![CDATA[<p>Fr. Mike shares the powerful story of the Holy Spirit coming upon the apostles in the upper room. He emphasizes how God calls us to go out into the world with his Spirit and live in community and with devotion to the apostles’ teaching, fellowship, the Eucharist, and prayer just like the first Christians. Today’s readings are Acts 2, Romans 2-3, and Proverbs 26:27-28.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p>]]>
+      </description>
+      <itunes:keywords>apostles, upper room, community, devotion, apostles teaching, apostle, fellowship, eucharist, prayer, first Christians, Acts, Acts 2, Romans 2, Romans 3, Proverbs, Romans, acts of the apostles, gospel, holy spirit, come holy spirit, catholic, bible, bible in a year, bible in a year with fr.mike, bible in a year with fr.mike schmitz, bible in a year with fr mike, bible in a year with father mike, bible in a year with father mike schmitz, the bible in a year with fr.mike schmitz, the bible in a year with fr mike, the bible in a year with father mike, the bible in a year with father mike schmitz, father mike, fr.mike, fr mike, fr. mike schmitz, father mike schmitz, bible podcast, read the bible, read the bible in a year, bible in a year podcast, bible podcast fr mike, bible podcast fr.mike, bible podcast fr.mike schmitz, bible podcast father mike, bible podcast father mike schmitz, scripture, god’s word, the word of god, Catholic Church, catholicism, catholic faith, catholic priest, ascension, ascension press, christianity, catholic bible,roman catholic, christian, catholics, catholic bible, totus tuus, bible study, Catholic Bible Study, ascension presents, salvation history, the great adventure bible, the great adventure timeline, catholics, ascension catholic, religion, jesus, jesus christ, catholic religion, god, </itunes:keywords>
+      <content:encoded>
+        <![CDATA[<p>Fr. Mike shares the powerful story of the Holy Spirit coming upon the apostles in the upper room. He emphasizes how God calls us to go out into the world with his Spirit and live in community and with devotion to the apostles’ teaching, fellowship, the Eucharist, and prayer just like the first Christians. Today’s readings are Acts 2, Romans 2-3, and Proverbs 26:27-28.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </content:encoded>
+      <itunes:summary>
+        <![CDATA[<p>Fr. Mike shares the powerful story of the Holy Spirit coming upon the apostles in the upper room. He emphasizes how God calls us to go out into the world with his Spirit and live in community and with devotion to the apostles’ teaching, fellowship, the Eucharist, and prayer just like the first Christians. Today’s readings are Acts 2, Romans 2-3, and Proverbs 26:27-28.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </itunes:summary>
+      <fireside:playerURL>https://fireside.fm/player/v2/pkZrCg5G+yfHY18sQ</fireside:playerURL>
+      <fireside:playerEmbedCode>
+        <![CDATA[<iframe src="https://fireside.fm/player/v2/pkZrCg5G+yfHY18sQ" width="740" height="200" frameborder="0" scrolling="no"></iframe>]]>
+      </fireside:playerEmbedCode>
+    </item>
+    <item>
+      <title>Day 322: The Ascension (2026)</title>
+      <link>https://bibleinayear.fireside.fm/day-322-2026</link>
+      <guid isPermaLink="false">c2841601-820e-47c9-add6-bd37d5990777</guid>
+      <pubDate>Wed, 18 Nov 2026 03:15:00 -0500</pubDate>
+      <author>podcasts@ascensionpress.com (Ascension)</author>
+      <enclosure url="https://dts.podtrac.com/redirect.mp3/aphid.fireside.fm/d/1437767933/c6354d0d-bd10-4eed-b811-1bb569d46efd/c2841601-820e-47c9-add6-bd37d5990777.mp3" length="20357678" type="audio/mpeg"/>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>Ascension</itunes:author>
+      <itunes:subtitle>Today, we begin the age of the church, transitioning from the Gospel of Luke to the beginning of the book of Acts. Fr. Mike draws our attention to the Ascension of Jesus and encourages us to respond to Christ’s call to participate in his mission. He invites us to be part of his story and not be ashamed of the Gospel. Today’s readings are Acts 1, Romans 1, and Proverbs 26:24-26.</itunes:subtitle>
+      <itunes:duration>19:17</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      <itunes:image href="https://cdn.fireside.fm/file/fireside-images-2024/podcasts/images/c/c6354d0d-bd10-4eed-b811-1bb569d46efd/cover.jpg?v=3"/>
+      <description>
+        <![CDATA[<p>Today, we begin the age of the church, transitioning from the Gospel of Luke to the beginning of the book of Acts. Fr. Mike draws our attention to the Ascension of Jesus and encourages us to respond to Christ’s call to participate in his mission. He invites us to be part of his story and not be ashamed of the Gospel. Today’s readings are Acts 1, Romans 1, and Proverbs 26:24-26.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p>]]>
+      </description>
+      <itunes:keywords>early church, church, catholic church, peter, paul, disciples, apostles, rome, martyrs, holy spirit, acts of the apostles, acts, epistles, Acts, Acts 1, Romans 1, Proverbs 26, Ascension, mission calling, gospel, catholic, bible, bible in a year, bible in a year with fr.mike, bible in a year with fr.mike schmitz, bible in a year with fr mike, bible in a year with father mike, bible in a year with father mike schmitz, the bible in a year with fr.mike schmitz, the bible in a year with fr mike, the bible in a year with father mike, the bible in a year with father mike schmitz, father mike, fr.mike, fr mike, fr. mike schmitz, father mike schmitz, bible podcast, read the bible, read the bible in a year, bible in a year podcast, bible podcast fr mike, bible podcast fr.mike, bible podcast fr.mike schmitz, bible podcast father mike, bible podcast father mike schmitz, scripture, god’s word, the word of god, Catholic Church, catholicism, catholic faith, catholic priest, ascension, ascension press, christianity, catholic bible,roman catholic, christian, catholics, catholic bible, totus tuus, bible study, Catholic Bible Study, ascension presents, salvation history, the great adventure bible, the great adventure timeline, catholics, ascension catholic, religion, jesus, jesus christ, catholic religion, god, </itunes:keywords>
+      <content:encoded>
+        <![CDATA[<p>Today, we begin the age of the church, transitioning from the Gospel of Luke to the beginning of the book of Acts. Fr. Mike draws our attention to the Ascension of Jesus and encourages us to respond to Christ’s call to participate in his mission. He invites us to be part of his story and not be ashamed of the Gospel. Today’s readings are Acts 1, Romans 1, and Proverbs 26:24-26.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </content:encoded>
+      <itunes:summary>
+        <![CDATA[<p>Today, we begin the age of the church, transitioning from the Gospel of Luke to the beginning of the book of Acts. Fr. Mike draws our attention to the Ascension of Jesus and encourages us to respond to Christ’s call to participate in his mission. He invites us to be part of his story and not be ashamed of the Gospel. Today’s readings are Acts 1, Romans 1, and Proverbs 26:24-26.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </itunes:summary>
+      <fireside:playerURL>https://fireside.fm/player/v2/pkZrCg5G+LyTM5ovv</fireside:playerURL>
+      <fireside:playerEmbedCode>
+        <![CDATA[<iframe src="https://fireside.fm/player/v2/pkZrCg5G+LyTM5ovv" width="740" height="200" frameborder="0" scrolling="no"></iframe>]]>
+      </fireside:playerEmbedCode>
+    </item>
+    <item>
+      <title>Introduction to the Church (with Jeff Cavins) (2026)</title>
+      <link>https://bibleinayear.fireside.fm/introductiontothechurch-2026</link>
+      <guid isPermaLink="false">79bd4f81-9fa4-4634-b01f-ef5465c5dc88</guid>
+      <pubDate>Wed, 18 Nov 2026 03:15:00 -0500</pubDate>
+      <author>podcasts@ascensionpress.com (Ascension)</author>
+      <enclosure url="https://dts.podtrac.com/redirect.mp3/aphid.fireside.fm/d/1437767933/c6354d0d-bd10-4eed-b811-1bb569d46efd/79bd4f81-9fa4-4634-b01f-ef5465c5dc88.mp3" length="41006483" type="audio/mpeg"/>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>Ascension</itunes:author>
+      <itunes:subtitle>Welcome to The Church period! Jeff Cavins joins Fr. Mike to discuss the final time period of the Bible Timeline. They discuss the historical context of the early Church, why Rome and the early martyrs are so significant, and how the Holy Spirit takes on a major role. They also explain the differences between Acts, the epistles, and the book of Revelation. </itunes:subtitle>
+      <itunes:duration>40:14</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      <itunes:image href="https://cdn.fireside.fm/file/fireside-images-2024/podcasts/images/c/c6354d0d-bd10-4eed-b811-1bb569d46efd/cover.jpg?v=3"/>
+      <description>
+        <![CDATA[<p>Welcome to The Church period! Jeff Cavins joins Fr. Mike to discuss the final time period of the Bible Timeline. They discuss the historical context of the early Church, why Rome and the early martyrs are so significant, and how the Holy Spirit takes on a major role. They also explain the differences between Acts, the epistles, and the book of Revelation. </p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p>]]>
+      </description>
+      <itunes:keywords>early church, church, catholic church, peter, paul, disciples, apostles, rome, martyrs, holy spirit, confirmation, acts of the apostles, acts, epistles, revelation, book of revelation, intro to the church,  introduction to the church, introduction to early church, jeff cavins, intro, catholic, bible, bible in a year, bible in a year with fr.mike, bible in a year with fr.mike schmitz, bible in a year with fr mike, bible in a year with father mike, bible in a year with father mike schmitz, the bible in a year with fr.mike schmitz, the bible in a year with fr mike, the bible in a year with father mike, the bible in a year with father mike schmitz, father mike, fr.mike, fr mike, fr. mike schmitz, father mike schmitz, bible podcast, read the bible, read the bible in a year, bible in a year podcast, bible podcast fr mike, bible podcast fr.mike, bible podcast fr.mike schmitz, bible podcast father mike, bible podcast father mike schmitz, scripture, god’s word, the word of god, Catholic Church, catholicism, catholic faith, catholic priest, ascension, ascension press, christianity, catholic bible,roman catholic, christian, catholics, catholic bible, totus tuus, bible study, Catholic Bible Study, ascension presents, salvation history, the great adventure bible, the great adventure timeline, catholics, ascension catholic, religion, jesus, jesus christ, catholic religion, god, </itunes:keywords>
+      <content:encoded>
+        <![CDATA[<p>Welcome to The Church period! Jeff Cavins joins Fr. Mike to discuss the final time period of the Bible Timeline. They discuss the historical context of the early Church, why Rome and the early martyrs are so significant, and how the Holy Spirit takes on a major role. They also explain the differences between Acts, the epistles, and the book of Revelation. </p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </content:encoded>
+      <itunes:summary>
+        <![CDATA[<p>Welcome to The Church period! Jeff Cavins joins Fr. Mike to discuss the final time period of the Bible Timeline. They discuss the historical context of the early Church, why Rome and the early martyrs are so significant, and how the Holy Spirit takes on a major role. They also explain the differences between Acts, the epistles, and the book of Revelation. </p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </itunes:summary>
+      <fireside:playerURL>https://fireside.fm/player/v2/pkZrCg5G+JO9CGDy8</fireside:playerURL>
+      <fireside:playerEmbedCode>
+        <![CDATA[<iframe src="https://fireside.fm/player/v2/pkZrCg5G+JO9CGDy8" width="740" height="200" frameborder="0" scrolling="no"></iframe>]]>
+      </fireside:playerEmbedCode>
+    </item>
+    <item>
+      <title>Day 321: Jesus' Prayer in the Garden (2026)</title>
+      <link>https://bibleinayear.fireside.fm/day-321-2026</link>
+      <guid isPermaLink="false">7501c288-f097-4d93-b550-706664e16ad2</guid>
+      <pubDate>Tue, 17 Nov 2026 03:15:00 -0500</pubDate>
+      <author>podcasts@ascensionpress.com (Ascension)</author>
+      <enclosure url="https://dts.podtrac.com/redirect.mp3/aphid.fireside.fm/d/1437767933/c6354d0d-bd10-4eed-b811-1bb569d46efd/7501c288-f097-4d93-b550-706664e16ad2.mp3" length="28533696" type="audio/mpeg"/>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>Ascension</itunes:author>
+      <itunes:subtitle>Fr. Mike highlights how Jesus didn't pray in order get something from God, he prayed in order to be close to God. He also points to Jesus' prayer in the Garden of Gethsemane as a perfect example of how we should pray with honesty and trust. Lastly, Fr. Mike provides insights on the significance of the walk to Emmaus and Jesus' last words on the cross. The readings are Luke 22:39-24:53 and Proverbs 26:20-23.</itunes:subtitle>
+      <itunes:duration>26:46</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      <itunes:image href="https://cdn.fireside.fm/file/fireside-images-2024/podcasts/images/c/c6354d0d-bd10-4eed-b811-1bb569d46efd/cover.jpg?v=3"/>
+      <description>
+        <![CDATA[<p>Fr. Mike highlights how Jesus didn't pray in order get something from God, he prayed in order to be close to God. He also points to Jesus' prayer in the Garden of Gethsemane as a perfect example of how we should pray with honesty and trust. Lastly, Fr. Mike provides insights on the significance of the walk to Emmaus and Jesus' last words on the cross. The readings are Luke 22:39-24:53 and Proverbs 26:20-23.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p>]]>
+      </description>
+      <itunes:keywords>garden of gethsemane, mount of olives, prayer, jesus, jesus christ, curcifixion, cross, last words of jesus, messianic fulfillment, resurrection of jesus, road to emmaus, walk to emmaus, proverbs, luke, gospel, gospel of luke, luke 22, luke 23, luke 24, proverbs 26, catholic, bible, bible in a year, bible in a year with fr.mike, bible in a year with fr.mike schmitz, bible in a year with fr mike, bible in a year with father mike, bible in a year with father mike schmitz, the bible in a year with fr.mike schmitz, the bible in a year with fr mike, the bible in a year with father mike, the bible in a year with father mike schmitz, father mike, fr.mike, fr mike, fr. mike schmitz, father mike schmitz, bible podcast, read the bible, read the bible in a year, bible in a year podcast, bible podcast fr mike, bible podcast fr.mike, bible podcast fr.mike schmitz, bible podcast father mike, bible podcast father mike schmitz, scripture, god’s word, the word of god, Catholic Church, catholicism, catholic faith, catholic priest, ascension, ascension press, christianity, catholic bible,roman catholic, christian, catholics, catholic bible, totus tuus, bible study, Catholic Bible Study, ascension presents, salvation history, the great adventure bible, the great adventure timeline, catholics, ascension catholic, religion, jesus, jesus christ, catholic religion, god, </itunes:keywords>
+      <content:encoded>
+        <![CDATA[<p>Fr. Mike highlights how Jesus didn't pray in order get something from God, he prayed in order to be close to God. He also points to Jesus' prayer in the Garden of Gethsemane as a perfect example of how we should pray with honesty and trust. Lastly, Fr. Mike provides insights on the significance of the walk to Emmaus and Jesus' last words on the cross. The readings are Luke 22:39-24:53 and Proverbs 26:20-23.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </content:encoded>
+      <itunes:summary>
+        <![CDATA[<p>Fr. Mike highlights how Jesus didn't pray in order get something from God, he prayed in order to be close to God. He also points to Jesus' prayer in the Garden of Gethsemane as a perfect example of how we should pray with honesty and trust. Lastly, Fr. Mike provides insights on the significance of the walk to Emmaus and Jesus' last words on the cross. The readings are Luke 22:39-24:53 and Proverbs 26:20-23.</p>
+
+<p>For the complete reading plan, visit ascensionpress.com/bibleinayear.</p>
+
+<p>Please note: The Bible contains adult themes that may not be suitable for children - parental discretion is advised.</p><p><a rel="payment" href="https://ascensionpress.com/products/support-ascension">Support The Bible in a Year (with Fr. Mike Schmitz)</a></p>]]>
+      </itunes:summary>
+      <fireside:playerURL>https://fireside.fm/player/v2/pkZrCg5G+pghpML46</fireside:playerURL>
+      <fireside:playerEmbedCode>
+        <![CDATA[<iframe src="https://fireside.fm/player/v2/pkZrCg5G+pghpML46" width="740" height="200" frameborder="0" scrolling="no"></iframe>]]>
+      </fireside:playerEmbedCode>
+    </item>
+</channel>
+</rss>

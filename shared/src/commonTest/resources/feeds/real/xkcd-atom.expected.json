@@ -1,0 +1,81 @@
+{
+    "type": "blog",
+    "title": "xkcd.com",
+    "author": null,
+    "description": null,
+    "webUrl": "https://xkcd.com/",
+    "artworkUrl": null,
+    "newFeedUrl": null,
+    "items": [
+        {
+            "key": "2ecb0fe07f253fc744c18577a32a64b584d52cfc",
+            "title": "the xkcd store is back",
+            "summary": "</ a>",
+            "content": "sha256:a32a2c29c08810e7591034f81495baa00afe77bdc15bc7601fda3a80a1e12d1a length:206",
+            "contentIsFull": false,
+            "publishedAt": 1796256000000,
+            "durationSeconds": null,
+            "mediaUrl": null,
+            "mediaKind": null,
+            "mediaMime": null,
+            "webUrl": "https://store.xkcd.com/",
+            "artworkUrl": null
+        },
+        {
+            "key": "https://xkcd.com/3333/",
+            "title": "Canal Construction",
+            "summary": null,
+            "content": "sha256:a2735e664054b4fba0f070e10578341d2ab2274c55ea101e24766176218d6056 length:531",
+            "contentIsFull": false,
+            "publishedAt": 1796342400000,
+            "durationSeconds": null,
+            "mediaUrl": null,
+            "mediaKind": null,
+            "mediaMime": null,
+            "webUrl": "https://xkcd.com/3333/",
+            "artworkUrl": null
+        },
+        {
+            "key": "https://xkcd.com/3332/",
+            "title": "Dark Water",
+            "summary": null,
+            "content": "sha256:5b14619eef7a0583853f0bf5a547edc648fdf6961c9ea9dde14d96ac06f2b308 length:495",
+            "contentIsFull": false,
+            "publishedAt": 1796169600000,
+            "durationSeconds": null,
+            "mediaUrl": null,
+            "mediaKind": null,
+            "mediaMime": null,
+            "webUrl": "https://xkcd.com/3332/",
+            "artworkUrl": null
+        },
+        {
+            "key": "https://xkcd.com/3331/",
+            "title": "Home Advice",
+            "summary": null,
+            "content": "sha256:70c34ded3bfdc3db70c2ffe07ca5af45561d5a1847c23bc6e339505f255e9de8 length:298",
+            "contentIsFull": false,
+            "publishedAt": 1795996800000,
+            "durationSeconds": null,
+            "mediaUrl": null,
+            "mediaKind": null,
+            "mediaMime": null,
+            "webUrl": "https://xkcd.com/3331/",
+            "artworkUrl": null
+        },
+        {
+            "key": "https://xkcd.com/3330/",
+            "title": "Tiny Squirrels",
+            "summary": null,
+            "content": "sha256:3b08d0cf93075c7124e2688a9d93803e3801af6eed94bc4693c1e3a4ec8ee71a length:573",
+            "contentIsFull": false,
+            "publishedAt": 1795737600000,
+            "durationSeconds": null,
+            "mediaUrl": null,
+            "mediaKind": null,
+            "mediaMime": null,
+            "webUrl": "https://xkcd.com/3330/",
+            "artworkUrl": null
+        }
+    ]
+}

@@ -1,0 +1,111 @@
+-- Feature 005, data-model.md feed_episode: a show's episodes or posts. Never content_item rows, so
+-- no Library query can list one (research R1). Display order: published_at DESC NULLS LAST, then
+-- feed_order (FR-030).
+CREATE TABLE feed_episode (
+    id TEXT NOT NULL PRIMARY KEY,
+    show_id TEXT NOT NULL REFERENCES feed_show (item_id) ON DELETE CASCADE,
+    episode_key TEXT NOT NULL,
+    title TEXT NOT NULL CHECK (length(title) BETWEEN 1 AND 500),
+    summary TEXT,
+    content TEXT,
+    content_is_full INTEGER NOT NULL DEFAULT 0 CHECK (content_is_full IN (0, 1)),
+    published_at INTEGER,
+    feed_order INTEGER NOT NULL,
+    duration_seconds INTEGER CHECK (duration_seconds IS NULL OR duration_seconds >= 0),
+    media_url TEXT,
+    media_type TEXT,
+    media_mime TEXT,
+    web_url TEXT,
+    artwork_url TEXT,
+    state TEXT NOT NULL DEFAULT 'unplayed',
+    progress_seconds INTEGER NOT NULL DEFAULT 0 CHECK (progress_seconds >= 0),
+    is_new INTEGER NOT NULL DEFAULT 0 CHECK (is_new IN (0, 1)),
+    in_feed INTEGER NOT NULL DEFAULT 1 CHECK (in_feed IN (0, 1)),
+    first_seen_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+
+CREATE UNIQUE INDEX feed_episode_key ON feed_episode (show_id, episode_key);
+CREATE INDEX feed_episode_order ON feed_episode (show_id, published_at DESC, feed_order);
+CREATE INDEX feed_episode_new ON feed_episode (show_id, is_new) WHERE is_new = 1;
+
+insert:
+INSERT INTO feed_episode (
+    id, show_id, episode_key, title, summary, content, content_is_full, published_at, feed_order,
+    duration_seconds, media_url, media_type, media_mime, web_url, artwork_url, state,
+    progress_seconds, is_new, in_feed, first_seen_at, updated_at
+) VALUES ?;
+
+-- What a merge needs about each stored episode (research R7), without the content.
+mergeRows:
+SELECT feed_episode.id, episode_key, title, summary, content_is_full, published_at, feed_order,
+       duration_seconds, media_url, media_type, media_mime, web_url, artwork_url, state,
+       progress_seconds, in_feed, length(content) AS content_length,
+       EXISTS (SELECT 1 FROM engagement_event WHERE engagement_event.episode_id = feed_episode.id) AS has_events
+FROM feed_episode WHERE show_id = ?;
+
+contentOf:
+SELECT content FROM feed_episode WHERE id = ?;
+
+updateFromFeed:
+UPDATE feed_episode SET title = :title, summary = :summary, content = :content,
+    content_is_full = :contentIsFull, published_at = :publishedAt, feed_order = :feedOrder,
+    duration_seconds = :durationSeconds, media_url = :mediaUrl, media_type = :mediaType,
+    media_mime = :mediaMime, web_url = :webUrl, artwork_url = :artworkUrl, in_feed = 1,
+    updated_at = :updatedAt
+WHERE id = :id;
+
+setFeedOrder:
+UPDATE feed_episode SET feed_order = :feedOrder, in_feed = 1 WHERE id = :id;
+
+setNotInFeed:
+UPDATE feed_episode SET in_feed = 0, updated_at = :updatedAt WHERE id = :id;
+
+deleteById:
+DELETE FROM feed_episode WHERE id = ?;
+
+-- The show's screen (FR-030): a page of episodes in display order.
+page:
+SELECT id, show_id, title, summary, published_at, duration_seconds, media_url, media_type,
+       web_url, artwork_url, state, progress_seconds, is_new, in_feed, content_is_full,
+       content IS NOT NULL AS has_content
+FROM feed_episode WHERE show_id = :showId
+ORDER BY published_at IS NULL, published_at DESC, feed_order ASC, id ASC
+LIMIT :limit OFFSET :offset;
+
+selectById:
+SELECT * FROM feed_episode WHERE id = ?;
+
+countForShow:
+SELECT count(*) FROM feed_episode WHERE show_id = ?;
+
+countNewForShow:
+SELECT count(*) FROM feed_episode WHERE show_id = ? AND is_new = 1;
+
+setPlayback:
+UPDATE feed_episode SET state = :state, progress_seconds = :progressSeconds, is_new = 0,
+    updated_at = :updatedAt
+WHERE id = :id;
+
+setDuration:
+UPDATE feed_episode SET duration_seconds = :durationSeconds, updated_at = :updatedAt WHERE id = :id;
+
+markSeen:
+UPDATE feed_episode SET is_new = 0 WHERE id = ?;
+
+markAllSeen:
+UPDATE feed_episode SET is_new = 0 WHERE show_id = ? AND is_new = 1;
+
+count:
+SELECT count(*) FROM feed_episode;
+
+-- Export (research R14): a show's episodes, without their content.
+exportForShow:
+SELECT id, episode_key, title, published_at, duration_seconds, media_url, web_url, state,
+       progress_seconds, in_feed
+FROM feed_episode WHERE show_id = ?
+ORDER BY published_at IS NULL, published_at DESC, feed_order ASC, id ASC;
+
+-- Any change to a show's episodes, for the show's screen to read again.
+changeProbe:
+SELECT count(*), max(updated_at) FROM feed_episode WHERE show_id = ?;

@@ -1,0 +1,2544 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:googleplay="http://www.google.com/schemas/play-podcasts/1.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <atom:link href="https://feeds.megaphone.fm/vergecast" rel="self" type="application/rss+xml"/>
+    <title>The Vergecast</title>
+    <link>https://www.theverge.com/the-vergecast</link>
+    <language>en</language>
+    <copyright>© 2022 Vox Media, Inc. All Rights Reserved</copyright>
+    <description>The Vergecast is the flagship daily podcast from The Verge about small gadgets, Big Tech, and everything in between. Every Friday, Nilay Patel and David Pierce hang out and make sense of the week’s most important technology news. And Monday through Thursday, David leads a selection of The Verge’s expert staffers in an exploration of how gadgets and software affect our lives – and which ones you should bring into yours.&amp;nbsp;</description>
+    <image>
+      <url>https://megaphone-images.spotifycdn.com/podcasts/e4c412e6-e1f0-11e8-9bde-83f9d376f059/image/fa367fa8b1b6ca01fc4b8c34d83ba4d8.jpg?ixlib=rails-4.3.1&amp;max-w=3000&amp;max-h=3000&amp;fit=crop&amp;auto=format,compress</url>
+      <title>The Vergecast</title>
+      <link>https://www.theverge.com/the-vergecast</link>
+    </image>
+    <itunes:explicit>no</itunes:explicit>
+    <itunes:type>episodic</itunes:type>
+    <itunes:subtitle>What’s new and next in tech</itunes:subtitle>
+    <itunes:author>The Verge</itunes:author>
+    <itunes:summary>The Vergecast is the flagship daily podcast from The Verge about small gadgets, Big Tech, and everything in between. Every Friday, Nilay Patel and David Pierce hang out and make sense of the week’s most important technology news. And Monday through Thursday, David leads a selection of The Verge’s expert staffers in an exploration of how gadgets and software affect our lives – and which ones you should bring into yours.&amp;nbsp;</itunes:summary>
+    <content:encoded>
+      <![CDATA[<p>The Vergecast is the flagship daily podcast from The Verge about small gadgets, Big Tech, and everything in between. Every Friday, Nilay Patel and David Pierce hang out and make sense of the week’s most important technology news. And Monday through Thursday, David leads a selection of The Verge’s expert staffers in an exploration of how gadgets and software affect our lives – and which ones you should bring into yours.&nbsp;</p>]]>
+    </content:encoded>
+    <itunes:owner>
+      <itunes:name>Vox Media Podcast Network</itunes:name>
+      <itunes:email>vergecast@theverge.com</itunes:email>
+    </itunes:owner>
+    <itunes:image href="https://megaphone-images.spotifycdn.com/podcasts/e4c412e6-e1f0-11e8-9bde-83f9d376f059/image/fa367fa8b1b6ca01fc4b8c34d83ba4d8.jpg?ixlib=rails-4.3.1&amp;max-w=3000&amp;max-h=3000&amp;fit=crop&amp;auto=format,compress"/>
+    <itunes:category text="Technology">
+    </itunes:category>
+    <itunes:category text="News">
+      <itunes:category text="Tech News"/>
+    </itunes:category>
+    <itunes:new-feed-url>https://feeds.megaphone.fm/vergecast</itunes:new-feed-url>
+    <item>
+      <title>Jensen Huang's testimony does not compute</title>
+      <description>Jensen Huang went before the Senate Banking Committee yesterday and was grilled on live TV by Republicans and Democrats alike. Today on The Vergecast, David and Nilay break down Jensen’s embarrassing performance and what it portends for the future of Nvidia.
+
+Then, they turn to the encryption conniption of the past week, which went from extremely alarming to mildly alarming to regularly alarming.
+
+Finally, in the lightning round: A discussion of the intersection of Google’s AI strategy and Meta’s Muse Charm, the first big agentic Cyber Monday, Snap Specs, and Brendan Carr is a Dummy… in space.
+
+
+
+Join us for a live taping of The Vergecast at CES in Las Vegas, January 7 @ 6:30pm at The Brooklyn Bowl. With free food, free drinks, and free bowling! It’s always a blast. RSVP at http://theverge.com/vergecastlive
+
+
+
+Further reading:
+
+
+  Jensen Huang’s 11-hour crash course on how to lose friends and alienate Congress
+
+
+
+  New York Times: Nvidia Ignored Warning Signs as Chinese Chip Smuggling Fears Rose
+
+
+
+  New York Times: Restricted Nvidia Chips Found at Firms in China Linked to Alice Huang
+
+
+
+  New York Times: Nvidia Tightens Chip Controls With Chief Compliance Officer and Tracking Software
+
+
+
+  Bloomberg: The Hidden Dangers of the Great Index Fund Takeover
+
+
+
+  New York Times: Amazon, Anthropic, Google and Others Urge Encryption Updates Over AI Concerns
+
+
+
+  Deadline: Judge Sides With ABC In First Amendment Lawsuit Against FCC; Puts Halt To Agency’s Early License Renewal Proceeding
+
+
+
+  CNBC: SpaceX wins FCC approval to deploy 1 million orbital data center satellites
+
+
+
+  The Fine Print: Elon Musk's Space Data Centers Are A Bunch Of Bullshit
+
+
+
+  Google reportedly plans to ‘fundamentally shift’ Search with AI
+
+
+
+  Muse Charm launches this week, and it’s going on sale today
+
+
+
+  New York Times: Who Used A.I. Agents to Shop Over Black Friday? Hardly Anyone.
+
+
+Subscribe to The Verge for unlimited access to theverge.com, subscriber-exclusive newsletters, and our ad-free podcast feed.
+
+
+
+We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.
+
+
+
+0:00&amp;nbsp;Cold Open and Setup
+
+00:57&amp;nbsp;CES Live Show Plug
+
+01:44&amp;nbsp;Podcast Wrapped Shoutouts
+
+02:59&amp;nbsp;Jensen Heads to Congress
+
+07:00&amp;nbsp;Bipartisan Heat and Leaks
+
+11:36&amp;nbsp;Warren Grills Chip Tracking
+
+16:43&amp;nbsp;Megaspeed and China Ties
+
+18:14&amp;nbsp;Affair Fallout and Lawsuits
+
+24:20&amp;nbsp;Kennedy Goes for the Kill
+
+28:48&amp;nbsp;Export Controls and Policy Debate
+
+34:19&amp;nbsp;What Comes Next for Nvidia
+
+36:12&amp;nbsp;GPS Chips for GPUs
+
+36:54&amp;nbsp;Lutnick in the Crosshairs
+
+38:36&amp;nbsp;Trump Distances Himself
+
+42:43&amp;nbsp;Shareholder Lawsuit Fallout
+
+43:55&amp;nbsp;Everyone Owns Nvidia
+
+49:17&amp;nbsp;Post Quantum Panic Returns
+
+54:04&amp;nbsp;AI Versus Encryption Timeline
+
+01:00:04&amp;nbsp;Breaking News FT Report
+
+01:08:10&amp;nbsp;Brendan Carr is a Dummy
+
+01:11:15&amp;nbsp;Disney Beats FCC
+
+01:13:09&amp;nbsp;SpaceX Million Satellites
+
+01:17:05&amp;nbsp;Google Search Goes AI
+
+01:23:06&amp;nbsp;Meta Muse Hardware Bet
+
+01:27:22&amp;nbsp;AI Agents Shopping Numbers
+
+01:35:54&amp;nbsp;Snap Specs Reality Check
+
+01:42:16&amp;nbsp;Wrap Up and Plugs
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</description>
+      <pubDate>Fri, 04 Dec 2026 10:00:00 -0000</pubDate>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>The Verge</itunes:author>
+      <itunes:subtitle/>
+      <itunes:summary>Jensen Huang went before the Senate Banking Committee yesterday and was grilled on live TV by Republicans and Democrats alike. Today on The Vergecast, David and Nilay break down Jensen’s embarrassing performance and what it portends for the future of Nvidia.
+
+Then, they turn to the encryption conniption of the past week, which went from extremely alarming to mildly alarming to regularly alarming.
+
+Finally, in the lightning round: A discussion of the intersection of Google’s AI strategy and Meta’s Muse Charm, the first big agentic Cyber Monday, Snap Specs, and Brendan Carr is a Dummy… in space.
+
+
+
+Join us for a live taping of The Vergecast at CES in Las Vegas, January 7 @ 6:30pm at The Brooklyn Bowl. With free food, free drinks, and free bowling! It’s always a blast. RSVP at http://theverge.com/vergecastlive
+
+
+
+Further reading:
+
+
+  Jensen Huang’s 11-hour crash course on how to lose friends and alienate Congress
+
+
+
+  New York Times: Nvidia Ignored Warning Signs as Chinese Chip Smuggling Fears Rose
+
+
+
+  New York Times: Restricted Nvidia Chips Found at Firms in China Linked to Alice Huang
+
+
+
+  New York Times: Nvidia Tightens Chip Controls With Chief Compliance Officer and Tracking Software
+
+
+
+  Bloomberg: The Hidden Dangers of the Great Index Fund Takeover
+
+
+
+  New York Times: Amazon, Anthropic, Google and Others Urge Encryption Updates Over AI Concerns
+
+
+
+  Deadline: Judge Sides With ABC In First Amendment Lawsuit Against FCC; Puts Halt To Agency’s Early License Renewal Proceeding
+
+
+
+  CNBC: SpaceX wins FCC approval to deploy 1 million orbital data center satellites
+
+
+
+  The Fine Print: Elon Musk's Space Data Centers Are A Bunch Of Bullshit
+
+
+
+  Google reportedly plans to ‘fundamentally shift’ Search with AI
+
+
+
+  Muse Charm launches this week, and it’s going on sale today
+
+
+
+  New York Times: Who Used A.I. Agents to Shop Over Black Friday? Hardly Anyone.
+
+
+Subscribe to The Verge for unlimited access to theverge.com, subscriber-exclusive newsletters, and our ad-free podcast feed.
+
+
+
+We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.
+
+
+
+0:00&amp;nbsp;Cold Open and Setup
+
+00:57&amp;nbsp;CES Live Show Plug
+
+01:44&amp;nbsp;Podcast Wrapped Shoutouts
+
+02:59&amp;nbsp;Jensen Heads to Congress
+
+07:00&amp;nbsp;Bipartisan Heat and Leaks
+
+11:36&amp;nbsp;Warren Grills Chip Tracking
+
+16:43&amp;nbsp;Megaspeed and China Ties
+
+18:14&amp;nbsp;Affair Fallout and Lawsuits
+
+24:20&amp;nbsp;Kennedy Goes for the Kill
+
+28:48&amp;nbsp;Export Controls and Policy Debate
+
+34:19&amp;nbsp;What Comes Next for Nvidia
+
+36:12&amp;nbsp;GPS Chips for GPUs
+
+36:54&amp;nbsp;Lutnick in the Crosshairs
+
+38:36&amp;nbsp;Trump Distances Himself
+
+42:43&amp;nbsp;Shareholder Lawsuit Fallout
+
+43:55&amp;nbsp;Everyone Owns Nvidia
+
+49:17&amp;nbsp;Post Quantum Panic Returns
+
+54:04&amp;nbsp;AI Versus Encryption Timeline
+
+01:00:04&amp;nbsp;Breaking News FT Report
+
+01:08:10&amp;nbsp;Brendan Carr is a Dummy
+
+01:11:15&amp;nbsp;Disney Beats FCC
+
+01:13:09&amp;nbsp;SpaceX Million Satellites
+
+01:17:05&amp;nbsp;Google Search Goes AI
+
+01:23:06&amp;nbsp;Meta Muse Hardware Bet
+
+01:27:22&amp;nbsp;AI Agents Shopping Numbers
+
+01:35:54&amp;nbsp;Snap Specs Reality Check
+
+01:42:16&amp;nbsp;Wrap Up and Plugs
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</itunes:summary>
+      <content:encoded>
+        <![CDATA[<p>Jensen Huang went before the Senate Banking Committee yesterday and was grilled on live TV by Republicans and Democrats alike. Today on The Vergecast, David and Nilay break down Jensen’s embarrassing performance and what it portends for the future of Nvidia.</p>
+<p>Then, they turn to the encryption conniption of the past week, which went from extremely alarming to mildly alarming to regularly alarming.</p>
+<p>Finally, in the lightning round: A discussion of the intersection of Google’s AI strategy and Meta’s Muse Charm, the first big agentic Cyber Monday, Snap Specs, and Brendan Carr is a Dummy… in space.</p>
+<p><br></p>
+<p>Join us for a live taping of The Vergecast at CES in Las Vegas, January 7 @ 6:30pm at The Brooklyn Bowl. With free food, free drinks, and free bowling! It’s always a blast. RSVP at http://theverge.com/vergecastlive</p>
+<p><br></p>
+<p>Further reading:</p>
+<ul>
+  <li><a href="https://www.theverge.com/policy/1048879/jensen-huang-tim-teter-nvidia-congress">Jensen Huang’s 11-hour crash course on how to lose friends and alienate Congress</a></li>
+</ul>
+<ul>
+  <li>New York Times: <a href="https://www.nytimes.com/2026/12/01/technology/nvidia-huang-china-warning-signs.html">Nvidia Ignored Warning Signs as Chinese Chip Smuggling Fears Rose</a></li>
+</ul>
+<ul>
+  <li>New York Times: <a href="https://www.nytimes.com/2026/12/01/business/nvidia-china-ai-chips.html">Restricted Nvidia Chips Found at Firms in China Linked to Alice Huang</a></li>
+</ul>
+<ul>
+  <li>New York Times: <a href="https://www.nytimes.com/2026/11/30/business/nvidia-compliance-officer-chips.html">Nvidia Tightens Chip Controls With Chief Compliance Officer and Tracking Software</a></li>
+</ul>
+<ul>
+  <li>Bloomberg: <a href="https://www.bloomberg.com/news/features/2020-01-09/the-hidden-dangers-of-the-great-index-fund-takeover">The Hidden Dangers of the Great Index Fund Takeover</a></li>
+</ul>
+<ul>
+  <li>New York Times: <a href="https://www.nytimes.com/2026/12/03/us/cybersecurity-encryption-ai-nsa.html">Amazon, Anthropic, Google and Others Urge Encryption Updates Over AI Concerns</a></li>
+</ul>
+<ul>
+  <li>Deadline: <a href="https://deadline.com/2026/11/abc-fcc-trump-first-amendment-lawsuit-1237158218/">Judge Sides With ABC In First Amendment Lawsuit Against FCC; Puts Halt To Agency’s Early License Renewal Proceeding</a></li>
+</ul>
+<ul>
+  <li>CNBC: <a href="https://www.cnbc.com/2026/11/25/spacex-fcc-satellite-approval.html">SpaceX wins FCC approval to deploy 1 million orbital data center satellites</a></li>
+</ul>
+<ul>
+  <li>The Fine Print: <a href="https://karlbode.com/elon-musks-space-data-centers-are-a-bunch-of-bullshit/">Elon Musk's Space Data Centers Are A Bunch Of Bullshit</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/tech/1048395/google-ai-search-roadmap-report">Google reportedly plans to ‘fundamentally shift’ Search with AI</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/tech/1037317/meta-muse-charm-ai-agent-gadget-price-release-date">Muse Charm launches this week, and it’s going on sale today</a></li>
+</ul>
+<ul>
+  <li>New York Times: <a href="https://www.nytimes.com/2026/12/01/technology/ai-agents-black-friday.html">Who Used A.I. Agents to Shop Over Black Friday? Hardly Anyone.</a></li>
+</ul>
+<p><a href="https://www.theverge.com/subscribe">Subscribe to The Verge</a> for unlimited access to <a href="http://theverge.com/">theverge.com</a>, subscriber-exclusive newsletters, and our <a href="https://www.theverge.com/bulletin/795051/verge-podcast-ad-free-set-up-how-to">ad-free podcast feed</a>.</p>
+<p><br></p>
+<p>We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.</p>
+<p><br></p>
+<p>0:00&nbsp;Cold Open and Setup</p>
+<p>00:57&nbsp;CES Live Show Plug</p>
+<p>01:44&nbsp;Podcast Wrapped Shoutouts</p>
+<p>02:59&nbsp;Jensen Heads to Congress</p>
+<p>07:00&nbsp;Bipartisan Heat and Leaks</p>
+<p>11:36&nbsp;Warren Grills Chip Tracking</p>
+<p>16:43&nbsp;Megaspeed and China Ties</p>
+<p>18:14&nbsp;Affair Fallout and Lawsuits</p>
+<p>24:20&nbsp;Kennedy Goes for the Kill</p>
+<p>28:48&nbsp;Export Controls and Policy Debate</p>
+<p>34:19&nbsp;What Comes Next for Nvidia</p>
+<p>36:12&nbsp;GPS Chips for GPUs</p>
+<p>36:54&nbsp;Lutnick in the Crosshairs</p>
+<p>38:36&nbsp;Trump Distances Himself</p>
+<p>42:43&nbsp;Shareholder Lawsuit Fallout</p>
+<p>43:55&nbsp;Everyone Owns Nvidia</p>
+<p>49:17&nbsp;Post Quantum Panic Returns</p>
+<p>54:04&nbsp;AI Versus Encryption Timeline</p>
+<p>01:00:04&nbsp;Breaking News FT Report</p>
+<p>01:08:10&nbsp;Brendan Carr is a Dummy</p>
+<p>01:11:15&nbsp;Disney Beats FCC</p>
+<p>01:13:09&nbsp;SpaceX Million Satellites</p>
+<p>01:17:05&nbsp;Google Search Goes AI</p>
+<p>01:23:06&nbsp;Meta Muse Hardware Bet</p>
+<p>01:27:22&nbsp;AI Agents Shopping Numbers</p>
+<p>01:35:54&nbsp;Snap Specs Reality Check</p>
+<p>01:42:16&nbsp;Wrap Up and Plugs</p><p> </p><p>Learn more about your ad choices. Visit <a href="https://podcastchoices.com/adchoices">podcastchoices.com/adchoices</a></p>]]>
+      </content:encoded>
+      <itunes:duration>6310</itunes:duration>
+      <guid isPermaLink="false"><![CDATA[ce18f8ac-c3c7-11f0-8340-a761eea5ab9e]]></guid>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/pdst.fm/e/pscrb.fm/rss/p/mgln.ai/e/257/traffic.megaphone.fm/VMP4209431501.mp3" length="0" type="audio/mpeg"/>
+    </item>
+    <item>
+      <title>The AI industry is begging you to make it stop</title>
+      <description>The Verge’s Hayden Field joins the show to catch us up on some goings-on in the AI industry, from Anthropic’s encryption research to Jensen Huang’s Congressional testimony to Sam Altman and Dario Amodei begging someone, anyone, to stop them from making bad AI. Some of this stuff matters a lot, some of it doesn’t much at all — we’ll figure it out.
+
+
+
+Further reading:
+
+
+  Nvidia CEO Jensen Huang is back. What happens next?
+
+
+
+  Six questions Jensen Huang will be grilled on by Congress tomorrow
+
+
+
+
+Subscribe to The Verge&amp;nbsp;for unlimited access to&amp;nbsp;theverge.com, subscriber-exclusive newsletters, and our&amp;nbsp;ad-free podcast feed.
+
+
+
+We love hearing from you! Email your questions and thoughts to&amp;nbsp;vergecast@theverge.com&amp;nbsp;or call us at 866-VERGE11.
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</description>
+      <pubDate>Thu, 03 Dec 2026 13:00:00 -0000</pubDate>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>The Verge</itunes:author>
+      <itunes:subtitle/>
+      <itunes:summary>The Verge’s Hayden Field joins the show to catch us up on some goings-on in the AI industry, from Anthropic’s encryption research to Jensen Huang’s Congressional testimony to Sam Altman and Dario Amodei begging someone, anyone, to stop them from making bad AI. Some of this stuff matters a lot, some of it doesn’t much at all — we’ll figure it out.
+
+
+
+Further reading:
+
+
+  Nvidia CEO Jensen Huang is back. What happens next?
+
+
+
+  Six questions Jensen Huang will be grilled on by Congress tomorrow
+
+
+
+
+Subscribe to The Verge&amp;nbsp;for unlimited access to&amp;nbsp;theverge.com, subscriber-exclusive newsletters, and our&amp;nbsp;ad-free podcast feed.
+
+
+
+We love hearing from you! Email your questions and thoughts to&amp;nbsp;vergecast@theverge.com&amp;nbsp;or call us at 866-VERGE11.
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</itunes:summary>
+      <content:encoded>
+        <![CDATA[<p>The Verge’s Hayden Field joins the show to catch us up on some goings-on in the AI industry, from Anthropic’s encryption research to Jensen Huang’s Congressional testimony to Sam Altman and Dario Amodei begging someone, anyone, to stop them from making bad AI. Some of this stuff matters a lot, some of it doesn’t much at all — we’ll figure it out.</p>
+<p><br></p>
+<p>Further reading:</p>
+<ul>
+  <li><a href="https://www.theverge.com/ai-artificial-intelligence/1030422/nvidia-jensen-huang-ai-china-alice-huang">Nvidia CEO Jensen Huang is back. What happens next?</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/policy/1045815/jensen-huang-trump-capitol-hill">Six questions Jensen Huang will be grilled on by Congress tomorrow</a></li>
+</ul>
+<p><br></p>
+<p><a href="https://www.theverge.com/subscribe">Subscribe to The Verge</a>&nbsp;for unlimited access to&nbsp;<a href="http://theverge.com/">theverge.com</a>, subscriber-exclusive newsletters, and our&nbsp;<a href="https://www.theverge.com/bulletin/795051/verge-podcast-ad-free-set-up-how-to">ad-free podcast feed</a>.</p>
+<p><br></p>
+<p>We love hearing from you! Email your questions and thoughts to&nbsp;<a href="mailto:vergecast@theverge.com">vergecast@theverge.com</a>&nbsp;or call us at 866-VERGE11.</p><p> </p><p>Learn more about your ad choices. Visit <a href="https://podcastchoices.com/adchoices">podcastchoices.com/adchoices</a></p>]]>
+      </content:encoded>
+      <itunes:duration>2193</itunes:duration>
+      <guid isPermaLink="false"><![CDATA[4c67d2e2-6e7b-11f1-94bf-1b28dd5f6ede]]></guid>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/pdst.fm/e/pscrb.fm/rss/p/mgln.ai/e/257/traffic.megaphone.fm/VMP5651865709.mp3" length="0" type="audio/mpeg"/>
+    </item>
+    <item>
+      <title>You need to buy your own domain</title>
+      <description>You have thoughts. We have thoughts about your thoughts. David and producer Travis Larchuk take to the Vergecast Hotline to answer your questions about domain names, getting away from Gmail, replacing your laptop with an iPhone Duo, and some of your biggest questions about our show. (We have one for you, too.) Keep the questions coming! Call 866-VERGE11 or send an email to vergecast@theverge.com.
+
+
+
+Subscribe to The Verge for unlimited access to theverge.com, subscriber-exclusive newsletters, and our ad-free podcast feed.
+
+
+
+We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</description>
+      <pubDate>Wed, 02 Dec 2026 10:00:00 -0000</pubDate>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>The Verge</itunes:author>
+      <itunes:subtitle/>
+      <itunes:summary>You have thoughts. We have thoughts about your thoughts. David and producer Travis Larchuk take to the Vergecast Hotline to answer your questions about domain names, getting away from Gmail, replacing your laptop with an iPhone Duo, and some of your biggest questions about our show. (We have one for you, too.) Keep the questions coming! Call 866-VERGE11 or send an email to vergecast@theverge.com.
+
+
+
+Subscribe to The Verge for unlimited access to theverge.com, subscriber-exclusive newsletters, and our ad-free podcast feed.
+
+
+
+We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</itunes:summary>
+      <content:encoded>
+        <![CDATA[<p>You have thoughts. We have thoughts about your thoughts. David and producer Travis Larchuk take to the Vergecast Hotline to answer your questions about domain names, getting away from Gmail, replacing your laptop with an iPhone Duo, and some of your biggest questions about our show. (We have one for you, too.) Keep the questions coming! Call 866-VERGE11 or send an email to <a href="mailto:vergecast@theverge.com">vergecast@theverge.com</a>.</p>
+<p><br></p>
+<p><a href="https://www.theverge.com/subscribe">Subscribe to The Verge</a> for unlimited access to <a href="http://theverge.com/">theverge.com</a>, subscriber-exclusive newsletters, and our <a href="https://www.theverge.com/bulletin/795051/verge-podcast-ad-free-set-up-how-to">ad-free podcast feed</a>.</p>
+<p><br></p>
+<p>We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.</p><p> </p><p>Learn more about your ad choices. Visit <a href="https://podcastchoices.com/adchoices">podcastchoices.com/adchoices</a></p>]]>
+      </content:encoded>
+      <itunes:duration>1862</itunes:duration>
+      <guid isPermaLink="false"><![CDATA[4c4d9328-6e7b-11f1-94bf-1f3c68b0e8bb]]></guid>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/pdst.fm/e/pscrb.fm/rss/p/mgln.ai/e/257/traffic.megaphone.fm/VMP8211352004.mp3" length="0" type="audio/mpeg"/>
+    </item>
+    <item>
+      <title>Newsletters aren't dead, but email might be</title>
+      <description>Once again, it seems everybody’s declaring the end of the email newsletter. But what’s really happening is slightly different: Our relationship with our inboxes is changing thanks to AI agents and an avalanche of slop messages, while platforms like Substack are becoming much more than email providers. The Verge’s Mia Sato joins the show to explain why email newsletters have been so useful for so long, the actual threat facing the business, and where we might all go other than our inboxes.
+
+
+
+Further reading:
+
+
+  Wall Street Journal: The Newsletter Bonanza Is Slowing Down
+
+
+
+  New York Magazine: Has Substack Stalled?
+
+
+
+  Attention Kmart shoppers
+
+
+Subscribe to The Verge for unlimited access to theverge.com, subscriber-exclusive newsletters, and our ad-free podcast feed.
+
+
+
+We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</description>
+      <pubDate>Tue, 01 Dec 2026 10:00:00 -0000</pubDate>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>The Verge</itunes:author>
+      <itunes:subtitle/>
+      <itunes:summary>Once again, it seems everybody’s declaring the end of the email newsletter. But what’s really happening is slightly different: Our relationship with our inboxes is changing thanks to AI agents and an avalanche of slop messages, while platforms like Substack are becoming much more than email providers. The Verge’s Mia Sato joins the show to explain why email newsletters have been so useful for so long, the actual threat facing the business, and where we might all go other than our inboxes.
+
+
+
+Further reading:
+
+
+  Wall Street Journal: The Newsletter Bonanza Is Slowing Down
+
+
+
+  New York Magazine: Has Substack Stalled?
+
+
+
+  Attention Kmart shoppers
+
+
+Subscribe to The Verge for unlimited access to theverge.com, subscriber-exclusive newsletters, and our ad-free podcast feed.
+
+
+
+We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</itunes:summary>
+      <content:encoded>
+        <![CDATA[<p>Once again, it seems everybody’s declaring the end of the email newsletter. But what’s really happening is slightly different: Our relationship with our inboxes is changing thanks to AI agents and an avalanche of slop messages, while platforms like Substack are becoming much more than email providers. The Verge’s Mia Sato joins the show to explain why email newsletters have been so useful for so long, the actual threat facing the business, and where we might all go other than our inboxes.</p>
+<p><br></p>
+<p>Further reading:</p>
+<ul>
+  <li>Wall Street Journal: <a href="https://www.wsj.com/business/media/the-newsletter-bonanza-is-slowing-down-32a8ba0a">The Newsletter Bonanza Is Slowing Down</a></li>
+</ul>
+<ul>
+  <li>New York Magazine: <a href="https://nymag.com/intelligencer/article/substack-hamish-mckenzie-emily-sundberg-max-stein.html">Has Substack Stalled?</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.attentionshoppers.net/">Attention Kmart shoppers</a></li>
+</ul>
+<p><a href="https://www.theverge.com/subscribe">Subscribe to The Verge</a> for unlimited access to <a href="http://theverge.com/">theverge.com</a>, subscriber-exclusive newsletters, and our <a href="https://www.theverge.com/bulletin/795051/verge-podcast-ad-free-set-up-how-to">ad-free podcast feed</a>.</p>
+<p><br></p>
+<p>We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.</p><p> </p><p>Learn more about your ad choices. Visit <a href="https://podcastchoices.com/adchoices">podcastchoices.com/adchoices</a></p>]]>
+      </content:encoded>
+      <itunes:duration>2210</itunes:duration>
+      <guid isPermaLink="false"><![CDATA[cd424802-c3c7-11f0-8340-235fbbed1d5e]]></guid>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/pdst.fm/e/pscrb.fm/rss/p/mgln.ai/e/257/traffic.megaphone.fm/VMP2915215928.mp3" length="0" type="audio/mpeg"/>
+    </item>
+    <item>
+      <title>The best and worst of tech in 2026</title>
+      <description>A lot has happened in 2026. Like, a LOT. And so, as we near the end of a busy year in tech, David and Nilay offer their takes on some of the year’s biggest, best, and most disastrous — from fancy AI models to AI laptops to the end of the silliest pickup truck ever made.
+
+
+
+Subscribe to The Verge for unlimited access to theverge.com, subscriber-exclusive newsletters, and our ad-free podcast feed.
+
+
+
+We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</description>
+      <pubDate>Mon, 30 Nov 2026 10:00:00 -0000</pubDate>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>The Verge</itunes:author>
+      <itunes:subtitle/>
+      <itunes:summary>A lot has happened in 2026. Like, a LOT. And so, as we near the end of a busy year in tech, David and Nilay offer their takes on some of the year’s biggest, best, and most disastrous — from fancy AI models to AI laptops to the end of the silliest pickup truck ever made.
+
+
+
+Subscribe to The Verge for unlimited access to theverge.com, subscriber-exclusive newsletters, and our ad-free podcast feed.
+
+
+
+We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</itunes:summary>
+      <content:encoded>
+        <![CDATA[<p>A lot has happened in 2026. Like, a LOT. And so, as we near the end of a busy year in tech, David and Nilay offer their takes on some of the year’s biggest, best, and most disastrous — from fancy AI models to AI laptops to the end of the silliest pickup truck ever made.</p>
+<p><br></p>
+<p><a href="https://www.theverge.com/subscribe">Subscribe to The Verge</a> for unlimited access to <a href="http://theverge.com/">theverge.com</a>, subscriber-exclusive newsletters, and our <a href="https://www.theverge.com/bulletin/795051/verge-podcast-ad-free-set-up-how-to">ad-free podcast feed</a>.</p>
+<p><br></p>
+<p>We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.</p><p> </p><p>Learn more about your ad choices. Visit <a href="https://podcastchoices.com/adchoices">podcastchoices.com/adchoices</a></p>]]>
+      </content:encoded>
+      <itunes:duration>2341</itunes:duration>
+      <guid isPermaLink="false"><![CDATA[4c1ad172-6e7b-11f1-94bf-571681641b06]]></guid>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/pdst.fm/e/pscrb.fm/rss/p/mgln.ai/e/257/traffic.megaphone.fm/VMP6726929408.mp3" length="0" type="audio/mpeg"/>
+    </item>
+    <item>
+      <title>Big Tech is ready to spend even bigger to win in 2028</title>
+      <description>The crypto and AI industries both spent huge on the 2026 US midterm elections. They’ll tell you otherwise, but they both lost big. Molly White, who writes Citation Needed and maintains the Tech Influence Watch spending tracker, joins the show to explain why AI and crypto couldn’t buy a win — and why they’re ready to spend even bigger in two years.
+
+
+
+Further reading:
+
+
+  ⁠Tech Influence Watch⁠
+
+  ⁠Tech is about to get hammered in Congress⁠
+
+  ⁠The fight for tech accountability starts now⁠
+
+  ⁠Data centers lost the midterms⁠
+
+
+
+
+We’re also on video! Check us out on YouTube. Subscribe to The Verge for unlimited access to theverge.com, subscriber-exclusive newsletters and our ad-free podcast feed. We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</description>
+      <pubDate>Wed, 25 Nov 2026 14:11:00 -0000</pubDate>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>The Verge</itunes:author>
+      <itunes:subtitle/>
+      <itunes:summary>The crypto and AI industries both spent huge on the 2026 US midterm elections. They’ll tell you otherwise, but they both lost big. Molly White, who writes Citation Needed and maintains the Tech Influence Watch spending tracker, joins the show to explain why AI and crypto couldn’t buy a win — and why they’re ready to spend even bigger in two years.
+
+
+
+Further reading:
+
+
+  ⁠Tech Influence Watch⁠
+
+  ⁠Tech is about to get hammered in Congress⁠
+
+  ⁠The fight for tech accountability starts now⁠
+
+  ⁠Data centers lost the midterms⁠
+
+
+
+
+We’re also on video! Check us out on YouTube. Subscribe to The Verge for unlimited access to theverge.com, subscriber-exclusive newsletters and our ad-free podcast feed. We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</itunes:summary>
+      <content:encoded>
+        <![CDATA[<p>The crypto and AI industries both spent huge on the 2026 US midterm elections. They’ll tell you otherwise, but they both lost big. Molly White, who writes Citation Needed and maintains the Tech Influence Watch spending tracker, joins the show to explain why AI and crypto couldn’t buy a win — and why they’re ready to spend even bigger in two years.</p>
+<p><br></p>
+<p>Further reading:</p>
+<ul>
+  <li><a href="https://influence.citationneeded.news/">⁠Tech Influence Watch⁠</a></li>
+  <li><a href="https://www.theverge.com/policy/1027430/democratic-control-congress-tech-policy">⁠Tech is about to get hammered in Congress⁠</a></li>
+  <li><a href="https://www.theverge.com/policy/1026289/midterms-2026-results-ai-data-center-big-tech-accountability">⁠The fight for tech accountability starts now⁠</a></li>
+  <li><a href="https://www.theverge.com/policy/1026365/data-centers-midterms-results">⁠Data centers lost the midterms⁠</a></li>
+</ul>
+<p><br></p>
+<p>We’re also on video! <a href="https://www.youtube.com/playlist?list=PL39u5ZEfYDEO5PaNRWyqloGY6zzJ1fjBa">Check us out on YouTube.</a> <br><a href="https://www.theverge.com/subscribe">Subscribe to The Verge</a> for unlimited access to <a href="http://theverge.com/">theverge.com</a>, subscriber-exclusive newsletters and our <a href="https://www.theverge.com/bulletin/795051/verge-podcast-ad-free-set-up-how-to">ad-free podcast feed</a>. <br>We love hearing from you! Email your questions and thoughts to <a href="mailto:vergecast@theverge.com">vergecast@theverge.com</a> or call us at 866-VERGE11.<br></p><p> </p><p>Learn more about your ad choices. Visit <a href="https://podcastchoices.com/adchoices">podcastchoices.com/adchoices</a></p>]]>
+      </content:encoded>
+      <itunes:duration>2301</itunes:duration>
+      <guid isPermaLink="false"><![CDATA[476f892c-e8d5-11f1-adbe-5b74d303eb28]]></guid>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/pdst.fm/e/pscrb.fm/rss/p/mgln.ai/e/257/traffic.megaphone.fm/VMP8650026494.mp3" length="0" type="audio/mpeg"/>
+    </item>
+    <item>
+      <title>Jensen Huang is Donald Trump’s Special Boy</title>
+      <description>A few days after declaring it would not bring Jensen Huang back as CEO, Nvidia’s board brought Jensen Huang back as CEO. All it took, apparently, was a little bit of pressure from the White House. The Verge’s Hayden Field explains how President Trump intervened in the matter, what happens now that Huang is essentially invincible, and why this makes the whole AI industry even more fragile.
+
+
+
+Further reading:
+
+
+  Nvidia CEO Jensen Huang is back. What happens next?
+
+
+Subscribe to The Verge for unlimited access to theverge.com, subscriber-exclusive newsletters, and our ad-free podcast feed.
+
+
+
+We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</description>
+      <pubDate>Tue, 24 Nov 2026 20:09:00 -0000</pubDate>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>The Verge</itunes:author>
+      <itunes:subtitle/>
+      <itunes:summary>A few days after declaring it would not bring Jensen Huang back as CEO, Nvidia’s board brought Jensen Huang back as CEO. All it took, apparently, was a little bit of pressure from the White House. The Verge’s Hayden Field explains how President Trump intervened in the matter, what happens now that Huang is essentially invincible, and why this makes the whole AI industry even more fragile.
+
+
+
+Further reading:
+
+
+  Nvidia CEO Jensen Huang is back. What happens next?
+
+
+Subscribe to The Verge for unlimited access to theverge.com, subscriber-exclusive newsletters, and our ad-free podcast feed.
+
+
+
+We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</itunes:summary>
+      <content:encoded>
+        <![CDATA[<p>A few days after declaring it would not bring Jensen Huang back as CEO, Nvidia’s board brought Jensen Huang back as CEO. All it took, apparently, was a little bit of pressure from the White House. The Verge’s Hayden Field explains how President Trump intervened in the matter, what happens now that Huang is essentially invincible, and why this makes the whole AI industry even more fragile.</p>
+<p><br></p>
+<p>Further reading:</p>
+<ul>
+  <li><a href="https://www.theverge.com/ai-artificial-intelligence/1030422/nvidia-jensen-huang-ai-china-alice-huang">Nvidia CEO Jensen Huang is back. What happens next?</a></li>
+</ul>
+<p><br><a href="https://www.theverge.com/subscribe">Subscribe to The Verge</a> for unlimited access to <a href="http://theverge.com/">theverge.com</a>, subscriber-exclusive newsletters, and our <a href="https://www.theverge.com/bulletin/795051/verge-podcast-ad-free-set-up-how-to">ad-free podcast feed</a>.</p>
+<p><br></p>
+<p>We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.</p><p> </p><p>Learn more about your ad choices. Visit <a href="https://podcastchoices.com/adchoices">podcastchoices.com/adchoices</a></p>]]>
+      </content:encoded>
+      <itunes:duration>2166</itunes:duration>
+      <guid isPermaLink="false"><![CDATA[cc63f002-c3c7-11f0-8340-cb9f192b0822]]></guid>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/pdst.fm/e/pscrb.fm/rss/p/mgln.ai/e/257/traffic.megaphone.fm/VMP2774880051.mp3" length="0" type="audio/mpeg"/>
+    </item>
+    <item>
+      <title>Mike Schur has five minutes to get your attention</title>
+      <description>Mike Schur is the driving force behind some of the great TV comedies, from Parks &amp; Recreation to Brooklyn Nine-Nine to Man On The Inside to The Good Place. Now he’s back, with a new show called Dig. He joins the show to explain why first episodes matter more than ever, why a mystery can help a comedy, the kinds of shows that get made in 2026, and much more.
+
+
+
+Subscribe to The Verge&amp;nbsp;for unlimited access to&amp;nbsp;theverge.com, subscriber-exclusive newsletters, and our&amp;nbsp;ad-free podcast feed.
+
+
+
+We love hearing from you! Email your questions and thoughts to&amp;nbsp;vergecast@theverge.com&amp;nbsp;or call us at 866-VERGE11.
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</description>
+      <pubDate>Mon, 23 Nov 2026 14:57:00 -0000</pubDate>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>The Verge</itunes:author>
+      <itunes:subtitle/>
+      <itunes:summary>Mike Schur is the driving force behind some of the great TV comedies, from Parks &amp; Recreation to Brooklyn Nine-Nine to Man On The Inside to The Good Place. Now he’s back, with a new show called Dig. He joins the show to explain why first episodes matter more than ever, why a mystery can help a comedy, the kinds of shows that get made in 2026, and much more.
+
+
+
+Subscribe to The Verge&amp;nbsp;for unlimited access to&amp;nbsp;theverge.com, subscriber-exclusive newsletters, and our&amp;nbsp;ad-free podcast feed.
+
+
+
+We love hearing from you! Email your questions and thoughts to&amp;nbsp;vergecast@theverge.com&amp;nbsp;or call us at 866-VERGE11.
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</itunes:summary>
+      <content:encoded>
+        <![CDATA[<p>Mike Schur is the driving force behind some of the great TV comedies, from Parks &amp; Recreation to Brooklyn Nine-Nine to Man On The Inside to The Good Place. Now he’s back, with a new show called Dig. He joins the show to explain why first episodes matter more than ever, why a mystery can help a comedy, the kinds of shows that get made in 2026, and much more.</p>
+<p><br></p>
+<p><a href="https://www.theverge.com/subscribe">Subscribe to The Verge</a>&nbsp;for unlimited access to&nbsp;<a href="http://theverge.com/">theverge.com</a>, subscriber-exclusive newsletters, and our&nbsp;<a href="https://www.theverge.com/bulletin/795051/verge-podcast-ad-free-set-up-how-to">ad-free podcast feed</a>.</p>
+<p><br></p>
+<p>We love hearing from you! Email your questions and thoughts to&nbsp;<a href="mailto:vergecast@theverge.com">vergecast@theverge.com</a>&nbsp;or call us at 866-VERGE11.</p><p> </p><p>Learn more about your ad choices. Visit <a href="https://podcastchoices.com/adchoices">podcastchoices.com/adchoices</a></p>]]>
+      </content:encoded>
+      <itunes:duration>2587</itunes:duration>
+      <guid isPermaLink="false"><![CDATA[4c32f3e2-6e7b-11f1-94bf-e7f52f7498fb]]></guid>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/pdst.fm/e/pscrb.fm/rss/p/mgln.ai/e/257/traffic.megaphone.fm/VMP2204864466.mp3" length="0" type="audio/mpeg"/>
+    </item>
+    <item>
+      <title>The week everything fell apart</title>
+      <description>Banks. Planes. Emails. This week, it felt like everything broke just about all at once. Nilay and David try to explain what happened, and whether the relatively mundane truths still add up to something big and scary. Then, they catch up on the latest in the Jensen Huang story, and the China chip smuggling story that might be even bigger. Finally, it's time for Brendan Carr, Google name disasters, and Siri Recap.
+
+
+
+Further reading:
+
+
+
+
+  America’s air traffic control system couldn’t handle a single bad router
+
+
+
+  Work to replace old copper wire led to the FAA’s ground stop
+
+
+
+  United Airlines system outage disrupts departures just days after the big ground stop
+
+
+
+  Inside Microsoft’s giant Outlook outage
+
+
+
+  Microsoft has finished restoring service after its massive Outlook outage.
+
+
+
+  15 hotel guests were injured by chlorine poisoning due to Microsoft’s global email outage
+
+
+
+  Satya Nadella says Microsoft has “work to do” after last week’s outages.
+
+
+
+  Microsoft CEO Satya Nadella doesn’t know when the rush to patch AI-discovered bugs will end.
+
+
+
+  Chase says a “technical issue” is making some transactions take longer than usual.
+
+
+
+  Did every big bank really have an outage on Monday afternoon? No.
+
+
+
+  Apple iCloud, App Store, and AppleCare outage updates.
+
+
+
+  Tech leaders are convinced that Jensen Huang’s exit was a plot against him
+
+
+
+  Jensen Huang says he’s willing to return as Nvidia CEO
+
+
+
+  Trump says it ‘certainly isn’t a bad idea’ for Jensen Huang to return to Nvidia
+
+
+
+  Nvidia says it does not intend to reinstate Jensen Huang as CEO
+
+
+
+  One potential Nvidia CEO candidate? Arm’s CEO.
+
+
+
+  Nvidia’s Q3 earnings hit the mark, without mentioning the whole Jensen Huang thing
+
+
+
+  Read everything that Nvidia’s board chair had to say about Jensen Huang
+
+
+
+  The SEC has reportedly opened an investigation into Nvidia.
+
+
+
+  Congress wants to tighten rules on exporting AI chips to China after Nvidia spy scandal
+
+
+
+  Nvidia isn’t selling any more AI chips to China
+
+
+
+  Senator slams commerce secretary for flow of Nvidia AI chips to China
+
+
+
+  The DOJ says it’s investigating Megaspeed
+
+
+
+  What is Nvidia without AI’s sugar daddy in charge?
+
+
+
+  Satya Nadella says he’s AGI-pilled now
+
+
+
+  Sen. Luján Raises Serious Concerns About FCC Nominee's Character, Urges Commerce Committee Chairman Ted Cruz to Delay Confirmation Vote
+
+
+
+  Democrats skip a vote on adding Brendan Carr’s adviser to the FCC
+
+
+
+  Carr Says Democrats Won’t Slow FCC Agenda.
+
+
+
+  I let Apple’s always-listening AI summarize my life for two weeks
+
+
+
+  The nation’s largest school districts consider ditching Google Search
+
+
+
+  Banning phones really does help kids learn, researchers say
+
+
+
+  Google’s Spark AI agent becomes ‘Tasks’ — and now it’s free
+
+
+
+  Amazon is “talking to every one” of the AI agent companies.
+
+
+
+  Amazon has a plan to index the world’s online shopping data
+
+
+
+  YouTube found a new way to inflate view counts
+
+
+
+
+Subscribe to The Verge for unlimited access to theverge.com, subscriber-exclusive newsletters, and our ad-free podcast feed.
+
+
+
+We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.
+
+
+
+0:00&amp;nbsp;Welcome and Travel Chaos
+
+01:32&amp;nbsp;GTA VI Hype Check
+
+04:01&amp;nbsp;HomeView Versus Old iPhone
+
+06:26&amp;nbsp;HomeView Software Frustrations
+
+14:05&amp;nbsp;Week Everything Broke
+
+15:32&amp;nbsp;Y2K Vibes and AI Patching
+
+19:42&amp;nbsp;Brittleness and Missing Humans
+
+23:11&amp;nbsp;Elon and DOGE Fallout
+
+27:43&amp;nbsp;Why It Feels Fragile
+
+35:02&amp;nbsp;Altman Board Chaos
+
+36:55&amp;nbsp;Jobs Comeback Reality
+
+37:41&amp;nbsp;Jensen Legal Fallout
+
+40:18&amp;nbsp;China Smuggling Probe
+
+42:10&amp;nbsp;Petitions And Rumors
+
+44:15&amp;nbsp;Anthropic IPO Whiplash
+
+47:57&amp;nbsp;Conference Vibes Check
+
+51:19&amp;nbsp;AGI Versus Business
+
+59:36&amp;nbsp;Brendan Carr is a Dummy
+
+01:09:21&amp;nbsp;Google Tasks Confusion
+
+01:12:14&amp;nbsp;Google Naming Chaos
+
+01:14:22&amp;nbsp;Testing Agentic Email Tasks
+
+01:17:24&amp;nbsp;Apple Live Rewind Privacy
+
+01:21:06&amp;nbsp;Siri Recaps Are Nonsense
+
+01:28:20&amp;nbsp;YouTube Co Views Metrics
+
+01:29:22&amp;nbsp;Amazon World Product Graph
+
+01:33:42&amp;nbsp;Schools Push Back on AI Search
+
+01:38:55&amp;nbsp;Wrap Up and Coming Soon
+
+
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</description>
+      <pubDate>Fri, 20 Nov 2026 10:00:00 -0000</pubDate>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>The Verge</itunes:author>
+      <itunes:subtitle/>
+      <itunes:summary>Banks. Planes. Emails. This week, it felt like everything broke just about all at once. Nilay and David try to explain what happened, and whether the relatively mundane truths still add up to something big and scary. Then, they catch up on the latest in the Jensen Huang story, and the China chip smuggling story that might be even bigger. Finally, it's time for Brendan Carr, Google name disasters, and Siri Recap.
+
+
+
+Further reading:
+
+
+
+
+  America’s air traffic control system couldn’t handle a single bad router
+
+
+
+  Work to replace old copper wire led to the FAA’s ground stop
+
+
+
+  United Airlines system outage disrupts departures just days after the big ground stop
+
+
+
+  Inside Microsoft’s giant Outlook outage
+
+
+
+  Microsoft has finished restoring service after its massive Outlook outage.
+
+
+
+  15 hotel guests were injured by chlorine poisoning due to Microsoft’s global email outage
+
+
+
+  Satya Nadella says Microsoft has “work to do” after last week’s outages.
+
+
+
+  Microsoft CEO Satya Nadella doesn’t know when the rush to patch AI-discovered bugs will end.
+
+
+
+  Chase says a “technical issue” is making some transactions take longer than usual.
+
+
+
+  Did every big bank really have an outage on Monday afternoon? No.
+
+
+
+  Apple iCloud, App Store, and AppleCare outage updates.
+
+
+
+  Tech leaders are convinced that Jensen Huang’s exit was a plot against him
+
+
+
+  Jensen Huang says he’s willing to return as Nvidia CEO
+
+
+
+  Trump says it ‘certainly isn’t a bad idea’ for Jensen Huang to return to Nvidia
+
+
+
+  Nvidia says it does not intend to reinstate Jensen Huang as CEO
+
+
+
+  One potential Nvidia CEO candidate? Arm’s CEO.
+
+
+
+  Nvidia’s Q3 earnings hit the mark, without mentioning the whole Jensen Huang thing
+
+
+
+  Read everything that Nvidia’s board chair had to say about Jensen Huang
+
+
+
+  The SEC has reportedly opened an investigation into Nvidia.
+
+
+
+  Congress wants to tighten rules on exporting AI chips to China after Nvidia spy scandal
+
+
+
+  Nvidia isn’t selling any more AI chips to China
+
+
+
+  Senator slams commerce secretary for flow of Nvidia AI chips to China
+
+
+
+  The DOJ says it’s investigating Megaspeed
+
+
+
+  What is Nvidia without AI’s sugar daddy in charge?
+
+
+
+  Satya Nadella says he’s AGI-pilled now
+
+
+
+  Sen. Luján Raises Serious Concerns About FCC Nominee's Character, Urges Commerce Committee Chairman Ted Cruz to Delay Confirmation Vote
+
+
+
+  Democrats skip a vote on adding Brendan Carr’s adviser to the FCC
+
+
+
+  Carr Says Democrats Won’t Slow FCC Agenda.
+
+
+
+  I let Apple’s always-listening AI summarize my life for two weeks
+
+
+
+  The nation’s largest school districts consider ditching Google Search
+
+
+
+  Banning phones really does help kids learn, researchers say
+
+
+
+  Google’s Spark AI agent becomes ‘Tasks’ — and now it’s free
+
+
+
+  Amazon is “talking to every one” of the AI agent companies.
+
+
+
+  Amazon has a plan to index the world’s online shopping data
+
+
+
+  YouTube found a new way to inflate view counts
+
+
+
+
+Subscribe to The Verge for unlimited access to theverge.com, subscriber-exclusive newsletters, and our ad-free podcast feed.
+
+
+
+We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.
+
+
+
+0:00&amp;nbsp;Welcome and Travel Chaos
+
+01:32&amp;nbsp;GTA VI Hype Check
+
+04:01&amp;nbsp;HomeView Versus Old iPhone
+
+06:26&amp;nbsp;HomeView Software Frustrations
+
+14:05&amp;nbsp;Week Everything Broke
+
+15:32&amp;nbsp;Y2K Vibes and AI Patching
+
+19:42&amp;nbsp;Brittleness and Missing Humans
+
+23:11&amp;nbsp;Elon and DOGE Fallout
+
+27:43&amp;nbsp;Why It Feels Fragile
+
+35:02&amp;nbsp;Altman Board Chaos
+
+36:55&amp;nbsp;Jobs Comeback Reality
+
+37:41&amp;nbsp;Jensen Legal Fallout
+
+40:18&amp;nbsp;China Smuggling Probe
+
+42:10&amp;nbsp;Petitions And Rumors
+
+44:15&amp;nbsp;Anthropic IPO Whiplash
+
+47:57&amp;nbsp;Conference Vibes Check
+
+51:19&amp;nbsp;AGI Versus Business
+
+59:36&amp;nbsp;Brendan Carr is a Dummy
+
+01:09:21&amp;nbsp;Google Tasks Confusion
+
+01:12:14&amp;nbsp;Google Naming Chaos
+
+01:14:22&amp;nbsp;Testing Agentic Email Tasks
+
+01:17:24&amp;nbsp;Apple Live Rewind Privacy
+
+01:21:06&amp;nbsp;Siri Recaps Are Nonsense
+
+01:28:20&amp;nbsp;YouTube Co Views Metrics
+
+01:29:22&amp;nbsp;Amazon World Product Graph
+
+01:33:42&amp;nbsp;Schools Push Back on AI Search
+
+01:38:55&amp;nbsp;Wrap Up and Coming Soon
+
+
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</itunes:summary>
+      <content:encoded>
+        <![CDATA[<p>Banks. Planes. Emails. This week, it felt like everything broke just about all at once. Nilay and David try to explain what happened, and whether the relatively mundane truths still add up to something big and scary. Then, they catch up on the latest in the Jensen Huang story, and the China chip smuggling story that might be even bigger. Finally, it's time for Brendan Carr, Google name disasters, and Siri Recap.</p>
+<p><br></p>
+<p>Further reading:</p>
+<p><br></p>
+<ul>
+  <li><a href="https://www.theverge.com/transportation/1034039/faa-aviation-glitch-meltdown-ground-stop">America’s air traffic control system couldn’t handle a single bad router</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/transportation/1033898/faa-ground-stop-sean-duffy-faa-copper-wire">Work to replace old copper wire led to the FAA’s ground stop</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/transportation/1035025/united-airlines-outage-down-departures">United Airlines system outage disrupts departures just days after the big ground stop</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/tech/1035364/microsoft-outlook-outage-notepad">Inside Microsoft’s giant Outlook outage</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/tech/1033864/microsoft-has-finished-restoring-service-after-its-massive-outlook-outage">Microsoft has finished restoring service after its massive Outlook outage.</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/tech/1034538/microsoft-365-outlook-outage-hotel-chlorine-poisoning">15 hotel guests were injured by chlorine poisoning due to Microsoft’s global email outage</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/tech/1035717/satya-nadella-says-microsoft-has-work-to-do-after-last-weeks-outages">Satya Nadella says Microsoft has “work to do” after last week’s outages.</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/tech/1037157/microsoft-ceo-satya-nadella-doesnt-know-when-the-rush-to-patch-ai-discovered-bugs-will-end">Microsoft CEO Satya Nadella doesn’t know when the rush to patch AI-discovered bugs will end.</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/tech/1034680/chase-says-a-technical-issue-is-making-some-transactions-take-longer-than-usual">Chase says a “technical issue” is making some transactions take longer than usual.</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/news/1034952/chase-bank-outage-down-bank-of-america-wells-fargo-zelle">Did every big bank really have an outage on Monday afternoon? No.</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/tech/1035826/some-apple-services-are-down">Apple iCloud, App Store, and AppleCare outage updates.</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/tech/1035027/tech-leaders-nvidia-jensen-huang-theories">Tech leaders are convinced that Jensen Huang’s exit was a plot against him</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/tech/1035420/jensen-huang-nvidia-return-as-ceo-statement">Jensen Huang says he’s willing to return as Nvidia CEO</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/tech/1034355/trump-jensen-huang-nvidia-return">Trump says it ‘certainly isn’t a bad idea’ for Jensen Huang to return to Nvidia</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/report/1035465/nvidia-says-it-will-not-reinstate-jensen-huang-as-ceo">Nvidia says it does not intend to reinstate Jensen Huang as CEO</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/tech/1036962/one-potential-nvidia-ceo-candidate-arms-ceo">One potential Nvidia CEO candidate? Arm’s CEO.</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/tech/1036032/nvidia-q3-2027-jensen-huang">Nvidia’s Q3 earnings hit the mark, without mentioning the whole Jensen Huang thing</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/tech/1036160/nvidia-earnings-harvey-c-jones-jensen-huang">Read everything that Nvidia’s board chair had to say about Jensen Huang</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/tech/1035996/the-sec-has-reportedly-opened-an-investigation-into-nvidia">The SEC has reportedly opened an investigation into Nvidia.</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/ai-artificial-intelligence/1033984/congress-export-rules-ai-chips-china">Congress wants to tighten rules on exporting AI chips to China after Nvidia spy scandal</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/tech/1036445/nvidia-h200-ai-chips-china-stop-selling">Nvidia isn’t selling any more AI chips to China</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/policy/1034047/nvidia-us-commerce-department-cantwell-lutnick">Senator slams commerce secretary for flow of Nvidia AI chips to China</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/policy/1035410/doj-megaspeed-nvidia-investigation-update">The DOJ says it’s investigating Megaspeed</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/ai-artificial-intelligence/1036776/nvidia-earnings-kress-jensen-huang-petition">What is Nvidia without AI’s sugar daddy in charge?</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/tech/1036111/satya-nadella-says-hes-agi-pilled-now">Satya Nadella says he’s AGI-pilled now</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.freepress.net/news/sen-lujan-raises-serious-concerns-fcc-nominee-thumann-severs">Sen. Luján Raises Serious Concerns About FCC Nominee's Character, </a><a href="https://www.freepress.net/news/sen-lujan-raises-serious-concerns-fcc-nominee-thumann-severs">Urges Commerce Committee Chairman Ted Cruz to Delay Confirmation Vote</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/policy/1037134/democrats-boycott-fcc-nomination-vote-danielle-thumann-severs">Democrats skip a vote on adding Brendan Carr’s adviser to the FCC</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.insideradio.com/free/carr-says-democrats-won-t-slow-fcc-agenda/article_9e818cfc-5b9f-4155-97ca-700882b233f4.html">Carr Says Democrats Won’t Slow FCC Agenda.</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/tech/1037100/apple-siri-recap-audio-intelligence-hands-on">I let Apple’s always-listening AI summarize my life for two weeks</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/ai-artificial-intelligence/1037151/school-districts-ditching-google">The nation’s largest school districts consider ditching Google Search</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/policy/1035401/school-cell-phone-ban-study-meta-settlement">Banning phones really does help kids learn, researchers say</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/tech/1035756/google-spark-ai-tasks-free">Google’s Spark AI agent becomes ‘Tasks’ — and now it’s free</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/news/1035664/amazon-is-talking-to-every-one-of-the-ai-agent-companies">Amazon is “talking to every one” of the AI agent companies.</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/tech/1033697/amazon-world-product-graph-ai-search">Amazon has a plan to index the world’s online shopping data</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/streaming/1035683/youtube-co-views-count">YouTube found a new way to inflate view counts</a></li>
+</ul>
+<p><br></p>
+<p><a href="https://www.theverge.com/subscribe">Subscribe to The Verge</a> for unlimited access to <a href="http://theverge.com/">theverge.com</a>, subscriber-exclusive newsletters, and our <a href="https://www.theverge.com/bulletin/795051/verge-podcast-ad-free-set-up-how-to">ad-free podcast feed</a>.</p>
+<p><br></p>
+<p>We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.</p>
+<p><br></p>
+<p>0:00&nbsp;Welcome and Travel Chaos</p>
+<p>01:32&nbsp;GTA VI Hype Check</p>
+<p>04:01&nbsp;HomeView Versus Old iPhone</p>
+<p>06:26&nbsp;HomeView Software Frustrations</p>
+<p>14:05&nbsp;Week Everything Broke</p>
+<p>15:32&nbsp;Y2K Vibes and AI Patching</p>
+<p>19:42&nbsp;Brittleness and Missing Humans</p>
+<p>23:11&nbsp;Elon and DOGE Fallout</p>
+<p>27:43&nbsp;Why It Feels Fragile</p>
+<p>35:02&nbsp;Altman Board Chaos</p>
+<p>36:55&nbsp;Jobs Comeback Reality</p>
+<p>37:41&nbsp;Jensen Legal Fallout</p>
+<p>40:18&nbsp;China Smuggling Probe</p>
+<p>42:10&nbsp;Petitions And Rumors</p>
+<p>44:15&nbsp;Anthropic IPO Whiplash</p>
+<p>47:57&nbsp;Conference Vibes Check</p>
+<p>51:19&nbsp;AGI Versus Business</p>
+<p>59:36&nbsp;Brendan Carr is a Dummy</p>
+<p>01:09:21&nbsp;Google Tasks Confusion</p>
+<p>01:12:14&nbsp;Google Naming Chaos</p>
+<p>01:14:22&nbsp;Testing Agentic Email Tasks</p>
+<p>01:17:24&nbsp;Apple Live Rewind Privacy</p>
+<p>01:21:06&nbsp;Siri Recaps Are Nonsense</p>
+<p>01:28:20&nbsp;YouTube Co Views Metrics</p>
+<p>01:29:22&nbsp;Amazon World Product Graph</p>
+<p>01:33:42&nbsp;Schools Push Back on AI Search</p>
+<p>01:38:55&nbsp;Wrap Up and Coming Soon</p>
+<p><br></p><p> </p><p>Learn more about your ad choices. Visit <a href="https://podcastchoices.com/adchoices">podcastchoices.com/adchoices</a></p>]]>
+      </content:encoded>
+      <itunes:duration>6062</itunes:duration>
+      <guid isPermaLink="false"><![CDATA[ccec18ba-c3c7-11f0-8340-9f89898321fd]]></guid>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/pdst.fm/e/pscrb.fm/rss/p/mgln.ai/e/257/traffic.megaphone.fm/VMP1322026595.mp3" length="0" type="audio/mpeg"/>
+    </item>
+    <item>
+      <title>The gaming business after GTA VI</title>
+      <description>Grand Theft Auto VI is out today, and it’s basically a foregone conclusion that it’s going to be an enormous hit. (It’s also just a spectacularly great game.) But what does this one title mean for the rest of the gaming industry? Game File’s Stephen Totilo explains how GTA became so important to the gaming business, why GTA Online might be an even bigger deal, and why we might never see another game quite like this one.
+
+
+
+Further reading:
+
+
+  ⁠Grand Theft Auto VI has arrived⁠
+
+
+
+
+Subscribe to The Verge&amp;nbsp;for unlimited access to&amp;nbsp;theverge.com, subscriber-exclusive newsletters, and our&amp;nbsp;ad-free podcast feed.
+
+
+
+We love hearing from you! Email your questions and thoughts to&amp;nbsp;vergecast@theverge.com&amp;nbsp;or call us at 866-VERGE11.
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</description>
+      <pubDate>Thu, 19 Nov 2026 16:01:00 -0000</pubDate>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>The Verge</itunes:author>
+      <itunes:subtitle/>
+      <itunes:summary>Grand Theft Auto VI is out today, and it’s basically a foregone conclusion that it’s going to be an enormous hit. (It’s also just a spectacularly great game.) But what does this one title mean for the rest of the gaming industry? Game File’s Stephen Totilo explains how GTA became so important to the gaming business, why GTA Online might be an even bigger deal, and why we might never see another game quite like this one.
+
+
+
+Further reading:
+
+
+  ⁠Grand Theft Auto VI has arrived⁠
+
+
+
+
+Subscribe to The Verge&amp;nbsp;for unlimited access to&amp;nbsp;theverge.com, subscriber-exclusive newsletters, and our&amp;nbsp;ad-free podcast feed.
+
+
+
+We love hearing from you! Email your questions and thoughts to&amp;nbsp;vergecast@theverge.com&amp;nbsp;or call us at 866-VERGE11.
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</itunes:summary>
+      <content:encoded>
+        <![CDATA[<p>Grand Theft Auto VI is out today, and it’s basically a foregone conclusion that it’s going to be an enormous hit. (It’s also just a spectacularly great game.) But what does this one title mean for the rest of the gaming industry? Game File’s Stephen Totilo explains how GTA became so important to the gaming business, why GTA Online might be an even bigger deal, and why we might never see another game quite like this one.</p>
+<p><br></p>
+<p>Further reading:</p>
+<ul>
+  <li><a href="https://www.theverge.com/entertainment/1035847/grand-theft-auto-6-launch-review-news">⁠Grand Theft Auto VI has arrived⁠</a></li>
+</ul>
+<p><br></p>
+<p><a href="https://www.theverge.com/subscribe">Subscribe to The Verge</a>&nbsp;for unlimited access to&nbsp;<a href="http://theverge.com/">theverge.com</a>, subscriber-exclusive newsletters, and our&nbsp;<a href="https://www.theverge.com/bulletin/795051/verge-podcast-ad-free-set-up-how-to">ad-free podcast feed</a>.</p>
+<p><br></p>
+<p>We love hearing from you! Email your questions and thoughts to&nbsp;<a href="mailto:vergecast@theverge.com">vergecast@theverge.com</a>&nbsp;or call us at 866-VERGE11.</p><p> </p><p>Learn more about your ad choices. Visit <a href="https://podcastchoices.com/adchoices">podcastchoices.com/adchoices</a></p>]]>
+      </content:encoded>
+      <itunes:duration>2587</itunes:duration>
+      <guid isPermaLink="false"><![CDATA[4c0055cc-6e7b-11f1-94bf-17197f4eb349]]></guid>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/pdst.fm/e/pscrb.fm/rss/p/mgln.ai/e/257/traffic.megaphone.fm/VMP6870316221.mp3" length="0" type="audio/mpeg"/>
+    </item>
+    <item>
+      <title>GTA VI is the love story of our times</title>
+      <description>It took 13 years, a reported 10-figure budget, and the weight of the world’s expectations, but Grand Theft Auto VI is here. And it’s fantastic. The Verge’s Andrew Webster takes a break from the game to tell us all about life in Vice City, and why GTA VI’s approach to coffee tells us everything we need to know.
+
+
+
+Further reading:
+
+
+  Grand Theft Auto VI does something impossible — it lives up to the hype
+
+
+
+
+Subscribe to The Verge for unlimited access to theverge.com, subscriber-exclusive newsletters, and our ad-free podcast feed.
+
+
+
+We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</description>
+      <pubDate>Wed, 18 Nov 2026 14:53:00 -0000</pubDate>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>The Verge</itunes:author>
+      <itunes:subtitle/>
+      <itunes:summary>It took 13 years, a reported 10-figure budget, and the weight of the world’s expectations, but Grand Theft Auto VI is here. And it’s fantastic. The Verge’s Andrew Webster takes a break from the game to tell us all about life in Vice City, and why GTA VI’s approach to coffee tells us everything we need to know.
+
+
+
+Further reading:
+
+
+  Grand Theft Auto VI does something impossible — it lives up to the hype
+
+
+
+
+Subscribe to The Verge for unlimited access to theverge.com, subscriber-exclusive newsletters, and our ad-free podcast feed.
+
+
+
+We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</itunes:summary>
+      <content:encoded>
+        <![CDATA[<p>It took 13 years, a reported 10-figure budget, and the weight of the world’s expectations, but Grand Theft Auto VI is here. And it’s fantastic. The Verge’s Andrew Webster takes a break from the game to tell us all about life in Vice City, and why GTA VI’s approach to coffee tells us everything we need to know.</p>
+<p><br></p>
+<p>Further reading:</p>
+<ul>
+  <li><a href="https://www.theverge.com/games/1035801/grand-theft-auto-6-review">Grand Theft Auto VI does something impossible — it lives up to the hype</a></li>
+</ul>
+<p><br></p>
+<p><a href="https://www.theverge.com/subscribe">Subscribe to The Verge</a> for unlimited access to <a href="http://theverge.com/">theverge.com</a>, subscriber-exclusive newsletters, and our <a href="https://www.theverge.com/bulletin/795051/verge-podcast-ad-free-set-up-how-to">ad-free podcast feed</a>.</p>
+<p><br></p>
+<p>We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.</p><p> </p><p>Learn more about your ad choices. Visit <a href="https://podcastchoices.com/adchoices">podcastchoices.com/adchoices</a></p>]]>
+      </content:encoded>
+      <itunes:duration>2424</itunes:duration>
+      <guid isPermaLink="false"><![CDATA[4be531a2-6e7b-11f1-94bf-977600909d00]]></guid>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/pdst.fm/e/pscrb.fm/rss/p/mgln.ai/e/257/traffic.megaphone.fm/VMP9867856158.mp3" length="0" type="audio/mpeg"/>
+    </item>
+    <item>
+      <title>The impossible process of making a computer chip</title>
+      <description>Computer chips are so utterly everywhere that we often don’t think about them at all. But we should. Gideon Lewis-Kraus, a writer and reporter, recently traveled the world attempting to figure out how chips get made — he joins the show to explain the wildly complicated, unbelievably expensive, non-stop miracle that is chip manufacturing. He also explains why no one, no matter their budget, can simply decide to become a chip giant. It’s just not that easy.
+
+
+
+Further reading:
+
+
+  From The New Yorker: Computer Chips Are the Most Magnificent Things Humanity Has Ever Made
+
+
+
+
+Subscribe to The Verge for unlimited access to theverge.com, subscriber-exclusive newsletters, and our ad-free podcast feed.
+
+
+
+We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</description>
+      <pubDate>Tue, 17 Nov 2026 17:40:00 -0000</pubDate>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>The Verge</itunes:author>
+      <itunes:subtitle/>
+      <itunes:summary>Computer chips are so utterly everywhere that we often don’t think about them at all. But we should. Gideon Lewis-Kraus, a writer and reporter, recently traveled the world attempting to figure out how chips get made — he joins the show to explain the wildly complicated, unbelievably expensive, non-stop miracle that is chip manufacturing. He also explains why no one, no matter their budget, can simply decide to become a chip giant. It’s just not that easy.
+
+
+
+Further reading:
+
+
+  From The New Yorker: Computer Chips Are the Most Magnificent Things Humanity Has Ever Made
+
+
+
+
+Subscribe to The Verge for unlimited access to theverge.com, subscriber-exclusive newsletters, and our ad-free podcast feed.
+
+
+
+We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</itunes:summary>
+      <content:encoded>
+        <![CDATA[<p>Computer chips are so utterly everywhere that we often don’t think about them at all. But we should. Gideon Lewis-Kraus, a writer and reporter, recently traveled the world attempting to figure out how chips get made — he joins the show to explain the wildly complicated, unbelievably expensive, non-stop miracle that is chip manufacturing. He also explains why no one, no matter their budget, can simply decide to become a chip giant. It’s just not that easy.</p>
+<p><br></p>
+<p>Further reading:</p>
+<ul>
+  <li>From The New Yorker: <a href="https://www.newyorker.com/magazine/2026/10/26/computer-chips-are-the-most-magnificent-things-weve-ever-made">Computer Chips Are the Most Magnificent Things Humanity Has Ever Made</a></li>
+</ul>
+<p><br></p>
+<p><a href="https://www.theverge.com/subscribe">Subscribe to The Verge</a> for unlimited access to <a href="http://theverge.com/">theverge.com</a>, subscriber-exclusive newsletters, and our <a href="https://www.theverge.com/bulletin/795051/verge-podcast-ad-free-set-up-how-to">ad-free podcast feed</a>.</p>
+<p><br></p>
+<p>We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.</p><p> </p><p>Learn more about your ad choices. Visit <a href="https://podcastchoices.com/adchoices">podcastchoices.com/adchoices</a></p>]]>
+      </content:encoded>
+      <itunes:duration>2751</itunes:duration>
+      <guid isPermaLink="false"><![CDATA[cc3c0ace-c3c7-11f0-8340-c3f1233969ff]]></guid>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/pdst.fm/e/pscrb.fm/rss/p/mgln.ai/e/257/traffic.megaphone.fm/VMP2120806602.mp3" length="0" type="audio/mpeg"/>
+    </item>
+    <item>
+      <title>The e-readers readers love</title>
+      <description>It’s boom times for digital readers! There are E Ink and E Ink-like devices all over the place, from Kindles to Kobos to Booxes to Xteinks. Jackie Robicheaux, who you might know on social media as Jackie’s Book Tally, joins the show to talk through her thoughts on all the new devices — which ones are too big, too small, too warm, too cold, and just right.
+
+
+
+Further reading:
+
+
+  ⁠Amazon is launching colorful new Kindles — and a case with physical page-turn buttons
+
+  A touchscreen and light make the new X4 Pro the best version of Xteink’s tiny e-readers
+
+  Jackie’s Book Tally
+
+
+
+
+Subscribe to The Verge for unlimited access to theverge.com, subscriber-exclusive newsletters, and our ad-free podcast feed.
+
+
+
+We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</description>
+      <pubDate>Mon, 16 Nov 2026 17:50:00 -0000</pubDate>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>The Verge</itunes:author>
+      <itunes:subtitle/>
+      <itunes:summary>It’s boom times for digital readers! There are E Ink and E Ink-like devices all over the place, from Kindles to Kobos to Booxes to Xteinks. Jackie Robicheaux, who you might know on social media as Jackie’s Book Tally, joins the show to talk through her thoughts on all the new devices — which ones are too big, too small, too warm, too cold, and just right.
+
+
+
+Further reading:
+
+
+  ⁠Amazon is launching colorful new Kindles — and a case with physical page-turn buttons
+
+  A touchscreen and light make the new X4 Pro the best version of Xteink’s tiny e-readers
+
+  Jackie’s Book Tally
+
+
+
+
+Subscribe to The Verge for unlimited access to theverge.com, subscriber-exclusive newsletters, and our ad-free podcast feed.
+
+
+
+We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</itunes:summary>
+      <content:encoded>
+        <![CDATA[<p>It’s boom times for digital readers! There are E Ink and E Ink-like devices all over the place, from Kindles to Kobos to Booxes to Xteinks. Jackie Robicheaux, who you might know on social media as Jackie’s Book Tally, joins the show to talk through her thoughts on all the new devices — which ones are too big, too small, too warm, too cold, and just right.</p>
+<p><br></p>
+<p>Further reading:</p>
+<ul>
+  <li><a href="https://www.theverge.com/ai-artificial-intelligence/1030328/what-could-china-get-from-jensen-huang">⁠</a><a href="https://www.theverge.com/tech/1002811/amazon-kindle-paperwhite-colorsoft-accessory-refresh">Amazon is launching colorful new Kindles — and a case with physical page-turn buttons</a></li>
+  <li><a href="https://www.theverge.com/tech/966560/xteink-e-ink-e-reader-x4-pro-touchscreen-light-hands-on">A touchscreen and light make the new X4 Pro the best version of Xteink’s tiny e-readers</a></li>
+  <li><a href="https://www.tiktok.com/@jackiesbooktally">Jackie’s Book Tally</a></li>
+</ul>
+<p><br></p>
+<p><a href="https://www.theverge.com/subscribe">Subscribe to The Verge</a> for unlimited access to <a href="http://theverge.com/">theverge.com</a>, subscriber-exclusive newsletters, and our <a href="https://www.theverge.com/bulletin/795051/verge-podcast-ad-free-set-up-how-to">ad-free podcast feed</a>.</p>
+<p><br></p>
+<p>We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.</p><p> </p><p>Learn more about your ad choices. Visit <a href="https://podcastchoices.com/adchoices">podcastchoices.com/adchoices</a></p>]]>
+      </content:encoded>
+      <itunes:duration>2325</itunes:duration>
+      <guid isPermaLink="false"><![CDATA[4bc9bfa8-6e7b-11f1-94bf-1b1792e88bbc]]></guid>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/pdst.fm/e/pscrb.fm/rss/p/mgln.ai/e/257/traffic.megaphone.fm/VMP6605649620.mp3" length="0" type="audio/mpeg"/>
+    </item>
+    <item>
+      <title>Version History: Aibo</title>
+      <description>Version History is back for a new season! If you like the show, ⁠⁠⁠⁠follow the Version History audio podcast feed⁠⁠⁠⁠ to get every new episode.
+
+
+
+In the early 1990s, Sony was at the top of the electronics world. Whether it was a play station, a TV or a Walkman, its products were everywhere. But Sony had one more bet up its sleeve, one it thought could put it over the top: a robot dog. Join The Verge’s David Pierce, Vee Song, and Jen Tuohy as they trace Aibo’s inception, how it became a global phenomenon, and its lasting influence on today’s home robots.
+
+
+
+Version History is also on video! Check us out on YouTube. 
+
+⁠Subscribe to The Verge⁠ for unlimited access to ⁠theverge.com⁠, subscriber-exclusive newsletters, and our ⁠ad-free podcast feed⁠. 
+
+We love hearing from you! Email your questions and thoughts to ⁠vergecast@theverge.com⁠ or call us at 866-VERGE11.
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</description>
+      <pubDate>Sun, 15 Nov 2026 10:00:00 -0000</pubDate>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>The Verge</itunes:author>
+      <itunes:subtitle/>
+      <itunes:summary>Version History is back for a new season! If you like the show, ⁠⁠⁠⁠follow the Version History audio podcast feed⁠⁠⁠⁠ to get every new episode.
+
+
+
+In the early 1990s, Sony was at the top of the electronics world. Whether it was a play station, a TV or a Walkman, its products were everywhere. But Sony had one more bet up its sleeve, one it thought could put it over the top: a robot dog. Join The Verge’s David Pierce, Vee Song, and Jen Tuohy as they trace Aibo’s inception, how it became a global phenomenon, and its lasting influence on today’s home robots.
+
+
+
+Version History is also on video! Check us out on YouTube. 
+
+⁠Subscribe to The Verge⁠ for unlimited access to ⁠theverge.com⁠, subscriber-exclusive newsletters, and our ⁠ad-free podcast feed⁠. 
+
+We love hearing from you! Email your questions and thoughts to ⁠vergecast@theverge.com⁠ or call us at 866-VERGE11.
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</itunes:summary>
+      <content:encoded>
+        <![CDATA[<p>Version History is back for a new season! If you like the show, ⁠⁠<a href="https://www.theverge.com/bulletin/795051/verge-podcast-ad-free-set-up-how-to">⁠⁠follow the Version History audio podcast feed⁠⁠</a>⁠⁠ to get every new episode.</p>
+<p><br></p>
+<p>In the early 1990s, Sony was at the top of the electronics world. Whether it was a play station, a TV or a Walkman, its products were everywhere. But Sony had one more bet up its sleeve, one it thought could put it over the top: a robot dog. Join<em> The Verge</em>’s David Pierce, Vee Song, and Jen Tuohy as they trace Aibo’s inception, how it became a global phenomenon, and its lasting influence on today’s home robots.</p>
+<p><br></p>
+<p>Version History is also on video! <a href="https://www.youtube.com/@VersionHistoryPodcast/featured">Check us out on YouTube.</a> </p>
+<p><a href="https://www.theverge.com/subscribe">⁠Subscribe to The Verge⁠</a> for unlimited access to <a href="http://theverge.com/">⁠theverge.com⁠</a>, subscriber-exclusive newsletters, and our <a href="https://www.theverge.com/bulletin/795051/verge-podcast-ad-free-set-up-how-to">⁠ad-free podcast feed⁠</a>. </p>
+<p>We love hearing from you! Email your questions and thoughts to <a href="mailto:vergecast@theverge.com">⁠vergecast@theverge.com⁠</a> or call us at 866-VERGE11.</p><p> </p><p>Learn more about your ad choices. Visit <a href="https://podcastchoices.com/adchoices">podcastchoices.com/adchoices</a></p>]]>
+      </content:encoded>
+      <itunes:duration>4507</itunes:duration>
+      <guid isPermaLink="false"><![CDATA[2baf5af4-df8a-11f1-85f9-4fa4f3682f53]]></guid>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/pdst.fm/e/pscrb.fm/rss/p/mgln.ai/e/257/traffic.megaphone.fm/VMP8705614875.mp3" length="0" type="audio/mpeg"/>
+    </item>
+    <item>
+      <title>What's really at stake in the Jensen Huang saga</title>
+      <description>Jensen Huang is no longer the CEO of Nvidia, but his problems — and the company's — are far from over. David and Nilay talk through what all this attention might do to Megaspeed, to Nvidia, and to the US / China AI race. Then they discuss a bunch of streaming news, as Hollywood tries desperately to compete with TikTok and Instagram. Finally, it's time for Brendan Carr is a Dummy, some meat smoking news, and the latest in how we measure things online.
+
+
+  Follow all of The Verge's Jensen Huang coverage here: Nvidia CEO Jensen Huang has resigned. What happens next?
+
+
+Other reading:
+
+
+  Streaming is still trying to be TikTok
+
+
+
+  Paramount Skydance says it will offer HBO Max and Paramount Plus as a bundle starting in “early 2027.”
+
+
+
+  Disney’s top priorities for its streaming service reportedly include vertical video and free always-on channels.
+
+
+
+  Tubi is going to let you make “mixtapes” to recommend shows and films.
+
+
+
+  Meta’s Muse AI can create custom ‘spaces’ for the version of the app you need right now
+
+
+
+  Meta’s Muse can now deal with a forwarded email.
+
+
+
+  Good riddance, Cybertruck!
+
+
+
+  Billboard charts will include YouTube’s streaming data again starting next year.
+
+
+
+  Reddit wants to guide your next purchase
+
+
+Subscribe to The Verge for unlimited access to theverge.com, subscriber-exclusive newsletters, and our ad-free podcast feed.
+
+
+
+We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.
+
+
+
+00:27&amp;nbsp;Recording Disclaimer
+
+01:06&amp;nbsp;Vergecast Kickoff
+
+02:19&amp;nbsp;Jensen Huang Scandal Timeline
+
+09:23&amp;nbsp;Corruption And National Security
+
+12:00&amp;nbsp;Megaspeed Chip Smuggling
+
+20:31&amp;nbsp;Nvidia CEO Succession
+
+28:35&amp;nbsp;Who Becomes the Face of AI Now?
+
+35:06&amp;nbsp;Altman Comparison And Fallout
+
+40:53&amp;nbsp;Streaming Wars Roundup
+
+41:36&amp;nbsp;Vertical Video Feed Craze
+
+42:12&amp;nbsp;Clips Versus Subscriptions
+
+42:45&amp;nbsp;Tires TikTok Jump Scare
+
+46:08&amp;nbsp;Disney Verts Feed Problem
+
+49:02&amp;nbsp;YouTube Shorts Discovery
+
+52:36&amp;nbsp;Micro Dramas Quibi Redux
+
+55:58&amp;nbsp;Free Tier Hook Strategy
+
+58:28&amp;nbsp;Hollywood Monetization Collapse
+
+01:01:13&amp;nbsp;Discovery Tools Arms Race
+
+01:03:30&amp;nbsp;Ellison Speedrun Theory
+
+01:05:48&amp;nbsp;Hype Desk Zelda Remake
+
+01:09:17&amp;nbsp;Ocarina Mods And Hacks
+
+01:12:14&amp;nbsp;DC Films Leadership Shakeup
+
+01:17:41&amp;nbsp;Brendan Carr is a Dummy and Spinoff?
+
+01:20:43&amp;nbsp;Cruz Free Speech Pledge
+
+01:22:18&amp;nbsp;Markey Presses New Carr Lackey
+
+01:24:24&amp;nbsp;Lujan Demands Dissent
+
+01:26:28&amp;nbsp;FCC Lackeys Forecast
+
+01:28:44&amp;nbsp;Billboard Adds YouTube
+
+01:30:59&amp;nbsp;Measurement Changes Reality
+
+01:33:22&amp;nbsp;YouTube Upends Music
+
+01:39:07&amp;nbsp;Muse Smokes Meats
+
+01:42:03&amp;nbsp;Vibe Coding Vs Hardware
+
+01:48:03&amp;nbsp;Reddit Reviews Backlash
+
+01:52:51&amp;nbsp;The End of the Cybertruck&amp;nbsp;
+
+01:56:59&amp;nbsp;Wrap Up And Version History Season 6 Trailer
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</description>
+      <pubDate>Fri, 13 Nov 2026 10:00:00 -0000</pubDate>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>The Verge</itunes:author>
+      <itunes:subtitle/>
+      <itunes:summary>Jensen Huang is no longer the CEO of Nvidia, but his problems — and the company's — are far from over. David and Nilay talk through what all this attention might do to Megaspeed, to Nvidia, and to the US / China AI race. Then they discuss a bunch of streaming news, as Hollywood tries desperately to compete with TikTok and Instagram. Finally, it's time for Brendan Carr is a Dummy, some meat smoking news, and the latest in how we measure things online.
+
+
+  Follow all of The Verge's Jensen Huang coverage here: Nvidia CEO Jensen Huang has resigned. What happens next?
+
+
+Other reading:
+
+
+  Streaming is still trying to be TikTok
+
+
+
+  Paramount Skydance says it will offer HBO Max and Paramount Plus as a bundle starting in “early 2027.”
+
+
+
+  Disney’s top priorities for its streaming service reportedly include vertical video and free always-on channels.
+
+
+
+  Tubi is going to let you make “mixtapes” to recommend shows and films.
+
+
+
+  Meta’s Muse AI can create custom ‘spaces’ for the version of the app you need right now
+
+
+
+  Meta’s Muse can now deal with a forwarded email.
+
+
+
+  Good riddance, Cybertruck!
+
+
+
+  Billboard charts will include YouTube’s streaming data again starting next year.
+
+
+
+  Reddit wants to guide your next purchase
+
+
+Subscribe to The Verge for unlimited access to theverge.com, subscriber-exclusive newsletters, and our ad-free podcast feed.
+
+
+
+We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.
+
+
+
+00:27&amp;nbsp;Recording Disclaimer
+
+01:06&amp;nbsp;Vergecast Kickoff
+
+02:19&amp;nbsp;Jensen Huang Scandal Timeline
+
+09:23&amp;nbsp;Corruption And National Security
+
+12:00&amp;nbsp;Megaspeed Chip Smuggling
+
+20:31&amp;nbsp;Nvidia CEO Succession
+
+28:35&amp;nbsp;Who Becomes the Face of AI Now?
+
+35:06&amp;nbsp;Altman Comparison And Fallout
+
+40:53&amp;nbsp;Streaming Wars Roundup
+
+41:36&amp;nbsp;Vertical Video Feed Craze
+
+42:12&amp;nbsp;Clips Versus Subscriptions
+
+42:45&amp;nbsp;Tires TikTok Jump Scare
+
+46:08&amp;nbsp;Disney Verts Feed Problem
+
+49:02&amp;nbsp;YouTube Shorts Discovery
+
+52:36&amp;nbsp;Micro Dramas Quibi Redux
+
+55:58&amp;nbsp;Free Tier Hook Strategy
+
+58:28&amp;nbsp;Hollywood Monetization Collapse
+
+01:01:13&amp;nbsp;Discovery Tools Arms Race
+
+01:03:30&amp;nbsp;Ellison Speedrun Theory
+
+01:05:48&amp;nbsp;Hype Desk Zelda Remake
+
+01:09:17&amp;nbsp;Ocarina Mods And Hacks
+
+01:12:14&amp;nbsp;DC Films Leadership Shakeup
+
+01:17:41&amp;nbsp;Brendan Carr is a Dummy and Spinoff?
+
+01:20:43&amp;nbsp;Cruz Free Speech Pledge
+
+01:22:18&amp;nbsp;Markey Presses New Carr Lackey
+
+01:24:24&amp;nbsp;Lujan Demands Dissent
+
+01:26:28&amp;nbsp;FCC Lackeys Forecast
+
+01:28:44&amp;nbsp;Billboard Adds YouTube
+
+01:30:59&amp;nbsp;Measurement Changes Reality
+
+01:33:22&amp;nbsp;YouTube Upends Music
+
+01:39:07&amp;nbsp;Muse Smokes Meats
+
+01:42:03&amp;nbsp;Vibe Coding Vs Hardware
+
+01:48:03&amp;nbsp;Reddit Reviews Backlash
+
+01:52:51&amp;nbsp;The End of the Cybertruck&amp;nbsp;
+
+01:56:59&amp;nbsp;Wrap Up And Version History Season 6 Trailer
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</itunes:summary>
+      <content:encoded>
+        <![CDATA[<p>Jensen Huang is no longer the CEO of Nvidia, but his problems — and the company's — are far from over. David and Nilay talk through what all this attention might do to Megaspeed, to Nvidia, and to the US / China AI race. Then they discuss a bunch of streaming news, as Hollywood tries desperately to compete with TikTok and Instagram. Finally, it's time for Brendan Carr is a Dummy, some meat smoking news, and the latest in how we measure things online.</p>
+<ul>
+  <li>Follow all of The Verge's Jensen Huang coverage here: <a href="https://www.theverge.com/ai-artificial-intelligence/1030422/nvidia-jensen-huang-ai-china-alice-huang">Nvidia CEO Jensen Huang has resigned. What happens next?</a></li>
+</ul>
+<p>Other reading:</p>
+<ul>
+  <li><a href="https://www.theverge.com/streaming/1030864/streaming-skydance-paramount-disney-hulu-earnings-tiktok-short-form-video">Streaming is still trying to be TikTok</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/entertainment/1030345/paramount-skydance-says-it-will-offer-hbo-max-and-paramount-plus-as-a-bundle-starting-in-early-2027">Paramount Skydance says it will offer HBO Max and Paramount Plus as a bundle starting in “early 2027.”</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/entertainment/1030246/disneys-top-priorities-for-its-streaming-service-reportedly-include-vertical-video-and-free-always-on-channels">Disney’s top priorities for its streaming service reportedly include vertical video and free always-on channels.</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/streaming/1025877/tubi-is-going-to-let-you-make-mixtapes-to-recommend-shows-and-films">Tubi is going to let you make “mixtapes” to recommend shows and films.</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/tech/1028871/meta-muse-ai-spaces">Meta’s Muse AI can create custom ‘spaces’ for the version of the app you need right now</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/tech/1031029/metas-muse-can-now-deal-with-a-forwarded-email">Meta’s Muse can now deal with a forwarded email.</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/transportation/1029460/elon-musk-cybertruck-death-election-backlash">Good riddance, Cybertruck!</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/entertainment/1030272/billboard-charts-will-include-youtubes-streaming-data-again-starting-next-year">Billboard charts will include YouTube’s streaming data again starting next year.</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/tech/1030211/reddit-reviews-product-recommendations-electronics-beauty-shopping">Reddit wants to guide your next purchase</a></li>
+</ul>
+<p><a href="https://www.theverge.com/subscribe">Subscribe to The Verge</a> for unlimited access to <a href="http://theverge.com/">theverge.com</a>, subscriber-exclusive newsletters, and our <a href="https://www.theverge.com/bulletin/795051/verge-podcast-ad-free-set-up-how-to">ad-free podcast feed</a>.</p>
+<p><br></p>
+<p>We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.</p>
+<p><br></p>
+<p>00:27&nbsp;Recording Disclaimer</p>
+<p>01:06&nbsp;Vergecast Kickoff</p>
+<p>02:19&nbsp;Jensen Huang Scandal Timeline</p>
+<p>09:23&nbsp;Corruption And National Security</p>
+<p>12:00&nbsp;Megaspeed Chip Smuggling</p>
+<p>20:31&nbsp;Nvidia CEO Succession</p>
+<p>28:35&nbsp;Who Becomes the Face of AI Now?</p>
+<p>35:06&nbsp;Altman Comparison And Fallout</p>
+<p>40:53&nbsp;Streaming Wars Roundup</p>
+<p>41:36&nbsp;Vertical Video Feed Craze</p>
+<p>42:12&nbsp;Clips Versus Subscriptions</p>
+<p>42:45&nbsp;Tires TikTok Jump Scare</p>
+<p>46:08&nbsp;Disney Verts Feed Problem</p>
+<p>49:02&nbsp;YouTube Shorts Discovery</p>
+<p>52:36&nbsp;Micro Dramas Quibi Redux</p>
+<p>55:58&nbsp;Free Tier Hook Strategy</p>
+<p>58:28&nbsp;Hollywood Monetization Collapse</p>
+<p>01:01:13&nbsp;Discovery Tools Arms Race</p>
+<p>01:03:30&nbsp;Ellison Speedrun Theory</p>
+<p>01:05:48&nbsp;Hype Desk Zelda Remake</p>
+<p>01:09:17&nbsp;Ocarina Mods And Hacks</p>
+<p>01:12:14&nbsp;DC Films Leadership Shakeup</p>
+<p>01:17:41&nbsp;Brendan Carr is a Dummy and Spinoff?</p>
+<p>01:20:43&nbsp;Cruz Free Speech Pledge</p>
+<p>01:22:18&nbsp;Markey Presses New Carr Lackey</p>
+<p>01:24:24&nbsp;Lujan Demands Dissent</p>
+<p>01:26:28&nbsp;FCC Lackeys Forecast</p>
+<p>01:28:44&nbsp;Billboard Adds YouTube</p>
+<p>01:30:59&nbsp;Measurement Changes Reality</p>
+<p>01:33:22&nbsp;YouTube Upends Music</p>
+<p>01:39:07&nbsp;Muse Smokes Meats</p>
+<p>01:42:03&nbsp;Vibe Coding Vs Hardware</p>
+<p>01:48:03&nbsp;Reddit Reviews Backlash</p>
+<p>01:52:51&nbsp;The End of the Cybertruck&nbsp;</p>
+<p>01:56:59&nbsp;Wrap Up And Version History Season 6 Trailer</p><p> </p><p>Learn more about your ad choices. Visit <a href="https://podcastchoices.com/adchoices">podcastchoices.com/adchoices</a></p>]]>
+      </content:encoded>
+      <itunes:duration>7246</itunes:duration>
+      <guid isPermaLink="false"><![CDATA[ccbe179e-c3c7-11f0-8340-eb7ea82c1b79]]></guid>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/pdst.fm/e/pscrb.fm/rss/p/mgln.ai/e/257/traffic.megaphone.fm/VMP2830838992.mp3" length="0" type="audio/mpeg"/>
+    </item>
+    <item>
+      <title>Jensen Huang resigns, and our HomeView review</title>
+      <description>Jensen Huang is out at Nvidia, so today's episode starts with an emergency podcast within a podcast, as David and Nilay try to make sense of the state of Nvidia and AI. Then, Jen Tuohy comes on the show to tell us all about her time with the Apple HomeView, Apple's new smart home controller and family computer. It's very good at one of those things, and not so much on the other.
+
+Further reading:
+
+
+  Nvidia CEO Jensen Huang resigns amid spy, affair scandals
+
+
+
+  Read Nvidia’s internal emails about the ‘extraordinarily difficult period’ ahead
+
+
+
+  Nvidia CEO Jensen Huang has resigned. What happens next?
+
+
+
+  Apple’s HomeView is my new favorite smart display — but not my daughter’s
+
+
+Subscribe to The Verge&amp;nbsp;for unlimited access to&amp;nbsp;theverge.com, subscriber-exclusive newsletters, and our&amp;nbsp;ad-free podcast feed.
+
+We love hearing from you! Email your questions and thoughts to&amp;nbsp;vergecast@theverge.com&amp;nbsp;or call us at 866-VERGE11.
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</description>
+      <pubDate>Thu, 12 Nov 2026 18:02:00 -0000</pubDate>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>The Verge</itunes:author>
+      <itunes:subtitle/>
+      <itunes:summary>Jensen Huang is out at Nvidia, so today's episode starts with an emergency podcast within a podcast, as David and Nilay try to make sense of the state of Nvidia and AI. Then, Jen Tuohy comes on the show to tell us all about her time with the Apple HomeView, Apple's new smart home controller and family computer. It's very good at one of those things, and not so much on the other.
+
+Further reading:
+
+
+  Nvidia CEO Jensen Huang resigns amid spy, affair scandals
+
+
+
+  Read Nvidia’s internal emails about the ‘extraordinarily difficult period’ ahead
+
+
+
+  Nvidia CEO Jensen Huang has resigned. What happens next?
+
+
+
+  Apple’s HomeView is my new favorite smart display — but not my daughter’s
+
+
+Subscribe to The Verge&amp;nbsp;for unlimited access to&amp;nbsp;theverge.com, subscriber-exclusive newsletters, and our&amp;nbsp;ad-free podcast feed.
+
+We love hearing from you! Email your questions and thoughts to&amp;nbsp;vergecast@theverge.com&amp;nbsp;or call us at 866-VERGE11.
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</itunes:summary>
+      <content:encoded>
+        <![CDATA[<p>Jensen Huang is out at Nvidia, so today's episode starts with an emergency podcast within a podcast, as David and Nilay try to make sense of the state of Nvidia and AI. Then, Jen Tuohy comes on the show to tell us all about her time with the Apple HomeView, Apple's new smart home controller and family computer. It's very good at one of those things, and not so much on the other.</p>
+<p>Further reading:</p>
+<ul>
+  <li><a href="https://www.theverge.com/ai-artificial-intelligence/1031689/jensen-huang-nvidia-ceo-resigns">Nvidia CEO Jensen Huang resigns amid spy, affair scandals</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/ai-artificial-intelligence/1032028/read-nvidias-internal-emails-jensen-huang">Read Nvidia’s internal emails about the ‘extraordinarily difficult period’ ahead</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/ai-artificial-intelligence/1030422/nvidia-jensen-huang-ai-china-alice-huang">Nvidia CEO Jensen Huang has resigned. What happens next?</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/tech/1031726/apple-homeview-review-smart-display-homekit">Apple’s HomeView is my new favorite smart display — but not my daughter’s</a></li>
+</ul>
+<p><a href="https://www.theverge.com/subscribe">Subscribe to The Verge</a>&nbsp;for unlimited access to&nbsp;<a href="http://theverge.com/">theverge.com</a>, subscriber-exclusive newsletters, and our&nbsp;<a href="https://www.theverge.com/bulletin/795051/verge-podcast-ad-free-set-up-how-to">ad-free podcast feed</a>.</p>
+<p>We love hearing from you! Email your questions and thoughts to&nbsp;<a href="mailto:vergecast@theverge.com">vergecast@theverge.com</a>&nbsp;or call us at 866-VERGE11.</p><p> </p><p>Learn more about your ad choices. Visit <a href="https://podcastchoices.com/adchoices">podcastchoices.com/adchoices</a></p>]]>
+      </content:encoded>
+      <itunes:duration>3592</itunes:duration>
+      <guid isPermaLink="false"><![CDATA[4baedd96-6e7b-11f1-94bf-77635a83394e]]></guid>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/pdst.fm/e/pscrb.fm/rss/p/mgln.ai/e/257/traffic.megaphone.fm/VMP4309734937.mp3" length="0" type="audio/mpeg"/>
+    </item>
+    <item>
+      <title>Why Apple and Amazon can't stop launching stuff</title>
+      <description>We are once again back to taking your questions on The Vergecast Hotline! (Call 866-VERGE11, or email vergecast@theverge.com.) This time, David has some thoughts on Apple's new product launch strategy, the impossible task of building a modular operating system, and more. Also: a theory on the word "theory."
+
+
+
+Subscribe to The Verge&amp;nbsp;for unlimited access to&amp;nbsp;theverge.com, subscriber-exclusive newsletters, and our&amp;nbsp;ad-free podcast feed.
+
+
+
+We love hearing from you! Email your questions and thoughts to&amp;nbsp;vergecast@theverge.com&amp;nbsp;or call us at 866-VERGE11.
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</description>
+      <pubDate>Wed, 11 Nov 2026 15:00:00 -0000</pubDate>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>The Verge</itunes:author>
+      <itunes:subtitle/>
+      <itunes:summary>We are once again back to taking your questions on The Vergecast Hotline! (Call 866-VERGE11, or email vergecast@theverge.com.) This time, David has some thoughts on Apple's new product launch strategy, the impossible task of building a modular operating system, and more. Also: a theory on the word "theory."
+
+
+
+Subscribe to The Verge&amp;nbsp;for unlimited access to&amp;nbsp;theverge.com, subscriber-exclusive newsletters, and our&amp;nbsp;ad-free podcast feed.
+
+
+
+We love hearing from you! Email your questions and thoughts to&amp;nbsp;vergecast@theverge.com&amp;nbsp;or call us at 866-VERGE11.
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</itunes:summary>
+      <content:encoded>
+        <![CDATA[<p>We are once again back to taking your questions on The Vergecast Hotline! (Call 866-VERGE11, or email <a href="mailto:vergecast@theverge.com">vergecast@theverge.com</a>.) This time, David has some thoughts on Apple's new product launch strategy, the impossible task of building a modular operating system, and more. Also: a theory on the word "theory."</p>
+<p><br></p>
+<p><a href="https://www.theverge.com/subscribe">Subscribe to The Verge</a>&nbsp;for unlimited access to&nbsp;<a href="http://theverge.com/">theverge.com</a>, subscriber-exclusive newsletters, and our&nbsp;<a href="https://www.theverge.com/bulletin/795051/verge-podcast-ad-free-set-up-how-to">ad-free podcast feed</a>.</p>
+<p><br></p>
+<p>We love hearing from you! Email your questions and thoughts to&nbsp;<a href="mailto:vergecast@theverge.com">vergecast@theverge.com</a>&nbsp;or call us at 866-VERGE11.</p><p> </p><p>Learn more about your ad choices. Visit <a href="https://podcastchoices.com/adchoices">podcastchoices.com/adchoices</a></p>]]>
+      </content:encoded>
+      <itunes:duration>2061</itunes:duration>
+      <guid isPermaLink="false"><![CDATA[4b944f12-6e7b-11f1-94bf-bbd4ef8aa32e]]></guid>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/pdst.fm/e/pscrb.fm/rss/p/mgln.ai/e/257/traffic.megaphone.fm/VMP2347830592.mp3" length="0" type="audio/mpeg"/>
+    </item>
+    <item>
+      <title>It only takes a prick to pop a bubble</title>
+      <description>Nvidia CEO Jensen Huang admitted to having a relationship with a woman named Alice Huang (no relation). Was she a business partner, or was she a spy sent by the Chinese government to steal secrets from the most powerful person in AI? The Verge’s Liz Lopatto explains everything we know about the scandal, what a spy might want from Nvidia, and what could happen next for both Huangs.
+
+
+
+Further reading:
+
+
+  ⁠The future of AI hinges on… Jensen Huang’s sex life?⁠
+
+  ⁠What could China get from Jensen Huang?⁠
+
+  ⁠Here’s what Trump said he knew about Jensen Huang⁠
+
+
+
+
+Subscribe to The Verge for unlimited access to theverge.com, subscriber-exclusive newsletters, and our ad-free podcast feed.
+
+
+
+We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</description>
+      <pubDate>Tue, 10 Nov 2026 20:05:00 -0000</pubDate>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>The Verge</itunes:author>
+      <itunes:subtitle/>
+      <itunes:summary>Nvidia CEO Jensen Huang admitted to having a relationship with a woman named Alice Huang (no relation). Was she a business partner, or was she a spy sent by the Chinese government to steal secrets from the most powerful person in AI? The Verge’s Liz Lopatto explains everything we know about the scandal, what a spy might want from Nvidia, and what could happen next for both Huangs.
+
+
+
+Further reading:
+
+
+  ⁠The future of AI hinges on… Jensen Huang’s sex life?⁠
+
+  ⁠What could China get from Jensen Huang?⁠
+
+  ⁠Here’s what Trump said he knew about Jensen Huang⁠
+
+
+
+
+Subscribe to The Verge for unlimited access to theverge.com, subscriber-exclusive newsletters, and our ad-free podcast feed.
+
+
+
+We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</itunes:summary>
+      <content:encoded>
+        <![CDATA[<p>Nvidia CEO Jensen Huang admitted to having a relationship with a woman named Alice Huang (no relation). Was she a business partner, or was she a spy sent by the Chinese government to steal secrets from the most powerful person in AI? The Verge’s Liz Lopatto explains everything we know about the scandal, what a spy might want from Nvidia, and what could happen next for both Huangs.</p>
+<p><br></p>
+<p>Further reading:</p>
+<ul>
+  <li><a href="https://www.theverge.com/ai-artificial-intelligence/1029990/jensen-huang-the-spy-who-loved-me">⁠The future of AI hinges on… Jensen Huang’s sex life?⁠</a></li>
+  <li><a href="https://www.theverge.com/ai-artificial-intelligence/1030328/what-could-china-get-from-jensen-huang">⁠What could China get from Jensen Huang?⁠</a></li>
+  <li><a href="https://www.theverge.com/tech/1030446/trump-jensen-huang-press-conference">⁠Here’s what Trump said he knew about Jensen Huang⁠</a></li>
+</ul>
+<p><br></p>
+<p><a href="https://www.theverge.com/subscribe">Subscribe to The Verge</a> for unlimited access to <a href="http://theverge.com/">theverge.com</a>, subscriber-exclusive newsletters, and our <a href="https://www.theverge.com/bulletin/795051/verge-podcast-ad-free-set-up-how-to">ad-free podcast feed</a>.</p>
+<p><br></p>
+<p>We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.</p><p> </p><p>Learn more about your ad choices. Visit <a href="https://podcastchoices.com/adchoices">podcastchoices.com/adchoices</a></p>]]>
+      </content:encoded>
+      <itunes:duration>2636</itunes:duration>
+      <guid isPermaLink="false"><![CDATA[cc0f057e-c3c7-11f0-8340-5b3377efbe2a]]></guid>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/pdst.fm/e/pscrb.fm/rss/p/mgln.ai/e/257/traffic.megaphone.fm/VMP3906043831.mp3" length="0" type="audio/mpeg"/>
+    </item>
+    <item>
+      <title>Torrenters are building epic media collections</title>
+      <description>All around the internet, groups of media fans are hunting for and curating some of the best movie, music, and TV collections anywhere. And they're doing it all via BitTorrent. Verge contributor and Lowpass writer Janko Roettgers takes us into the world of private torrent trackers, where some people are saving culture and some people are just in it for the flicks.Torrent Underground
+
+
+
+We’re also on video! Check us out on YouTube. Subscribe to The Verge for unlimited access to theverge.com, subscriber-exclusive newsletters and our ad-free podcast feed. We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.
+
+0:00 Torrents Return01:20 Private Trackers Explained04:04 Rules Ratios And Leechers05:56 The Prestige Ladder10:00 Bounties And Salinger12:55 Piracy Ethics Today17:16 Streaming Backlash19:45 What Private Really Means22:12 Anti Piracy Crackdowns25:44 Why People Do It27:14 Is BitTorrent Growing28:45 Curation Beats Algorithms31:51 Enough Phone Kickstarter33:50 Phone Prices
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</description>
+      <pubDate>Mon, 09 Nov 2026 15:48:00 -0000</pubDate>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>The Verge</itunes:author>
+      <itunes:subtitle/>
+      <itunes:summary>All around the internet, groups of media fans are hunting for and curating some of the best movie, music, and TV collections anywhere. And they're doing it all via BitTorrent. Verge contributor and Lowpass writer Janko Roettgers takes us into the world of private torrent trackers, where some people are saving culture and some people are just in it for the flicks.Torrent Underground
+
+
+
+We’re also on video! Check us out on YouTube. Subscribe to The Verge for unlimited access to theverge.com, subscriber-exclusive newsletters and our ad-free podcast feed. We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.
+
+0:00 Torrents Return01:20 Private Trackers Explained04:04 Rules Ratios And Leechers05:56 The Prestige Ladder10:00 Bounties And Salinger12:55 Piracy Ethics Today17:16 Streaming Backlash19:45 What Private Really Means22:12 Anti Piracy Crackdowns25:44 Why People Do It27:14 Is BitTorrent Growing28:45 Curation Beats Algorithms31:51 Enough Phone Kickstarter33:50 Phone Prices
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</itunes:summary>
+      <content:encoded>
+        <![CDATA[<p>All around the internet, groups of media fans are hunting for and curating some of the best movie, music, and TV collections anywhere. And they're doing it all via BitTorrent. Verge contributor and Lowpass writer Janko Roettgers takes us into the world of private torrent trackers, where some people are saving culture and some people are just in it for the flicks.<br><a href="https://www.theverge.com/cs/features/1027614/torrent-movies-file-sharing-download-piracy/">Torrent Underground</a></p>
+<p><br></p>
+<p>We’re also on video! <a href="https://www.youtube.com/playlist?list=PL39u5ZEfYDEO5PaNRWyqloGY6zzJ1fjBa">Check us out on YouTube.</a> <br><a href="https://www.theverge.com/subscribe">Subscribe to The Verge</a> for unlimited access to <a href="http://theverge.com/">theverge.com</a>, subscriber-exclusive newsletters and our <a href="https://www.theverge.com/bulletin/795051/verge-podcast-ad-free-set-up-how-to">ad-free podcast feed</a>. <br>We love hearing from you! Email your questions and thoughts to <a href="mailto:vergecast@theverge.com">vergecast@theverge.com</a> or call us at 866-VERGE11.<br></p>
+<p>0:00 Torrents Return<br>01:20 Private Trackers Explained<br>04:04 Rules Ratios And Leechers<br>05:56 The Prestige Ladder<br>10:00 Bounties And Salinger<br>12:55 Piracy Ethics Today<br>17:16 Streaming Backlash<br>19:45 What Private Really Means<br>22:12 Anti Piracy Crackdowns<br>25:44 Why People Do It<br>27:14 Is BitTorrent Growing<br>28:45 Curation Beats Algorithms<br>31:51 Enough Phone Kickstarter<br>33:50 Phone Prices</p><p> </p><p>Learn more about your ad choices. Visit <a href="https://podcastchoices.com/adchoices">podcastchoices.com/adchoices</a></p>]]>
+      </content:encoded>
+      <itunes:duration>2279</itunes:duration>
+      <guid isPermaLink="false"><![CDATA[4b798344-6e7b-11f1-94bf-37dc95973112]]></guid>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/pdst.fm/e/pscrb.fm/rss/p/mgln.ai/e/257/traffic.megaphone.fm/VMP4823251763.mp3" length="0" type="audio/mpeg"/>
+    </item>
+    <item>
+      <title>Big Tech lost big in the 2026 election</title>
+      <description>The 2026 midterm elections in the US ended in a sweeping win for Democrats — and several dozen sweeping losses for the AI industry. Nilay and David dig into what the results will mean for data centers, Big Tech, and even the future of X. Then, they try to figure out whether anyone's making any money in AI — not so much, it turns out — and whether the touchscreen MacBook is worth the price.
+
+
+
+Further reading:
+
+
+  ⁠The fight for tech accountability starts now&amp;nbsp;⁠
+
+
+
+  ⁠Tech is about to get hammered in Congress⁠
+
+
+
+  Forbes: ⁠Elon Musk Deletes Midterm Posts After Stunning Election Losses⁠
+
+
+
+  ⁠Data centers lost the midterms&amp;nbsp;⁠
+
+
+
+  ⁠Democrats leaned into Big Tech and AI opposition this cycle.&amp;nbsp;⁠
+
+
+
+  ⁠Not even $200 million could help Elon Musk buy Texas&amp;nbsp;⁠
+
+
+
+  ⁠OpenAI says ChatGPT is catching up to Google in search&amp;nbsp;⁠
+
+
+
+  ⁠Google hasn’t figured out how to make AI pay like its search engine&amp;nbsp;⁠
+
+
+
+  ⁠Uber only fulfilled 4 rides from AI agents last quarter&amp;nbsp;⁠⁠
+
+
+
+  ⁠DoorDash's CEO: Don't be 'delusional' after just a few hundred AI agent orders⁠
+
+
+
+  ⁠Apple is reportedly lowering AI usage budgets.⁠
+
+
+
+  ⁠Brendan Carr plans to let prisons jam cellphone signals⁠
+
+
+
+  ⁠SpaceX could buy Boost Mobile as part of its big mobile carrier plans&amp;nbsp;⁠
+
+
+
+  ⁠Apple MacBook Pro with PROLED XDR Display review: a touchscreen winner⁠
+
+
+
+  ⁠Sam Altman addresses RAM comments: People should ‘put as much as they want in their computers⁠
+
+
+
+  ⁠⁠Sam Altman says it’s better for RAM to be in a data center than on your desk&amp;nbsp;⁠⁠
+
+
+
+
+Subscribe to The Verge for unlimited access to theverge.com, subscriber-exclusive newsletters, and our ad-free podcast feed.
+
+We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.
+
+
+
+0:00&amp;nbsp;Bezos Hair Transplant Hoax
+
+01:15&amp;nbsp;Midterms Shockwave Begins
+
+02:00&amp;nbsp;Corruption And Data Center Backlash
+
+06:53&amp;nbsp;AI Products Not Worth It
+
+09:26&amp;nbsp;What Democrats Can Do Now
+
+11:15&amp;nbsp;Congress Investigations Lawyer Up
+
+13:15&amp;nbsp;Hype Reels Take Over Politics
+
+15:42&amp;nbsp;X Bubble Versus Real Life
+
+22:47&amp;nbsp;Microblogging Decline And AI Regulation
+
+23:56&amp;nbsp;Ossoff Speech And AI Doomerism
+
+27:35&amp;nbsp;Google Then Versus OpenAI Now
+
+33:35&amp;nbsp;Back From Break
+
+33:42&amp;nbsp;OpenAI Search Claims
+
+35:19&amp;nbsp;Google Moat Erodes
+
+38:02&amp;nbsp;Monetizing AI Overviews
+
+42:52&amp;nbsp;Ads Break Trust
+
+45:49&amp;nbsp;Google Zero Spiral
+
+47:43&amp;nbsp;Agents Reality Check
+
+50:41&amp;nbsp;Token Spending Pullback
+
+52:50&amp;nbsp;Muse Novelty Wears Off
+
+01:00:16&amp;nbsp;Brendan Carr is a Dummy
+
+01:02:00&amp;nbsp;FCC Heat On Carr
+
+01:07:04&amp;nbsp;MacBook Pro Touchscreen
+
+01:09:09&amp;nbsp;Touchscreen Love Hate
+
+01:10:25&amp;nbsp;Dynamic Island Reality Check
+
+01:11:17&amp;nbsp;Best Touch Use Cases
+
+01:11:58&amp;nbsp;App Support And Optimization
+
+01:14:10&amp;nbsp;MacBook Pro Verdict
+
+01:14:27&amp;nbsp;Speakers And Trade Ins
+
+01:15:42&amp;nbsp;Sales And Upgrade Timing
+
+01:17:11&amp;nbsp;SpaceX Boost Mobile Drama
+
+01:22:05&amp;nbsp;Ram Altman Cloud Take
+
+01:29:31&amp;nbsp;AI Photo Editing Panic
+
+01:37:13&amp;nbsp;Wrap Up And Plugs
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</description>
+      <pubDate>Fri, 06 Nov 2026 15:38:00 -0000</pubDate>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:author>The Verge</itunes:author>
+      <itunes:subtitle/>
+      <itunes:summary>The 2026 midterm elections in the US ended in a sweeping win for Democrats — and several dozen sweeping losses for the AI industry. Nilay and David dig into what the results will mean for data centers, Big Tech, and even the future of X. Then, they try to figure out whether anyone's making any money in AI — not so much, it turns out — and whether the touchscreen MacBook is worth the price.
+
+
+
+Further reading:
+
+
+  ⁠The fight for tech accountability starts now&amp;nbsp;⁠
+
+
+
+  ⁠Tech is about to get hammered in Congress⁠
+
+
+
+  Forbes: ⁠Elon Musk Deletes Midterm Posts After Stunning Election Losses⁠
+
+
+
+  ⁠Data centers lost the midterms&amp;nbsp;⁠
+
+
+
+  ⁠Democrats leaned into Big Tech and AI opposition this cycle.&amp;nbsp;⁠
+
+
+
+  ⁠Not even $200 million could help Elon Musk buy Texas&amp;nbsp;⁠
+
+
+
+  ⁠OpenAI says ChatGPT is catching up to Google in search&amp;nbsp;⁠
+
+
+
+  ⁠Google hasn’t figured out how to make AI pay like its search engine&amp;nbsp;⁠
+
+
+
+  ⁠Uber only fulfilled 4 rides from AI agents last quarter&amp;nbsp;⁠⁠
+
+
+
+  ⁠DoorDash's CEO: Don't be 'delusional' after just a few hundred AI agent orders⁠
+
+
+
+  ⁠Apple is reportedly lowering AI usage budgets.⁠
+
+
+
+  ⁠Brendan Carr plans to let prisons jam cellphone signals⁠
+
+
+
+  ⁠SpaceX could buy Boost Mobile as part of its big mobile carrier plans&amp;nbsp;⁠
+
+
+
+  ⁠Apple MacBook Pro with PROLED XDR Display review: a touchscreen winner⁠
+
+
+
+  ⁠Sam Altman addresses RAM comments: People should ‘put as much as they want in their computers⁠
+
+
+
+  ⁠⁠Sam Altman says it’s better for RAM to be in a data center than on your desk&amp;nbsp;⁠⁠
+
+
+
+
+Subscribe to The Verge for unlimited access to theverge.com, subscriber-exclusive newsletters, and our ad-free podcast feed.
+
+We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.
+
+
+
+0:00&amp;nbsp;Bezos Hair Transplant Hoax
+
+01:15&amp;nbsp;Midterms Shockwave Begins
+
+02:00&amp;nbsp;Corruption And Data Center Backlash
+
+06:53&amp;nbsp;AI Products Not Worth It
+
+09:26&amp;nbsp;What Democrats Can Do Now
+
+11:15&amp;nbsp;Congress Investigations Lawyer Up
+
+13:15&amp;nbsp;Hype Reels Take Over Politics
+
+15:42&amp;nbsp;X Bubble Versus Real Life
+
+22:47&amp;nbsp;Microblogging Decline And AI Regulation
+
+23:56&amp;nbsp;Ossoff Speech And AI Doomerism
+
+27:35&amp;nbsp;Google Then Versus OpenAI Now
+
+33:35&amp;nbsp;Back From Break
+
+33:42&amp;nbsp;OpenAI Search Claims
+
+35:19&amp;nbsp;Google Moat Erodes
+
+38:02&amp;nbsp;Monetizing AI Overviews
+
+42:52&amp;nbsp;Ads Break Trust
+
+45:49&amp;nbsp;Google Zero Spiral
+
+47:43&amp;nbsp;Agents Reality Check
+
+50:41&amp;nbsp;Token Spending Pullback
+
+52:50&amp;nbsp;Muse Novelty Wears Off
+
+01:00:16&amp;nbsp;Brendan Carr is a Dummy
+
+01:02:00&amp;nbsp;FCC Heat On Carr
+
+01:07:04&amp;nbsp;MacBook Pro Touchscreen
+
+01:09:09&amp;nbsp;Touchscreen Love Hate
+
+01:10:25&amp;nbsp;Dynamic Island Reality Check
+
+01:11:17&amp;nbsp;Best Touch Use Cases
+
+01:11:58&amp;nbsp;App Support And Optimization
+
+01:14:10&amp;nbsp;MacBook Pro Verdict
+
+01:14:27&amp;nbsp;Speakers And Trade Ins
+
+01:15:42&amp;nbsp;Sales And Upgrade Timing
+
+01:17:11&amp;nbsp;SpaceX Boost Mobile Drama
+
+01:22:05&amp;nbsp;Ram Altman Cloud Take
+
+01:29:31&amp;nbsp;AI Photo Editing Panic
+
+01:37:13&amp;nbsp;Wrap Up And Plugs
+Learn more about your ad choices. Visit podcastchoices.com/adchoices</itunes:summary>
+      <content:encoded>
+        <![CDATA[<p>The 2026 midterm elections in the US ended in a sweeping win for Democrats — and several dozen sweeping losses for the AI industry. Nilay and David dig into what the results will mean for data centers, Big Tech, and even the future of X. Then, they try to figure out whether anyone's making any money in AI — not so much, it turns out — and whether the touchscreen MacBook is worth the price.</p>
+<p><br></p>
+<p>Further reading:</p>
+<ul>
+  <li><a href="https://www.theverge.com/policy/1026289/midterms-2026-results-ai-data-center-big-tech-accountability">⁠The fight for tech accountability starts now&nbsp;⁠</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/policy/1027430/democratic-control-congress-tech-policy">⁠Tech is about to get hammered in Congress⁠</a></li>
+</ul>
+<ul>
+  <li>Forbes: <a href="https://www.forbes.com/sites/maryroeloffs/2026/11/04/did-musk-delete-his-vote-red-today-post-grok-says-yes-after-major-republican-losses/">⁠Elon Musk Deletes Midterm Posts After Stunning Election Losses⁠</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/policy/1026365/data-centers-midterms-results">⁠Data centers lost the midterms&nbsp;⁠</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/policy/1026017/democrats-leaned-into-big-tech-and-ai-opposition-this-cycle">⁠Democrats leaned into Big Tech and AI opposition this cycle.&nbsp;⁠</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/policy/1026329/elon-musk-paxton-talarico-texas-election-funding">⁠Not even $200 million could help Elon Musk buy Texas&nbsp;⁠</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/ai-artificial-intelligence/1025482/openai-says-chatgpt-is-catching-up-to-google-in-search">⁠OpenAI says ChatGPT is catching up to Google in search&nbsp;⁠</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/ai-artificial-intelligence/1024862/google-search-ai-overviews-alphabet-earnings-q3">⁠Google hasn’t figured out how to make AI pay like its search engine&nbsp;⁠</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/transportation/1026306/uber-ai-agents-q3-earnings-disintermediation">⁠Uber only fulfilled 4 rides from AI agents last quarter&nbsp;⁠⁠</a></li>
+</ul>
+<ul>
+  <li><a href="https://uk.finance.yahoo.com/news/doordashs-ceo-dont-delusional-just-100901882.html">⁠DoorDash's CEO: Don't be 'delusional' after just a few hundred AI agent orders⁠</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/tech/1026771/apple-is-reportedly-lowering-ai-usage-budgets">⁠Apple is reportedly lowering AI usage budgets.⁠</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/policy/1021165/fcc-brendan-carr-prison-phone-jamming">⁠Brendan Carr plans to let prisons jam cellphone signals⁠</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/science/1024330/spacex-boost-mobile-deal-report">⁠SpaceX could buy Boost Mobile as part of its big mobile carrier plans&nbsp;⁠</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/tech/1026570/apple-macbook-pro-proled-xdr-display-review">⁠Apple MacBook Pro with PROLED XDR Display review: a touchscreen winner⁠</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/ai-artificial-intelligence/1026292/sam-altman-ram-shortage-pcs-comments">⁠Sam Altman addresses RAM comments: People should ‘put as much as they want in their computers⁠</a></li>
+</ul>
+<ul>
+  <li><a href="https://www.theverge.com/ai-artificial-intelligence/1023820/sam-altman-ram-shortage-cloud-servers">⁠⁠Sam Altman says it’s better for RAM to be in a data center than on your desk&nbsp;⁠⁠</a></li>
+</ul>
+<p><br></p>
+<p><a href="https://www.theverge.com/subscribe">Subscribe to The Verge</a> for unlimited access to <a href="http://theverge.com/">theverge.com</a>, subscriber-exclusive newsletters, and our <a href="https://www.theverge.com/bulletin/795051/verge-podcast-ad-free-set-up-how-to">ad-free podcast feed</a>.</p>
+<p>We love hearing from you! Email your questions and thoughts to vergecast@theverge.com or call us at 866-VERGE11.</p>
+<p><br></p>
+<p>0:00&nbsp;Bezos Hair Transplant Hoax</p>
+<p>01:15&nbsp;Midterms Shockwave Begins</p>
+<p>02:00&nbsp;Corruption And Data Center Backlash</p>
+<p>06:53&nbsp;AI Products Not Worth It</p>
+<p>09:26&nbsp;What Democrats Can Do Now</p>
+<p>11:15&nbsp;Congress Investigations Lawyer Up</p>
+<p>13:15&nbsp;Hype Reels Take Over Politics</p>
+<p>15:42&nbsp;X Bubble Versus Real Life</p>
+<p>22:47&nbsp;Microblogging Decline And AI Regulation</p>
+<p>23:56&nbsp;Ossoff Speech And AI Doomerism</p>
+<p>27:35&nbsp;Google Then Versus OpenAI Now</p>
+<p>33:35&nbsp;Back From Break</p>
+<p>33:42&nbsp;OpenAI Search Claims</p>
+<p>35:19&nbsp;Google Moat Erodes</p>
+<p>38:02&nbsp;Monetizing AI Overviews</p>
+<p>42:52&nbsp;Ads Break Trust</p>
+<p>45:49&nbsp;Google Zero Spiral</p>
+<p>47:43&nbsp;Agents Reality Check</p>
+<p>50:41&nbsp;Token Spending Pullback</p>
+<p>52:50&nbsp;Muse Novelty Wears Off</p>
+<p>01:00:16&nbsp;Brendan Carr is a Dummy</p>
+<p>01:02:00&nbsp;FCC Heat On Carr</p>
+<p>01:07:04&nbsp;MacBook Pro Touchscreen</p>
+<p>01:09:09&nbsp;Touchscreen Love Hate</p>
+<p>01:10:25&nbsp;Dynamic Island Reality Check</p>
+<p>01:11:17&nbsp;Best Touch Use Cases</p>
+<p>01:11:58&nbsp;App Support And Optimization</p>
+<p>01:14:10&nbsp;MacBook Pro Verdict</p>
+<p>01:14:27&nbsp;Speakers And Trade Ins</p>
+<p>01:15:42&nbsp;Sales And Upgrade Timing</p>
+<p>01:17:11&nbsp;SpaceX Boost Mobile Drama</p>
+<p>01:22:05&nbsp;Ram Altman Cloud Take</p>
+<p>01:29:31&nbsp;AI Photo Editing Panic</p>
+<p>01:37:13&nbsp;Wrap Up And Plugs</p><p> </p><p>Learn more about your ad choices. Visit <a href="https://podcastchoices.com/adchoices">podcastchoices.com/adchoices</a></p>]]>
+      </content:encoded>
+      <itunes:duration>5947</itunes:duration>
+      <guid isPermaLink="false"><![CDATA[cc8e85f6-c3c7-11f0-8340-571ecea97c77]]></guid>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/pdst.fm/e/pscrb.fm/rss/p/mgln.ai/e/257/traffic.megaphone.fm/VMP1160421663.mp3" length="0" type="audio/mpeg"/>
+    </item>
+</channel>
+</rss>

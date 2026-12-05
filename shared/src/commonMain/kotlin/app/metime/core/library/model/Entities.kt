@@ -75,4 +75,6 @@ data class EngagementEvent(
     val durationSeconds: Long?,
     val isEstimated: Boolean,
     val createdAt: Long,
+    /** The show's episode the event is about (feature 005); [itemId] is then the show's item. */
+    val episodeId: String? = null,
 )

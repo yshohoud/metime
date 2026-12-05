@@ -1,0 +1,2243 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>Stratechery by Ben Thompson</title>
+	<atom:link href="https://stratechery.com/feed/" rel="self" type="application/rss+xml" />
+	<link>https://stratechery.com</link>
+	<description>On the business, strategy, and impact of technology.</description>
+	<lastBuildDate>Fri, 04 Dec 2026 17:04:20 +0000</lastBuildDate>
+	<language>en-US</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	
+
+<image>
+	<url>https://i0.wp.com/stratechery.com/wp-content/uploads/2018/03/cropped-android-chrome-512x512-1.png?fit=32%2C32&#038;ssl=1</url>
+	<title>Stratechery by Ben Thompson</title>
+	<link>https://stratechery.com</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+<site xmlns="com-wordpress:feed-additions:1">188043415</site>	<item>
+		<title>2026.49: Agent Questions</title>
+		<link>https://stratechery.com/2026/agent-questions/</link>
+		
+		<dc:creator><![CDATA[Ben Thompson]]></dc:creator>
+		<pubDate>Fri, 04 Dec 2026 18:00:00 +0000</pubDate>
+				<category><![CDATA[This Week in Stratechery]]></category>
+		<guid isPermaLink="false">https://stratechery.com/?p=21527</guid>
+
+					<description><![CDATA[The best Stratechery content from the week of November 30, 2026, including commerce and definitions, Amazon's full stack approach, and purges and politics.]]></description>
+										<content:encoded><![CDATA[
+<figure class="wp-block-image size-large"><img data-recalc-dims="1" fetchpriority="high" decoding="async" width="1700" height="1133" src="https://i0.wp.com/stratechery.com/wp-content/uploads/2026/12/GettyImages-2307265617.jpg?resize=1700%2C1133&#038;ssl=1" alt="" class="wp-image-21562" srcset="https://i0.wp.com/stratechery.com/wp-content/uploads/2026/12/GettyImages-2307265617-scaled.jpg?resize=1700%2C1133&amp;ssl=1 1700w, https://i0.wp.com/stratechery.com/wp-content/uploads/2026/12/GettyImages-2307265617-scaled.jpg?resize=300%2C200&amp;ssl=1 300w, https://i0.wp.com/stratechery.com/wp-content/uploads/2026/12/GettyImages-2307265617-scaled.jpg?resize=768%2C512&amp;ssl=1 768w, https://i0.wp.com/stratechery.com/wp-content/uploads/2026/12/GettyImages-2307265617-scaled.jpg?resize=1536%2C1024&amp;ssl=1 1536w, https://i0.wp.com/stratechery.com/wp-content/uploads/2026/12/GettyImages-2307265617-scaled.jpg?resize=2048%2C1365&amp;ssl=1 2048w" sizes="(max-width: 1000px) 100vw, 1000px" /><figcaption class="wp-element-caption">(Photo by Noah Berger/Getty Images for Amazon Web Services)</figcaption></figure>
+
+
+
+<p class="wp-block-paragraph">Welcome back to This Week in Stratechery!</p>
+
+
+
+<p class="wp-block-paragraph">As a reminder, each week, every Friday, we&#8217;re sending out this overview of content in the Stratechery bundle; <span class="passport-tokenized-link">highlighted links are free for everyone</span>. Additionally, you have complete control over what we send to you. If you don&#8217;t want to receive This Week in Stratechery emails (there is no podcast), please uncheck the box in <a href="https://stratechery.passport.online/member/account/delivery">your delivery settings</a>.</p>
+
+
+
+<p class="wp-block-paragraph">On that note, here were a few of our favorites this week.</p>
+
+
+
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<iframe title="The Future of Shopping, Amazon’s Edge, and Cryptography Concerns | Sharp Tech with Ben Thompson" width="500" height="281" src="https://www.youtube.com/embed/GwiK-LkJGv4?feature=oembed&#038;enablejsapi=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div></figure>
+
+
+
+<ol class="wp-block-list is-style-default">
+<li><strong>Commerce and Definitions.</strong> One of my favorite Stratechery posts ever was 2022’s <a href="https://stratechery.com/2022/data-and-definitions/"><span class="passport-tokenized-link">Data and Definitions</span></a>, where Ben explored the broad implications of Apple’s ATT changes by parsing the precise language in the company&#8217;s advertising policy. In contrast to that exercise in 2022, <a href="https://stratechery.com/2026/agentic-commerce-and-cart-construction/"><span class="passport-tokenized-link">this week’s Stratechery Article</span></a> embraces a different challenge: how should we understand consumer behavior in an &#8220;agentic commerce&#8221; category where all the language is imperfect? Ben’s argues that current definitions are too narrow, and reliance on contemporary metrics is myopic. We discussed all of it for <a href="https://sharptech.fm/member/episode/the-future-of-shopping-the-folly-of-imitating-amazon-q-a-on-cryptography-concerns-anthropic-advertising"><span class="passport-tokenized-link">the first hour of this week’s Sharp Tech</span></a>—including a variety of institutions, analysts, and listeners who are skeptical that &#8220;agentic commerce&#8221; is, or will be, a big deal.&nbsp;<em>—</em> <em>Andrew Sharp</em><br></li>
+</ol>
+
+
+
+<span id="more-21527"></span>
+
+
+
+<ol start="2" class="wp-block-list is-style-default">
+<li><strong>Amazon’s Full Stack Approach</strong>. This week’s <a href="https://stratechery.com/2026/an-interview-with-aws-ceo-matt-garman-about-awss-past-and-future/"><span class="passport-tokenized-link">Stratechery Interview with AWS CEO Matt Garman</span></a> was recorded one week early, which meant it hit on every component of Amazon’s approach to agentic infrastructure except one: this week’s surprise release of Ergo, a new open weights model that appears to be very capable. <a href="https://stratechery.com/2026/aws-reinvent-structural-security-containing-agents/">Wednesday’s Update closed that loop</a> with coverage of not only Ergo’s arrival, but also the coherence of the AWS strategic logic generally. If serving compute ultimately becomes a commodity business, that’s not altogether different from the business that AWS has dominated for the past 20 years, and the company is already working to deploy a similar playbook for the decades to come. <em>—</em> <em>AS</em><br><br></li>
+
+
+
+<li><strong>Purges and Politics.</strong> We were outside the paywall for <a href="https://sharpchina.fm/member/episode/purges-unseen-in-a-half-century-stock-market-rescue-jensen-goes-to-washington-us-warns-companies-doing-business-in-china"><span class="passport-tokenized-link">a busy episode of Sharp China this week</span></a>, where Bill and I began with a window into the continued purges throughout all levels of the CCP. In parallel to stories of prolonged economic malaise, the Chinese bureaucracy may be paralyzed, feedback loops may be broken, and cadre corruption crackdowns definitely call back to Mao’s reign 50 years ago. Then: upheaval in the United States, where Jensen Huang&#8217;s recollection (or lack thereof) was the star of the show this week, and bipartisan chip furor may spur geopolitical instability as loopholes are abruptly closed, Chinese AI progress is kneecapped, and the PRC may be left with no choice but to deploy policy escalations of its own.&nbsp;<em>—</em> <em>AS</em></li>
+</ol>
+
+
+
+<div class="wp-block-group has-global-padding is-layout-constrained wp-block-group-is-layout-constrained" style="margin-top:var(--wp--preset--spacing--50);margin-bottom:var(--wp--preset--spacing--50)">
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+
+
+
+<p class="has-text-align-center has-contrast-2-color has-text-color has-link-color wp-elements-1 wp-block-paragraph" style="font-size:0.7rem;letter-spacing:2px;text-transform:uppercase">Presented by</p>
+
+
+
+<img decoding="async" src="https://i0.wp.com/stratechery.com/wp-content/uploads/2026/10/Stripe-wordmark-Blurple-Small.png?resize=330%2C138&#038;ssl=1" width="55" height="23" alt="Stripe" style="display:block;width:55px;height:23px;margin:0 auto">
+
+
+
+<p class="has-text-align-left is-style-default has-contrast-color has-text-color has-link-color wp-elements-2 wp-block-paragraph" style="margin-right:0;margin-left:0;padding-right:2rem;padding-left:2rem;font-style:normal;font-weight:400">Technology has a habit of commoditizing incumbents’ advantages.</p>
+
+
+
+<p class="has-text-align-left is-style-default has-contrast-color has-text-color has-link-color wp-elements-3 wp-block-paragraph" style="margin-right:0;margin-left:0;padding-right:2rem;padding-left:2rem;font-style:normal;font-weight:400">The Internet made access to consumers nearly free, shifting power away from publishers and retailers&nbsp; toward platforms like Google and Amazon. Cloud computing made massive computing infrastructure available to startups with a credit card. AI is making specialist capabilities available to almost anyone.</p>
+
+
+
+<p class="has-text-align-left is-style-default has-contrast-color has-text-color has-link-color wp-elements-4 wp-block-paragraph" style="margin-right:0;margin-left:0;padding-right:2rem;padding-left:2rem;font-style:normal;font-weight:400">It turns out this pattern is thousands of years old.</p>
+
+
+
+<p class="has-text-align-left is-style-default has-contrast-color has-text-color has-link-color wp-elements-5 wp-block-paragraph" style="margin-right:0;margin-left:0;padding-right:2rem;padding-left:2rem;font-style:normal;font-weight:400">Stripe’s Works in Progress, a publication about discoveries that drive human progress,&nbsp; followed it back to <a href="https://worksinprogress.co/issue/weapons-of-mass-decentralization/?utm_source=stratechery&amp;utm_campaign=paid-newsletter" data-type="link" data-id="https://worksinprogress.co/issue/weapons-of-mass-decentralization/?utm_source=stratechery&amp;utm_campaign=paid-newsletter">the Bronze Age</a>. Bronze weapons required scarce tin and sprawling trade networks, giving empires a competitive advantage. That is, until communities realized iron, while not materially better, was abundant enough to arm themselves without needing access to imperial supply chains.</p>
+
+
+
+<p class="has-text-align-left is-style-default has-contrast-color has-text-color has-link-color wp-elements-6 wp-block-paragraph" style="margin-right:0;margin-left:0;padding-right:2rem;padding-left:2rem;font-style:normal;font-weight:400">Works in Progress argues that this helped shift the balance of power and made large empires harder to sustain.&nbsp; AI is making yet another scarce capability abundant. History suggests the balance of power will shift; the question is where it shifts to.</p>
+
+
+
+<p class="has-text-align-left is-style-default has-contrast-color has-text-color has-link-color wp-elements-7 wp-block-paragraph" style="margin-right:0;margin-left:0;padding-right:2rem;padding-left:2rem;font-style:normal;font-weight:400">Explore more ideas about progress and technology at <a href="http://worksinprogress.co?utm_source=stratechery&amp;utm_campaign=paid-newsletter">worksinprogress.co</a>.&nbsp;</p>
+
+
+
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+</div>
+
+
+
+<h3 class="wp-block-heading">Stratechery Articles and Updates</h3>
+
+
+
+<ul class="wp-block-list">
+<li><a href="https://stratechery.com/2026/agentic-commerce-and-cart-construction/"><span class="passport-tokenized-link">Agentic Commerce and Cart Construction</span></a> <em>— Agentic commerce is misunderstood: the purchase isn’t the point; having a partner who solves problems — and constructs carts — is the future, and Meta’s big opportunity.</em></li>
+
+
+
+<li><a href="https://stratechery.com/2026/eero-enterprise-the-ai-software-paradigm-the-middle-way-of-ai-software-disruption/">Eero Enterprise, The AI Software Paradigm, The Middle Way of AI Software Disruption</a> <em>— AI software will be fundamentally different than human-written software; the real market opportunity for the frontier labs is in being the first to deliver it.</em></li>
+
+
+
+<li><a href="https://stratechery.com/2026/aws-reinvent-structural-security-containing-agents/">AWS re:Invent, Structural Security, Ergo</a> <em>— AWS’ big annual announcement was strikingly coherent about how to effectively deliver agentic computing; even better, it came with a new open weights model.</em></li>
+
+
+
+<li><a href="https://stratechery.com/2026/an-interview-with-aws-ceo-matt-garman-about-awss-past-and-future/" data-type="link" data-id="https://stratechery.com/2026/an-interview-with-aws-ceo-matt-garman-about-awss-past-and-future/"><span class="passport-tokenized-link">An Interview With AWS CEO Matt Garman About AWS&#8217;s Past and Future</span></a> <em>— An interview with AWS CEO Matt Garman about building AWS, and building AWS for AI.</em></li>
+</ul>
+
+
+
+<h3 class="wp-block-heading">Dithering with Ben Thompson and Daring Fireball&#8217;s John Gruber</h3>
+
+
+
+<ul class="wp-block-list">
+<li><a href="https://dithering.passport.online/member/episode/agent-shopping">Agent Shopping</a></li>
+
+
+
+<li><a href="https://dithering.passport.online/member/episode/encryption-at-risk">Encryption at Risk</a></li>
+</ul>
+
+
+
+<h3 class="wp-block-heading">Asianometry with Jon Yu</h3>
+
+
+
+<ul class="wp-block-list">
+<li><a href="https://asianometry.passport.online/member/episode/hollow-core-breakthrough-optical-fiber">Hollow Core: Breakthrough Optical Fiber</a></li>
+
+
+
+<li><a href="https://asianometry.passport.online/member/episode/austria-revolutionized-steelmaking-with-pure-oxygen">Austria Revolutionized Steelmaking with Pure Oxygen</a></li>
+</ul>
+
+
+
+<h3 class="wp-block-heading">Sharp China with Andrew Sharp and Sinocism&#8217;s Bill Bishop</h3>
+
+
+
+<ul class="wp-block-list">
+<li><a href="https://sharpchina.fm/member/episode/purges-unseen-in-a-half-century-stock-market-rescue-jensen-goes-to-washington-us-warns-companies-doing-business-in-china"><span class="passport-tokenized-link">Purges Unseen in a Half-Century; Stock Market Rescue; Jensen Goes to Washington; US Warns Companies Doing Business in China</span></a></li>
+</ul>
+
+
+
+<h3 class="wp-block-heading">Greatest of All Talk</h3>
+
+
+
+<ul class="wp-block-list">
+<li><a href="https://goat.passport.online/member/episode/okc-luka-and-point-nurk-the-cup-knockout-round-is-set-entering-the-darkness-in-d-c">OKC, Luka, and POINT NURK, The Cup Knockout Round Is Set, Entering the Darkness in D.C.</a></li>
+</ul>
+
+
+
+<h3 class="wp-block-heading">Sharp Tech with Andrew Sharp and Ben Thompson</h3>
+
+
+
+<ul class="wp-block-list">
+<li><a href="https://sharptech.fm/member/episode/jensens-resurrection-and-thanksgiving-mail-on-android-music-muse-parenting-and-more">Jensen’s Resurrection and Thanksgiving Mail on Android, Music, Muse, Parenting, and More</a></li>
+
+
+
+<li><a href="https://sharptech.fm/member/episode/the-future-of-shopping-the-folly-of-imitating-amazon-q-a-on-cryptography-concerns-anthropic-advertising"><span class="passport-tokenized-link">The Future of Shopping, The Folly of Imitating Amazon, Q&amp;A on Cryptography Concerns, Anthropic, Advertising</span></a></li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">This week&#8217;s Stratechery video is on <a href="https://stratechery.com/2026/the-individual-exception/"><span class="passport-tokenized-link">The Individual Exception</span></a>.</p>
+
+
+
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<iframe loading="lazy" title="The Individual Exception | Stratechery by Ben Thompson" width="500" height="281" src="https://www.youtube.com/embed/xfYTZX8HNPc?feature=oembed&#038;enablejsapi=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div></figure>
+
+
+
+<p class="wp-block-paragraph"></p>
+]]></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">21527</post-id>	</item>
+		<item>
+		<title>Sharp Tech on Video: The Future of Shopping, The Amazon Obstacle, Cryptography Concerns</title>
+		<link>https://stratechery.com/2026/sharp-tech-on-video-the-future-of-shopping-the-amazon-obstacle-cryptography-concerns/</link>
+		
+		<dc:creator><![CDATA[Ben Thompson]]></dc:creator>
+		<pubDate>Fri, 04 Dec 2026 11:34:51 +0000</pubDate>
+				<category><![CDATA[Daily Update]]></category>
+		<category><![CDATA[Sharp Tech Video]]></category>
+		<guid isPermaLink="false">https://stratechery.com/?p=21537</guid>
+
+					<description><![CDATA[Sharp Tech is available on video. You have three ways to consume it: YouTube, Spotify, and here on Stratechery]]></description>
+										<content:encoded><![CDATA[<p>Sharp Tech is available on video. You have three ways to consume it: YouTube, Spotify, and here on Stratechery</p>]]></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">21537</post-id>	</item>
+		<item>
+		<title>An Interview With AWS CEO Matt Garman About AWS&#8217;s Past and Future</title>
+		<link>https://stratechery.com/2026/an-interview-with-aws-ceo-matt-garman-about-awss-past-and-future/</link>
+		
+		<dc:creator><![CDATA[Ben Thompson]]></dc:creator>
+		<pubDate>Thu, 03 Dec 2026 11:00:00 +0000</pubDate>
+				<category><![CDATA[Daily Update]]></category>
+		<category><![CDATA[Interviews]]></category>
+		<guid isPermaLink="false">https://stratechery.com/?p=21505</guid>
+
+					<description><![CDATA[An interview with AWS CEO Matt Garman about building AWS, and building AWS for AI.]]></description>
+										<content:encoded><![CDATA[
+<div class="wp-block-group has-border-color is-nowrap is-layout-flex wp-container-core-group-is-layout-4f1e404d wp-block-group-is-layout-flex" style="border-color:#DDDDDD;border-width:1px;border-radius:5px;padding-top:var(--wp--preset--spacing--20);padding-right:var(--wp--preset--spacing--30);padding-bottom:var(--wp--preset--spacing--20);padding-left:var(--wp--preset--spacing--30)">
+<div class="wp-block-group wp-container-content-9cfa9a5a has-global-padding is-layout-constrained wp-block-group-is-layout-constrained">
+<p class="has-small-font-size wp-block-paragraph"><strong>Listen to this post:</strong></p>
+
+
+
+<div class="wp-block-passport-podcast-player">
+
+
+<div class="wp-block-passport-podcast-player-logged-out-view"></div>
+</div>
+</div>
+</div>
+
+
+
+<p class="wp-block-paragraph">Good morning,</p>
+
+
+
+<p class="wp-block-paragraph">This week&#8217;s Stratechery Interview is with AWS CEO <a href="https://x.com/mattsgarman">Matt Garman</a>. On Tuesday, Garman gave the <a href="https://www.youtube.com/watch?v=Q4zmoZfJdEs">keynote</a> at <a href="https://www.aboutamazon.com/news/aws/aws-re-invent-2026-ai-news-updates">AWS re:Invent 2026</a>, AWS&#8217;s annual conference in Las Vegas; I wrote about Garman&#8217;s keynote <a href="https://stratechery.com/2026/aws-reinvent-structural-security-containing-agents/">yesterday</a>. However, last week, before Thanksgiving, I both had a briefing about most of AWS&#8217;s major announcements and recorded this interview. The one thing I did not know about was the unexpected announcement of Ergo, AWS&#8217;s new open weights model, so the only relevant questions were immediately out of date.</p>
+
+
+
+<p class="wp-block-paragraph">I did interview Garman previously, in <a href="https://stratechery.com/2026/an-interview-with-openai-ceo-sam-altman-and-aws-ceo-matt-garman-about-bedrock-managed-agents/">April of this year</a>, alongside OpenAI CEO Sam Altman on the occasion of OpenAI launching on AWS; that, however, meant that I didn&#8217;t have the opportunity to talk to Garman about his background and broader AWS topics beyond AI. That&#8217;s exactly what I was excited to get into in this interview.</p>
+
+
+
+<p class="wp-block-paragraph">To that end, we talk about Garman&#8217;s background, including being the first product manager for AWS, how AWS has grown beyond anything he imagines, and how the service has built trust with its customers. We talk about Nitro and AWS&#8217;s chip program, including Graviton and Trainium, and why Garman is confident about AWS&#8217;s position in the supply chain and external customers. Then, we talk about two big re:Invent announcements, including DuckDB and Project Greenlight, and why Garman actually thinks they finally have a compelling productivity offering, thanks to AI.</p>
+
+
+
+<p class="wp-block-paragraph">As a reminder, all Stratechery content, including interviews, is available as a podcast; click the link at the top of this email to add Stratechery to your podcast player.</p>
+
+
+
+<p class="wp-block-paragraph">On to the Interview:</p>
+
+
+
+<h3 class="wp-block-heading">An Interview With AWS CEO Matt Garman About AWS&#8217;s Past and Future</h3>
+
+
+
+<p class="wp-block-paragraph"><em>This interview is lightly edited for clarity.</em></p>
+
+
+
+<div style="text-align:center"><p><strong>Topics:</strong></p>
+<a href="#genesis-aws">The Genesis of AWS</a> | <a href="#aws-long-term">AWS and the Long Term</a> | <a href="#nitro-annapurna-labs">Nitro and Annapurna Labs</a> | <a href="#trainium">Trainium</a> | <a href="#reinvent-2026">re:Invent 2026</a> | <a href="#duckdb">DuckDB</a> | <a href="#aws-greenlight">AWS Greenlight</a> | <a href="#models-office">Models and Office Apps</a></div><a name="genesis-aws"></a>
+
+
+
+<h4 class="wp-block-heading">The Genesis of AWS</h4>
+
+
+
+<p class="wp-block-paragraph"><strong>Matt Garman, welcome back to Stratechery.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> Thank you. Appreciate you having me here.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>So we first talked <a href="https://stratechery.com/2026/an-interview-with-openai-ceo-sam-altman-and-aws-ceo-matt-garman-about-bedrock-managed-agents/">last spring</a>, in a joint interview with <a href="https://x.com/sama">Sam Altman</a> about <a href="https://aws.amazon.com/about-aws/whats-new/2026/04/bedrock-openai-models-codex-managed-agents/">Bedrock Managed Agents</a>, and OpenAI being available on Bedrock for the first time. Given it was a joint interview, I had to skip my favorite part of these interviews, which is background. So now I get my chance, we have some shared background — we actually met in person at the Kellogg reunion this year.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> Yeah, it was great meeting you.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>It was! Where did you grow up, and how did you get into the tech industry?</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> Grew up in Scottsdale, Arizona, lived there until I went to college. I went to college at Stanford and studied engineering there.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>It was industrial engineering, right?</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> It was. It was, as my friends like to call it &#8220;imaginary engineering&#8221;, so it wasn&#8217;t real engineering.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Well, but it&#8217;s quite relevant to the stuff you&#8217;re dealing with now, isn&#8217;t it?</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> It is, but they still like to give me a hard time about it. My wife is an electrical engineer, so for her that&#8217;s engineering.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>(laughing) Oh got it, there you go.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> I went to Stanford, started engineering there, and then from there — this was kind of right when the Internet boom was happening — went to work for a couple of various Internet companies. They didn&#8217;t do all that well—</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Most didn&#8217;t.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> Learned a lot, yeah, it was super interesting. I learned a lot about products, learned a lot about how you think about building technology for customers. Went to Kellogg, as you mentioned, for business school and coming out of Kellogg, I&#8217;d only worked for startups, and for my internship I was interested in how a larger company built new businesses inside of an existing company and so I looked at a bunch of different companies for my internship and got a job with Amazon. In particular, Amazon was building this new business inside of the company.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Right. So, just for context, this is 2005</strong>,<strong> and this new business was going to launch the next year and change the world.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> That&#8217;s right. And so I worked as the intern product manager for AWS, and it was still an internal project for <a href="https://x.com/ajassy">Andy Jassy</a>, and came back full-time as effectively the first product manager for AWS in 2006 when we launched it and now I&#8217;m 20 years in working on AWS.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>How many interns were working on AWS in 2005?</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> Just me, just one. I was the first product manager, it was a very small team, it was a handful of people, it was a much smaller effort then.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>What has surprised you, if you look back 20 years, about the development of AWS? When you go back to those initial meetings in 2005, you&#8217;re hearing about this hare-brained idea. Take me back to then, what was the thesis then? There are all these myths about it like, &#8220;We have excess capacity&#8221;, which never made any sense because you need the excess capacity. Go back to the <a href="https://stratechery.com/2016/the-amazon-tax/">initial foundation of AWS</a>.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> The actual story there was, it was a very interesting insight, it actually started with an effort to expose some of the retail data that we had to customers who were building websites, and third parties that were making — they&#8217;d make a website about interesting things about Seattle, and then it would have links to books you could buy on Amazon about Seattle, just as an example. And so we saw that and we started exposing more data to them — our images, the reviews, things like that.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Oh, that&#8217;s interesting. I didn&#8217;t know this angle, actually.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> We found people doing all sorts of interesting things and we said, &#8220;What if somebody could make all of Amazon? What would they need?&#8221;, and they would need this data, of course, but then the team sat back and said, &#8220;Well, they&#8217;d need compute, they&#8217;d need storage, they&#8217;d need a database, etc., etc.&#8221;, and so they said, &#8220;Well, what if we made those available for these companies who could make Amazon available?&#8221;.</p>
+
+
+
+<p class="wp-block-paragraph">It was kind of when everybody was making everything into services, and we had this idea — I wasn&#8217;t there yet at the time — that what if you could make infrastructure into services? And so that was the thesis of the idea, and that was it. The very first services they launched were <a href="https://aws.amazon.com/ec2/">EC2</a> and <a href="https://aws.amazon.com/s3/">S3</a> and SQS and SimpleDB and a bunch of these really building-block services. We always thought these would be very, very useful for startups and small businesses and others that were going to build things.</p>
+
+
+
+<p class="wp-block-paragraph">You asked what was surprising — I didn&#8217;t think governments were going to build on that.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>You didn&#8217;t expect entities that big.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> I didn&#8217;t think that it would be the U.S. government, I didn&#8217;t think that it would be Goldman Sachs, I didn&#8217;t think that it would be JPMorgan Chase, I didn&#8217;t think that it would be NATO, I didn&#8217;t think that it would be the biggest organizations in the world building on top of this. But it turns out when you build an interesting product that makes it easy to go build things, everybody wants to use it.<a id="aws-long-term"></a></p>
+
+
+
+<h4 class="wp-block-heading">AWS and the Long Term</h4>
+
+
+
+<p class="wp-block-paragraph"><strong>Was there a shift? You mentioned a bunch of the initial services, but you think about S3 and EC2 as being the original ones, and this is still a core building block, you&#8217;re paying for it as a service, but instead of buying a processor you&#8217;re buying processing time, but you still have to build the whole thing. But then on top of that you have these managed services, you mentioned the very simple databases before, but you get into much more complex ones later. Was that just a natural progression, or was there a real shift from actually not just the rudiments or the primitives of computing but actually we can go at a higher level of abstraction?</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> I think there&#8217;s the first set that were pretty natural, I&#8217;d take something like <a href="https://aws.amazon.com/rds/">RDS</a>, which is our managed database service, or ELB, which is kind of a managed load balancer, those were key ones where we saw people really struggling, where they needed a load balancer.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>They&#8217;re hard to build!</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> And it&#8217;s hard to build a load balancer, as it turned out. And you couldn&#8217;t just go buy something from Cisco or buy something off the shelf, because you&#8217;re in the cloud — they didn&#8217;t exist, so we had to build some of those things. Same for database, people were like, &#8220;I don&#8217;t want to use Oracle&#8221;, a lot of people were just running MySQL back in the day, self-hosting it, but we found out there&#8217;s a lot of struggle there.</p>
+
+
+
+<p class="wp-block-paragraph">I would say probably RDS was our first kind of up-the-stack a little bit, where it was really this managed database service and that success opened us up to a whole bunch of other things, where we realized we could deliver a huge amount of value for customers by managing some of the services that they used. We quickly expanded out over time to include things like search clusters, monitoring, and a bunch of other pieces that people use and today it&#8217;s now into call centers and even into higher-level applications, of course.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>I think for a long time, especially at the beginning of the cloud, there was a lot of talk about how the <a href="https://stratechery.com/2025/an-interview-with-snowflake-ceo-sridhar-ramaswamy-about-data-and-ai/">best way to sell to enterprise</a> is to say, &#8220;Avoid lock-in, come with us and you can take it wherever you want&#8221;, and so then people were like, &#8220;Okay, I&#8217;m only going to use compute, I&#8217;m only going to use storage, I&#8217;m only going to use a basic database&#8221; — is that gone now? Has everyone accepted that, actually, life is just so much easier if I don&#8217;t manage this complexity that doesn&#8217;t differentiate my business at all, and I&#8217;m just going to commit to Amazon and embrace all the new features?</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> I think it&#8217;s mostly that. And part of that, I think, is actually because over the last 20 years we&#8217;ve really earned the trust of customers that we&#8217;re not going to behave like the old-school folks that are going to come and sue you over your licensing rules, or hold you over the coals and raise rates when we think you can&#8217;t move.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Is this because you&#8217;re a usage model? This is just the beauty of a usage model — it&#8217;s just naturally aligned with the customers.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> I think it&#8217;s actually some of that and it&#8217;s actually like our cores — we came from retail roots, where if Amazon gets you upset, you go buy stuff somewhere else, that&#8217;s really easy to switch. We came with this mentality that you have to win the business every day and with AWS, it&#8217;s a little harder than retail but it&#8217;s not that hard at the end of the day, and with AI, it&#8217;s even easier.</p>
+
+
+
+<p class="wp-block-paragraph">And so we still have this mentality that we have to win your business every single day. We try really, really hard — even with all of the prices and commodity prices that are going through the roof today — we try really hard not to raise prices for customers, we try really hard that if a customer ever tells us they want to leave AWS, we actually make it easy for them — sometimes we&#8217;ll even help them do it.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Well, there&#8217;s a lot of complaints about your egress fees and stuff like that, although I think those have come down a lot.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> Egress fees — there are bandwidth fees if you&#8217;re running inside of the cloud — but if you actually decide to migrate off, <a href="https://aws.amazon.com/blogs/aws/free-data-transfer-out-to-internet-when-moving-out-of-aws/">it&#8217;s completely covered and free of charge</a>, there is no fee if you actually want to migrate off. If you want to use our networking and CDN and things, there are, of course charges for that, but it&#8217;s a service we provide. So people oftentimes conflate those things, but they&#8217;re not. If you want to migrate off, you can completely do that free of charge.</p>
+
+
+
+<p class="wp-block-paragraph">It turns out most people don&#8217;t want to, though, because the service we provide is actually pretty good, and it&#8217;s actually harder to do yourself, and we actually provide great service and great security so it&#8217;s pretty rare that anyone actually ever wants to do that.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Was revealing AWS&#8217;s financials the worst thing that ever happened to you? I called it <a href="https://stratechery.com/2015/the-aws-ipo/">the AWS IPO</a>. Everyone&#8217;s like, &#8220;We thought you were operating like a 3% margin business&#8221; — turns out that wasn&#8217;t the case.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> (laughing) Kind of, but not really. I will say, it&#8217;s nice not to have to have a bunch of scrutiny and things like that, but the flip side — actually, I will definitively say it was not the worst day, because it turns out that when you&#8217;re a big company or an enterprise wanting to bet on us, you kind of want to know that AWS is going to be here in a year or two, and they want to know that this is a business that Amazon&#8217;s going to invest in. So if they saw that we were losing money, they&#8217;d be like, &#8220;Oh, someday Amazon may turn that off&#8221;, but when they saw that it&#8217;s a profitable business that&#8217;s grown really well, they&#8217;re like, &#8220;Oh, this is not a business that&#8217;s going away&#8221;, and you can like your economics and your partners can actually make money on it.</p>
+
+
+
+<p class="wp-block-paragraph">Our early customers who really understood this wanted us to make money on this business, because if we didn&#8217;t, they knew it wouldn&#8217;t be a long-term going concern and they are betting on it. So it&#8217;s actually incredibly important and it also gives us more freedom to invest more in the business and do other things like that, if people can see what a great long-term business it is.<a id="nitro-annapurna-labs"></a></p>
+
+
+
+<h4 class="wp-block-heading">Nitro and Annapurna Labs</h4>
+
+
+
+<p class="wp-block-paragraph"><strong>I want to ask you about both Annapurna Labs and Nitro. What&#8217;s the right order to ask you in, or are they inseparable?</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> Annapurna is a great thing to ask about, but Nitro is — I&#8217;ll just answer them together. We&#8217;ll start with Nitro.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Was the Nitro idea what inspired the acquisition of Annapurna Labs? I guess that&#8217;s sort of the question that I&#8217;m driving at.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> Yes, that is the question, we started with Nitro. We had this idea — if you really go back, typical virtualization software, particularly 15, 20 years ago, it virtualized everything, when you ran a VM, everything went through the virtualization software — the networking, any sort of storage, all the tenant isolation, everything. So virtual VMs were much lower-performing than bare metal, because you&#8217;d get much worse network performance, as an example, if it had to go through the hypervisor you&#8217;re using, whether it was Xen — Xen is kind of what we typically used back in the day, an open-source hypervisor, and it would be slow.</p>
+
+
+
+<p class="wp-block-paragraph">So we had this idea that if you could virtualize the network through a smart NIC — and these were starting to come on the market — where you could take the networking path and instead send it through a NIC where you could still have all the right virtualization controls, still parse out the network paths so they were encrypted in the right way, but avoid the virtualization tax. You could get better performance and actually decrease your costs, because you freed up a bunch of the cores that you could then resell to customers.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>That&#8217;s right. Running the VM one the server is like — I think it&#8217;s like 20% overhead.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> And now you go resell that to a customer, and all of a sudden it was like free capacity that you found out you could go resell. So we did that, and the performance was much better, we freed up cores, and we&#8217;re like, &#8220;Whoa, this is interesting&#8221;, and so then we wanted to do EBS [Elastic Block Store] next. And the EBS connection — we needed more compute power than anything these cores were doing, and we found this company, <a href="https://en.wikipedia.org/wiki/Annapurna_Labs">Annapurna</a>, who was making a NIC that had ARM cores on it, and they were planning on doing some more interesting network stuff.</p>
+
+
+
+<p class="wp-block-paragraph">Our team got together with them and said, &#8220;Hey, let&#8217;s collaborate and see if we can&#8217;t actually do storage virtualization going through this NIC and using some of these cores&#8221;, and we collaborated with them, we saw it working, and we basically were like, &#8220;We&#8217;ve got to own this company, because this is the thing that we think is going to unlock the cloud&#8221;. The real thing we want to do is move all virtualization off the box,</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Which you have done over time.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> Which we&#8217;ve done now. And so now there is no management plane on a server, which is — I still believe to this day — unique to AWS. Everything runs off of what we now call <a href="https://aws.amazon.com/ec2/nitro/">Nitro</a> and so we create VMs via APIs, well-hardened APIs. Everything is virtualized, and so we have a much better security story, and we deliver bare-metal performance for customers.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>And you get to sell more capacity, because you&#8217;re not giving 20% of every core away to run the OS.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> And the super interesting thing also is, it used to be that developing a new hardware platform took a huge amount of effort, because you had to do all of this interesting virtualization work for every single new platform you supported, now you can put the Nitro card in a new platform, and actually it&#8217;s really fast to go and bring up a new platform and so the number of instances that you saw just exploded over time. It&#8217;s been core to, I think, all of the compute stuff that we&#8217;ve done for the last 10-plus years and then obviously the Annapurna team, just to complete the story.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Let me follow up on that, because I want to get more into the chip specifically. But this Nitro thing remains such a massive advantage in sort of traditional cloud computing. It&#8217;s a better experience for the customers, to your point. It gives you better capacity, it&#8217;s just this really fundamental advantage. Was there any aspect, though, where when AI came along — I mean, <a href="https://newsletter.semianalysis.com/p/amazons-cloud-crisis-how-aws-will">there were some articles written that actually this is a real hindrance for Amazon</a>, that they can&#8217;t scale up the way they need to, was any of that true, where Nitro was this huge advantage that actually sort of locked you in in a negative way?</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> (laughing) No, not one bit. I think people tried to figure out if it would be, and no, it has been strictly better for us across availability, performance, security. There&#8217;s been no situation in which it was not advantageous for us.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Let&#8217;s talk about Annapurna Labs and your progression as far as chips go. So they do <a href="https://aws.amazon.com/ec2/graviton/">Graviton</a>, which is an ARM processor doing your general compute, which is key for cloud applications. What percentage of Graviton workloads are actually selected by customers purposely, as opposed to being the processor that undergirds AWS&#8217;s managed services? So you go get a managed service and you don&#8217;t know or care what processor is underneath it, which is great for you because you get to use your cheaper processors and double-dip on margins to a certain extent.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> Over 98% of our top 1,000 customers intentionally pick Graviton to run their workloads on. They might have a mix — I&#8217;m not saying they only use Graviton, they also use x86 — but 98%, not just behind the scenes, hidden behind some managed service, 98% of them use Graviton. I think every year for the last several years, we&#8217;ve landed more Graviton chips in our data center than x86 chips, Intel and AMD combined. It turns out that when you deliver a chip that gives you 20% to 30% absolute better performance — it is the best, highest-performing processor that you can run in the cloud today for most workloads — at a 10% to 20% cheaper price, most people choose it, it&#8217;s not rocket science.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>If that&#8217;s the case, then why isn&#8217;t it 100%? Why are people still choosing x86?</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> There are still sometimes — legacy is a powerful thing. There&#8217;s definitely packaged software that doesn&#8217;t run on Graviton, if you&#8217;re running Windows, it runs mostly on x86, if you&#8217;re running a lot of other software products — increasingly ISVs are qualifying on Graviton because they see better performance, we see folks like SAP and others qualifying many of their services, but not all, some of their SAP services still require running on x86. So there are workloads like that, those old services that run there.</p>
+
+
+
+<p class="wp-block-paragraph">And there are use cases, by the way, where there are very high-frequency use cases where you have to match which workloads you&#8217;re targeting with processors. So for AMD and Intel, there are some use cases like EDA and others where they are actually the best choice to use for some of those workloads, it depends. All of those folks have done a good job innovating and targeting certain workloads and different types of use cases where, in some cases, they are the best cost-performance for a certain set of workloads but for the vast majority of them, we see Graviton as a great choice and customers choose it.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>How much work did you do — and maybe the hyperscalers broadly — in bringing AMD up to par with Intel? Was there much of a lift, or is this just AMD, through the combination of better design, working with TSMC, they&#8217;ve earned their place? Because they&#8217;re so much stronger in the hyperclouds generally than individual customers.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> I will say, I remember — and I&#8217;m going to get the date wrong, but it might have been 10, 15 years ago now — where we sat down with <a href="https://x.com/LisaSu">[AMD CEO] Lisa [Su]</a> and made a bet with them and I basically worked closely with them, and we made the bet that we would bring AMD to AWS. Now, this is not taking anything away from them, by the way — they have a fantastic team, and they&#8217;re the ones that built the processors and developed them.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Right, but there&#8217;s all these little jobs that no one wants to fix that makes an AMD chip better than an Intel chip, but it&#8217;s in the best interest of the hyperscalers to do that, so they&#8217;re not <a href="https://stratechery.com/2025/openais-windows-play/">beholden to one chip provider</a>.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> That&#8217;s right. And so we made a bet with them, and it was hugely successful because, exactly, we kind of made it where people could use them for a variety of workloads, and they would just look at the price-performance and not look about, &#8220;Oh, do I have to re-set-up my workloads or anything like that?&#8221;, and I do think that really helped them, but I won&#8217;t take sole credit for it. That team has done a great job, of course, as well. But I do think it was a meaningful shift in helping them get back and get to where they are too.<a id="trainium"></a></p>
+
+
+
+<h4 class="wp-block-heading">Trainium</h4>
+
+
+
+<p class="wp-block-paragraph"><strong>I think I asked you this on the last interview, which is a shame I stole it — if you regret the Trainium name. But tell me about the evolution of your AI chip processors and where you&#8217;re at today — we&#8217;re going to get to selling the chips in a little bit — but how this ties into Nitro and Graviton and all those bits and pieces.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> I regret a lot of our names, by the way. We&#8217;re not that great at naming, but it turns out a lot of them work out.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>(laughing) Hey look, you&#8217;re talking to the right guy for that.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> (laughing) Yeah, exactly. Even some of our core services now that just seem like words — people are like, &#8220;What is S3 and EC2? These aren&#8217;t even like words, are you going to name things like things?&#8221;, now people love them. The concept of elastic compute wasn&#8217;t even a thing — people are like, &#8220;Computers aren&#8217;t elastic, it doesn&#8217;t make sense&#8221;. And Trainium,</p>
+
+
+
+<p class="wp-block-paragraph"><strong>By the way, why is it EC2 instead of just EC? Where did the 2 come from?</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> Because you have Elastic Compute Cloud — and so there&#8217;s two Cs, and so we decided to be clever — EC2.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>(laughing) Oh see, I never even knew that.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> Yeah, see, it&#8217;s the Elastic Compute Cloud. Exactly, anyway, it&#8217;s fine. But, yeah, so the Trainium name — the world has evolved. We built it for training and at the time, people would train these really large models, and the inference part of that workload was much, much smaller. We didn&#8217;t know at the time, it was five, six, seven years ago that we started working on these, we thought those would be materially different architectures.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>So were you starting with traditional machine-learning workloads? These weren&#8217;t developed initially for LLMs, and that&#8217;s part of the reasoning of why you approached it that way.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> That&#8217;s exactly right, it was more traditional ML workloads. And so as the models started getting bigger, you wanted them on the big — it turns out you needed the same server for training and optimal inference, so we just kind of kept with the Trainium name, because people knew it and it was going well. So that&#8217;s it. But yes, it was exactly that.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>It&#8217;s a better name than <a href="https://aws.amazon.com/ai/machine-learning/inferentia/">Inferentia</a>.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> It is, exactly, so we liked it and we stick with it.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>So you start with this chip effort with these traditional ML workloads. When was the, &#8220;Holy cow, we have to shift our approach and what we&#8217;re developing this to&#8221;, in terms of LLMs? And how long did it take to get a chip that&#8217;s actually designed for LLMs?</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> It&#8217;s a good question. When we started with our first chip, Trainium 1, we knew it was going to be harder than even general purpose processors — they&#8217;re just much more complicated servers, much bigger chip efforts.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Right, and it&#8217;s not just, because the cores are simpler, but it&#8217;s all the networking and linking them together and things like that.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> The whole thing. It&#8217;s a much bigger chip, much more complicated architecture, you have to think about the substrate, the board that they&#8217;re on — the whole design is just a much more complicated server.</p>
+
+
+
+<p class="wp-block-paragraph">So we launched Trainium 1 as our first effort, and that&#8217;s right about the time that some of these LLMs were really starting to take off. When we were starting to build Trainium 2 is really when these things were starting to take off — it&#8217;s when you had the ChatGPT moment, and we started working with Anthropic as kind of an anchor customer for what Trainium 2 would be. They were a fantastic design partner to help us understand what their needs were going to be, what scale they were going to think about, what the differences of how these models might work and where they needed things accelerated or not. We worked really closely with them on Trainium 2, and Trainium 2 was really the first platform that was, I think, great for some of these modern LLMs and really the AI world that we&#8217;re in today.</p>
+
+
+
+<p class="wp-block-paragraph">And now Trainium 3 is fantastic, we&#8217;re seeing really, really great price-performance with Trainium 3, and we&#8217;re trying to produce them and manufacture them as fast as possible.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Well, that&#8217;s my question, when did you realize that actually <a href="https://stratechery.com/2026/tsmc-risk/">the real fight is going to be in the supply chain</a> — getting all the components you&#8217;re going to need to build these?</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> Somewhere between those two. And actually, I would say we&#8217;ve taken a really long-term view on this, which I think is beneficial to us now and will continue to be beneficial in the future, which is, some others kind of offload some of this work to other companies, and we don&#8217;t. We actually work directly with TSMC, we do the front-end and back-end design for all of our servers.</p>
+
+
+
+<p class="wp-block-paragraph">We work with partners, of course, but we own that full end-to-end supply chain — thinking about how we work with memory providers, how we work with board providers, how we work with substrates, all of those different pieces and putting that together and that allows us to really own that end-to-end supply chain and so as we&#8217;re thinking about manufacturing, as we&#8217;re thinking about where we can squeeze cost out of that whole process, that is a huge benefit to us. We&#8217;ve spent a lot of time getting relationships there, earning our way into the supply chain, frankly, where you can make sure that they know you&#8217;re going to have demand, that they realize they can count on you going forward in the future, and you&#8217;re not just somebody that&#8217;s going to ask for millions of chips and then not really have demand for them.</p>
+
+
+
+<p class="wp-block-paragraph">That process has been a multi-year process. And now with Trainium 3, we&#8217;re seeing it ramp much more quickly than we even did with Trainium 2, which was the fastest we&#8217;ve ever ramped and we&#8217;re seeing the fruits of that as we&#8217;re really rapidly rolling out Trainium 3 servers.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>So all that discussion, including supply chain, is in a world where compute is scarce. In the long run, are you planning for a world where <a href="https://stratechery.com/2025/nvidia-earnings-power-scarcity-and-marginal-costs-openai-hand-wringing/">compute is scarce or where compute is abundant</a>?</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> I think all of those things are incredibly valuable no matter if compute is scarce or abundant because I would argue that having a really tight control of the supply chain where you squeeze costs out of the supply chain might be even more important where there&#8217;s abundance and margin is important and you have to go compete.</p>
+
+
+
+<p class="wp-block-paragraph">Today it&#8217;s actually like, if you have a good product, you will sell it because there&#8217;s a shortage. In a world where there&#8217;s not necessarily a supply shortage, you want to make sure that you&#8217;re sharp on pricing, that you&#8217;re sharp on costs. We always talk about how we want to lower our costs so that we can afford to lower our pricing. In a world where there&#8217;s lots of compute everywhere, that&#8217;s going to be arguably even more important that you have a really robust control over all of those pieces because cost-performance is going to be critical, not just availability.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Right. You probably know this, but I&#8217;m totally with you there, this is what you did so well with the initial AWS, general computing was you just had a superior cost structure. Nitro was a massive part of that, as we just talked about and it feels like we&#8217;re seeing the same playbook here — where in the long run, if the price is defined not by scarcity but by who&#8217;s the market-clearing price, <a href="https://stratechery.com/2026/amazon-earnings-trainium-and-commodity-markets-additional-amazon-notes/">if you have a better cost structure you&#8217;re in better shape</a>. Is that exactly how you&#8217;re talking about it? And for Trainium, do you see a world where people are choosing Trainium, or is this still going to be a, &#8220;Look, they&#8217;re going to be on Bedrock, they won&#8217;t even know they&#8217;re using Trainium, and that&#8217;s going to be fine&#8221;?</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> Both of those things. We will absolutely — just like with Graviton — have it underpin our services, I expect that most people will use Trainium without knowing it, they&#8217;re going to get better price-performance on Bedrock, or we&#8217;ll have better margins on Bedrock with partners that are serving their models because it&#8217;s running on Trainium but the end customer won&#8217;t have to know. You&#8217;re just going to go send tokens, or use agents, or whatever it is and you&#8217;re going to see either a price-per-token or a price-per-outcome — however people want to price the services — but the underlying components will just be cheaper, and we&#8217;ll have more margin to either share with partners or to lower prices.</p>
+
+
+
+<p class="wp-block-paragraph">And I think that lots of people are going to start choosing Trainium, because I actually think they&#8217;re going to want that better price-performance, and we&#8217;re already seeing that with startups that are coming to us and saying, &#8220;A year ago it was really hard to get going on Trainium, today it&#8217;s actually not hard to get going on Trainium&#8221;. In fact, you can just take PyTorch, <a href="https://aws.amazon.com/about-aws/whats-new/2026/10/aws-announce-native-pytorch-support-trainium/">change one line of code</a>, and your code compiles and runs natively on Trainium.</p>
+
+
+
+<p class="wp-block-paragraph">So it&#8217;s no longer hard, there&#8217;s not this CUDA moat anymore from NVIDIA, and I think that really unlocks a lot of use cases where people are going to choose to run on Trainium. And look, lots of people choose to run NVIDIA for a long time too, but I think it&#8217;s going to be a very competitive market, and people are going to choose the platform that works best for their workload.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>If you have all this demand, why are you going to sell Trainium chips? Is this just to keep some very large customers in the AWS orbit, even if they want to build their own data centers?</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> We want everybody to be able to use Trainium where they can and there are some use cases where people have data centers today — they have these data centers, they have 30-year-long asset lives, and they want to use that workload. Sometimes they&#8217;re sovereign nations, sometimes they&#8217;re companies, sometimes they just want to have things on-prem and so it&#8217;s an interesting, useful business for us where we can actually go sell servers, and it&#8217;s a nice high-margin, good business for us.</p>
+
+
+
+<p class="wp-block-paragraph">Look at NVIDIA — they do pretty well selling servers, it&#8217;s an attractive business, and we actually think that from a portfolio play it works really nicely too. From a cash-flow perspective, when you sell a server you actually get all of the money up front. We love the AWS business, and long-term it&#8217;s fantastic, but it is capital-intensive, and actually, if you can balance those two together, potentially selling some of the servers can help you from a cash-flow perspective continue to build more data centers and build up that business that we really like long-term. So we think both of those are long-term good businesses.</p>
+
+
+
+<div class="wp-block-group has-global-padding is-layout-constrained wp-block-group-is-layout-constrained" style="margin-top:var(--wp--preset--spacing--50);margin-bottom:var(--wp--preset--spacing--50)">
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+
+
+
+<p class="has-text-align-center has-contrast-2-color has-text-color has-link-color wp-elements-8 wp-block-paragraph" style="font-size:0.7rem;letter-spacing:2px;text-transform:uppercase">Presented by</p>
+
+
+
+<img loading="lazy" decoding="async" src="https://i0.wp.com/stratechery.com/wp-content/uploads/2026/10/Stripe-wordmark-Blurple-Small.png?resize=330%2C138&#038;ssl=1" width="55" height="23" alt="Stripe" style="display:block;width:55px;height:23px;margin:0 auto">
+
+
+
+<p class="has-text-align-left is-style-default has-contrast-color has-text-color has-link-color wp-elements-9 wp-block-paragraph" style="margin-right:0;margin-left:0;padding-right:2rem;padding-left:2rem;font-style:normal;font-weight:400">Technology has a habit of commoditizing incumbents’ advantages.</p>
+
+
+
+<p class="has-text-align-left is-style-default has-contrast-color has-text-color has-link-color wp-elements-10 wp-block-paragraph" style="margin-right:0;margin-left:0;padding-right:2rem;padding-left:2rem;font-style:normal;font-weight:400">The Internet made access to consumers nearly free, shifting power away from publishers and retailers&nbsp; toward platforms like Google and Amazon. Cloud computing made massive computing infrastructure available to startups with a credit card. AI is making specialist capabilities available to almost anyone.</p>
+
+
+
+<p class="has-text-align-left is-style-default has-contrast-color has-text-color has-link-color wp-elements-11 wp-block-paragraph" style="margin-right:0;margin-left:0;padding-right:2rem;padding-left:2rem;font-style:normal;font-weight:400">It turns out this pattern is thousands of years old.</p>
+
+
+
+<p class="has-text-align-left is-style-default has-contrast-color has-text-color has-link-color wp-elements-12 wp-block-paragraph" style="margin-right:0;margin-left:0;padding-right:2rem;padding-left:2rem;font-style:normal;font-weight:400">Stripe’s Works in Progress, a publication about discoveries that drive human progress,&nbsp; followed it back to <a href="https://worksinprogress.co/issue/weapons-of-mass-decentralization/?utm_source=stratechery&amp;utm_campaign=paid-newsletter" data-type="link" data-id="https://worksinprogress.co/issue/weapons-of-mass-decentralization/?utm_source=stratechery&amp;utm_campaign=paid-newsletter">the Bronze Age</a>. Bronze weapons required scarce tin and sprawling trade networks, giving empires a competitive advantage. That is, until communities realized iron, while not materially better, was abundant enough to arm themselves without needing access to imperial supply chains.</p>
+
+
+
+<p class="has-text-align-left is-style-default has-contrast-color has-text-color has-link-color wp-elements-13 wp-block-paragraph" style="margin-right:0;margin-left:0;padding-right:2rem;padding-left:2rem;font-style:normal;font-weight:400">Works in Progress argues that this helped shift the balance of power and made large empires harder to sustain.&nbsp; AI is making yet another scarce capability abundant. History suggests the balance of power will shift; the question is where it shifts to.</p>
+
+
+
+<p class="has-text-align-left is-style-default has-contrast-color has-text-color has-link-color wp-elements-14 wp-block-paragraph" style="margin-right:0;margin-left:0;padding-right:2rem;padding-left:2rem;font-style:normal;font-weight:400">Explore more ideas about progress and technology at <a href="http://worksinprogress.co?utm_source=stratechery&amp;utm_campaign=paid-newsletter">worksinprogress.co</a>.&nbsp;</p>
+
+
+
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+</div>
+
+
+
+<h4 class="wp-block-heading">re:Invent 2026</h4>
+
+
+
+<p class="wp-block-paragraph"><strong>I want to dive into all those, but we are unfortunately limited on time. The occasion of this interview is next week — we&#8217;re actually doing this interview before Thanksgiving, and it&#8217;s not going to run until a week after Thanksgiving, after your re:Invent keynote in Las Vegas. I always like watching the first five minutes of keynotes, I don&#8217;t know if you&#8217;re going to give it or if [Amazon CEO] Andy [Jassy]&#8217;s going to give it. What&#8217;s the framing? What&#8217;s the overall context that we&#8217;re going to have this massive list of announcements? So give me a preview — what&#8217;s the <a href="https://aws.amazon.com/blogs/aws/aws-builds-for-more-ambitious-agents/">first-five-minutes message of AWS re:Invent 2026</a>?</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> I&#8217;m giving it, and hopefully everybody who&#8217;s listening has already watched some of it, and so this will be a recap for you. But it really is about how agents are kind of taking over and doing a lot of what people are doing today, and how agents are changing how we think about things. Actually, as we think about our AWS services, one of the frames that we&#8217;re taking is, &#8220;We have to build services that are great not just for people but also for agents&#8221;, and we&#8217;re customer-focused.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>And what does that mean? Is this just the speed of interaction, the number of iterations? What is it?</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> It&#8217;s all of those things. If you think about data, as an example, when you&#8217;re going and doing some analytics queries in today&#8217;s world, you go and you think about the problems or the answers you want to answer, and you send off some queries, and the computers churn for a while, and then it comes back and renders some dashboards. Then you think for a little bit, and you analyze it, and you&#8217;re like, &#8220;Oh, that&#8217;s interesting, and I actually have a couple of follow-up questions&#8221;, and then you go submit some more queries, and it comes back. Agents don&#8217;t do that, they actually ask like dozens of questions at once, sometimes.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>It&#8217;s like the GPU of approaching analytics versus the CPU — it&#8217;s massively parallel.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> That&#8217;s right, they ask hundreds of different questions, the answers come back, they instantly analyze them, they ask more. And so they think about a much wider swath of data. They care about spinning up their computer environments in milliseconds. For you and I, if we launch an EC2 instance and it takes 30 seconds, we think that&#8217;s fast, an agent wants their computer environment in milliseconds. When we go launch our analytics query on a Spark cluster, that doesn&#8217;t work for agents, they actually want some capability that either runs locally or spins up really, really fast and gives them answers much more quickly. That&#8217;s actually why we&#8217;re leaning into <a href="https://duckdb.org/">DuckDB</a> from an analytics standpoint.<a id="duckdb"></a></p>
+
+
+
+<h4 class="wp-block-heading">DuckDB</h4>
+
+
+
+<p class="wp-block-paragraph"><strong>You have two really interesting announcements I want to get to, one is DuckDB. You just <a href="https://www.aboutamazon.com/news/company-news/aws-ducklabs">acquired the company in August</a> — they actually launched, or first released, in 2019, which I have a few questions about. But the way I&#8217;m thinking about DuckDB, it&#8217;s like SQLite for analytics — where SQLite, you could package it in your application instead of having a separate database server, it&#8217;s just like your database was within your app. This is kind of the same thing for analytics — analytics is just built-in, is that the right way to think about it?</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> It&#8217;s super interesting — they&#8217;ve made this DuckDB SQL engine that can be embedded exactly in your workload, right next to wherever you are, so you can actually just do analytics whether it&#8217;s on your laptop, or in a server, or right next to where the data is and so agents love this. In fact, I showed during my keynote a graph of how many people have downloaded Spark, and how many times DuckDB has been downloaded, and it just — over the last 12 months — has completely eclipsed it.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>But they came out in 2019, so how did they know that this is what the agentic world needed?</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> Sometimes these things are just happy coincidences. [DuckDB Co-Founder and CEO] <a href="https://hannes.muehleisen.org/">Hannes [Mühleisen]</a> and the team — they had this interesting insight that computers were getting bigger. In 2010, in order to do big-data processing, you had to spread it over a whole bunch of machines, whether it was MapReduce and then later Spark, you kind of had to build this distributed architecture in order to do big data. We went back and looked, from 2010 until now, the compute processing power of an EC2 instance has gone up 200x.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Right, because you had all this excess power, which you never had before.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> You can have a computer that can have terabytes of local memory and so you can actually do a lot of data processing inside of a single machine so they had this idea that if you could really get the analytics engine to be embedded there, you could be much, much faster — you could do a lot more work and so they&#8217;ve been working on this for a while to really nail this engine.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Right. It was open-source, though, so why did you need to buy them?</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> Because we think that they&#8217;re an incredibly talented team, and we think that we can actually turbocharge their mission to bring that to every single AWS customer. We didn&#8217;t have to, by the way, we saw that our teams were choosing DuckDB, and so we know that there&#8217;s some ability for us to take what that team is building — and we&#8217;ll continue to invest in the open-source community and make it more robust than it even is today — but really embed that in AWS services.</p>
+
+
+
+<p class="wp-block-paragraph"><a href="https://www.aboutamazon.com/news/aws/amazon-athena-duckdb-faster-analytics-queries">Athena now runs DuckDB natively</a> and throughout the rest of 2027, you&#8217;ll see things like Redshift being able to run DuckDB natively, or EMR clusters being able to run DuckDB natively. We think it is the analytics engine of the next generation, where agents are going to want this and we think people are going to pretty quickly, over the next year or two, shift away from Spark-dominated workloads and move to this more next-generation analytics. And we thought we could help them more quickly reach their vision of transforming how analytics are done in an agentic world and they can help our customers go faster. So we really love that partnership, and I think it&#8217;s off to a roaring start.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>What is DuckDB Scales in that? Is this the idea that you can just — you get used to using DuckDB with a single processor, with a single workload, and then you don&#8217;t need to, &#8220;Okay, now we have to transition to the big iron&#8221;, it just—</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> That&#8217;s right, you got it. Hannes has this saying he likes to say, that you get a second computer when you&#8217;ve learned to use the first one and now they feel like there are a set of workloads where it does actually go larger.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Right, it&#8217;s like full circle.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> Something like 90% — you can argue about what the number is — but something like 90% of queries can actually fit on a single machine but the other 10% of queries are actually quite valuable, and sometimes they&#8217;re the most valuable for an enterprise, where you want to look across something that&#8217;s hundreds of terabytes of storage or even more and for that, you&#8217;ve got to actually distribute that query across a few different servers. So that&#8217;s what DuckDB Scales is, which allows you to do a more distributed query.<a id="aws-greenlight"></a></p>
+
+
+
+<h4 class="wp-block-heading">AWS Greenlight</h4>
+
+
+
+<p class="wp-block-paragraph"><strong>The other announcement I want to get to is <a href="https://www.aboutamazon.com/news/aws/aws-greenlight-automated-reasoning-ai-agents">AWS Greenlight</a>. I had a chance to talk to one of the developers of Greenlight, so I&#8217;m just going to jump ahead, because we&#8217;re a little short on time. But the way I&#8217;m thinking about it — and please correct me if I&#8217;m wrong — <a href="https://stratechery.com/2026/apps-agents-and-aggregation/">Meta launched Muse recently</a>, and they talked about Sentinel, which is a separate agent outside of Muse that supervises it, makes sure stuff is okay. I and many developers I think, do something similar — it&#8217;s like, &#8220;ChatGPT or Codex, you did something, have Claude check it. Claude, have Codex check it,&#8221; etc. But you have a probabilistic agent checking a probabilistic agent, and if you do that enough times, the likelihood of missing something approaches one.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> The math catches up on you! It turns out these agentic loops, when they run over and over and over again, the math eventually trends to a place that you don&#8217;t necessarily love. If you have a 0.1% error or drift rate, and you run that loop 1,000 or 2,000 or 10,000 times, all of a sudden you&#8217;re like—</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Have you learned that with developing your own chips — it&#8217;s like, &#8220;Oh, 0.0001 issues are actually a big deal&#8221;?</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> That&#8217;s right, exactly right.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>So, as I understand it — make sure I have this right — you guys have developed the capability to basically algorithmically calculate every possible logical outcome given a set of inputs, which is obviously some incredibly complex math, but doable, and you can check all of them and so that&#8217;s what you&#8217;re going to do. Is that sort of a summary there?</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> It&#8217;s not check all of them, but it&#8217;s prove that all of your rules will hold in all possible situations. So the easy way of thinking about this is, we know that X+Y=Y+X, any high school math student can, or hopefully a good high school math student can, work that out.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Half of my crowd is like, &#8220;Yes, that&#8217;s great, I get it&#8221;, and the other half is like, &#8220;Did I just hear a proof? I thought I left those behind in high school&#8221;.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> A little bit, we know that&#8217;s true. But you don&#8217;t prove that by going, &#8220;Okay, let&#8217;s try 1+2, okay, let&#8217;s try 1+3, 3+1&#8221;, because that is a non-solvable problem — you can&#8217;t check all possible outcomes, it&#8217;s just no compute, there are infinite numbers, you can&#8217;t do it that way, so you can&#8217;t check every possible outcome, but you can prove that it&#8217;s true.</p>
+
+
+
+<p class="wp-block-paragraph">And so it&#8217;s this idea that at really large scale, if you can take mathematical proofs with 100% proof of a particular rule given a set of outcomes, and apply that at cloud scale to an LLM — that&#8217;s a non-deterministic process — you can say, &#8220;I can prove that it&#8217;s going to follow this particular set of rules under certain scenarios, this particular set of rules&#8221; — or not, by the way. &#8220;Not&#8221; is also interesting, because it&#8217;s like, &#8220;Great, then I need to work some more before I can get there&#8221;.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Or you might say, &#8220;I have an acceptable uncertainty for this particular job, and it&#8217;s fine&#8221;.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> It turns out actually there is no uncertainty aspect. Automated reasoning either returns a &#8220;yes&#8221;, a &#8220;no&#8221;, or &#8220;I don&#8217;t know&#8221;, and &#8220;I don&#8217;t know&#8221; is a very valuable thing, because that&#8217;s the thing you can kick off to a human or something else. But if it says &#8220;yes&#8221; or &#8220;no&#8221;, there&#8217;s a proof.</p>
+
+
+
+<p class="wp-block-paragraph">This is interesting — we&#8217;ve been spending the last 10-plus years building this space of <a href="https://aws.amazon.com/what-is/automated-reasoning/">automated reasoning</a> inside of AWS. The easiest example is, we launched a feature called Block Public Access for your S3 bucket, you would think that that is a relatively easy thing — just don&#8217;t allow your S3 bucket to have access to the Internet. It turns out customers tried to do this themselves and it was nearly impossible, there are a million surfaces by which data can somehow get to your S3 bucket in a bunch of different ways.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>This is like trying to protect user space in Linux.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> It&#8217;s just super hard. But automated reasoning can reason across every possible outcome, and we can actually then say, &#8220;Yes, with 100% guarantee, there is no public access to this S3 bucket&#8221;, and we&#8217;ve done things like that, and other things like that, in AWS. So we know that this can operate at scale, we know that it can be a proof and so this idea that if you can apply this to a set of rules — maybe they&#8217;re compliance rules, maybe they&#8217;re rules that say my agent is never going to try to increase its privilege, maybe whatever these sets of rules are — if you can apply that to an LLM, then you don&#8217;t remove its creativity, you don&#8217;t remove its ability to be non-deterministic and go solve problems, but you also can then provably have a set of rules that it will follow. I actually think this is the most transformational thing we announced at re:Invent, I think it&#8217;s going to change how people can use it.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>I agree. Why doesn&#8217;t everyone do this? This seems like obviously the right thing to do.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> Well, it hasn&#8217;t existed until now, we just launched it! So I do think people will do this.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Did it take 10 years? Is everyone else ten years behind, or what?</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> It&#8217;s a discipline where most of the top researchers in the world in this space work at Amazon. Ten years ago, we actually hired some of the early researchers in this space to actually think about security inside of it.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>And it&#8217;s funny you call it automated reasoning, because now reasoning is thought about as being a probabilistic endeavor. In this case, we&#8217;re talking about a deterministic endeavor — pure logic, hardcore logic.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> It&#8217;s applying, effectively, math and proof at cloud scale to actually prove some things are true. And so this is our — it&#8217;s not yet a silver bullet, there&#8217;s a scoped set of things that it can say, &#8220;Yes, I can write a rule around that&#8221;, but we&#8217;re going to keep expanding that aggressively over time. And our partners are incredibly excited about this, customers are really excited about this, folks that operate in regulated industries are thinking about, &#8220;Whoa, now I can actually have my agent autonomously go and approve loan workflows, because I know that it&#8217;s actually going to follow this certain set of rules without drifting off and eventually saying yes to something I wish it said no to&#8221;.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Is it a big thing here that the frontier labs — they&#8217;re so convinced that AI will solve everything that they just aren&#8217;t even considering that maybe the solution to a lot of problems, particularly when it comes to safety, is just engineering? In this case, hardcore logic, deterministic algorithms?</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> I don&#8217;t know if it&#8217;s that they don&#8217;t agree with it. I just think, look, by the way, building frontier AI is hard, that is a hard enough problem, they don&#8217;t have to solve all the problems all at once, right?<a id="models-office"></a></p>
+
+
+
+<h4 class="wp-block-heading">Models and Office Apps</h4>
+
+
+
+<p class="wp-block-paragraph"><strong>Is it so hard that you guys are not going to do that anymore, or not even attempt? [Editor&#8217;s Note: as <a href="https://stratechery.com/2026/aws-reinvent-structural-security-containing-agents/">I explained yesterday</a>, I wasn&#8217;t disclosed on Ergo.]</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> No, we are absolutely going to. We actually are super excited about our AI efforts also, but it&#8217;s a different set of people. We have a team that is <a href="https://www.aboutamazon.com/amazon-ergo">building fantastic models for customers</a>, but it&#8217;s a different set of people. And actually, that&#8217;s part of how we got this Greenlight service — we brought some of our AI experts together with our automated reasoning experts and had them debate. This was an idea that the team had maybe 18 months ago, and it wasn&#8217;t until about six, seven, eight months ago that we really started building the service, because the science hadn&#8217;t gotten to a place where they felt like, &#8220;Yep, this was actually a thing that we could go and do&#8221;. You have to invent, you have to go build science and this is a technical capability that Amazon has really leaned forward and invented, and I think it&#8217;s going to be transformational to how people use technology today.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>I think it&#8217;s amazing too. I&#8217;m a little skeptical about you building a truly frontier-lab model. In fact, if anything, I feel like there&#8217;s been a benefit to Amazon — it seemed like you were behind, but actually sometimes just being the <a href="https://stratechery.com/2026/an-interview-with-openai-ceo-sam-altman-and-aws-ceo-matt-garman-about-bedrock-managed-agents/">neutral player who works with everyone</a> and is not biased toward anyone is a better place to be.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> I actually think that independently we will always be neutral. If you look at our roots, we started AWS thinking that the key way we are going to be successful is to embrace our partners to grow along with us. We never thought that we were going to own everything, we never thought that everybody was only going to use AWS services, we build a lot of great services and our partners build on top of us. There are some baseline core things like EC2 and S3 that are primarily just AWS, but all you have to do is get past that core layer and you see folks like MongoDB building a fantastic business on top of us, you see folks like Snowflake and Databricks building a fantastic business on top of us.</p>
+
+
+
+<p class="wp-block-paragraph">And our early customers like Netflix — we had to have this question, &#8220;Are you going to compete with us, or are you going to be partners with us?&#8221;, and we convinced them we&#8217;re going to be both. We are going to have Amazon Prime, we&#8217;re going to have fantastic movies out there, and we are going to make sure that you have the absolute best technology to build on, so that you can grow your business unconstrained and not be at a competitive disadvantage. We&#8217;ve spent 20 years proving that to our partners, that that&#8217;s how we operate, and I think the same will happen in the AI space.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Well, I have like 15 more questions, some of which I think I have another interview subject I&#8217;m able to use them on. I just have to ask one question about one announcement you had at re:Invent, why are you still trying to <a href="https://stratechery.com/2026/microsoft-and-software-survival/">build office apps</a>? Is this because you&#8217;re in Seattle?</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> No. You know what, this is an interesting one. For a long time we tried to go build office apps, and we weren&#8217;t successful at it, because we actually tried to build the same thing that already existed. And it wasn&#8217;t successful — I think we weren&#8217;t great at that. It turns out at AWS and Amazon, we&#8217;re much better at inventing new things than trying to copy things that other people do, and we build them for ourselves.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>And new things for yourself — if they work for you, they might work for other people.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> <a href="https://www.aboutamazon.com/news/aws/aws-quick-ai-for-work">Quick</a> is an entirely new product, AI-native from the ground up, with the idea that we just want to get AI in the hands of everyday employees — not just developers, but the legal teams and the HR teams and the finance teams and the marketing teams and the product teams and so we built it with that in mind.</p>
+
+
+
+<p class="wp-block-paragraph">We sat down with them and understood, &#8220;Hey, how come you don&#8217;t get value out of Copilot?&#8221;, and almost everyone you talk to says they don&#8217;t really get value out of Copilot, and it&#8217;s because it only looks at the data that they give it access to. They don&#8217;t really want to integrate into Salesforce, they don&#8217;t really want to integrate into Slack because you should be using Teams. They don&#8217;t really think about how you have permissions across everything, from data warehouse to unstructured data to all of your different data sources but if you&#8217;re an actual employee sitting at your desk, you need all of that data pulled together so that you can actually build workflows and get work done.</p>
+
+
+
+<p class="wp-block-paragraph">That&#8217;s what we built with Quick and it has grown like wildfire — every time we get it into a customer&#8217;s hands, it just explodes throughout the enterprise, because it actually makes their job easier, it actually makes them go faster, and they can actually get work done inside of that environment. So they tell us, &#8220;Hey, I hate that I have to jump out of Quick to go work in a word processor, or work in a spreadsheet, or work in a presentation&#8221;, so we will build those capabilities, but it&#8217;s not the point of them, it&#8217;s just because it&#8217;s the construct that eventually they want and so they&#8217;ll have those built in and I actually think it allows you to just stay in that AI-native environment and continue to work. It&#8217;s not the purpose of trying to go build productivity apps.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>You just sometimes need a spreadsheet.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> Yeah, sometimes you just need a spreadsheet, and sometimes you want your workflow to actually — it&#8217;s actually a quite useful way to think about and calculate data, and you need it inside of the workflow that you&#8217;re building so we&#8217;ll make that available to customers, and we have teams building that. But it&#8217;s not the point. The point is, how do you think completely new about how AI changes how people work? And that&#8217;s really what we&#8217;re excited about with Quick, and it&#8217;s why customers love it so much.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Matt Garman, I wish we had more time, this was a great conversation.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> Thanks, Ben. Thanks for having me, appreciate it.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Good luck with your keynote.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>MG:</strong> All right, thank you.</p>
+
+
+
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+
+
+
+<p class="wp-block-paragraph">This Daily Update Interview is also available as a podcast. To receive it in your podcast player, <a href="https://stratechery.passport.online/member">visit Stratechery</a>.</p>
+
+
+
+<p class="wp-block-paragraph">The Daily Update is intended for a single recipient, but occasional forwarding is totally fine! If you would like to order multiple subscriptions for your team with a group discount (minimum 5), please contact me directly.</p>
+
+
+
+<p class="wp-block-paragraph">Thanks for being a supporter, and have a great day!</p>
+]]></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">21505</post-id>	</item>
+		<item>
+		<title>AWS re:Invent, Structural Security, Ergo</title>
+		<link>https://stratechery.com/2026/aws-reinvent-structural-security-containing-agents/</link>
+		
+		<dc:creator><![CDATA[Ben Thompson]]></dc:creator>
+		<pubDate>Wed, 02 Dec 2026 11:00:00 +0000</pubDate>
+				<category><![CDATA[Daily Update]]></category>
+		<guid isPermaLink="false">https://stratechery.com/?p=21489</guid>
+
+					<description><![CDATA[AWS' big annual announcement was strikingly coherent about how to effectively deliver agentic computing; even better, it came with a new open weights model.]]></description>
+										<content:encoded><![CDATA[<p>AWS' big annual announcement was strikingly coherent about how to effectively deliver agentic computing; even better, it came with a new open weights model.</p>]]></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">21489</post-id>	</item>
+		<item>
+		<title>Eero Enterprise, The AI Software Paradigm, The Middle Way of AI Software Disruption</title>
+		<link>https://stratechery.com/2026/eero-enterprise-the-ai-software-paradigm-the-middle-way-of-ai-software-disruption/</link>
+		
+		<dc:creator><![CDATA[Ben Thompson]]></dc:creator>
+		<pubDate>Tue, 01 Dec 2026 11:00:00 +0000</pubDate>
+				<category><![CDATA[Daily Update]]></category>
+		<guid isPermaLink="false">https://stratechery.com/?p=21469</guid>
+
+					<description><![CDATA[AI software will be fundamentally different than human-written software; the real market opportunity for the frontier labs is in being the first to deliver it.]]></description>
+										<content:encoded><![CDATA[<p>AI software will be fundamentally different than human-written software; the real market opportunity for the frontier labs is in being the first to deliver it.</p>]]></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">21469</post-id>	</item>
+		<item>
+		<title>Agentic Commerce and Cart Construction</title>
+		<link>https://stratechery.com/2026/agentic-commerce-and-cart-construction/</link>
+		
+		<dc:creator><![CDATA[Ben Thompson]]></dc:creator>
+		<pubDate>Mon, 30 Nov 2026 11:00:00 +0000</pubDate>
+				<category><![CDATA[Articles]]></category>
+		<guid isPermaLink="false">https://stratechery.com/?p=21433</guid>
+
+					<description><![CDATA[Agentic commerce is misunderstood: the purchase isn't the point; having a partner who solves problems — and constructs carts — is the future, and Meta's big opportunity.]]></description>
+										<content:encoded><![CDATA[
+<div class="wp-block-passport-restricted-content">
+
+
+
+
+<div class="wp-block-passport-logged-out-view">
+<div class="wp-block-group wp-block-passport-podcast-player-logged-out-view has-border-color has-global-padding is-layout-constrained wp-container-core-group-is-layout-27c52d2c wp-block-group-is-layout-constrained" style="border-color:#DDDDDD;border-width:1px;border-radius:5px;padding-top:var(--wp--preset--spacing--20);padding-right:var(--wp--preset--spacing--30);padding-bottom:var(--wp--preset--spacing--20);padding-left:var(--wp--preset--spacing--30)">
+<div class="wp-block-group passport-podcast-player-logged-out-view-underlay has-global-padding is-layout-constrained wp-block-group-is-layout-constrained">
+<div class="wp-block-group is-nowrap is-layout-flex wp-container-core-group-is-layout-878226d7 wp-block-group-is-layout-flex">
+<div class="wp-block-group wp-container-content-9cfa9a5a has-global-padding is-layout-constrained wp-block-group-is-layout-constrained">
+<p class="has-small-font-size wp-block-paragraph"><strong>Listen to this <strong>post</strong>:</strong></p>
+
+
+
+<div class="wp-block-group has-global-padding is-layout-constrained wp-block-group-is-layout-constrained" style="margin-top:0.5rem">
+<audio controls disabled style="width:100%;margin-top:0.15rem"></audio>
+</div>
+</div>
+</div>
+</div>
+
+
+
+<div class="wp-block-group is-style-default passport-podcast-player-logged-out-view-overlay is-vertical is-content-justification-center is-nowrap is-layout-flex wp-container-core-group-is-layout-470faa6e wp-block-group-is-layout-flex" style="margin-top:0">
+<div class="wp-block-group wp-block-buttons has-global-padding is-layout-constrained wp-block-group-is-layout-constrained" style="margin-top:var(--wp--preset--spacing--20)"><div style="text-decoration:none" class="passport-logged-out align wp-block-passport-login-link">
+<div class="wp-block-buttons is-layout-flex wp-block-buttons-is-layout-flex">
+<div class="wp-block-button"><a href="https://stratechery.com/wp-json/passport/v1/oauth/authlogin?signup_redirect_uri=https%3A%2F%2Fstratechery.com%2Fverify-your-email%2F" class="wp-block-button__link wp-element-button">Log in to listen</a></div>
+</div>
+</div></div>
+</div>
+</div>
+</div>
+
+
+</div>
+
+
+
+<p class="wp-block-paragraph">Ernie Tedeschi, Stripe&#8217;s chief economist, said in <a href="https://x.com/ernietedeschi/status/2126761033972727947">a post on X</a> that Black Friday was the busiest agentic day so far:</p>
+
+
+
+<blockquote class="wp-block-quote is-layout-flow wp-block-quote-is-layout-flow">
+<p class="wp-block-paragraph">Black Friday (November 27) was the single busiest day for agentic commerce thus far with a 36% increase in volume and transaction count up 32% vs agentic’s prior peak day (Wednesday, November 25)…</p>
+
+
+
+<p class="wp-block-paragraph">On Black Friday, versus the prior Friday (November 20):</p>
+
+
+
+<ul class="wp-block-list">
+<li>Agentic spend nearly doubled (+95%)</li>
+
+
+
+<li>Agentic shoppers made 71% more purchases</li>
+
+
+
+<li>The total number of shoppers using agents grew 49% from last week.</li>
+
+
+
+<li>One-third of agentic shoppers on Black Friday were making their first ever agentic purchase.</li>
+</ul>
+</blockquote>
+
+
+
+<p class="wp-block-paragraph">Shopify chimed in, via <a href="https://finance.yahoo.com/technology/ai/articles/shopify-says-ai-shopping-agents-145202000.html">Yahoo! Finance</a>:</p>
+
+
+
+<blockquote class="wp-block-quote is-layout-flow wp-block-quote-is-layout-flow">
+<p class="wp-block-paragraph">Shopify president Harley Finkelstein said Friday morning that merchants on the platform were processing roughly $2.3 million a minute, about 27,000 orders a minute, and about 74,000 items a minute, with about 26,000 merchants already having their best sales day of the year. Those figures were a snapshot taken before the day&#8217;s busiest hours. Harley Finkelstein also said Shop app sales that came through AI agents were up about 3.3 times from a year earlier. He called it &#8220;the first real Black Friday where Agentic is playing a real role.&#8221;<a href="https://s.yimg.com/lo/mysterio/api/187688051cd188d1deb0a9a3fd565d7603f8c068c4b530c55ff17ef5e05c58d2/lightyear_networkapi/resizefit_w1200%3Bquality_80%3Bformat_webp/https%3A%2F%2Fmedia.zenfs.com%2Fen%2F24_7_wall_st__718%2Fe79dbe42838e92fa2c03547e64295470.jpg" target="_blank" rel="noopener"></a></p>
+</blockquote>
+
+
+
+<p class="wp-block-paragraph">Eric Seufert asked:</p>
+
+
+
+<div align="center"><blockquote class="twitter-tweet"><p lang="en" dir="ltr">Is this not an utterly disappointing outcome?
+
+How many agentic transactions could there possibly have been last year? Single-digit thousands? https://t.co/JM1RaYQnwI</p>&mdash; Eric Seufert (@eric_seufert) <a href="https://x.com/eric_seufert/status/2126728933974700157?ref_src=twsrc%5Etfw">November 28, 2026</a></blockquote>
+<script async src="https://platform.x.com/widgets.js" charset="utf-8"></script></div>
+
+
+
+<p class="wp-block-paragraph">Personally, I find it confusing: my agentic shopping has skyrocketed, and yet not a single dollar that I&#8217;ve spent — and I&#8217;ve spent a lot of them! — is in that total. The reason, I think, is because everyone&#8217;s definitions are wrong.</p>
+
+
+
+<h3 class="wp-block-heading">Defining Agentic Commerce</h3>
+
+
+
+<p class="wp-block-paragraph">Seufert, who has been a prominent (and to-date, correct) skeptic about agentic shopping, took a swing at defining what agentic shopping meant last week at <a href="https://mdm.co/conditions-for-agentic-commerce/">MDM.co</a>:</p>
+
+
+
+<blockquote class="wp-block-quote is-layout-flow wp-block-quote-is-layout-flow">
+<p class="wp-block-paragraph">The concept of ‘third-party agentic commerce’ needs refinement to evaluate those dimensions. To my mind, third-party agentic commerce can take three forms:</p>
+
+
+
+<ul class="wp-block-list">
+<li><strong>Hard agentic commerce:</strong> a third-party agent autonomously gathers the user’s requirements and preferences, then proactively shops and completes the purchase without further input.</li>
+
+
+
+<li><strong>Soft agentic commerce:</strong> a third-party agent searches for options based on the user’s requirements and preferences and presents them. The user chooses one option, and the agent completes checkout.</li>
+
+
+
+<li><strong>Agentic discovery:</strong> a third-party agent sources options based on the user’s requirements and preferences and presents them, leaving the user to complete checkout on the retailer’s site.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">That last form, agentic discovery, invites few, if any, trade-offs; I expect ad-supported discovery to be the principal role for third-party agents in commerce.</p>
+</blockquote>
+
+
+
+<p class="wp-block-paragraph">Seufert&#8217;s effort is helpful, but I think it makes the same category error that all agentic commerce discussions suffer from, including Tedeschi&#8217;s post: his definitions are over-indexed on the transaction, which, to my mind, is the least compelling part of agentic commerce. And, more broadly, there is a larger mistake being made in terms of understanding agents, at least in the consumer space (by the way, I already argued with Seufert about this <a href="https://stratechery.com/2026/an-interview-with-eric-seufert-about-agentic-commerce/">on a recent Stratechery Interview</a>).</p>
+
+
+
+<p class="wp-block-paragraph">This is a nascent category, to be clear, so I&#8217;m going to have to rely on personal anecdotes; fortunately, I have a whole host of them.</p>
+
+
+
+<h3 class="wp-block-heading">A Human Agent</h3>
+
+
+
+<p class="wp-block-paragraph">Given Tedeschi works for Stripe, I should disclose that <a href="https://stratechery.com/2026/presented-by-stripe/">Stratechery is presented by Stripe</a>; one of the new Stratechery features this sponsorship has unlocked is in-person on-video Sharp Tech recordings: Andrew flies to my house every week and we record one episode for public consumption, including <a href="https://www.youtube.com/@SharpTechPodcast">YouTube</a>, and a second audio-only episode for subscribers.</p>
+
+
+
+<p class="wp-block-paragraph">It has been a whirlwind few months getting everything ready, including buying cameras, mixing equipment, lighting, etc. None of that was agentic commerce, unless you want to call <a href="https://www.threads.com/@jmetzendorf">my producer Jim</a> an agent: he went to <a href="https://www.bhphotovideo.com/">B&amp;H</a> and filled up my cart, and I clicked buy.</p>
+
+
+
+<p class="wp-block-paragraph">Actually, though, maybe he was an agent: when it comes to understanding a job to be done, the technology is incidental. That right there is the first problem: all of the discussions about agentic commerce are focused on the technology, and not on the user. For the consumer market that&#8217;s totally backwards.</p>
+
+
+
+<p class="wp-block-paragraph">Let&#8217;s review the purchase flow: Jim and I had a long, multi-week discussion about how we were going to construct the studio in my relatively cramped (but acoustically excellent) office; we had FaceTime calls with tape measures figuring out the angles, we did an inventory of the equipment I already had — there was a lot of back-and-forth in the lead-up to actually making a purchase. What I cared about was not necessarily the camera model, much less the tripod model or memory card size or any other of the myriad of items I bought, but rather the job: recording the best possible video with reasonable redundancy and minimal ongoing effort.</p>
+
+
+
+<p class="wp-block-paragraph">Notice that none of this is covered by Seufert&#8217;s definitions: I wasn&#8217;t actually researching products or interested in options; I was operating at a higher level, and what I needed from Jim was a missing piece in this discussion: cart construction. Jim put everything in my cart for me, and I clicked buy. Was I the purchaser? Yes. Did I buy what I wanted? Yes. But almost everything specifically related to our purchase was done by somebody else.</p>
+
+
+
+<h3 class="wp-block-heading">An Agentic Partner</h3>
+
+
+
+<p class="wp-block-paragraph">I did cheat above: of course none of what I described was covered by Seufert&#8217;s definition, because I wasn&#8217;t using AI. Again, though, the way to understand agentic commerce is to realize that that is an implementation detail. After all, I&#8217;ve undertaken the exact same workflow multiple times with Claude in place of Jim. Here&#8217;s a studio-related example:</p>
+
+
+
+<ul class="wp-block-list">
+<li>Jim actually logs into the Windows PC I have in my office and produces the show while we are recording; all of the cameras are connected to a Blackmagic mixing unit connected to that PC.</li>
+
+
+
+<li>I&#8217;ve created an app for Jim to not only mix, but also remotely control the cameras, lighting, studio clock, etc.</li>
+
+
+
+<li>While recording, I realized that while it was easy for me to see the screen, it was more difficult for Andrew; therefore I had the idea of mounting a screen directly on his camera.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph"><a href="https://stratechery.com/wp-content/uploads/2026/11/ben-claude-hotshoe-display.txt">Here is an edited version</a> of the discussion I had with Claude; this is how it started:</p>
+
+
+
+<blockquote class="wp-block-quote is-layout-flow wp-block-quote-is-layout-flow">
+<p class="wp-block-paragraph"><strong>Ben</strong> &#8211; 2026-11-19 21:42:11 CT (2026-11-20T03:42:11Z) &#8211; line 927</p>
+
+
+
+<p class="wp-block-paragraph">Oh, two more additions: We want Jim to be able to message me and Andrew. I propose putting monitors in the hot shoe on the Sony cameras. However, we will connect the monitors via USB to the Maingear, so we don&#8217;t interfere with the HDMI stream. Jim should be able to type text to appear on the monitors in the app.</p>
+
+
+
+<p class="wp-block-paragraph">Does this seem viable? If so, is there a monitor that works?</p>
+</blockquote>
+
+
+
+<blockquote class="wp-block-quote is-layout-flow wp-block-quote-is-layout-flow">
+<p class="wp-block-paragraph"><strong>Claude</strong> &#8211; 2026-11-19 21:43:18 CT (2026-11-20T03:43:18Z) &#8211; line 951</p>
+
+
+
+<p class="wp-block-paragraph">In principle yes: the app draws the text, so the screen only has to show what the app sends it. Which monitor works is a real question, and I do not want to name one from memory. An Opus researcher is checking it now against the makers&#8217; own pages, with live prices. It is looking at:</p>
+
+
+
+<ul class="wp-block-list">
+<li><strong>Whether the Maingear can drive a plain USB-C monitor.</strong> Most small USB-C monitors need a port that carries video, and I have not confirmed the Maingear has one.</li>
+
+
+
+<li><strong>The other USB routes:</strong> monitors that work over ordinary USB data with a driver, and small &#8220;smart screens&#8221; that software draws to directly.</li>
+
+
+
+<li><strong>Cable length.</strong> The runs are about 8 ft to two cameras and about 22 ft to ANDR, which is long for USB.</li>
+
+
+
+<li><strong>Fit on the camera:</strong> size readable from the couch, brightness under the studio lights, weight on the hot shoe, and how it gets power.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">It will also list the non-USB alternatives honestly, such as a small monitor fed from the Maingear&#8217;s graphics card, which would not touch the cameras&#8217; HDMI either. I will report when it finishes.</p>
+</blockquote>
+
+
+
+<p class="wp-block-paragraph">This is how it ended:</p>
+
+
+
+<blockquote class="wp-block-quote is-layout-flow wp-block-quote-is-layout-flow">
+<p class="wp-block-paragraph"><strong>Claude</strong> &#8211; 2026-11-19 23:52:14 CT (2026-11-20T05:52:14Z) &#8211; line 3113</p>
+
+
+
+<p class="wp-block-paragraph">Both carts now cover two displays. Nothing is checked out.</p>
+
+
+
+<div class="wp-block-jetpack-markdown"><table>
+<thead>
+<tr>
+<th style="text-align:center">Cart</th>
+<th style="text-align:center">Contents</th>
+<th style="text-align:center">Subtotal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center">Amazon</td>
+<td style="text-align:center">2 microSD cards, 2 heatsink kits, 2 SmallRig mounts, 1 Cat 6A cable</td>
+<td style="text-align:center">$96.93</td>
+</tr>
+<tr>
+<td style="text-align:center">PiShop</td>
+<td style="text-align:center">2 Pi 4s, 2 seven-inch screens, 2 PoE boards</td>
+<td style="text-align:center">$336.80 before shipping</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+
+
+<p class="wp-block-paragraph">Together that is $433.73 plus PiShop&#8217;s shipping. Neither store limited a quantity or changed a price.</p>
+
+
+
+<p class="wp-block-paragraph">The PiShop cart is a guest cart, so it lives only in the workroom Mac&#8217;s Chrome. Check out there, or sign in on that browser first if you want it on your account.</p>
+</blockquote>
+
+
+
+<blockquote class="wp-block-quote is-layout-flow wp-block-quote-is-layout-flow">
+<p class="wp-block-paragraph"><strong>Ben</strong> &#8211; 2026-11-19 23:56:41 CT (2026-11-20T05:56:41Z) &#8211; line 3155</p>
+
+
+
+<p class="wp-block-paragraph">both ordered</p>
+</blockquote>
+
+
+
+<blockquote class="wp-block-quote is-layout-flow wp-block-quote-is-layout-flow">
+<p class="wp-block-paragraph"><strong>Claude</strong> &#8211; 2026-11-19 23:57:28 CT (2026-11-20T05:57:28Z) &#8211; line 3186</p>
+
+
+
+<p class="wp-block-paragraph">The display parts are in the tracker as ordered, for two displays.</p>
+</blockquote>
+
+
+
+<p class="wp-block-paragraph">In between <a href="https://stratechery.com/wp-content/uploads/2026/11/ben-claude-hotshoe-display.txt">there was a long back-and-forth</a>, including several subagent research sessions, where we iterated from USB displays to HDMI ones and ended with PoE-powered Raspberry Pi panels in a 3D-printed housing. Yes, you could argue this was &#8220;Agentic discovery&#8221;, to use Seufert&#8217;s term; the difference is that he treats requirements and preferences as inputs to commerce, whereas my requirements and preferences are themselves outputs of an agentic process.</p>
+
+
+
+<p class="wp-block-paragraph">And, honestly, this was a restrained purchase: according to Claude I&#8217;ve made 7 large purchases for various projects: one has eight suppliers, two have seven, another six; some of them, like my project to have a ready supply of fasteners and other pertinent parts for an electronics workbench, involved hundreds of items. In every case, I clicked &#8220;Buy&#8221;, so they didn&#8217;t count as agentic commerce; in reality, this is exactly what agentic commerce will look like, and why it&#8217;s a big deal.</p>
+
+
+
+<h3 class="wp-block-heading">Why V1 Sucks</h3>
+
+
+
+<p class="wp-block-paragraph">I&#8217;ve written in the past about how terrible advertising on the Internet used to be; from <a href="https://stratechery.com/2020/playing-on-hard-mode/">Playing on Hard Mode</a>:</p>
+
+
+
+<blockquote class="wp-block-quote is-style-stratechery is-layout-flow wp-block-quote-is-layout-flow">
+<p class="wp-block-paragraph">One way to understand how <a href="https://stratechery.com/2020/is-the-internet-different/">the Internet is different</a> is to not only examine what business models work, but also the history of how those business models came to be. Start with text and images, long the province of newspapers: the first attempts at website monetization placed ads alongside article text; after all, that is how advertising was done.</p>
+
+
+
+<p class="wp-block-paragraph">Incredibly enough, it was a mere eight years ago that Facebook IPO’d with this as its business model: content that was important to you was in the center of the webpage, and ads were on the side (mobile didn’t monetize at all, which was why growth in mobile usage was listed as a risk factor in <a href="https://www.sec.gov/Archives/edgar/data/1326801/000119312512034517/d287954ds1.htm">Facebook’s S-1</a>); the company was optimistic that the Facebook Platform would provide a more traditional-to-tech means of monetization that could augment its ads business.</p>
+
+
+
+<p class="wp-block-paragraph">That, though, was the other “problem” with mobile: it made Facebook just an app, not a platform. It turned out, though, that this was <a href="https://stratechery.com/2013/mobile-makes-facebook-just-an-app-thats-great-news/">the best possible thing that could have happened to the social media company</a>: freed to be “just an app” the company doubled down on the News Feed, which already delivered personalized content, as the primary means of delivering personalized ads.</p>
+
+
+
+<p class="wp-block-paragraph">Today would-be experts talk about Facebook’s business model as if it were always inevitable, that of course the same mechanism would work for Instagram, not to mention the company’s ever increasing number of competitors like Snapchat and TikTok; I presume they all purchased the company’s stock when it was down 50% from its IPO price in the fall of 2012, five months after the Instagram purchase. For the rest of us, though, including Facebook, it wasn’t obvious at all: succeeding on the Internet didn’t simply mean making a digital product, but also finding a business model that was native as well.</p>
+</blockquote>
+
+
+
+<p class="wp-block-paragraph">This is the pattern that every new technology takes: companies transpose the old model onto the new paradigm, and deliver an experience that is worse in almost every way. Remember these?</p>
+
+
+
+<figure class="wp-block-image size-large"><img data-recalc-dims="1" loading="lazy" decoding="async" width="1024" height="306" src="https://i0.wp.com/stratechery.com/wp-content/uploads/2019/02/Screen-Shot-2019-02-07-at-8.32.53-PM.png?resize=1024%2C306&#038;ssl=1" alt="The old &quot;punch the monkey&quot; display ad" class="wp-image-4013" srcset="https://i0.wp.com/stratechery.com/wp-content/uploads/2019/02/Screen-Shot-2019-02-07-at-8.32.53-PM.png?resize=1024%2C306&amp;ssl=1 1024w, https://i0.wp.com/stratechery.com/wp-content/uploads/2019/02/Screen-Shot-2019-02-07-at-8.32.53-PM.png?resize=300%2C90&amp;ssl=1 300w, https://i0.wp.com/stratechery.com/wp-content/uploads/2019/02/Screen-Shot-2019-02-07-at-8.32.53-PM.png?resize=768%2C229&amp;ssl=1 768w, https://i0.wp.com/stratechery.com/wp-content/uploads/2019/02/Screen-Shot-2019-02-07-at-8.32.53-PM.png?resize=1200%2C358&amp;ssl=1 1200w, https://i0.wp.com/stratechery.com/wp-content/uploads/2019/02/Screen-Shot-2019-02-07-at-8.32.53-PM.png?w=1300&amp;ssl=1 1300w" sizes="auto, (max-width: 1000px) 100vw, 1000px" /></figure>
+
+
+
+<p class="wp-block-paragraph">Ads next to text, just like newspapers! And it was way more annoying and way less lucrative; what was necessary was something native to the medium, which turned out to be the feed: infinite and infinitely personalizable, and massively more profitable than print advertising ever was.</p>
+
+
+
+<p class="wp-block-paragraph">Agentic commerce is stuck in that V1 state: what if you made a transaction on the Internet, but with more uncertainty and complications? No wonder there isn&#8217;t much traction yet — and no wonder Amazon in particular thinks they can get away with just aping existing agents. Consider <a href="https://www.aboutamazon.com/news/retail/alexa-for-shopping-text-to-shop">this recent announcement on Amazon News</a>:</p>
+
+
+
+<blockquote class="wp-block-quote is-layout-flow wp-block-quote-is-layout-flow">
+<p class="wp-block-paragraph">Alexa for Shopping is the best personal AI agent for shopping. With access to hundreds of millions of products in Amazon’s store and others across the web, along with detailed product information and reviews, plus customers’ personal shopping history, it helps customers explore tailored product recommendations, research and compare options, check up to a full year of price history, track deals and price drops, and take action on their behalf—from purchasing items when the price is right to getting their weekly groceries.</p>
+
+
+
+<p class="wp-block-paragraph">Alexa for Shopping also remembers what matters to customers, so it can make suggestions based on information customers have shared with it. Now, in addition to finding Alexa for Shopping in the Amazon Shopping app and website, Amazon is introducing the option to text with Alexa for Shopping to get their shopping done even more conveniently.</p>
+</blockquote>
+
+
+
+<p class="wp-block-paragraph">I guess Instinct is dead; <a href="https://x.com/eric_seufert/status/2119610865364201815">back to Seufert</a>:</p>
+
+
+
+<figure class="wp-block-image size-full has-custom-border"><a href="https://x.com/eric_seufert/status/2119610865364201815"><img data-recalc-dims="1" loading="lazy" decoding="async" width="1186" height="1616" src="https://i0.wp.com/stratechery.com/wp-content/uploads/2026/11/agentic-cart-1.png?resize=1186%2C1616&#038;ssl=1" alt="" class="has-border-color has-accent-2-border-color wp-image-21434" style="border-width:1px" srcset="https://i0.wp.com/stratechery.com/wp-content/uploads/2026/11/agentic-cart-1.png?w=1186&amp;ssl=1 1186w, https://i0.wp.com/stratechery.com/wp-content/uploads/2026/11/agentic-cart-1.png?resize=220%2C300&amp;ssl=1 220w, https://i0.wp.com/stratechery.com/wp-content/uploads/2026/11/agentic-cart-1.png?resize=768%2C1046&amp;ssl=1 768w, https://i0.wp.com/stratechery.com/wp-content/uploads/2026/11/agentic-cart-1.png?resize=1127%2C1536&amp;ssl=1 1127w" sizes="auto, (max-width: 1000px) 100vw, 1000px" /></a></figure>
+
+
+
+<p class="wp-block-paragraph">I don&#8217;t disagree, at least if you consider agents to be a mere interface; if I want the best way to buy on Amazon, then using Amazon&#8217;s agent — or better yet, the actual Amazon website — makes sense. The problem, however, is that this argument misunderstands the real agentic opportunity. It starts with the same premise that characterizes the current paradigm: I have something I want to buy, and then I go to the best place to buy it (which Amazon, given its logistical moat, almost always is).</p>
+
+
+
+<h3 class="wp-block-heading">Partner vs. Purchaser</h3>
+
+
+
+<p class="wp-block-paragraph">The new paradigm, however, is not a purchaser, but a partner. It&#8217;s the digital manifestation of Jim, working with me to solve a problem, and then constructing carts across the Internet that provide the pieces to enact a solution. And, in this framing, I couldn&#8217;t be less interested in Alexa for Shopping: I don&#8217;t iterate on my problem with a shopping bot, I do that with the agent I&#8217;m working with on the overall project; it follows that when it is time to buy, it is absurd to think that any agent can fill my carts. The agent that I want to help me buy is the agent who helped me understand and craft a solution to my problem.</p>
+
+
+
+<p class="wp-block-paragraph">What&#8217;s notable — and unsatisfying in the context of this Article — is how non-obvious the business model for this is:</p>
+
+
+
+<ul class="wp-block-list">
+<li>Meta CEO Mark Zuckerberg, <a href="https://stratechery.com/2026/a-script-for-mark-zuckerberg/">as eager to escape advertising as ever</a>, wants to take a meaningful percentage of Muse transactions; transactions, however, aren&#8217;t the culmination of agentic shopping — cart construction is, as a manifestation of solving a problem. And besides, Muse transactions are being blocked left-and-right.</li>
+
+
+
+<li>Amazon is <a href="https://x.com/juokaz/status/2125622110403915832?s=46">already putting ads into Alexa for Shopping</a>, which I think is reasonable for an agent that does nothing but transact; the last thing I want in a partner, however, who I trust for their expertise, is to wonder if the recommendations are incentivized by a third party.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">It&#8217;s possible the answer is simply paying on both sides: I pay for the agent, and I pay for the items I buy; in this the big winners are the long tail and the services that support them, like Shopify. Indeed, one of the more interesting things about buying ever more obscure parts from retailers I&#8217;ve never heard of — I&#8217;m deep in the long tail with some of this stuff —&nbsp;is how many sites feel like they haven&#8217;t been updated in fifteen years; one of the more frustrating things is how many retailers, who I never would have encountered without an agent, block agents anyways. It&#8217;s madness: they don&#8217;t have an advertising business to protect, like Amazon; agentic commerce is the best thing that has ever happened to them.</p>
+
+
+
+<p class="wp-block-paragraph">The problem with this model, as elegant and appealing as it may be to me and to most people reading this Article, is that it limits the market: most people aren&#8217;t willing to pay (and again, I&#8217;m talking about the consumer market; the enterprise market for agents is fundamentally different). To fully realize the potential of agentic commerce, which to me means solving more problems with more economic activity, to the benefit of society broadly, there needs to be a way to offer this capability for free.</p>
+
+
+
+<h3 class="wp-block-heading">Meta&#8217;s Opportunity</h3>
+
+
+
+<p class="wp-block-paragraph">The answer, in all likelihood, is ads, but not in the agent itself, or at least not in the middle of a conversation with a partner. My agent at this point knows an incredible amount about me and my interests: it has access to every single electronic item in my house, and it knows what I&#8217;m working on and excited about, which means it is better placed to show me things I didn&#8217;t know I wanted.</p>
+
+
+
+<p class="wp-block-paragraph">There is one company that does that today, and that is, of course, Meta; from earlier this year in <a href="https://stratechery.com/2026/a-script-for-mark-zuckerberg/">A Script for Mark Zuckerberg</a>:</p>
+
+
+
+<blockquote class="wp-block-quote is-style-stratechery is-layout-flow wp-block-quote-is-layout-flow">
+<p class="wp-block-paragraph">It’s easy to see how the Internet has made it possible for an entirely new category of entrepreneurs to create products that uniquely serve the tremendous capacity of humans to manufacture an infinite array of desires, growing the economy to the benefit of everyone; what’s harder to appreciate — in part because I haven’t made the case — is that the only way to connect those creators to the consumers who love them is digital advertising. We don’t serve ads like Google — or Apple in the App Store, or Amazon on Amazon.com — that in many respects function as a tax on search; we show people products they never knew existed, but that immediately generate desire and, ultimately, happiness. In short, I believe that we are a force for good in the world, not just because we connect people to each other, but because we connect entrepreneurs with customers in a way no one else does.</p>
+</blockquote>
+
+
+
+<p class="wp-block-paragraph">The problem with that Article is its entire premise: it was me writing what I wish Zuckerberg would say. Instead, the company made a terrible error when it launched Muse: it promised that it would have no connection to its advertising business. It&#8217;s one disastrous line in <a href="https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/">the introductory post</a>:</p>
+
+
+
+<blockquote class="wp-block-quote is-layout-flow wp-block-quote-is-layout-flow">
+<p class="wp-block-paragraph">Muse doesn’t share a person’s conversations or the data in their VM with Meta’s ad systems.</p>
+</blockquote>
+
+
+
+<p class="wp-block-paragraph">What&#8217;s funny about this promise is that no one seemed to notice — and critically, no one seemed to care. Everyone just assumes that of course Meta is using Muse data for ads, just like they use every other scrap of data from around the digital world that they can get; no one cares because Muse is an excellent product, and normal people aren&#8217;t actually bothered by personalized advertising.</p>
+
+
+
+<p class="wp-block-paragraph">In fact, every single person who likes Muse should <em>want</em> Meta to incorporate what it learns about you into its ad engine. The beautiful thing about Meta&#8217;s advertising business is that it is the one part of the digital world that seems relatively safe from AI disruption: wasting time watching other humans on Instagram. Instagram, meanwhile, is the perfect advertising medium; <a href="https://stratechery.com/2021/twitter-has-a-new-ceo-what-about-a-new-business-model/">I explained in 2021</a> why it was so much better suited to advertising than Twitter:</p>
+
+
+
+<blockquote class="wp-block-quote is-style-stratechery is-layout-flow wp-block-quote-is-layout-flow">
+<p class="wp-block-paragraph">Think about the contrast between Twitter and Instagram; both are unique amongst social networks in that they follow a broadcast model: tweets on Twitter and photos on Instagram are public by default, and anyone can follow anyone. The default medium, though, is fundamentally different: Twitter has photos and videos, but the heart of the service is text (and links). Instagram, on the other hand, is nothing but photos and video (and link in bio).</p>
+
+
+
+<p class="wp-block-paragraph">The implications of this are vast. Sure, you may follow your friends on both, but on Twitter you will also follow news breakers, analysts, insightful anons, joke tellers, and shit posters. The goal is to mainline information, and Twitter’s speed and information density are unparalleled by anything in the world. On Instagram, though, you might follow brands and influencers, and your chief interaction with your friends is stories about their Turkey Day exploits. It’s about aspiration, not information, and the former makes a lot more sense for effective advertising.</p>
+
+
+
+<p class="wp-block-paragraph">It’s more than just the medium though; it’s about the user’s mental state as well. Instagram is leisurely and an escape, something you do when you’re procrastinating; Twitter is intense and combative, and far more likely to be tied to something happening in the physical world, whether that be watching sports or politics or doing work:</p>
+
+
+
+<figure class="wp-block-image size-full"><img data-recalc-dims="1" loading="lazy" decoding="async" width="857" height="500" src="https://i0.wp.com/stratechery.com/wp-content/uploads/2021/11/twitter-1.png?resize=857%2C500&#038;ssl=1" alt="Instagram is a lean-back experience; on Twitter you lean forward" class="wp-image-8120" srcset="https://i0.wp.com/stratechery.com/wp-content/uploads/2021/11/twitter-1.png?w=857&amp;ssl=1 857w, https://i0.wp.com/stratechery.com/wp-content/uploads/2021/11/twitter-1.png?resize=300%2C175&amp;ssl=1 300w, https://i0.wp.com/stratechery.com/wp-content/uploads/2021/11/twitter-1.png?resize=768%2C448&amp;ssl=1 768w" sizes="auto, (max-width: 857px) 100vw, 857px" /></figure>
+
+
+
+<p class="wp-block-paragraph">This matters for advertising, particularly advertising that depends on a direct response: when you are leaning back and relaxed why not click through to that Shopify site to buy that knick-knack you didn’t even know you needed, or try out that mobile game? When you are leaning forward, though, you don’t have either the time or the inclination.</p>
+</blockquote>
+
+
+
+<p class="wp-block-paragraph">AI is much more of a lean-forward experience; I am optimistic that OpenAI and Google will figure out a way to make ads work to an extent, but mindset matters, and Instagram is the place where ads are content, just another video in a stream of them, and the best possible place to leverage what Meta knows about me — including via Muse — into economic opportunity for the longest tail of all.</p>
+
+
+
+<p class="wp-block-paragraph">Alas, no one seems to hate ads more than Mark Zuckerberg.</p>
+
+
+
+<h3 class="wp-block-heading">Enterprise Versus Consumer</h3>
+
+
+
+<p class="wp-block-paragraph">We are, of course, early; <a href="https://stratechery.com/2024/enterprise-philosophy-and-the-first-wave-of-ai/">I made the case in 2024</a> that the better analogy for the AI market was not the early Internet, but rather the first wave of enterprise IT circa the 1970s:</p>
+
+
+
+<blockquote class="wp-block-quote is-style-stratechery is-layout-flow wp-block-quote-is-layout-flow">
+<p class="wp-block-paragraph">Most historically-driven AI analogies usually come from the Internet, and understandably so: that was both an epochal change and also much fresher in our collective memories. My core contention here, however, is that AI truly is a new way of computing, and that means the better analogies are to computing itself. Transformers are the transistor, and mainframes are today’s models. The GUI is, arguably, still TBD.</p>
+
+
+
+<p class="wp-block-paragraph">To the extent that is right, then, the biggest opportunity is in top-down enterprise implementations. The enterprise philosophy is older than the two consumer philosophies I wrote about previously: its motivation is not the user, but the buyer, who wants to increase revenue and cut costs, and will be brutally rational about how to achieve that (including running expected value calculations on agents making mistakes). That will be the only way to justify the compute necessary to scale out agentic capabilities, and to do the years of work necessary to get data in a state where humans can be replaced. The bottom line benefits — the essence of enterprise philosophy — will compel just that.</p>
+
+
+
+<p class="wp-block-paragraph">And, by extension, we may be waiting longer than we expect for AI to take over the consumer space, at least at the scale of something like the smartphone or social media. That is good news for the <a href="https://stratechery.com/2024/mkbhds-for-everything/">MKBHDs of everything</a> — the users with volition — but for everyone else the biggest payoff will probably be in areas like entertainment and gaming. True consumerization of AI will be left to the next generation who will have never known a world without it.</p>
+</blockquote>
+
+
+
+<p class="wp-block-paragraph">This is what I meant when I said that agents in enterprise are fundamentally different: that is about automation and scalability in the pursuit of satisfying existing needs more efficiently; it&#8217;s so different from the consumer space that we really should have a different name for the category. My projects are about <em>spending</em> money because it&#8217;s something that I&#8217;m interested in and consider fun; that&#8217;s why they&#8217;re more important, because they are fundamentally economically expansionary.</p>
+
+
+
+<p class="wp-block-paragraph">More than that, the saving grace in terms of long-term human activity is that <a href="https://stratechery.com/2026/ai-and-the-human-condition/">our capacity for need creation is unlimited</a>; as AI automates the work we never really wanted to do, we will need platforms that create the conditions for new need creation, mimetic desire, and the means by which to satisfy it — including simply constructing a shopping cart. The one company positioned to do that is Meta; it&#8217;s endlessly frustrating they seem to be interested in everything but.</p>
+
+
+
+<div class="wp-block-group has-global-padding is-layout-constrained wp-block-group-is-layout-constrained" style="margin-top:var(--wp--preset--spacing--50);margin-bottom:var(--wp--preset--spacing--50)">
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+
+
+
+<p class="has-text-align-center has-contrast-2-color has-text-color has-link-color wp-elements-31 wp-block-paragraph" style="font-size:0.7rem;letter-spacing:2px;text-transform:uppercase">Presented by</p>
+
+
+
+<img loading="lazy" decoding="async" src="https://i0.wp.com/stratechery.com/wp-content/uploads/2026/10/Stripe-wordmark-Blurple-Small.png?resize=330%2C138&#038;ssl=1" width="55" height="23" alt="Stripe" style="display:block;width:55px;height:23px;margin:0 auto">
+
+
+
+<p class="has-text-align-left is-style-default has-contrast-color has-text-color has-link-color wp-elements-32 wp-block-paragraph" style="margin-right:0;margin-left:0;padding-right:2rem;padding-left:2rem;font-style:normal;font-weight:400">This past weekend, agents participated in one of the biggest rituals of consumer commerce: Black Friday. Data from <a href="https://link.com/">Link</a>, Stripe’s digital wallet for consumers and agents, reveals some familiar spending patterns and some new ones.</p>
+
+
+
+<figure class="wp-block-image size-full"><img data-recalc-dims="1" loading="lazy" decoding="async" width="1540" height="1114" src="https://i0.wp.com/stratechery.com/wp-content/uploads/2026/11/HYPACqAXEAA5q6-.jpeg?resize=1540%2C1114&#038;ssl=1" alt="" class="wp-image-21454" srcset="https://i0.wp.com/stratechery.com/wp-content/uploads/2026/11/HYPACqAXEAA5q6-.jpeg?w=1540&amp;ssl=1 1540w, https://i0.wp.com/stratechery.com/wp-content/uploads/2026/11/HYPACqAXEAA5q6-.jpeg?w=300&amp;ssl=1 300w, https://i0.wp.com/stratechery.com/wp-content/uploads/2026/11/HYPACqAXEAA5q6-.jpeg?w=767&amp;ssl=1 767w, https://i0.wp.com/stratechery.com/wp-content/uploads/2026/11/HYPACqAXEAA5q6-.jpeg?w=1536&amp;ssl=1 1536w" sizes="auto, (max-width: 1000px) 100vw, 1000px" /></figure>
+
+
+
+<p class="has-text-align-left is-style-default has-contrast-color has-text-color has-link-color wp-elements-33 wp-block-paragraph" style="margin-right:0;margin-left:0;padding-right:2rem;padding-left:2rem;font-style:normal;font-weight:400">Consumer spending typically dips on Thanksgiving, but agentic spending was in line with the previous Thursday. Agents, it turns out, don’t take breaks for holiday dinners.</p>
+
+
+
+<p class="has-text-align-left is-style-default has-contrast-color has-text-color has-link-color wp-elements-34 wp-block-paragraph" style="margin-right:0;margin-left:0;padding-right:2rem;padding-left:2rem;font-style:normal;font-weight:400">Black Friday proved popular with agents, too. It was the busiest day for agentic commerce we’ve recorded through Link, with spending nearly doubling (+95%) compared with the previous Friday. Some of that growth came from new shoppers: the number of people shopping with agents grew 49% over the same period, and one-third were making their first-ever agentic purchase.</p>
+
+
+
+<p class="has-text-align-left is-style-default has-contrast-color has-text-color has-link-color wp-elements-35 wp-block-paragraph" style="margin-right:0;margin-left:0;padding-right:2rem;padding-left:2rem;font-style:normal;font-weight:400">Retail&#8217;s share of agentic spending was double its October average, with purchases ranging from under $1 to over $10,000.</p>
+
+
+
+<p class="has-text-align-left is-style-default has-contrast-color has-text-color has-link-color wp-elements-36 wp-block-paragraph" style="margin-right:0;margin-left:0;padding-right:2rem;padding-left:2rem;font-style:normal;font-weight:400">Read the <a href="https://x.com/ernietedeschi/status/2126761033972727947">full analysis</a> from Stripe’s Chief Economist.&nbsp;</p>
+
+
+
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+</div>
+]]></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">21433</post-id>	</item>
+		<item>
+		<title>The Individual Exception</title>
+		<link>https://stratechery.com/2026/the-individual-exception/</link>
+		
+		<dc:creator><![CDATA[Ben Thompson]]></dc:creator>
+		<pubDate>Tue, 24 Nov 2026 11:00:00 +0000</pubDate>
+				<category><![CDATA[Articles]]></category>
+		<guid isPermaLink="false">https://stratechery.com/?p=21369</guid>
+
+					<description><![CDATA[Jensen Huang has been granted an exception from managerial oversight; in the age of AI, he won't be the last.]]></description>
+										<content:encoded><![CDATA[
+<div class="wp-block-passport-restricted-content">
+
+
+
+
+<div class="wp-block-passport-logged-out-view">
+<div class="wp-block-group wp-block-passport-podcast-player-logged-out-view has-border-color has-global-padding is-layout-constrained wp-container-core-group-is-layout-27c52d2c wp-block-group-is-layout-constrained" style="border-color:#DDDDDD;border-width:1px;border-radius:5px;padding-top:var(--wp--preset--spacing--20);padding-right:var(--wp--preset--spacing--30);padding-bottom:var(--wp--preset--spacing--20);padding-left:var(--wp--preset--spacing--30)">
+<div class="wp-block-group passport-podcast-player-logged-out-view-underlay has-global-padding is-layout-constrained wp-block-group-is-layout-constrained">
+<div class="wp-block-group is-nowrap is-layout-flex wp-container-core-group-is-layout-878226d7 wp-block-group-is-layout-flex">
+<div class="wp-block-group wp-container-content-9cfa9a5a has-global-padding is-layout-constrained wp-block-group-is-layout-constrained">
+<p class="has-small-font-size wp-block-paragraph"><strong>Listen to this <strong>post</strong>:</strong></p>
+
+
+
+<div class="wp-block-group has-global-padding is-layout-constrained wp-block-group-is-layout-constrained" style="margin-top:0.5rem">
+<audio controls disabled style="width:100%;margin-top:0.15rem"></audio>
+</div>
+</div>
+</div>
+</div>
+
+
+
+<div class="wp-block-group is-style-default passport-podcast-player-logged-out-view-overlay is-vertical is-content-justification-center is-nowrap is-layout-flex wp-container-core-group-is-layout-470faa6e wp-block-group-is-layout-flex" style="margin-top:0">
+<div class="wp-block-group wp-block-buttons has-global-padding is-layout-constrained wp-block-group-is-layout-constrained" style="margin-top:var(--wp--preset--spacing--20)"><div style="text-decoration:none" class="passport-logged-out align wp-block-passport-login-link">
+<div class="wp-block-buttons is-layout-flex wp-block-buttons-is-layout-flex">
+<div class="wp-block-button"><a href="https://stratechery.com/wp-json/passport/v1/oauth/authlogin?signup_redirect_uri=https%3A%2F%2Fstratechery.com%2Fverify-your-email%2F" class="wp-block-button__link wp-element-button">Log in to listen</a></div>
+</div>
+</div></div>
+</div>
+</div>
+</div>
+
+
+</div>
+
+
+
+<p class="wp-block-paragraph">Since Thursday:</p>
+
+
+
+<ul class="wp-block-list">
+<li>I have created a Sharp Studio service application that manages all of the Sharp Tech studio cameras, lights, mixer, and various other devices. That service can be accessed by a Windows app on the studio PC, an iPhone app, a web app, or an Elgato Stream Deck; every device in the room needed to record an episode is fully remote controlled.</li>
+
+
+
+<li>I have created multiple single-use iOS apps for cataloguing and measuring items and designed and 3D-printed a measurement rig. I have also designed and purchased the items for several dedicated hardware devices, including a device for direct interaction with an agent, and dedicated display devices for the studio.</li>
+
+
+
+<li>I have created <a href="https://github.com/Stratechery/duo-desktop">a full-fledged iOS app</a> (designed for the Duo, but it works on regular iPhones) for accessing the various computers I manage; it works across screen sharing, terminals, and KVM switches. It works on Mac, Linux, and Windows. I honestly think it&#8217;s the best screen sharing client ever made. I already use it daily.</li>
+</ul>
+
+
+
+<figure class="wp-block-image size-full"><a href="https://github.com/Stratechery/duo-desktop"><img data-recalc-dims="1" loading="lazy" decoding="async" width="1280" height="446" src="https://i0.wp.com/stratechery.com/wp-content/uploads/2026/11/individual-exception-3-1.png?resize=1280%2C446&#038;ssl=1" alt="" class="wp-image-21395" srcset="https://i0.wp.com/stratechery.com/wp-content/uploads/2026/11/individual-exception-3-1.png?w=1280&amp;ssl=1 1280w, https://i0.wp.com/stratechery.com/wp-content/uploads/2026/11/individual-exception-3-1.png?resize=300%2C105&amp;ssl=1 300w, https://i0.wp.com/stratechery.com/wp-content/uploads/2026/11/individual-exception-3-1.png?resize=768%2C268&amp;ssl=1 768w" sizes="auto, (max-width: 1000px) 100vw, 1000px" /></a></figure>
+
+
+
+<p class="wp-block-paragraph">Along the way I created a small harness for my agent such that it not only choreographs subagents, but also farms out work to various computers I own, depending on the load: a Mac for iOS development, a gaming PC for GPU-related work, and a Linux server for everything else. That work is tracked on a custom status board that runs on every TV in my house, as an iOS app, and as a Telegram bot.</p>
+
+
+
+<p class="wp-block-paragraph">All of this would have taken teams of people weeks of work, if not months, just a few years ago; I, however, have AI. It only takes an individual.</p>
+
+
+
+<h3 class="wp-block-heading">The Deflationary Employee</h3>
+
+
+
+<p class="wp-block-paragraph">The largest company of the 1950s, as measured by market capitalization, was AT&amp;T; in 1959 it had revenue of $7.54 billion and a market cap of $17.1 billion. It had 729,000 employees. In inflation-adjusted terms that&#8217;s revenue of $87.5 billion and a market cap of $198.4 billion; we don&#8217;t apply inflation to employees.</p>
+
+
+
+<p class="wp-block-paragraph">Or, maybe we do, but in the other direction: what has been striking about the most valuable companies in the world is how their employee numbers have <em>deflated</em>, even as their revenue and market cap have exploded. All dollar numbers in this table are inflation-adjusted to today:</p>
+
+
+
+<div class="wp-block-jetpack-markdown"><table>
+<thead>
+<tr>
+<th style="text-align:center">Decade</th>
+<th style="text-align:center">Company</th>
+<th style="text-align:center">Year</th>
+<th style="text-align:center">Real revenue</th>
+<th style="text-align:center">Employees</th>
+<th style="text-align:center">Real market cap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center">1950s</td>
+<td style="text-align:center">AT&amp;T</td>
+<td style="text-align:center">1959</td>
+<td style="text-align:center">$87.5B</td>
+<td style="text-align:center">729,000</td>
+<td style="text-align:center">$198.4B</td>
+</tr>
+<tr>
+<td style="text-align:center">1960s</td>
+<td style="text-align:center">AT&amp;T</td>
+<td style="text-align:center">1969</td>
+<td style="text-align:center">$147.8B</td>
+<td style="text-align:center">~1,000,000</td>
+<td style="text-align:center">$245.6B</td>
+</tr>
+<tr>
+<td style="text-align:center">1970s</td>
+<td style="text-align:center">IBM</td>
+<td style="text-align:center">1979</td>
+<td style="text-align:center">$106.3B</td>
+<td style="text-align:center">337,119</td>
+<td style="text-align:center">$174.8B</td>
+</tr>
+<tr>
+<td style="text-align:center">1980s</td>
+<td style="text-align:center">IBM</td>
+<td style="text-align:center">1989</td>
+<td style="text-align:center">$170.6B</td>
+<td style="text-align:center">383,220</td>
+<td style="text-align:center">$148.5B</td>
+</tr>
+<tr>
+<td style="text-align:center">1990s</td>
+<td style="text-align:center">General Electric</td>
+<td style="text-align:center">1999</td>
+<td style="text-align:center">$226.6B</td>
+<td style="text-align:center">340,000</td>
+<td style="text-align:center">$1.03T</td>
+</tr>
+<tr>
+<td style="text-align:center">2000s</td>
+<td style="text-align:center">ExxonMobil</td>
+<td style="text-align:center">2008</td>
+<td style="text-align:center">$749.5B</td>
+<td style="text-align:center">104,700</td>
+<td style="text-align:center">$637.6B</td>
+</tr>
+<tr>
+<td style="text-align:center">2010s</td>
+<td style="text-align:center">Apple</td>
+<td style="text-align:center">2018</td>
+<td style="text-align:center">$355.9B</td>
+<td style="text-align:center">132,000</td>
+<td style="text-align:center">$1.00T</td>
+</tr>
+<tr>
+<td style="text-align:center">2020s</td>
+<td style="text-align:center">Apple</td>
+<td style="text-align:center">2026</td>
+<td style="text-align:center">$478.8B</td>
+<td style="text-align:center">167,000</td>
+<td style="text-align:center">$5.07T</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+
+
+<p class="wp-block-paragraph">The deflation is even more extreme if you consider two of the seminal AI companies, Nvidia and Anthropic:</p>
+
+
+
+<div class="wp-block-jetpack-markdown"><table>
+<thead>
+<tr>
+<th style="text-align:center">Decade</th>
+<th style="text-align:center">Company</th>
+<th style="text-align:center">Year</th>
+<th style="text-align:center">Real revenue</th>
+<th style="text-align:center">Employees</th>
+<th style="text-align:center">Real market cap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center">2020s</td>
+<td style="text-align:center">Nvidia</td>
+<td style="text-align:center">2026</td>
+<td style="text-align:center">$361.8B</td>
+<td style="text-align:center">42,000</td>
+<td style="text-align:center">$3.99T</td>
+</tr>
+<tr>
+<td style="text-align:center">2020s</td>
+<td style="text-align:center">Anthropic</td>
+<td style="text-align:center">2026</td>
+<td style="text-align:center">$35.3B</td>
+<td style="text-align:center">5,300</td>
+<td style="text-align:center">$1.17T</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+
+
+<p class="wp-block-paragraph">This translates into a stunning rise in revenue/employee and market cap/employee — note that this graph is a logarithmic scale:</p>
+
+
+
+<figure class="wp-block-image size-full"><img data-recalc-dims="1" loading="lazy" decoding="async" width="1280" height="794" src="https://i0.wp.com/stratechery.com/wp-content/uploads/2026/11/individual-exception-3-2.png?resize=1280%2C794&#038;ssl=1" alt="" class="wp-image-21396" srcset="https://i0.wp.com/stratechery.com/wp-content/uploads/2026/11/individual-exception-3-2.png?w=1280&amp;ssl=1 1280w, https://i0.wp.com/stratechery.com/wp-content/uploads/2026/11/individual-exception-3-2.png?resize=300%2C186&amp;ssl=1 300w, https://i0.wp.com/stratechery.com/wp-content/uploads/2026/11/individual-exception-3-2.png?resize=768%2C476&amp;ssl=1 768w" sizes="auto, (max-width: 1000px) 100vw, 1000px" /></figure>
+
+
+
+<p class="wp-block-paragraph">And yet, even this chart, which pegs the market cap/employee of Nvidia at $95 million, doesn&#8217;t come close to what the market decided one particular Nvidia employee is worth:</p>
+
+
+
+<figure class="wp-block-image size-full"><img data-recalc-dims="1" loading="lazy" decoding="async" width="1280" height="828" src="https://i0.wp.com/stratechery.com/wp-content/uploads/2026/11/individual-exception-3-3.png?resize=1280%2C828&#038;ssl=1" alt="" class="wp-image-21397" srcset="https://i0.wp.com/stratechery.com/wp-content/uploads/2026/11/individual-exception-3-3.png?w=1280&amp;ssl=1 1280w, https://i0.wp.com/stratechery.com/wp-content/uploads/2026/11/individual-exception-3-3.png?resize=300%2C194&amp;ssl=1 300w, https://i0.wp.com/stratechery.com/wp-content/uploads/2026/11/individual-exception-3-3.png?resize=768%2C497&amp;ssl=1 768w" sizes="auto, (max-width: 1000px) 100vw, 1000px" /></figure>
+
+
+
+<p class="wp-block-paragraph">As ChatGPT, which helped me make these charts, helpfully noted:</p>
+
+
+
+<blockquote class="wp-block-quote is-layout-flow wp-block-quote-is-layout-flow">
+<p class="wp-block-paragraph">Nvidia gained nearly $1 trillion in market capitalization following Jensen Huang&#8217;s reinstatement as CEO. That gain alone exceeds the entire inflation-adjusted market capitalization of ExxonMobil in 2008 ($638 billion).</p>
+</blockquote>
+
+
+
+<p class="wp-block-paragraph">It only takes an individual.</p>
+
+
+
+<h3 class="wp-block-heading">The Huang Odyssey</h3>
+
+
+
+<p class="wp-block-paragraph">To describe the two-week odyssey of Nvidia&#8217;s then-and-now-CEO Jensen Huang as surreal is an understatement; what you can&#8217;t argue, however, is that it was unprecedented: it was only three Thanksgivings ago that Sam Altman was deposed and reinstated as OpenAI CEO over the very same weekend (two Max Verstappen Las Vegas Grand Prix wins, I might note).</p>
+
+
+
+<p class="wp-block-paragraph">That said, I didn&#8217;t think that this episode would end the same way, <a href="https://sharptech.fm/member/episode/jensens-not-coming-back-adventures-in-agentic-commerce-q-a-on-united-gta-vi-i-phone-duo">and said as much on Sharp Tech</a>: whereas Altman was taken out by a somewhat ham-fisted internal coup and restored through pressure from the private company&#8217;s investors and employees, Huang appeared to be targeted by a much more systemic campaign by powerful actors leveraging the media and barely disguised insinuations of malfeasance to leave the Nvidia board with no choice but to act. And, to be sure, Huang gave his enemies plenty of ammunition; I&#8217;ve invoked the phrase &#8220;Show me the man and I&#8217;ll show you the crime&#8221; over the past few weeks, but it&#8217;s worth acknowledging that Huang basically asked his critics, &#8220;Which one?&#8221;, at least as far as his sexual proclivities were concerned.</p>
+
+
+
+<p class="wp-block-paragraph">At the same time, it sure seemed like no one cared about Huang&#8217;s affairs, including those with subordinates; the real crime appeared to be Huang&#8217;s resolute advocacy for selling chips to China, his refusal to do any more than the bare minimum to abide by export control rules, and, his most ardent critics allege, turning a blind eye towards actual smuggling.</p>
+
+
+
+<p class="wp-block-paragraph">I&#8217;m not here, today at least, to litigate these accusations; I covered much of it in last week&#8217;s Article <a href="https://stratechery.com/2026/obituaries/">Obituaries</a> (alternate title for today: <em>Resurrections</em>). And, more broadly, this isn&#8217;t an Article focused on normative analysis; Huang&#8217;s Chinese interactions are going to be investigated by a Democratic Congress empowered by <a href="https://stratechery.com/2026/ai-on-the-ballot/">the anti-AI wave</a> at the ballot box, and his personal moral failings would, for nearly any other executive, leave no question about the inevitability of their early retirement.</p>
+
+
+
+<p class="wp-block-paragraph">Rather, I am struck by the extent to which Huang is, quite obviously, not any other executive, and how his reinstatement is the apotheosis of how tech is transforming business, just as AI is the apotheosis of information technology. It only takes an individual.</p>
+
+
+
+<h3 class="wp-block-heading">The End of Managerialism</h3>
+
+
+
+<p class="wp-block-paragraph">In 1941, James Burnham, a former Trotskyist, wrote <a href="https://en.wikipedia.org/wiki/The_Managerial_Revolution">The Managerial Revolution</a>, where he argued that the increasing complexity of industrial society, what with its massive returns to scale, technological complexity, and enmeshment with government, would increasingly divide owners of the means of production from the managerial class that actually controlled society. In this view Soviet communism, German fascism, and American New Dealism were all heads of the same hydra, different ideologies justifying the same inevitable structural transformation of society from individualism and entrepreneurship to corporatism and bureaucracy.</p>
+
+
+
+<p class="wp-block-paragraph">Over the ensuing 85 years, it&#8217;s hard to argue that Burnham didn&#8217;t have a point, and for the last 10 days, it appeared as if the managerial state — the blob, to use Washington D.C.&#8217;s terms, or the deep state, to use its opponents&#8217; — had slain arguably the single greatest challenge to Burnham&#8217;s thesis. Huang was explicit about the fact that Nvidia was designed as a vehicle for a singular individual — Huang — to enact his vision for the future of computing. This is a long excerpt, but I think an important one, from <a href="https://stratechery.com/2024/an-interview-with-tae-kim-about-jensen-huang-and-the-nvidia-way/">the Stratechery Interview with Tae Kim</a> about his book <a href="https://wwnorton.com/books/the-nvidia-way">The Nvidia Way</a>:</p>
+
+
+
+<blockquote class="wp-block-quote is-layout-flow wp-block-quote-is-layout-flow">
+<p class="wp-block-paragraph"><strong>So if this analogy is correct, the Apple one, does this make you more optimistic or less optimistic about Nvidia in a post-Jensen world, whenever that arrives? Another analogy that Jensen’s talked about, “It’s we, not I”, and that’s a very Apple-like thing too, famously not saying who did what. But the net result is that just meant Steve Jobs got credited for everything and there’s a bit now, “Well, Jensen Huang gets credited for everything”, but then you’re almost making the case, “Well actually, that’s probably deserved”. Then again, Apple, at least financially, has done very well in this post-Steve Jobs era, and yet when you are listing companies that Nvidia employees go to when they feel like they don’t fit in, you said Apple, and maybe they would’ve felt differently fifteen years ago. What’s your view going forward?</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>TK:</strong> Financially, I agree with you, but if you take a step back, what has Apple created in terms of innovation? They’re just so far behind in everything and they’re running on this platform that Steve Jobs laid the foundation and created, there isn’t really anything new. The Apple Car kind of fell apart, they’re nowhere in AI. So, yes, the Apple iPhone is this amazing platform that Tim Cook’s been able to shepherd and make hundreds of billions of dollars, etc., but in terms of actual technology innovations, I think it’s hard-pressed to say that Apple has really innovated.</p>
+
+
+
+<p class="wp-block-paragraph">But in a similar vein with Nvidia, if say Jensen disappears tomorrow and decides to retire, which is not going to happen because he loves Nvidia, but say that he does, I don’t know, Jensen is so ingrained. Part of why Nvidia is so able to do what it does is that he is so ingrained and has his finger on the pulse of everything that happens in the company…</p>
+
+
+
+<p class="wp-block-paragraph"><strong>He’s fashioned Nvidia. Nvidia, it’s like an exoskeleton for him.</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>TK:</strong> That exact analogy, he says he built Nvidia, where he’s like the race car driver of a Formula One car. He literally says that, like, “I built Nvidia in a way where I could drive it, and manage it, and steer it perfectly”. So, without Jensen there, do I see another CEO that’s reading 100 top-five emails a day, that is looking at all the AI discussion email lists inside a company, trading AI papers with his top engineers? I don’t know. I’ve met all the top Nvidia people, they’re all impressive, but they’re not on the Jensen level.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>It goes back to the functional organization bit. You get a bunch of people who are absolute best in their field and so you, as the person in the center that is involved in everything, has awareness of everything, gets to direct the best possible resource at every sort of opportunity. But that, by definition, means there isn’t space in the organization for other generalists, right?</strong></p>
+
+
+
+<p class="wp-block-paragraph"><strong>This was a thing at Apple, again just to go back to that analogy. And again, this was fifteen years ago, when Steve Jobs was still there so probably a bit of a different world. But there was a very sort of stern, “This is not the place for generalists”, like, “You come here to be a specialist, if you get a job here, you should expect you’ll never have a different job because we want you to be the best at what you do, we’re not interested in multiple experiences across business units and things along those lines”. But that works when it’s all flowing up to one node that is the ultimate generalist that has the view and understanding of everything and it’s incredibly effective. But yeah, it’s not good for succession planning, it makes it pretty tough.</strong></p>
+</blockquote>
+
+
+
+<p class="wp-block-paragraph">And yet, despite Nvidia&#8217;s reliance on Huang, the board and the powers that be decided he had to go, in direct opposition to the preferences of Nvidia&#8217;s nominal owners, i.e. shareholders. And, like I said, I thought they had succeeded; tech may have made it increasingly possible for a dwindling number of employees to deliver outsized revenue and valuations, but ultimately any individual would be deemed expendable, particularly in the face of a coordinated media campaign and the opposition of the national security apparatus.</p>
+
+
+
+<p class="wp-block-paragraph">But I was wrong. And, ultimately, even if you think what happened this weekend was wrong — including President Trump <a href="https://www.semafor.com/article/11/23/2026/huang-reinstatement-came-at-trumps-behest">calling into an Nvidia board meeting</a> to press for Huang&#8217;s reinstatement — this moment does strike me as both unique in terms of the clear exception that Huang has obviously been deemed to be (and not without merit), and also a harbinger of the future. It only takes an individual.</p>
+
+
+
+<h3 class="wp-block-heading">The Bimodal Distribution</h3>
+
+
+
+<p class="wp-block-paragraph">The world is, make no mistake, growing more complex. The tools we have to master that complexity, however, are not just improving, they actually thrive on complexity. When I&#8217;m trying to teach someone how to use AI, one of my first pieces of advice is to talk more (and yes, talking is better than typing); you can&#8217;t overwhelm the AI with information, it&#8217;s dealing in information at an unimaginable scale. Whatever pittance of tokens you can generate in a prompt are mere molecules in the ocean of information that is a frontier LLM, and yet, remarkably enough, those molecules are sufficient to do almost anything you want.</p>
+
+
+
+<p class="wp-block-paragraph">The bull case for AI is, if you zoom out, a pretty terrible one for society: in this view a trillion dollars of capex is justified by the number of jobs that are eliminated, as what used to require a human is increasingly done by machines, raising the question as to where demand — the most important factor in a thriving economy — is going to come from. The bear case is that AI advocates have massively overestimated the generalizability of verifiable domains like coding and math, and that AI will struggle to do everything a human does, much of which can&#8217;t be measured.</p>
+
+
+
+<p class="wp-block-paragraph">I do, in the short term, have a lot of sympathy for the bears, but only in the short-term. My thesis for the long run is that a lot more companies look like Nvidia than they do AT&amp;T or GE: instead of a hierarchy of managers, radically new organizational structures will emerge where a very small number of people — or even just an individual — will attack sector after sector from below with a disruptive approach that appeals to a much larger market, even as its offering seems inferior to the incumbent&#8217;s. And then, over time, as the technology continues to improve, and critically, as the economy reorganizes itself around these incredible capabilities, the incumbents will be outcompeted and ultimately doomed. It&#8217;s precisely because AI is so transformative that existing companies will struggle to adapt; this will be seen as a failure of AI in the short run, even as their demise is inevitable in the long run.</p>
+
+
+
+<p class="wp-block-paragraph">This, by extension, will change much more than enterprise; I described in 2024&#8217;s <a href="https://stratechery.com/2024/mkbhds-for-everything/">MKBHD&#8217;s For Everything</a> how the Internet made it possible for individuals to become powerful media entities in their own right, and concluded:</p>
+
+
+
+<blockquote class="wp-block-quote is-style-stratechery is-layout-flow wp-block-quote-is-layout-flow">
+<p class="wp-block-paragraph">Brownlee’s 2nd most popular video is only two months old: it’s his overview of the Apple Vision Pro; it’s not, if fiction is our guide, an accident that Meta is developing the Quest and Apple has released the Vision Pro just as AI seems poised to threaten an ever-increasing number of jobs. This was the world painted by Pixar’s Wall-E:</p>
+
+
+
+<figure class="wp-block-image size-large"><img data-recalc-dims="1" loading="lazy" decoding="async" width="1024" height="428" src="https://i0.wp.com/stratechery.com/wp-content/uploads/2024/04/mkbhd-2.png?resize=1024%2C428&#038;ssl=1" alt="Humans in Pixar's Wall-E" class="wp-image-12785" srcset="https://i0.wp.com/stratechery.com/wp-content/uploads/2024/04/mkbhd-2.png?resize=1024%2C428&amp;ssl=1 1024w, https://i0.wp.com/stratechery.com/wp-content/uploads/2024/04/mkbhd-2.png?resize=300%2C125&amp;ssl=1 300w, https://i0.wp.com/stratechery.com/wp-content/uploads/2024/04/mkbhd-2.png?resize=768%2C321&amp;ssl=1 768w, https://i0.wp.com/stratechery.com/wp-content/uploads/2024/04/mkbhd-2.png?resize=1200%2C502&amp;ssl=1 1200w, https://i0.wp.com/stratechery.com/wp-content/uploads/2024/04/mkbhd-2.png?w=1280&amp;ssl=1 1280w" sizes="auto, (max-width: 1000px) 100vw, 1000px" /></figure>
+
+
+
+<p class="wp-block-paragraph">It’s funny, because before I looked up this photo, I could have sworn the humans in the film, lulled to insouciance by an AI that addressed all of their physical needs, were wearing headsets; I guess Pixar overestimated our ability to build space-faring cruise ships and underestimated the relentless progression of consumer electronics.</p>
+
+
+
+<p class="wp-block-paragraph">My suspicion, however, is that Pixar got it wrong, and this famous photo of Mark Zuckerberg at Mobile World Congress in 2016 is closer to the truth of the matter.</p>
+
+
+
+<figure class="wp-block-image size-large"><img data-recalc-dims="1" loading="lazy" decoding="async" width="1024" height="682" src="https://i0.wp.com/stratechery.com/wp-content/uploads/2024/04/mkbhd-1.png?resize=1024%2C682&#038;ssl=1" alt="Mark Zuckerberg at Mobile World Congress" class="wp-image-12789" srcset="https://i0.wp.com/stratechery.com/wp-content/uploads/2024/04/mkbhd-1.png?resize=1024%2C682&amp;ssl=1 1024w, https://i0.wp.com/stratechery.com/wp-content/uploads/2024/04/mkbhd-1.png?resize=300%2C200&amp;ssl=1 300w, https://i0.wp.com/stratechery.com/wp-content/uploads/2024/04/mkbhd-1.png?resize=768%2C511&amp;ssl=1 768w, https://i0.wp.com/stratechery.com/wp-content/uploads/2024/04/mkbhd-1.png?resize=946%2C630&amp;ssl=1 946w, https://i0.wp.com/stratechery.com/wp-content/uploads/2024/04/mkbhd-1.png?w=1280&amp;ssl=1 1280w" sizes="auto, (max-width: 1000px) 100vw, 1000px" /></figure>
+
+
+
+<p class="wp-block-paragraph">Wall-E erred by assuming that every human was the same, all gleefully enslaved by AUTO, the ship’s AI. In fact, though, I suspect humanity will be distributed bi-modally, with the vast majority of people happily wearing their Vision Pros or watching their streaming service or viewing their TikTok videos, while increasingly sovereign individuals, aided by AI, pilot the ship.</p>
+
+
+
+<p class="wp-block-paragraph">That may sound extreme, but again, this is why it is useful to look to media first: Brownlee — one man, who started out by reviewing a media center remote on his HP laptop — does in fact hold the fate of entire companies and products in his hand. My bet is not that AI replaces Brownlee, but that AI means Brownlee’s for everything, not just media.</p>
+</blockquote>
+
+
+
+<p class="wp-block-paragraph">Again, I&#8217;m not saying this is good or bad, but rather it is, or will be. And, in the case of Huang, we certainly are already seeing this sort of exceptionalism play out with the highest stakes imaginable: is Huang being held to a different standard — a much lower standard, to be sure — than you or I? Without question. Is his restoration — set aside the China allegations, look simply at who he slept with — a violation of the ethos that everyone be treated equally under (corporate) law? It certainly is. And yet, investors cheer, and even Huang&#8217;s fiercest opponents must grant that Nvidia&#8217;s long-term outlook, and America&#8217;s, is in some respects brighter for the exception. AI means it will only take an individual; the man who is arguably the most important figure in the emergence of AI is already there.</p>
+
+
+
+<div class="wp-block-group has-global-padding is-layout-constrained wp-block-group-is-layout-constrained" style="margin-top:var(--wp--preset--spacing--50);margin-bottom:var(--wp--preset--spacing--50)">
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+
+
+
+<p class="has-text-align-center has-contrast-2-color has-text-color has-link-color wp-elements-37 wp-block-paragraph" style="font-size:0.7rem;letter-spacing:2px;text-transform:uppercase">Presented by</p>
+
+
+
+<img loading="lazy" decoding="async" src="https://i0.wp.com/stratechery.com/wp-content/uploads/2026/10/Stripe-wordmark-Blurple-Small.png?resize=330%2C138&#038;ssl=1" width="55" height="23" alt="Stripe" style="display:block;width:55px;height:23px;margin:0 auto">
+
+
+
+<p class="has-text-align-left is-style-default has-contrast-color has-text-color has-link-color wp-elements-38 wp-block-paragraph" style="margin-right:0;margin-left:0;padding-right:2rem;padding-left:2rem;font-style:normal;font-weight:400">One way to tell that something has become valuable is that people start trying to steal it. AI companies are learning this very quickly.</p>
+
+
+
+<p class="has-text-align-left is-style-default has-contrast-color has-text-color has-link-color wp-elements-39 wp-block-paragraph" style="margin-right:0;margin-left:0;padding-right:2rem;padding-left:2rem;font-style:normal;font-weight:400">Stripe data shows that AI startups saw attempted transaction <a href="https://stripe.com/blog/what-stripe-data-shows-about-fraud-at-ai-startups">fraud rates up to 4.3x</a> higher than non-AI startups, largely because compute is both valuable and easy to resell. A fraudulent actor might buy a subscription with a stolen card and resell the access, all before the cardholder has time to dispute the charge.&nbsp;</p>
+
+
+
+<p class="has-text-align-left is-style-default has-contrast-color has-text-color has-link-color wp-elements-40 wp-block-paragraph" style="margin-right:0;margin-left:0;padding-right:2rem;padding-left:2rem;font-style:normal;font-weight:400">Then, as often happens, AI companies got better at stopping it and attempted transaction fraud fell considerably by early 2026.</p>
+
+
+
+<figure class="wp-block-image size-full"><img data-recalc-dims="1" loading="lazy" decoding="async" width="1620" height="878" src="https://i0.wp.com/stratechery.com/wp-content/uploads/2026/11/Attempted_fraud_rate.webp?resize=1620%2C878&#038;ssl=1" alt="" class="wp-image-21406" srcset="https://i0.wp.com/stratechery.com/wp-content/uploads/2026/11/Attempted_fraud_rate.webp?w=1620&amp;ssl=1 1620w, https://i0.wp.com/stratechery.com/wp-content/uploads/2026/11/Attempted_fraud_rate.webp?resize=300%2C163&amp;ssl=1 300w, https://i0.wp.com/stratechery.com/wp-content/uploads/2026/11/Attempted_fraud_rate.webp?resize=768%2C416&amp;ssl=1 768w, https://i0.wp.com/stratechery.com/wp-content/uploads/2026/11/Attempted_fraud_rate.webp?resize=1536%2C832&amp;ssl=1 1536w" sizes="auto, (max-width: 1000px) 100vw, 1000px" /></figure>
+
+
+
+<p class="has-text-align-left is-style-default has-contrast-color has-text-color has-link-color wp-elements-41 wp-block-paragraph" style="margin-right:0;margin-left:0;padding-right:2rem;padding-left:2rem;font-style:normal;font-weight:400">So, the fraud moved upstream.</p>
+
+
+
+<p class="has-text-align-left is-style-default has-contrast-color has-text-color has-link-color wp-elements-42 wp-block-paragraph" style="margin-right:0;margin-left:0;padding-right:2rem;padding-left:2rem;font-style:normal;font-weight:400">Bad actors turned from transaction fraud to creating new accounts to repeatedly claim free trials and tokens. Attempted multi-account abuse at AI subscription companies increased 40% in just six months. Among the companies already experiencing the most abuse, it rose 154%.</p>
+
+
+
+<p class="has-text-align-left is-style-default has-contrast-color has-text-color has-link-color wp-elements-43 wp-block-paragraph" style="margin-right:0;margin-left:0;padding-right:2rem;padding-left:2rem;font-style:normal;font-weight:400">Stripe Radar is adapting accordingly, using signals across the Stripe network to identify abuse at registration and login, before a payment ever happens. You can learn more at <a href="https://stripe.com/radar?utm_source=stratechery&amp;utm_campaign=paid-web" data-type="link" data-id="https://stripe.com/radar?utm_source=stratechery&amp;utm_campaign=paid-web">stripe.com/radar</a></p>
+
+
+
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+</div>
+
+
+
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<iframe loading="lazy" title="The Individual Exception | Stratechery by Ben Thompson" width="500" height="281" src="https://www.youtube.com/embed/xfYTZX8HNPc?feature=oembed&#038;enablejsapi=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div></figure>
+]]></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">21369</post-id>	</item>
+		<item>
+		<title>Amazon Earnings, The Chip Question, About Agents</title>
+		<link>https://stratechery.com/2026/amazon-earnings-the-chip-question-about-agents/</link>
+		
+		<dc:creator><![CDATA[Ben Thompson]]></dc:creator>
+		<pubDate>Mon, 23 Nov 2026 11:00:00 +0000</pubDate>
+				<category><![CDATA[Daily Update]]></category>
+		<guid isPermaLink="false">https://stratechery.com/?p=21351</guid>
+
+					<description><![CDATA[Amazon makes the case they are not like other compute providers, even as they signal the willingness to give up margin to serve the frontier.]]></description>
+										<content:encoded><![CDATA[<p>Amazon makes the case they are not like other compute providers, even as they signal the willingness to give up margin to serve the frontier.</p>]]></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">21351</post-id>	</item>
+		<item>
+		<title>2026.47: Down in DC</title>
+		<link>https://stratechery.com/2026/down-in-dc/</link>
+		
+		<dc:creator><![CDATA[Ben Thompson]]></dc:creator>
+		<pubDate>Fri, 20 Nov 2026 19:09:57 +0000</pubDate>
+				<category><![CDATA[This Week in Stratechery]]></category>
+		<guid isPermaLink="false">https://stratechery.com/?p=21301</guid>
+
+					<description><![CDATA[The best Stratechery content from the week of November 16, 2026, including obituaries and exceptionalism, arguments about agents, and Ben gets a Duo.]]></description>
+										<content:encoded><![CDATA[
+<figure class="wp-block-image size-large"><img data-recalc-dims="1" loading="lazy" decoding="async" width="1700" height="1133" src="https://i0.wp.com/stratechery.com/wp-content/uploads/2026/11/GettyImages-2305929129.jpg?resize=1700%2C1133&#038;ssl=1" alt="" class="wp-image-21329" srcset="https://i0.wp.com/stratechery.com/wp-content/uploads/2026/11/GettyImages-2305929129-scaled.jpg?resize=1700%2C1133&amp;ssl=1 1700w, https://i0.wp.com/stratechery.com/wp-content/uploads/2026/11/GettyImages-2305929129-scaled.jpg?resize=300%2C200&amp;ssl=1 300w, https://i0.wp.com/stratechery.com/wp-content/uploads/2026/11/GettyImages-2305929129-scaled.jpg?resize=768%2C512&amp;ssl=1 768w, https://i0.wp.com/stratechery.com/wp-content/uploads/2026/11/GettyImages-2305929129-scaled.jpg?resize=1536%2C1024&amp;ssl=1 1536w, https://i0.wp.com/stratechery.com/wp-content/uploads/2026/11/GettyImages-2305929129-scaled.jpg?resize=2048%2C1365&amp;ssl=1 2048w" sizes="auto, (max-width: 1000px) 100vw, 1000px" /><figcaption class="wp-element-caption">Andrew made the fatal mistake of getting his hopes up for the Wizards; <a href="https://sharptext.net/2026/wizards-groundhog-day/">on Sharp Text</a> he wonders how it all went wrong. (Photo by Todd Olszewski/Getty Images)</figcaption></figure>
+
+
+
+<p class="wp-block-paragraph">Welcome back to This Week in Stratechery!</p>
+
+
+
+<p class="wp-block-paragraph">As a reminder, each week, every Friday, we&#8217;re sending out this overview of content in the Stratechery bundle; <span class="passport-tokenized-link">highlighted links are free for everyone</span>. Additionally, you have complete control over what we send to you. If you don&#8217;t want to receive This Week in Stratechery emails (there is no podcast), please uncheck the box in <a href="https://stratechery.passport.online/member/account/delivery">your delivery settings</a>.</p>
+
+
+
+<p class="wp-block-paragraph">On that note, here were a few of our favorites this week.</p>
+
+
+
+<ol class="wp-block-list is-style-default">
+<li><strong>Obituaries and Exceptionalism.</strong> After several days to mull the shocking departure of Jensen Huang, <a href="https://stratechery.com/2026/obituaries/"><span class="passport-tokenized-link">Ben&#8217;s article on Monday</span></a> delivered an omnibus obituary for a variety of American eras that may now be ending. Tracing the decisions that made Huang great, the strategies that made him a target, the implications of his demise for the rest of the tech ecosystem, and a shift in the U.S. government&#8217;s perspective on tech companies <em>— </em>and specifically AI companies <em>—</em> to which Huang never quite adapted, Monday&#8217;s piece was both comprehensive and poignant. <em>—</em> <em>Andrew Sharp</em></li>
+</ol>
+
+
+
+<span id="more-21301"></span>
+
+
+
+<ol start="2" class="wp-block-list is-style-default">
+<li><strong>Arguments About Agents.</strong><em> </em>Recurring Stratechery guest and advertising expert Eric Seufert is often aligned with Ben in his view of the digital advertising landscape, which is why <a href="https://stratechery.com/2026/an-interview-with-eric-seufert-about-agentic-commerce/#chatgpt-netflix">this week&#8217;s Stratechery Interview </a>was fun: Ben is a big believer in the potential upside in agentic commerce, while Eric has been (correctly) calling BS on a variety of hyped agentic commerce stories and trends over the past year. Both of them made their case Thursday, and it was sandwiched between thoughts on how Muse plans to monetize, why the market have misread Google&#8217;s recent earnings report, and ChatGPT&#8217;s progress building an ads business. — <em>AS</em><br><br></li>
+
+
+
+<li><strong>Ben Gets a Duo.</strong> In the middle of a heavy week of Nvidia takes and ominous infrastructure failures, I was delighted to find out that Ben not only purchased an iPhone Duo, but <em>loved it</em>. Come for his review <a href="https://stratechery.com/2026/apple-permissions-update-the-new-app-paradigm-my-iphone-duo-review/">at the end of Tuesday&#8217;s Update</a>, and then stay for his discussion with John Gruber <a href="https://dithering.passport.online/member/episode/ben-gets-a-duo">on Tuesday&#8217;s Dithering</a>. We doubled back (Duo&#8217;d back?) to discuss all of it at the end of <a href="https://sharptech.fm/member/episode/jensens-not-coming-back-adventures-in-agentic-commerce-q-a-on-united-gta-vi-i-phone-duo"><span class="passport-tokenized-link">this week&#8217;s Sharp Tech</span></a>, including some hands-on testing, comparisons to the iPhone Air, and a variety of shots fired at the iPhone Pro. <em>—</em> <em>AS</em></li>
+</ol>
+
+
+
+<div class="wp-block-group has-global-padding is-layout-constrained wp-block-group-is-layout-constrained" style="margin-top:var(--wp--preset--spacing--50);margin-bottom:var(--wp--preset--spacing--50)">
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+
+
+
+<p class="has-text-align-center has-contrast-2-color has-text-color has-link-color wp-elements-52 wp-block-paragraph" style="font-size:0.7rem;letter-spacing:2px;text-transform:uppercase">Presented by</p>
+
+
+
+<img loading="lazy" decoding="async" src="https://i0.wp.com/stratechery.com/wp-content/uploads/2026/10/Stripe-wordmark-Blurple-Small.png?resize=330%2C138&#038;ssl=1" width="55" height="23" alt="Stripe" style="display:block;width:55px;height:23px;margin:0 auto">
+
+
+
+<p class="has-text-align-left is-style-default has-contrast-color has-text-color has-link-color wp-elements-53 wp-block-paragraph" style="margin-right:0;margin-left:0;padding-right:2rem;padding-left:2rem;font-style:normal;font-weight:400">As AI models improve, you might expect the market will consolidate around a handful of providers. But user data tells a different story.</p>
+
+
+
+<p class="has-text-align-left is-style-default has-contrast-color has-text-color has-link-color wp-elements-54 wp-block-paragraph" style="margin-right:0;margin-left:0;padding-right:2rem;padding-left:2rem;font-style:normal;font-weight:400">Among OpenRouter customers spending at least $100 a month, the median number of AI model families in use has <a href="https://x.com/alexatallah/status/2117304771602465087" data-type="link" data-id="https://x.com/alexatallah/status/2117304771602465087">doubled over the past year</a>, from three to six.</p>
+
+
+
+<p class="has-text-align-left is-style-default has-contrast-color has-text-color has-link-color wp-elements-55 wp-block-paragraph" style="margin-right:0;margin-left:0;padding-right:2rem;padding-left:2rem;font-style:normal;font-weight:400">Even as AI models become more capable, businesses are using more models, not fewer. This makes sense when you consider that intelligence isn&#8217;t one-dimensional. A model that&#8217;s exceptional at writing code may not be the fastest at answering customer questions, or the most economical at processing millions of documents.</p>
+
+
+
+<p class="has-text-align-left is-style-default has-contrast-color has-text-color has-link-color wp-elements-56 wp-block-paragraph" style="margin-right:0;margin-left:0;padding-right:2rem;padding-left:2rem;font-style:normal;font-weight:400">The question is shifting from “which AI model should we build on?” to “which model should handle each task?” The answer, increasingly, is ‘it depends.’ Which is great for flexibility, less great for simplicity.</p>
+
+
+
+<p class="has-text-align-left is-style-default has-contrast-color has-text-color has-link-color wp-elements-57 wp-block-paragraph" style="margin-right:0;margin-left:0;padding-right:2rem;padding-left:2rem;font-style:normal;font-weight:400">OpenRouter, which recently joined <a href="https://stripe.com/?utm_source=stratechery&amp;utm_campaign=paid-newsletter&amp;utm_campaign=T7p32iB71i57OCcPDwxEGo1w2">Stripe</a>, allows businesses to access and govern hundreds of models with the flexibility to optimize for cost, performance, and reliability as the market evolves.</p>
+
+
+
+<p class="has-text-align-left is-style-default has-contrast-color has-text-color has-link-color wp-elements-58 wp-block-paragraph" style="margin-right:0;margin-left:0;padding-right:2rem;padding-left:2rem;font-style:normal;font-weight:400">Learn more at <a href="http://openrouter.ai">openrouter.ai</a>.</p>
+
+
+
+<hr class="wp-block-separator has-alpha-channel-opacity"/>
+</div>
+
+
+
+<h3 class="wp-block-heading">Stratechery Articles and Updates</h3>
+
+
+
+<ul class="wp-block-list">
+<li><a href="https://stratechery.com/2026/obituaries/"><span class="passport-tokenized-link">Obituaries</span></a> <em>— The demise of Jensen Huang was the end of a great many things, including Nvidia’s long-term prospects, the AI bubble, and the exceptional way in which the U.S. viewed itself in the world.</em></li>
+
+
+
+<li><a href="https://stratechery.com/2026/apple-permissions-update-the-new-app-paradigm-my-iphone-duo-review/">Apple Permissions Update, The New App Paradigm, My iPhone Duo Review</a> <em>— Apple doesn’t ruin the Mac, but they don’t fix the agent problem, raising questions if they can think outside the app paradigm. Then, my iPhone Duo review.</em></li>
+
+
+
+<li><a href="https://stratechery.com/2026/nvidia-earnings-office-convergence-os-wars-ai-edition/">Nvidia Earnings; Office Convergence; OS Wars, AI Edition</a> <em>— Nvidia’s earnings were boring, and also a statement as to why Jensen Huang probably isn’t coming back; then, Microsoft and Anthropic ship dueling operating system updates.</em></li>
+
+
+
+<li><a href="https://stratechery.com/2026/an-interview-with-eric-seufert-about-agentic-commerce/">An Interview With Eric Seufert About Agentic Commerce</a> <em>— An interview with Eric Seufert about agentic commerce, including why he thinks ads will be the answer, and why I want retailers who cater to agents.</em></li>
+</ul>
+
+
+
+<h3 class="wp-block-heading">Sharp Text by Andrew Sharp</h3>
+
+
+
+<ul class="wp-block-list">
+<li><a href="https://sharptext.net/2026/wizards-groundhog-day/" data-type="link" data-id="https://sharptext.net/2026/wizards-groundhog-day/"><span class="passport-tokenized-link">Wizards Groundhog Day</span></a> — <em>Four more years of winter for basketball fans in Washington.</em></li>
+</ul>
+
+
+
+<h3 class="wp-block-heading">Dithering with Ben Thompson and Daring Fireball&#8217;s John Gruber</h3>
+
+
+
+<ul class="wp-block-list">
+<li><a href="https://dithering.passport.online/member/episode/ben-gets-a-duo">Ben Gets a Duo</a></li>
+
+
+
+<li><a href="https://dithering.passport.online/member/episode/gta-and-windows-apps">GTA and Windows Apps</a></li>
+</ul>
+
+
+
+<h3 class="wp-block-heading">Asianometry with Jon Yu</h3>
+
+
+
+<ul class="wp-block-list">
+<li><a href="https://asianometry.passport.online/member/episode/the-rise-and-fall-of-the-soviet-unions-workhorse-computer">The Rise and Fall of the Soviet Union’s Workhorse Computer</a></li>
+
+
+
+<li><a href="https://asianometry.passport.online/member/episode/tsmc-making-3-d-dram">TSMC Making 3D DRAM?</a></li>
+</ul>
+
+
+
+<h3 class="wp-block-heading">Greatest of All Talk</h3>
+
+
+
+<ul class="wp-block-list">
+<li><a href="https://goat.passport.online/member/episode/the-west-reigns-supreme-again-the-micah-nori-sweepstakes-trading-dejounte-and-ice-earning-omissions">The West Reigns Supreme (Again), The Micah Nori Sweepstakes, Trading Dejounte and Ice Earning Omissions</a></li>
+</ul>
+
+
+
+<h3 class="wp-block-heading">Sharp Tech with Andrew Sharp and Ben Thompson</h3>
+
+
+
+<ul class="wp-block-list">
+<li><a href="https://sharptech.fm/member/episode/subscriber-mail-intel-anthropics-ipo-machiavellian-hyperscalers-and-push-notification-tyranny">Subscriber Mail: Intel, Anthropic’s IPO, Machiavellian Hyperscalers, and Push Notification Tyranny</a></li>
+
+
+
+<li><a href="https://sharptech.fm/member/episode/jensens-not-coming-back-adventures-in-agentic-commerce-q-a-on-united-gta-vi-i-phone-duo"><span class="passport-tokenized-link">Jensen’s Not Coming Back, Adventures in Agentic Commerce, Q&amp;A on United, GTA VI, iPhone Duo</span></a></li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">This week&#8217;s Sharp Tech is on <a href="https://sharptech.fm/member/episode/jensens-not-coming-back-adventures-in-agentic-commerce-q-a-on-united-gta-vi-i-phone-duo"><span class="passport-tokenized-link">Jensen’s Not Coming Back, Adventures in Agentic Commerce, Q&amp;A on United, GTA VI, iPhone Duo</span></a>.</p>
+
+
+
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<iframe loading="lazy" title="Jensen’s Not Coming Back, AI Shopping, The iPhone Duo | Sharp Tech with Ben Thompson" width="500" height="281" src="https://www.youtube.com/embed/fnwlxGbZZsY?feature=oembed&#038;enablejsapi=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div></figure>
+]]></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">21301</post-id>	</item>
+		<item>
+		<title>Sharp Tech on Video: Jensen’s Not Coming Back, AI Shopping, The iPhone Duo</title>
+		<link>https://stratechery.com/2026/sharp-tech-on-video-jensens-not-coming-back-ai-shopping-the-iphone-duo/</link>
+		
+		<dc:creator><![CDATA[Ben Thompson]]></dc:creator>
+		<pubDate>Fri, 20 Nov 2026 11:00:00 +0000</pubDate>
+				<category><![CDATA[Daily Update]]></category>
+		<category><![CDATA[Sharp Tech Video]]></category>
+		<guid isPermaLink="false">https://stratechery.com/?p=21304</guid>
+
+					<description><![CDATA[Sharp Tech is, for the first time, available on video. You have three ways to consume it: YouTube, Spotify, and here on Stratechery
+
+]]></description>
+										<content:encoded><![CDATA[<p>Sharp Tech is, for the first time, available on video. You have three ways to consume it: YouTube, Spotify, and here on Stratechery
+
+</p>]]></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">21304</post-id>	</item>
+	</channel>
+</rss>

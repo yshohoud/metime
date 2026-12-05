@@ -1,0 +1,72 @@
+package app.metime.core.shows
+
+import app.metime.core.capture.LinkNormalizer
+
+/** Addresses in feeds (data-model.md Validation "Every address"): resolved, checked, never with a user or password. */
+internal object FeedUrls {
+    const val URL_MAX = 2_048
+
+    private val scheme = Regex("^[A-Za-z][A-Za-z0-9+.-]*:")
+
+    /** [raw] made absolute against [base] (a relative path, `/path`, `//host/path`), or null. */
+    fun resolve(
+        raw: String,
+        base: String?,
+    ): String? {
+        val value = raw.trim()
+        if (value.isEmpty() || value.length > URL_MAX) return null
+        if (scheme.containsMatchIn(value)) return value
+        val root = base?.let(LinkNormalizer::parse) ?: return null
+        val origin = "${root.scheme}://${root.host}" + (root.port?.let { ":$it" } ?: "")
+        return when {
+            value.startsWith("//") -> "${root.scheme}:$value"
+            value.startsWith("/") -> origin + value
+            value.startsWith("?") || value.startsWith("#") -> base.substringBefore('#').substringBefore('?') + value
+            else -> {
+                val path = root.path.substringBeforeLast('/', "")
+                "$origin$path/$value"
+            }
+        }.takeIf { it.length <= URL_MAX }
+    }
+
+    /** An http(s) address with a host and no user or password, as given. */
+    fun isWeb(url: String): Boolean {
+        val parts = LinkNormalizer.parse(url) ?: return false
+        return parts.scheme in setOf("http", "https") && parts.userInfo == null && host(url) != null &&
+            url.length <= URL_MAX
+    }
+
+    /** [url] as https (http upgraded, research R4), or null when it isn't a usable web address. */
+    fun https(url: String): String? {
+        if (!isWeb(url)) return null
+        val parts = LinkNormalizer.parse(url) ?: return null
+        if (parts.scheme == "https") return url.trim()
+        // An explicit http port would point https at the wrong port: it goes with the upgrade.
+        val after = url.trim().substring("http://".length)
+        val cut = after.indexOfFirst { it == '/' || it == '?' || it == '#' }
+        val tail = if (cut < 0) "" else after.substring(cut)
+        return "https://${parts.host}" + (parts.port?.takeIf { it != HTTP_PORT }?.let { ":$it" } ?: "") + tail
+    }
+
+    private const val HTTP_PORT = 80
+
+    /** The lower-case host of [url], or null. */
+    fun host(url: String): String? =
+        LinkNormalizer
+            .parse(url)
+            ?.host
+            ?.lowercase()
+            ?.takeIf { it.isNotEmpty() }
+
+    /** A web page address from a feed: http(s), resolved, or null. */
+    fun web(
+        raw: String?,
+        base: String?,
+    ): String? = raw?.let { resolve(it, base) }?.takeIf(::isWeb)
+
+    /** A file or picture address from a feed: https (http upgraded), resolved, or null. */
+    fun secure(
+        raw: String?,
+        base: String?,
+    ): String? = raw?.let { resolve(it, base) }?.let(::https)
+}

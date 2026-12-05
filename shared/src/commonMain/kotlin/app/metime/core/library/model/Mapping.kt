@@ -70,7 +70,16 @@ fun Playlist_entry.toDomain(): PlaylistEntry = PlaylistEntry(playlist_id, item_i
 fun PlaylistEntry.toRow(): Playlist_entry = Playlist_entry(playlistId, itemId, position, addedAt)
 
 fun Engagement_event.toDomain(): EngagementEvent =
-    EngagementEvent(id, item_id, EventType.from(type), occurred_at, duration_seconds, is_estimated != 0L, created_at)
+    EngagementEvent(
+        id,
+        item_id,
+        EventType.from(type),
+        occurred_at,
+        duration_seconds,
+        is_estimated != 0L,
+        created_at,
+        episode_id,
+    )
 
 fun EngagementEvent.toRow(): Engagement_event =
-    Engagement_event(id, itemId, type.raw, occurredAt, durationSeconds, if (isEstimated) 1L else 0L, createdAt)
+    Engagement_event(id, itemId, type.raw, occurredAt, durationSeconds, if (isEstimated) 1L else 0L, createdAt, episodeId)

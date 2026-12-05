@@ -1,0 +1,1754 @@
+<?xml version='1.0' encoding='UTF-8'?><?xml-stylesheet href="http://www.blogger.com/styles/atom.css" type="text/css"?><feed xmlns='http://www.w3.org/2005/Atom' xmlns:openSearch='http://a9.com/-/spec/opensearchrss/1.0/' xmlns:blogger='http://schemas.google.com/blogger/2008' xmlns:georss='http://www.georss.org/georss' xmlns:gd="http://schemas.google.com/g/2005" xmlns:thr='http://purl.org/syndication/thread/1.0'><id>tag:blogger.com,1999:blog-3941553907430899163</id><updated>2026-10-30T08:07:03.762-04:00</updated><category term="releases"/><category term="pypi"/><category term="3"/><category term="pip"/><category term="buildbot"/><category term="contributors"/><category term="docs"/><category term="ironpython"/><category term="mercurial"/><category term="meta"/><category term="platforms"/><title type='text'>Python Insider</title><subtitle type='html'>Python core development news and information.</subtitle><link rel='http://schemas.google.com/g/2005#feed' type='application/atom+xml' href='https://pythoninsider.blogspot.com/feeds/posts/default'/><link rel='self' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default'/><link rel='alternate' type='text/html' href='https://pythoninsider.blogspot.com/'/><link rel='next' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default?start-index=26&amp;max-results=25'/><author><name>Doug Hellmann</name><uri>http://www.blogger.com/profile/01892352754222143463</uri><email>noreply@blogger.com</email><gd:image rel='http://schemas.google.com/g/2005#thumbnail' width='32' height='32' src='//blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhprDrJ7x4JLYZ0F-yZ25SDisFaC19kVukvFnUpbX2BB_YUybQYi4OW9ERIONydJKc-cAIzeLlauRp2sEweO4Fzs37ogvBgNAJmZAZF5yRhwffCQBxcZxFl_-e72cMtTiQ/s220/book-smaller.jpg'/></author><generator version='7.00' uri='http://www.blogger.com'>Blogger</generator><openSearch:totalResults>306</openSearch:totalResults><openSearch:startIndex>1</openSearch:startIndex><openSearch:itemsPerPage>25</openSearch:itemsPerPage><entry><id>tag:blogger.com,1999:blog-3941553907430899163.post-2791909950033204350</id><published>2026-03-03T13:08:00.007-05:00</published><updated>2026-03-03T13:08:47.687-05:00</updated><category scheme="http://www.blogger.com/atom/ns#" term="meta"/><title type='text'>The Python Insider Blog has moved!</title><content type='html'>&lt;p&gt;Exciting news: We moved the blog!&lt;br /&gt;&lt;br /&gt;Python Insider now lives at &lt;a href=&quot;https://blog.python.org&quot;&gt;https://blog.python.org&lt;/a&gt;, backed by a Git repository. All 307 posts from the &lt;i&gt;Blogger&lt;/i&gt; era have been migrated over, and old URLs redirect to the new ones automatically. Your RSS&lt;br /&gt;readers should pick up the new feed without any action on your part, but if something looks off, the new feed URL is&amp;nbsp;&lt;a href=&quot;https://blog.python.org/rss.xml&quot;&gt;https://blog.python.org/rss.xml.&lt;/a&gt;&lt;/p&gt;&lt;h3 style=&quot;text-align: left;&quot;&gt;Why we moved&lt;/h3&gt;&lt;p&gt;Blogger worked fine for a long time, but contributing to the blog meant having a Google account and using Blogger&#39;s editor. That&#39;s a higher bar than it needs to be. The new setup is just Markdown files in a Git repo. If you can open a pull request, you can write a post.&lt;br /&gt;&lt;br /&gt;Posts live in &lt;i&gt;content/posts/{slug}/index.md&lt;/i&gt; with YAML frontmatter for the title, date, authors, and tags. Images go right next to the post in the same directory. No special tooling required beyond a text editor.&lt;/p&gt;&lt;h3 style=&quot;text-align: left;&quot;&gt;Contributing&lt;/h3&gt;&lt;p&gt;Want to write about a Python release, core sprint, governance update, or&amp;nbsp;anything else that belongs on the official Python blog? Here&#39;s the short version:&lt;br /&gt;&lt;br /&gt;1. Fork &lt;a href=&quot;https://github.com/python/python-insider-blog&quot;&gt;https://github.com/python/python-insider-blog&lt;/a&gt;&lt;br /&gt;2. Create a new directory under content/posts/ with your post slug&lt;br /&gt;3. Add an &lt;i&gt;{post_name}/index.md&lt;/i&gt; with your content (and optionally upload your images.)&lt;br /&gt;4. Open a PR&lt;br /&gt;&lt;br /&gt;The repo &lt;i&gt;README&lt;/i&gt; has more detail on frontmatter fields and local development if you want&lt;br /&gt;to preview your post before submitting.&lt;/p&gt;&lt;h3 style=&quot;text-align: left;&quot;&gt;What&#39;s under the hood&lt;/h3&gt;&lt;p&gt;The site is built with Astro and deployed as fully static HTML. There&#39;s a Keystatic CMS available in dev mode if you prefer a visual editor over raw Markdown, but it&#39;s entirely optional. Tailwind handles the styling. The whole thing builds and deploys through GitHub Actions.&lt;/p&gt;&lt;h3 style=&quot;text-align: left;&quot;&gt;Links&lt;/h3&gt;&lt;p style=&quot;text-align: left;&quot;&gt;- New site: &lt;a href=&quot;https://blog.python.org&quot;&gt;https://blog.python.org&lt;/a&gt;&lt;br /&gt;- Repository: &lt;a href=&quot;https://github.com/python/python-insider-blog&quot;&gt;https://github.com/python/python-insider-blog&lt;/a&gt;&lt;br /&gt;- RSS feed: &lt;a href=&quot;https://blog.python.org/rss.xml&quot;&gt;https://blog.python.org/rss.xml&lt;/a&gt;&lt;br /&gt;&lt;br /&gt;If you spot broken links, missing images, or formatting issues from the migration, file an issue on the repo. PRs are welcome too.&lt;/p&gt;</content><link rel='edit' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/2791909950033204350'/><link rel='self' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/2791909950033204350'/><link rel='alternate' type='text/html' href='https://pythoninsider.blogspot.com/2026/03/the-python-insider-blog-has-moved.html' title='The Python Insider Blog has moved!'/><author><name>Jacob Coffee</name><uri>http://www.blogger.com/profile/08651696284224634544</uri><email>noreply@blogger.com</email><gd:image rel='http://schemas.google.com/g/2005#thumbnail' width='24' height='32' src='https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjPM5zQhqX8DkogZnWrT1-U3eYotYnZTLY4dgOzVlXzoi_xFhwfQkItfC4I14EyYgbRf5MwPm8ePd5AzwIJJuik_qKUwcG36pIOJKgSJ1uByikU5tDkdRO3tEjLnzOM5kKrqEH-1iMU1rGp87lyYG8MDweyf_Th3rL7Z4TGbcQarT59Mw/s1600/IMG_6896_11zon%20copy.jpeg'/></author></entry><entry><id>tag:blogger.com,1999:blog-3941553907430899163.post-307741466945747729</id><published>2026-02-17T02:30:00.001-05:00</published><updated>2026-02-17T02:30:00.111-05:00</updated><title type='text'>Join the Python Security Response Team!</title><content type='html'>&lt;p&gt;&amp;nbsp;Thanks to the work of the Security Developer-in-Residence 
+Seth Larson, the Python Security Response Team (PSRT) now has an 
+approved &lt;a href=&quot;https://peps.python.org/pep-0811/&quot; rel=&quot;nofollow&quot;&gt;public governance document&lt;/a&gt; (PEP 811). Following the new governance structure the PSRT now &lt;a href=&quot;https://devguide.python.org/developer-workflow/psrt/#members&quot; rel=&quot;nofollow&quot;&gt;publishes a public list of members&lt;/a&gt;, has documented &lt;a href=&quot;https://devguide.python.org/developer-workflow/psrt/#responsibilities-of-psrt-members&quot; rel=&quot;nofollow&quot;&gt;responsibilities for members&lt;/a&gt; and &lt;a href=&quot;https://devguide.python.org/developer-workflow/psrt/#responsibilities-of-psrt-admins&quot; rel=&quot;nofollow&quot;&gt;admins&lt;/a&gt;, and a defined process for &lt;a href=&quot;https://devguide.python.org/developer-workflow/psrt/#how-can-i-join-the-psrt&quot; rel=&quot;nofollow&quot;&gt;onboarding and offboarding members&lt;/a&gt; to balance the needs of security and sustainability. The document also clarifies the relationship between the &lt;a href=&quot;https://github.com/python/steering-council&quot;&gt;Python Steering Council&lt;/a&gt; and the PSRT.&lt;/p&gt;&lt;div class=&quot;js-commit-preview commit-preview
+        p-5 markdown-body
+        
+         &quot;&gt;
+&lt;p&gt;And this new onboarding process is already working! The PSF 
+Infrastructure Engineer, Jacob Coffee, has just joined the PSRT as the 
+first new non-&quot;Release Manager&quot; member since Seth joined the PSRT in 
+2023. We expect new members to join further bolstering the 
+sustainability of security work for the Python programming language.&lt;/p&gt;
+&lt;p&gt;Thanks to &lt;a href=&quot;https://alpha-omega.dev&quot; rel=&quot;nofollow&quot;&gt;Alpha-Omega&lt;/a&gt;
+ for their support of Python ecosystem security by sponsoring Seth’s 
+work as the Security Developer-in-Residence at the Python Software 
+Foundation.&lt;/p&gt;
+&lt;div class=&quot;markdown-heading&quot;&gt;&lt;h3 class=&quot;heading-element&quot;&gt;&lt;strong&gt;What is the Python Security Response Team?&lt;/strong&gt;&lt;/h3&gt;&lt;a aria-label=&quot;Permalink: What is the Python Security Response Team?&quot; class=&quot;anchor&quot; href=&quot;https://gist.github.com/#what-is-the-python-security-response-team&quot; id=&quot;user-content-what-is-the-python-security-response-team&quot;&gt;&lt;span aria-hidden=&quot;true&quot; class=&quot;octicon octicon-link&quot;&gt;&lt;/span&gt;&lt;/a&gt;&lt;/div&gt;
+&lt;p&gt;Security doesn&#39;t happen by accident: it&#39;s thanks to the work of 
+volunteers and paid Python Software Foundation staff on the Python 
+Security Response Team to triage and coordinate vulnerability reports 
+and remediations keeping all Python users safe. Just last year the PSRT 
+published 16 vulnerability advisories for CPython and pip, &lt;em&gt;the most in a single year to date!&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;And the PSRT usually can’t do this work alone, PSRT coordinators are 
+encouraged to involve maintainers and experts on the projects and 
+submodules. By involving the experts directly in the remediation process
+ ensures fixes adhere to existing API conventions and threat-models, are
+ maintainable long-term, and have minimal impact on existing use-cases.&lt;/p&gt;
+&lt;p&gt;Sometimes the PSRT even coordinates with other open source projects 
+to avoid catching the Python ecosystem off-guard by publishing a 
+vulnerability advisory that affects multiple other projects. The most 
+recent example of this is PyPI’s &lt;a href=&quot;https://blog.pypi.org/posts/2025-08-07-wheel-archive-confusion-attacks/&quot; rel=&quot;nofollow&quot;&gt;ZIP archive differential attack mitigation&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;This work deserves &lt;a href=&quot;https://devguide.python.org/developer-workflow/psrt/#members&quot; rel=&quot;nofollow&quot;&gt;recognition and celebration&lt;/a&gt;
+ just like contributions to source code and documentation. Seth and 
+Jacob are developing further improvements to workflows involving “GitHub
+ Security Advisories” to record the reporter, coordinator, and 
+remediation developers and reviewers to CVE and OSV records to properly 
+thank everyone involved in the otherwise private contribution to open 
+source projects.&lt;/p&gt;
+&lt;div class=&quot;markdown-heading&quot;&gt;&lt;h3 class=&quot;heading-element&quot;&gt;&lt;strong&gt;How can I join the Python Security Response Team?&lt;/strong&gt;&lt;/h3&gt;&lt;a aria-label=&quot;Permalink: How can I join the Python Security Response Team?&quot; class=&quot;anchor&quot; href=&quot;https://gist.github.com/#how-can-i-join-the-python-security-response-team&quot; id=&quot;user-content-how-can-i-join-the-python-security-response-team&quot;&gt;&lt;span aria-hidden=&quot;true&quot; class=&quot;octicon octicon-link&quot;&gt;&lt;/span&gt;&lt;/a&gt;&lt;/div&gt;
+&lt;p&gt;Maybe you’ve read all this and are interested in directly helping the
+ Python programming language be more secure! The process is &lt;a href=&quot;https://devguide.python.org/developer-workflow/psrt/#how-can-i-join-the-psrt&quot; rel=&quot;nofollow&quot;&gt;similar to the Core Team nomination process&lt;/a&gt;,
+ you need an existing PSRT member to nominate you and for your 
+nomination to receive at least ⅔ positive votes from existing PSRT 
+members.&lt;/p&gt;
+&lt;p&gt;You do not need to be a core developer, team member, or triager to be
+ a member of the Python Security Response Team. Anyone with security 
+expertise that is known and highly-trusted within the Python community 
+and has time to volunteer or donate through their employer would make a 
+good candidate for the PSRT. Please note that all PSRT team members &lt;a href=&quot;https://devguide.python.org/developer-workflow/psrt/#responsibilities-of-psrt-members&quot; rel=&quot;nofollow&quot;&gt;have documented responsibilities&lt;/a&gt; and are expected to contribute meaningfully to the remediation of vulnerabilities.&lt;/p&gt;
+&lt;p&gt;Being a member of the PSRT is not required &lt;a href=&quot;https://mail.python.org/archives/list/security-announce@python.org/&quot; rel=&quot;nofollow&quot;&gt;to be notified of vulnerabilities&lt;/a&gt;
+ and shouldn’t be to receive “early notification” of vulnerabilities 
+affecting CPython and pip. The Python Software Foundation is a &lt;a href=&quot;https://www.python.org/cve-numbering-authority/&quot; rel=&quot;nofollow&quot;&gt;CVE Numbering Authority&lt;/a&gt; and publishes CVE and &lt;a href=&quot;https://github.com/psf/advisory-database/&quot;&gt;OSV&lt;/a&gt; records with up-to-date information about vulnerabilities affecting CPython and pip.&lt;/p&gt;
+&lt;/div&gt;</content><link rel='edit' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/307741466945747729'/><link rel='self' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/307741466945747729'/><link rel='alternate' type='text/html' href='https://pythoninsider.blogspot.com/2026/02/join-the-python-security-response-team.html' title='Join the Python Security Response Team!'/><author><name>Seth Michael Larson</name><uri>http://www.blogger.com/profile/16555309043643874359</uri><email>noreply@blogger.com</email><gd:image rel='http://schemas.google.com/g/2005#thumbnail' width='16' height='16' src='https://img1.blogblog.com/img/b16-rounded.gif'/></author></entry><entry><id>tag:blogger.com,1999:blog-3941553907430899163.post-6973278117439741537</id><published>2026-02-11T10:42:00.003-05:00</published><updated>2026-02-11T10:45:49.588-05:00</updated><category scheme="http://www.blogger.com/atom/ns#" term="releases"/><title type='text'>Python 3.15.0 alpha 6</title><content type='html'>&lt;p&gt;&lt;strong&gt;This is an early developer preview of Python
+3.15&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;https://www.python.org/downloads/release/python-3150a6/&quot;&gt;www.python.org/downloads/release/python-3150a6/&lt;/a&gt;&lt;/p&gt;
+&lt;h2 id=&quot;major-new-features-of-the-3.15-series-compared-to-3.14&quot;&gt;Major
+new features of the 3.15 series, compared to 3.14&lt;/h2&gt;
+&lt;p&gt;Python 3.15 is still in development. This release, 3.15.0a6, is the
+sixth of eight planned alpha releases.&lt;/p&gt;
+&lt;p&gt;Alpha releases are intended to make it easier to test the current
+state of new features and bug fixes and to test the release process.&lt;/p&gt;
+&lt;p&gt;During the alpha phase, features may be added up until the start of
+the beta phase (2026-05-05) and, if necessary, may be modified or
+deleted up until the release candidate phase (2026-07-28). Please keep
+in mind that this is a preview release and its use is
+&lt;strong&gt;not&lt;/strong&gt; recommended for production environments.&lt;/p&gt;
+&lt;p&gt;Many new features for Python 3.15 are still being planned and
+written. Among the new major new features and changes so far:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.15/whatsnew/3.15.html#whatsnew315-sampling-profiler&quot;&gt;PEP
+799&lt;/a&gt;: A new high-frequency, low-overhead, statistical sampling
+profiler and dedicated profiling package&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.15/whatsnew/3.15.html#whatsnew315-unpacking-in-comprehensions&quot;&gt;PEP
+798&lt;/a&gt;: Unpacking in comprehensions with &lt;code&gt;*&lt;/code&gt; and
+&lt;code&gt;**&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.15/whatsnew/3.15.html#whatsnew315-utf8-default&quot;&gt;PEP
+686&lt;/a&gt;: Python now uses UTF-8 as the default encoding&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.15/whatsnew/3.15.html#whatsnew315-pep782&quot;&gt;PEP
+782&lt;/a&gt;: A new &lt;code&gt;PyBytesWriter&lt;/code&gt; C API to create a Python bytes
+object&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://peps.python.org/pep-0728/&quot;&gt;PEP 728&lt;/a&gt;:
+&lt;code&gt;TypedDict&lt;/code&gt; with typed extra items&lt;/li&gt;
+&lt;li&gt;The &lt;a
+href=&quot;https://docs.python.org/3.15/whatsnew/3.15.html#whatsnew315-jit&quot;&gt;JIT
+compiler&lt;/a&gt; has been significantly upgraded, with 3-4% geometric mean
+performance improvement on x86-64 Linux over the standard interpreter,
+and 7-8% speedup on AArch64 macOS over the tail-calling interpreter&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.15/whatsnew/3.15.html#improved-error-messages&quot;&gt;Improved
+error messages&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;small&gt;(Hey, &lt;strong&gt;fellow core developer,&lt;/strong&gt; if a feature
+you find important is missing from this list, let Hugo
+know.)&lt;/small&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;The next pre-release of Python 3.15 will be 3.15.0a7, currently
+scheduled for 2026-03-10.&lt;/p&gt;
+&lt;h2 id=&quot;more-resources&quot;&gt;More resources&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3.15/&quot;&gt;Online
+documentation&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://peps.python.org/pep-0790/&quot;&gt;PEP 790&lt;/a&gt;, 3.15
+release schedule&lt;/li&gt;
+&lt;li&gt;Report bugs at &lt;a
+href=&quot;https://github.com/python/cpython/issues&quot;&gt;&lt;a href=&quot;https://github.com/python/cpython/issues&quot;&gt;github.com/python/cpython/issues&lt;/a&gt;&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.python.org/psf/donations/python-dev/&quot;&gt;Help fund
+Python directly&lt;/a&gt; (or via &lt;a
+href=&quot;https://github.com/sponsors/python&quot;&gt;GitHub Sponsors&lt;/a&gt;) and
+support &lt;a href=&quot;https://www.python.org/psf/donations/&quot;&gt;the Python
+community&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;and-now-for-something-completely-different&quot;&gt;And now for
+something completely different&lt;/h2&gt;
+&lt;blockquote&gt;
+&lt;p&gt;By reason of these things, then, the whaling voyage was welcome; the
+great flood-gates of the wonder-world swung open, and in the wild
+conceits that swayed me to my purpose, two and two there floated into my
+inmost soul, endless processions of the whale, and, mid most of them
+all, one grand hooded phantom, like a snow hill in the air.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h2 id=&quot;enjoy-the-new-release&quot;&gt;Enjoy the new release&lt;/h2&gt;
+&lt;p&gt;Thanks to all of the many volunteers who help make Python development
+and these releases possible! Please consider supporting our efforts by
+volunteering yourself or through organisation contributions to the &lt;a
+href=&quot;https://www.python.org/psf/donations/&quot;&gt;Python Software
+Foundation&lt;/a&gt;.&lt;/p&gt;
+
+&lt;p&gt;Regards as the snow slowly falls in Helsinki,&lt;/p&gt;
+&lt;p&gt;Your release team,
+  &lt;br&gt;Hugo van Kemenade
+  &lt;br&gt;Ned Deily
+  &lt;br&gt;Steve Dower
+  &lt;br&gt;Łukasz Langa
+&lt;/p&gt;
+</content><link rel='edit' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/6973278117439741537'/><link rel='self' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/6973278117439741537'/><link rel='alternate' type='text/html' href='https://pythoninsider.blogspot.com/2026/02/python-3150-alpha-6.html' title='Python 3.15.0 alpha 6'/><author><name>Hugo</name><uri>http://www.blogger.com/profile/02811718172961252565</uri><email>noreply@blogger.com</email><gd:image rel='http://schemas.google.com/g/2005#thumbnail' width='16' height='16' src='https://img1.blogblog.com/img/b16-rounded.gif'/></author></entry><entry><id>tag:blogger.com,1999:blog-3941553907430899163.post-3021891016049002155</id><published>2026-02-03T17:08:00.002-05:00</published><updated>2026-02-03T17:08:51.463-05:00</updated><category scheme="http://www.blogger.com/atom/ns#" term="releases"/><title type='text'>Python 3.14.3 and 3.13.12 are now available!</title><content type='html'>&lt;h1 style=&quot;text-align: left;&quot;&gt;&amp;nbsp;&lt;span style=&quot;background-color: white; color: #222222; font-family: Arial, sans-serif; font-size: 24.2512px; font-variant-ligatures: none;&quot;&gt;Python 3.14.3 is now available!&lt;/span&gt;&lt;/h1&gt;&lt;p style=&quot;background-color: white; color: #222222; font-family: Arial, sans-serif; font-size: 16px; font-variant-ligatures: none;&quot;&gt;&lt;/p&gt;&lt;div class=&quot;lightbox-wrapper&quot; style=&quot;background-color: white; color: #222222; display: inline-block; font-family: Arial, sans-serif; font-size: 16px; font-variant-ligatures: none; outline: 0px; vertical-align: middle;&quot;&gt;&lt;a class=&quot;lightbox&quot; data-download-href=&quot;/uploads/short-url/m1XRMexzPGDioc1Tx2uafIlLm4v.png?dl=1&quot; href=&quot;https://us1.discourse-cdn.com/flex002/uploads/python1/original/3X/9/a/9a68b560973c511564911ab531fabdab1448ff87.png&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; display: inline-block; outline: 0px; overflow-wrap: break-word; overflow: hidden; position: relative; text-decoration-line: none; transition: 0.6s cubic-bezier(0.165, 0.84, 0.44, 1);&quot; title=&quot;Two snakes enjoying a pie with 3.14 on the top and π crimping&quot;&gt;&lt;img alt=&quot;Two snakes enjoying a pie with 3.14 on the top and π crimping&quot; data-base62-sha1=&quot;m1XRMexzPGDioc1Tx2uafIlLm4v&quot; data-dominant-color=&quot;C2BDD9&quot; height=&quot;500&quot; loading=&quot;lazy&quot; src=&quot;https://us1.discourse-cdn.com/flex002/uploads/python1/optimized/3X/9/a/9a68b560973c511564911ab531fabdab1448ff87_2_530x500.png&quot; srcset=&quot;https://us1.discourse-cdn.com/flex002/uploads/python1/optimized/3X/9/a/9a68b560973c511564911ab531fabdab1448ff87_2_530x500.png, https://us1.discourse-cdn.com/flex002/uploads/python1/original/3X/9/a/9a68b560973c511564911ab531fabdab1448ff87.png 1.5x, https://us1.discourse-cdn.com/flex002/uploads/python1/original/3X/9/a/9a68b560973c511564911ab531fabdab1448ff87.png 2x&quot; style=&quot;aspect-ratio: 530 / 500; border-style: none; display: inline-block; height: auto; max-width: 100%; object-fit: cover; object-position: center top; outline: 0px; vertical-align: middle;&quot; width=&quot;530&quot; /&gt;&lt;div class=&quot;meta&quot; style=&quot;--meta-element-margin: 0.375em; align-items: center; background: none 0% 0% / auto repeat scroll padding-box border-box rgb(34, 34, 34); bottom: 0px; color: white; display: flex; opacity: 0; outline: 0px; position: absolute; transition: opacity 0.2s; width: 530px;&quot;&gt;&lt;svg aria-hidden=&quot;true&quot; class=&quot;fa d-icon d-icon-far-image svg-icon&quot;&gt;&lt;use href=&quot;#far-image&quot;&gt;&lt;/use&gt;&lt;/svg&gt;&lt;span class=&quot;filename&quot; style=&quot;margin: 6px 6px 6px 0px; outline: 0px; overflow: hidden; text-overflow: ellipsis; text-wrap-mode: nowrap;&quot;&gt;Two snakes enjoying a pie with 3.14 on the top and π crimping&lt;/span&gt;&lt;span class=&quot;informations&quot; style=&quot;color: #a6a6a6; flex-grow: 3; flex-shrink: 0; margin: 6px; outline: 0px; padding-right: 20px;&quot;&gt;538×507 110 KB&lt;/span&gt;&lt;svg aria-hidden=&quot;true&quot; class=&quot;fa d-icon d-icon-discourse-expand svg-icon&quot;&gt;&lt;use href=&quot;#discourse-expand&quot;&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/div&gt;&lt;/a&gt;&lt;/div&gt;&lt;p style=&quot;background-color: white; color: #222222; font-family: Arial, sans-serif; font-size: 16px; font-variant-ligatures: none;&quot;&gt;&lt;/p&gt;&lt;h2 style=&quot;background-color: white; color: #222222; font-family: Arial, sans-serif; font-feature-settings: normal; font-size: 24.2512px; font-variant-ligatures: none; font-variation-settings: normal; line-height: 1.2; margin: 2rem 0px 0.67rem; text-align: left;&quot;&gt;This is third maintenance release of Python 3.14&lt;/h2&gt;&lt;p style=&quot;background-color: white; color: #222222; font-family: Arial, sans-serif; font-size: 16px; font-variant-ligatures: none;&quot;&gt;Python 3.14.3 is the third maintenance release of 3.14, containing around 299 bugfixes, build improvements and documentation changes since 3.14.2.&lt;/p&gt;&lt;p style=&quot;background-color: white;&quot;&gt;&lt;span style=&quot;color: #222222; font-family: Arial, sans-serif; font-size: medium;&quot;&gt;&lt;span style=&quot;font-variant-ligatures: none;&quot;&gt;&lt;a href=&quot;https://www.python.org/downloads/release/python-3143/&quot;&gt;https://www.python.org/downloads/release/python-3143/&lt;/a&gt;&lt;/span&gt;&lt;/span&gt;&lt;/p&gt;&lt;p style=&quot;background-color: white;&quot;&gt;&lt;span style=&quot;color: #222222; font-family: Arial, sans-serif;&quot;&gt;&lt;br /&gt;&lt;/span&gt;&lt;/p&gt;&lt;h2 style=&quot;background-color: white; text-align: left;&quot;&gt;&lt;span style=&quot;color: #222222; font-family: Arial, sans-serif; font-size: 24.2512px; font-variant-ligatures: none;&quot;&gt;Major new features of the 3.14 series, compared to 3.13&lt;/span&gt;&lt;/h2&gt;&lt;h1 style=&quot;background-color: white; color: #222222; font-family: Arial, sans-serif; font-feature-settings: normal; font-size: 24.2512px; font-variant-ligatures: none; font-variation-settings: normal; line-height: 1.2; margin: 2rem 0px 0.67rem;&quot;&gt;&lt;a aria-label=&quot;Heading link&quot; class=&quot;anchor&quot; href=&quot;https://discuss.python.org/t/python-3-14-3-and-3-13-12-are-now-available/105995#p-284679-major-new-features-of-the-314-series-compared-to-313-3&quot; name=&quot;p-284679-major-new-features-of-the-314-series-compared-to-313-3&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; opacity: 0; overflow-wrap: break-word; text-decoration-line: none; transition: opacity 0.25s;&quot;&gt;&lt;/a&gt;&lt;/h1&gt;&lt;p style=&quot;background-color: white; color: #222222; font-family: Arial, sans-serif; font-size: 16px; font-variant-ligatures: none;&quot;&gt;Some of the major new features and changes in Python 3.14 are:&lt;/p&gt;&lt;h3 style=&quot;background-color: white; color: #222222; font-family: Arial, sans-serif; font-feature-settings: normal; font-size: 21.112px; font-variant-ligatures: none; font-variation-settings: normal; line-height: 1.2; margin: 2rem 0px 0.67rem; text-align: left;&quot;&gt;New features&lt;/h3&gt;&lt;h2 style=&quot;background-color: white; color: #222222; font-family: Arial, sans-serif; font-feature-settings: normal; font-size: 21.112px; font-variant-ligatures: none; font-variation-settings: normal; line-height: 1.2; margin: 2rem 0px 0.67rem;&quot;&gt;&lt;a aria-label=&quot;Heading link&quot; class=&quot;anchor&quot; href=&quot;https://discuss.python.org/t/python-3-14-3-and-3-13-12-are-now-available/105995#p-284679-new-features-4&quot; name=&quot;p-284679-new-features-4&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; opacity: 0; overflow-wrap: break-word; text-decoration-line: none; transition: opacity 0.25s;&quot;&gt;&lt;/a&gt;&lt;/h2&gt;&lt;ul style=&quot;background-color: white; clear: both; color: #222222; font-family: Arial, sans-serif; font-size: 16px; font-variant-ligatures: none; margin: 1em 0px 1em 1.25em; padding-inline-start: 1.25em; padding: 0px;&quot;&gt;&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3/whatsnew/3.14.html#whatsnew314-free-threaded-now-supported&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; overflow-wrap: break-word; text-decoration-line: none;&quot;&gt;PEP 779&lt;/a&gt;: Free-threaded Python is officially supported&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3/whatsnew/3.14.html#whatsnew314-deferred-annotations&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; overflow-wrap: break-word; text-decoration-line: none;&quot;&gt;PEP 649&lt;/a&gt;: The evaluation of annotations is now deferred, improving the semantics of using annotations.&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3/whatsnew/3.14.html#pep-750-template-string-literals&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; overflow-wrap: break-word; text-decoration-line: none;&quot;&gt;PEP 750&lt;/a&gt;: Template string literals (t-strings) for custom string processing, using the familiar syntax of f-strings.&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3/whatsnew/3.14.html#pep-734-multiple-interpreters-in-the-standard-library&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; overflow-wrap: break-word; text-decoration-line: none;&quot;&gt;PEP 734&lt;/a&gt;: Multiple interpreters in the stdlib.&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3/whatsnew/3.14.html#pep-784-zstandard-support-in-the-standard-library&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; overflow-wrap: break-word; text-decoration-line: none;&quot;&gt;PEP 784&lt;/a&gt;: A new module&amp;nbsp;&lt;code style=&quot;background: none 0% 0% / auto repeat scroll padding-box border-box rgb(242, 242, 242); border-radius: 4px; font-family: &amp;quot;JetBrains Mono&amp;quot;, Consolas, Monaco, monospace; font-size: 0.875rem; line-height: 1.30769; padding: 2px 4px; white-space-collapse: preserve;&quot;&gt;compression.zstd&lt;/code&gt;&amp;nbsp;providing support for the Zstandard compression algorithm.&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3/whatsnew/3.14.html#pep-758-allow-except-and-except-expressions-without-brackets&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; overflow-wrap: break-word; text-decoration-line: none;&quot;&gt;PEP 758&lt;/a&gt;:&amp;nbsp;&lt;code style=&quot;background: none 0% 0% / auto repeat scroll padding-box border-box rgb(242, 242, 242); border-radius: 4px; font-family: &amp;quot;JetBrains Mono&amp;quot;, Consolas, Monaco, monospace; font-size: 0.875rem; line-height: 1.30769; padding: 2px 4px; white-space-collapse: preserve;&quot;&gt;except&lt;/code&gt;&amp;nbsp;and&amp;nbsp;&lt;code style=&quot;background: none 0% 0% / auto repeat scroll padding-box border-box rgb(242, 242, 242); border-radius: 4px; font-family: &amp;quot;JetBrains Mono&amp;quot;, Consolas, Monaco, monospace; font-size: 0.875rem; line-height: 1.30769; padding: 2px 4px; white-space-collapse: preserve;&quot;&gt;except*&lt;/code&gt;&amp;nbsp;expressions may now omit the brackets.&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3/whatsnew/3.14.html#whatsnew314-pyrepl-highlighting&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; overflow-wrap: break-word; text-decoration-line: none;&quot;&gt;Syntax highlighting in PyREPL&lt;/a&gt;, and support for color in&amp;nbsp;&lt;a href=&quot;https://docs.python.org/3/whatsnew/3.14.html#whatsnew314-color-unittest&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; overflow-wrap: break-word; text-decoration-line: none;&quot;&gt;unittest&lt;/a&gt;,&amp;nbsp;&lt;a href=&quot;https://docs.python.org/3/whatsnew/3.14.html#whatsnew314-color-argparse&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; overflow-wrap: break-word; text-decoration-line: none;&quot;&gt;argparse&lt;/a&gt;,&amp;nbsp;&lt;a href=&quot;https://docs.python.org/3/whatsnew/3.14.html#whatsnew314-color-json&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; overflow-wrap: break-word; text-decoration-line: none;&quot;&gt;json&lt;/a&gt;&amp;nbsp;and&amp;nbsp;&lt;a href=&quot;https://docs.python.org/3/whatsnew/3.14.html#whatsnew314-color-calendar&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; overflow-wrap: break-word; text-decoration-line: none;&quot;&gt;calendar&lt;/a&gt;&amp;nbsp;CLIs.&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3/whatsnew/3.14.html#pep-768-safe-external-debugger-interface&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; overflow-wrap: break-word; text-decoration-line: none;&quot;&gt;PEP 768&lt;/a&gt;: A zero-overhead external debugger interface for CPython.&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3/whatsnew/3.14.html#uuid&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; overflow-wrap: break-word; text-decoration-line: none;&quot;&gt;UUID versions 6-8&lt;/a&gt;&amp;nbsp;are now supported by the&amp;nbsp;&lt;code style=&quot;background: none 0% 0% / auto repeat scroll padding-box border-box rgb(242, 242, 242); border-radius: 4px; font-family: &amp;quot;JetBrains Mono&amp;quot;, Consolas, Monaco, monospace; font-size: 0.875rem; line-height: 1.30769; padding: 2px 4px; white-space-collapse: preserve;&quot;&gt;uuid&lt;/code&gt;&amp;nbsp;module, and generation of versions 3-5 are up to 40% faster.&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3/whatsnew/3.14.html#pep-765-control-flow-in-finally-blocks&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; overflow-wrap: break-word; text-decoration-line: none;&quot;&gt;PEP 765&lt;/a&gt;: Disallow&amp;nbsp;&lt;code style=&quot;background: none 0% 0% / auto repeat scroll padding-box border-box rgb(242, 242, 242); border-radius: 4px; font-family: &amp;quot;JetBrains Mono&amp;quot;, Consolas, Monaco, monospace; font-size: 0.875rem; line-height: 1.30769; padding: 2px 4px; white-space-collapse: preserve;&quot;&gt;return&lt;/code&gt;/&lt;code style=&quot;background: none 0% 0% / auto repeat scroll padding-box border-box rgb(242, 242, 242); border-radius: 4px; font-family: &amp;quot;JetBrains Mono&amp;quot;, Consolas, Monaco, monospace; font-size: 0.875rem; line-height: 1.30769; padding: 2px 4px; white-space-collapse: preserve;&quot;&gt;break&lt;/code&gt;/&lt;code style=&quot;background: none 0% 0% / auto repeat scroll padding-box border-box rgb(242, 242, 242); border-radius: 4px; font-family: &amp;quot;JetBrains Mono&amp;quot;, Consolas, Monaco, monospace; font-size: 0.875rem; line-height: 1.30769; padding: 2px 4px; white-space-collapse: preserve;&quot;&gt;continue&lt;/code&gt;&amp;nbsp;that exit a&amp;nbsp;&lt;code style=&quot;background: none 0% 0% / auto repeat scroll padding-box border-box rgb(242, 242, 242); border-radius: 4px; font-family: &amp;quot;JetBrains Mono&amp;quot;, Consolas, Monaco, monospace; font-size: 0.875rem; line-height: 1.30769; padding: 2px 4px; white-space-collapse: preserve;&quot;&gt;finally&lt;/code&gt;&amp;nbsp;block.&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3/whatsnew/3.14.html#whatsnew314-capi-config&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; overflow-wrap: break-word; text-decoration-line: none;&quot;&gt;PEP 741&lt;/a&gt;: An improved C API for configuring Python.&lt;/li&gt;&lt;li&gt;A&amp;nbsp;&lt;a href=&quot;https://docs.python.org/3/whatsnew/3.14.html#whatsnew314-tail-call-interpreter&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; overflow-wrap: break-word; text-decoration-line: none;&quot;&gt;new type of interpreter&lt;/a&gt;. For certain newer compilers, this interpreter provides significantly better performance. Opt-in for now, requires building from source.&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3/whatsnew/3.14.html#improved-error-messages&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; overflow-wrap: break-word; text-decoration-line: none;&quot;&gt;Improved error messages.&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3/whatsnew/3.14.html#hmac&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; overflow-wrap: break-word; text-decoration-line: none;&quot;&gt;Builtin implementation of HMAC&lt;/a&gt;&amp;nbsp;with formally verified code from the HACL* project.&lt;/li&gt;&lt;li&gt;A&amp;nbsp;&lt;a href=&quot;https://docs.python.org/3/whatsnew/3.14.html#asyncio-introspection-capabilities&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; overflow-wrap: break-word; text-decoration-line: none;&quot;&gt;new command-line interface&lt;/a&gt;&amp;nbsp;to inspect running Python processes using asynchronous tasks.&lt;/li&gt;&lt;li&gt;The pdb module now supports&amp;nbsp;&lt;a href=&quot;https://docs.python.org/3/whatsnew/3.14.html#pdb&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; overflow-wrap: break-word; text-decoration-line: none;&quot;&gt;remote attaching to a running Python process&lt;/a&gt;.&lt;/li&gt;&lt;/ul&gt;&lt;p style=&quot;background-color: white; color: #222222; font-family: Arial, sans-serif; font-size: 16px; font-variant-ligatures: none;&quot;&gt;For more details on the changes to Python 3.14, see&amp;nbsp;&lt;a aria-label=&quot;What’s new in Python 3.14 link clicked 1 time&quot; data-clicks=&quot;1&quot; href=&quot;https://docs.python.org/3/whatsnew/3.14.html&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #428fd0; cursor: pointer; overflow-wrap: break-word; text-underline-offset: 2px;&quot;&gt;What’s new in Python 3.14&lt;/a&gt;.&lt;/p&gt;&lt;h3 style=&quot;background-color: white; color: #222222; font-family: Arial, sans-serif; font-feature-settings: normal; font-size: 21.112px; font-variant-ligatures: none; font-variation-settings: normal; line-height: 1.2; margin: 2rem 0px 0.67rem; text-align: left;&quot;&gt;Build changes&lt;/h3&gt;&lt;h2 style=&quot;background-color: white; color: #222222; font-family: Arial, sans-serif; font-feature-settings: normal; font-size: 21.112px; font-variant-ligatures: none; font-variation-settings: normal; line-height: 1.2; margin: 2rem 0px 0.67rem;&quot;&gt;&lt;a aria-label=&quot;Heading link&quot; class=&quot;anchor&quot; href=&quot;https://discuss.python.org/t/python-3-14-3-and-3-13-12-are-now-available/105995#p-284679-build-changes-5&quot; name=&quot;p-284679-build-changes-5&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; opacity: 0; overflow-wrap: break-word; text-decoration-line: none; transition: opacity 0.25s;&quot;&gt;&lt;/a&gt;&lt;/h2&gt;&lt;ul style=&quot;background-color: white; clear: both; color: #222222; font-family: Arial, sans-serif; font-size: 16px; font-variant-ligatures: none; margin: 1em 0px 1em 1.25em; padding-inline-start: 1.25em; padding: 0px;&quot;&gt;&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3/whatsnew/3.14.html#whatsnew314-no-more-pgp&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; overflow-wrap: break-word; text-decoration-line: none;&quot;&gt;PEP 761&lt;/a&gt;: Python 3.14 and onwards no longer provides PGP signatures for release artifacts. Instead, Sigstore is recommended for verifiers.&lt;/li&gt;&lt;li&gt;Official macOS and Windows release binaries include an&amp;nbsp;&lt;a aria-label=&quot;experimental JIT compiler link clicked 1 time&quot; data-clicks=&quot;1&quot; href=&quot;https://docs.python.org/3/whatsnew/3.14.html#whatsnew314-jit-compiler&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; overflow-wrap: break-word; text-decoration-line: none;&quot;&gt;&lt;em&gt;experimental&lt;/em&gt;&amp;nbsp;JIT compiler&lt;/a&gt;.&lt;/li&gt;&lt;li&gt;Official&amp;nbsp;&lt;a href=&quot;https://docs.python.org/3/whatsnew/3.14.html#whatsnew314-build-changes&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; overflow-wrap: break-word; text-decoration-line: none;&quot;&gt;Android binary releases&lt;/a&gt;&amp;nbsp;are now available.&lt;/li&gt;&lt;/ul&gt;&lt;h3 style=&quot;background-color: white; color: #222222; font-family: Arial, sans-serif; font-feature-settings: normal; font-size: 21.112px; font-variant-ligatures: none; font-variation-settings: normal; line-height: 1.2; margin: 2rem 0px 0.67rem; text-align: left;&quot;&gt;Incompatible changes, removals and new deprecations&lt;/h3&gt;&lt;h2 style=&quot;background-color: white; color: #222222; font-family: Arial, sans-serif; font-feature-settings: normal; font-size: 21.112px; font-variant-ligatures: none; font-variation-settings: normal; line-height: 1.2; margin: 2rem 0px 0.67rem;&quot;&gt;&lt;a aria-label=&quot;Heading link&quot; class=&quot;anchor&quot; href=&quot;https://discuss.python.org/t/python-3-14-3-and-3-13-12-are-now-available/105995#p-284679-incompatible-changes-removals-and-new-deprecations-6&quot; name=&quot;p-284679-incompatible-changes-removals-and-new-deprecations-6&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; opacity: 0; overflow-wrap: break-word; text-decoration-line: none; transition: opacity 0.25s;&quot;&gt;&lt;/a&gt;&lt;/h2&gt;&lt;ul style=&quot;background-color: white; clear: both; color: #222222; font-family: Arial, sans-serif; font-size: 16px; font-variant-ligatures: none; margin: 1em 0px 1em 1.25em; padding-inline-start: 1.25em; padding: 0px;&quot;&gt;&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3/whatsnew/3.14.html#incompatible-changes&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; overflow-wrap: break-word; text-decoration-line: none;&quot;&gt;Incompatible changes&lt;/a&gt;&lt;/li&gt;&lt;li&gt;Python&amp;nbsp;&lt;a href=&quot;https://docs.python.org/3/whatsnew/3.14.html#removed&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; overflow-wrap: break-word; text-decoration-line: none;&quot;&gt;removals&lt;/a&gt;&amp;nbsp;and&amp;nbsp;&lt;a href=&quot;https://docs.python.org/3/whatsnew/3.14.html#deprecated&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; overflow-wrap: break-word; text-decoration-line: none;&quot;&gt;deprecations&lt;/a&gt;&lt;/li&gt;&lt;li&gt;C API&amp;nbsp;&lt;a href=&quot;https://docs.python.org/3/whatsnew/3.14.html#removed-c-apis&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; overflow-wrap: break-word; text-decoration-line: none;&quot;&gt;removals&lt;/a&gt;&amp;nbsp;and&amp;nbsp;&lt;a href=&quot;https://docs.python.org/3/whatsnew/3.14.html#deprecated-c-apis&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; overflow-wrap: break-word; text-decoration-line: none;&quot;&gt;deprecations&lt;/a&gt;&lt;/li&gt;&lt;li&gt;Overview of all&amp;nbsp;&lt;a href=&quot;https://docs.python.org/3/deprecations/index.html&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; overflow-wrap: break-word; text-decoration-line: none;&quot;&gt;pending deprecations&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;&lt;h2 style=&quot;background-color: white; color: #222222; font-family: Arial, sans-serif; font-feature-settings: normal; font-size: 24.2512px; font-variant-ligatures: none; font-variation-settings: normal; line-height: 1.2; margin: 2rem 0px 0.67rem; text-align: left;&quot;&gt;Python install manager&lt;/h2&gt;&lt;h1 style=&quot;background-color: white; color: #222222; font-family: Arial, sans-serif; font-feature-settings: normal; font-size: 24.2512px; font-variant-ligatures: none; font-variation-settings: normal; line-height: 1.2; margin: 2rem 0px 0.67rem;&quot;&gt;&lt;a aria-label=&quot;Heading link&quot; class=&quot;anchor&quot; href=&quot;https://discuss.python.org/t/python-3-14-3-and-3-13-12-are-now-available/105995#p-284679-python-install-manager-7&quot; name=&quot;p-284679-python-install-manager-7&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; opacity: 0; overflow-wrap: break-word; text-decoration-line: none; transition: opacity 0.25s;&quot;&gt;&lt;/a&gt;&lt;/h1&gt;&lt;p style=&quot;background-color: white; color: #222222; font-family: Arial, sans-serif; font-size: 16px; font-variant-ligatures: none;&quot;&gt;The installer we offer for Windows is being replaced by our new install manager, which can be installed from&amp;nbsp;&lt;a href=&quot;https://apps.microsoft.com/detail/9NQ7512CXL7T&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #428fd0; cursor: pointer; overflow-wrap: break-word; text-underline-offset: 2px;&quot;&gt;the Windows Store&lt;/a&gt;&amp;nbsp;or from its&amp;nbsp;&lt;a href=&quot;https://www.python.org/downloads/latest/pymanager/&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #428fd0; cursor: pointer; overflow-wrap: break-word; text-underline-offset: 2px;&quot;&gt;download page&lt;/a&gt;. See&amp;nbsp;&lt;a href=&quot;https://docs.python.org/3/using/windows.html&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #428fd0; cursor: pointer; overflow-wrap: break-word; text-underline-offset: 2px;&quot;&gt;our documentation&lt;/a&gt;&amp;nbsp;for more information. The JSON file available for download contains the list of all the installable packages available as part of this release, including file URLs and hashes, but is not required to install the latest release. The traditional installer will remain available throughout the 3.14 and 3.15 releases.&lt;/p&gt;&lt;h2 style=&quot;background-color: white; color: #222222; font-family: Arial, sans-serif; font-feature-settings: normal; font-size: 24.2512px; font-variant-ligatures: none; font-variation-settings: normal; line-height: 1.2; margin: 2rem 0px 0.67rem; text-align: left;&quot;&gt;More resources&lt;/h2&gt;&lt;h1 style=&quot;background-color: white; color: #222222; font-family: Arial, sans-serif; font-feature-settings: normal; font-size: 24.2512px; font-variant-ligatures: none; font-variation-settings: normal; line-height: 1.2; margin: 2rem 0px 0.67rem;&quot;&gt;&lt;a aria-label=&quot;Heading link&quot; class=&quot;anchor&quot; href=&quot;https://discuss.python.org/t/python-3-14-3-and-3-13-12-are-now-available/105995#p-284679-more-resources-8&quot; name=&quot;p-284679-more-resources-8&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; opacity: 0; overflow-wrap: break-word; text-decoration-line: none; transition: opacity 0.25s;&quot;&gt;&lt;/a&gt;&lt;/h1&gt;&lt;ul style=&quot;background-color: white; clear: both; color: #222222; font-family: Arial, sans-serif; font-size: 16px; font-variant-ligatures: none; margin: 1em 0px 1em 1.25em; padding-inline-start: 1.25em; padding: 0px;&quot;&gt;&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3/&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; overflow-wrap: break-word; text-decoration-line: none;&quot;&gt;Online documentation&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://peps.python.org/pep-0745/&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; overflow-wrap: break-word; text-decoration-line: none;&quot;&gt;PEP 745&lt;/a&gt;, 3.14 Release Schedule&lt;/li&gt;&lt;li&gt;Report bugs at&amp;nbsp;&lt;a href=&quot;https://github.com/python/cpython/issues&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; overflow-wrap: break-word; text-decoration-line: none;&quot;&gt;github.com/python/cpython/issues&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://www.python.org/psf/donations/python-dev/&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; overflow-wrap: break-word; text-decoration-line: none;&quot;&gt;Help fund Python directly&lt;/a&gt;&amp;nbsp;(or via&amp;nbsp;&lt;a href=&quot;https://github.com/sponsors/python&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; overflow-wrap: break-word; text-decoration-line: none;&quot;&gt;GitHub Sponsors&lt;/a&gt;) and support&amp;nbsp;&lt;a href=&quot;https://www.python.org/psf/donations/&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; overflow-wrap: break-word; text-decoration-line: none;&quot;&gt;the Python community&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;&lt;h1 style=&quot;background-color: white; color: #222222; font-family: Arial, sans-serif; font-feature-settings: normal; font-size: 24.2512px; font-variant-ligatures: none; font-variation-settings: normal; line-height: 1.2; margin: 2rem 0px 0.67rem; text-align: left;&quot;&gt;&lt;a aria-label=&quot;Heading link&quot; class=&quot;anchor&quot; href=&quot;https://discuss.python.org/t/python-3-14-3-and-3-13-12-are-now-available/105995#p-284679-and-now-for-something-almost-but-not-quite-completely-different-9&quot; name=&quot;p-284679-and-now-for-something-almost-but-not-quite-completely-different-9&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; opacity: 0; overflow-wrap: break-word; text-decoration-line: none; transition: opacity 0.25s;&quot;&gt;&lt;/a&gt;And now for something almost, but not quite, completely different&lt;/h1&gt;&lt;p style=&quot;background-color: white; color: #222222; font-family: Arial, sans-serif; font-size: 16px; font-variant-ligatures: none;&quot;&gt;Python 3.13.12 is&amp;nbsp;&lt;em&gt;also&lt;/em&gt;&amp;nbsp;now available!&lt;/p&gt;&lt;p style=&quot;background-color: white;&quot;&gt;&lt;span style=&quot;font-family: Arial, sans-serif; font-size: medium;&quot;&gt;&lt;span style=&quot;font-variant-ligatures: none;&quot;&gt;&lt;a href=&quot;https://www.python.org/downloads/release/python-31312/&quot;&gt;https://www.python.org/downloads/release/python-31312/&lt;/a&gt;&lt;/span&gt;&lt;/span&gt;&lt;/p&gt;&lt;p style=&quot;background-color: white;&quot;&gt;&lt;span style=&quot;font-family: Arial, sans-serif;&quot;&gt;&lt;br /&gt;&lt;/span&gt;&lt;/p&gt;&lt;h2 style=&quot;background-color: white; text-align: left;&quot;&gt;&lt;span style=&quot;color: #222222; font-family: Arial, sans-serif; font-size: 21.112px; font-variant-ligatures: none;&quot;&gt;This is the twelfth maintenance release of Python 3.13&lt;/span&gt;&lt;/h2&gt;&lt;p style=&quot;background-color: white; color: #222222; font-family: Arial, sans-serif; font-size: 16px; font-variant-ligatures: none;&quot;&gt;Python 3.13.12 is the twelfth maintenance release of 3.13, containing around 250 bugfixes, build improvements and documentation changes since 3.13.11.&lt;/p&gt;&lt;h1 style=&quot;background-color: white; color: #222222; font-family: Arial, sans-serif; font-feature-settings: normal; font-size: 24.2512px; font-variant-ligatures: none; font-variation-settings: normal; line-height: 1.2; margin: 2rem 0px 0.67rem;&quot;&gt;&lt;a aria-label=&quot;Heading link&quot; class=&quot;anchor&quot; href=&quot;https://discuss.python.org/t/python-3-14-3-and-3-13-12-are-now-available/105995#p-284679-enjoy-the-new-releases-11&quot; name=&quot;p-284679-enjoy-the-new-releases-11&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #0088cc; cursor: pointer; opacity: 0; overflow-wrap: break-word; text-decoration-line: none; transition: opacity 0.25s;&quot;&gt;&lt;/a&gt;Enjoy the new releases&lt;/h1&gt;&lt;p style=&quot;background-color: white; color: #222222; font-family: Arial, sans-serif; font-size: 16px; font-variant-ligatures: none;&quot;&gt;Thanks to all of the many volunteers who help make Python Development and these releases possible! Please consider supporting our efforts by volunteering yourself or through organisation contributions to the&amp;nbsp;&lt;a href=&quot;https://www.python.org/psf-landing/&quot; style=&quot;background-color: rgba(0, 0, 0, 0); color: #428fd0; cursor: pointer; overflow-wrap: break-word; text-underline-offset: 2px;&quot;&gt;Python Software Foundation&lt;/a&gt;.&lt;/p&gt;&lt;p style=&quot;background-color: white; color: #222222; font-family: Arial, sans-serif; font-size: 16px; font-variant-ligatures: none;&quot;&gt;Regards from an international releasing task force spread out over a whopping 10 timezones this time,&lt;/p&gt;&lt;p style=&quot;background-color: white; color: #222222; font-family: Arial, sans-serif; font-size: 16px; font-variant-ligatures: none;&quot;&gt;Your release team,&lt;br /&gt;Thomas Wouters&amp;nbsp;&lt;br /&gt;Hugo van Kemenade&amp;nbsp;&lt;br /&gt;Ned Deily&amp;nbsp;&lt;br /&gt;Steve Dower&amp;nbsp;&lt;br /&gt;Łukasz Langa&amp;nbsp;&lt;/p&gt;</content><link rel='edit' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/3021891016049002155'/><link rel='self' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/3021891016049002155'/><link rel='alternate' type='text/html' href='https://pythoninsider.blogspot.com/2026/02/python-3143-and-31312-are-now-available.html' title='Python 3.14.3 and 3.13.12 are now available!'/><author><name>Thomas Wouters</name><uri>http://www.blogger.com/profile/10346112333332923135</uri><email>noreply@blogger.com</email><gd:image rel='http://schemas.google.com/g/2005#thumbnail' width='16' height='16' src='https://img1.blogblog.com/img/b16-rounded.gif'/></author></entry><entry><id>tag:blogger.com,1999:blog-3941553907430899163.post-6770398946690401432</id><published>2026-01-14T12:38:00.006-05:00</published><updated>2026-01-15T14:05:47.597-05:00</updated><category scheme="http://www.blogger.com/atom/ns#" term="releases"/><title type='text'>Python 3.15.0 alpha 5 (yes, another alpha!)</title><content type='html'>&lt;p&gt;&lt;i&gt;Note: 3.15.0a4 was accidentally built against &lt;code&gt;main&lt;/code&gt; from
+2025-12-23 instead of 2026-01-13, so this 3.15.0a5 is an extra release
+correctly built against 2026-01-14.&lt;/i&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;This is an early developer preview of Python
+3.15&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;https://www.python.org/downloads/release/python-3150a5/&quot;&gt;www.python.org/downloads/release/python-3150a5/&lt;/a&gt;&lt;/p&gt;
+&lt;h2 id=&quot;major-new-features-of-the-3.15-series-compared-to-3.14&quot;&gt;Major
+new features of the 3.15 series, compared to 3.14&lt;/h2&gt;
+&lt;p&gt;Python 3.15 is still in development. This release, 3.15.0a5, is the
+fifth of &lt;strike&gt;seven&lt;/strike&gt; eight planned alpha releases.&lt;/p&gt;
+&lt;p&gt;Alpha releases are intended to make it easier to test the current
+state of new features and bug fixes and to test the release process.&lt;/p&gt;
+&lt;p&gt;During the alpha phase, features may be added up until the start of
+the beta phase (2026-05-05) and, if necessary, may be modified or
+deleted up until the release candidate phase (2026-07-28). Please keep
+in mind that this is a preview release and its use is
+&lt;strong&gt;not&lt;/strong&gt; recommended for production environments.&lt;/p&gt;
+&lt;p&gt;Many new features for Python 3.15 are still being planned and
+written. Among the new major new features and changes so far:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.15/whatsnew/3.15.html#whatsnew315-sampling-profiler&quot;&gt;PEP
+799&lt;/a&gt;: A new high-frequency, low-overhead, statistical sampling
+profiler and dedicated profiling package&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.15/whatsnew/3.15.html#whatsnew315-utf8-default&quot;&gt;PEP
+686&lt;/a&gt;: Python now uses UTF-8 as the default encoding&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.15/whatsnew/3.15.html#whatsnew315-pep782&quot;&gt;PEP
+782&lt;/a&gt;: A new &lt;code&gt;PyBytesWriter&lt;/code&gt; C API to create a Python bytes
+object&lt;/li&gt;
+&lt;li&gt;The &lt;a
+href=&quot;https://docs.python.org/3.15/whatsnew/3.15.html#whatsnew315-jit&quot;&gt;JIT
+compiler&lt;/a&gt; has been significantly upgraded, with 4-5% geometric mean
+performance improvement on x86-64 Linux over the standard interpreter,
+and 7-8% speedup on AArch64 macOS over the tail-calling interpreter&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.15/whatsnew/3.15.html#improved-error-messages&quot;&gt;Improved
+error messages&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;small&gt;(Hey, &lt;strong&gt;fellow core developer,&lt;/strong&gt; if a feature
+you find important is missing from this list, let Hugo
+know.)&lt;/small&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;The next pre-release of Python 3.15 will be 3.15.0a6, currently
+scheduled for 2026-02-10.&lt;/p&gt;
+&lt;h2 id=&quot;more-resources&quot;&gt;More resources&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3.15/&quot;&gt;Online
+documentation&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://peps.python.org/pep-0790/&quot;&gt;PEP 790&lt;/a&gt;, 3.15
+release schedule&lt;/li&gt;
+&lt;li&gt;Report bugs at &lt;a
+href=&quot;https://github.com/python/cpython/issues&quot;&gt;https://github.com/python/cpython/issues&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.python.org/psf/donations/python-dev/&quot;&gt;Help fund
+Python directly&lt;/a&gt; (or via &lt;a
+href=&quot;https://github.com/sponsors/python&quot;&gt;GitHub Sponsors&lt;/a&gt;) and
+support &lt;a href=&quot;https://www.python.org/psf/donations/&quot;&gt;the Python
+community&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;and-now-for-something-completely-different&quot;&gt;And now for
+something completely different&lt;/h2&gt;
+&lt;blockquote&gt;
+&lt;p&gt;At last it was given out that some time next day the ship would
+certainly sail. So next morning, Queequeg and I took a very early
+start.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h2 id=&quot;enjoy-the-new-release&quot;&gt;Enjoy the new release&lt;/h2&gt;
+&lt;p&gt;Thanks to all of the many volunteers who help make Python Development
+and these releases possible! Please consider supporting our efforts by
+volunteering yourself or through organisation contributions to the &lt;a
+href=&quot;https://www.python.org/psf/donations/&quot;&gt;Python Software
+Foundation&lt;/a&gt;.&lt;/p&gt;
+
+&lt;p&gt;Regards from a still snowfully subzero Helsinki,&lt;/p&gt;
+&lt;p&gt;Your release team,
+  &lt;br&gt;Hugo van Kemenade
+  &lt;br&gt;Ned Deily
+  &lt;br&gt;Steve Dower
+  &lt;br&gt;Łukasz Langa
+&lt;/p&gt;
+</content><link rel='edit' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/6770398946690401432'/><link rel='self' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/6770398946690401432'/><link rel='alternate' type='text/html' href='https://pythoninsider.blogspot.com/2026/01/python-3150-alpha-5-yes-another-alpha.html' title='Python 3.15.0 alpha 5 (yes, another alpha!)'/><author><name>Hugo</name><uri>http://www.blogger.com/profile/02811718172961252565</uri><email>noreply@blogger.com</email><gd:image rel='http://schemas.google.com/g/2005#thumbnail' width='16' height='16' src='https://img1.blogblog.com/img/b16-rounded.gif'/></author></entry><entry><id>tag:blogger.com,1999:blog-3941553907430899163.post-6350391120978376033</id><published>2026-01-13T15:24:00.003-05:00</published><updated>2026-01-15T14:06:03.202-05:00</updated><category scheme="http://www.blogger.com/atom/ns#" term="releases"/><title type='text'>Python 3.15.0 alpha 4</title><content type='html'>&lt;i&gt;Edit: This 3.15.0a4 was accidentally built against `main` from 2025-12-23 instead of 2026-01-13, so &lt;a href=&quot;https://discuss.python.org/t/python-3-15-0-alpha-5-yes-another-alpha/105721/1&quot;&gt;3.15.0a5&lt;/a&gt; is an extra release correctly built against 2026-01-14.&lt;/i&gt;
+&lt;p&gt;&lt;strong&gt;This is an early developer preview of Python
+3.15&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;https://www.python.org/downloads/release/python-3150a4/&quot;&gt;www.python.org/downloads/release/python-3150a4/&lt;/a&gt;&lt;/p&gt;
+&lt;h2 id=&quot;major-new-features-of-the-3.15-series-compared-to-3.14&quot;&gt;Major
+new features of the 3.15 series, compared to 3.14&lt;/h2&gt;
+&lt;p&gt;Python 3.15 is still in development. This release, 3.15.0a4, is the
+fourth of seven planned alpha releases.&lt;/p&gt;
+&lt;p&gt;Alpha releases are intended to make it easier to test the current
+state of new features and bug fixes and to test the release process.&lt;/p&gt;
+&lt;p&gt;During the alpha phase, features may be added up until the start of
+the beta phase (2026-05-05) and, if necessary, may be modified or
+deleted up until the release candidate phase (2026-07-28). Please keep
+in mind that this is a preview release and its use is
+&lt;strong&gt;not&lt;/strong&gt; recommended for production environments.&lt;/p&gt;
+&lt;p&gt;Many new features for Python 3.15 are still being planned and
+written. Among the new major new features and changes so far:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.15/whatsnew/3.15.html#whatsnew315-sampling-profiler&quot;&gt;PEP
+799&lt;/a&gt;: A new high-frequency, low-overhead, statistical sampling
+profiler and dedicated profiling package&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.15/whatsnew/3.15.html#whatsnew315-utf8-default&quot;&gt;PEP
+686&lt;/a&gt;: Python now uses UTF-8 as the default encoding&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.15/whatsnew/3.15.html#whatsnew315-pep782&quot;&gt;PEP
+782&lt;/a&gt;: A new &lt;code&gt;PyBytesWriter&lt;/code&gt; C API to create a Python bytes
+object&lt;/li&gt;
+&lt;li&gt;The &lt;a
+href=&quot;https://docs.python.org/3.15/whatsnew/3.15.html#whatsnew315-jit&quot;&gt;JIT
+compiler&lt;/a&gt; has been significantly upgraded, with 3-4% geometric mean
+performance improvement on x86-64 Linux over the standard interpreter,
+and 7-8% speedup on AArch64 macOS over the tail-calling interpreter&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.15/whatsnew/3.15.html#improved-error-messages&quot;&gt;Improved
+error messages&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;small&gt;(Hey, &lt;strong&gt;fellow core developer,&lt;/strong&gt; if a feature
+you find important is missing from this list, let Hugo
+know.)&lt;/small&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;The next pre-release of Python 3.15 will be 3.15.0a5, currently
+scheduled for 2026-02-10.&lt;/p&gt;
+&lt;h2 id=&quot;more-resources&quot;&gt;More resources&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3.15/&quot;&gt;Online
+documentation&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://peps.python.org/pep-0790/&quot;&gt;PEP 790&lt;/a&gt;, 3.15
+release schedule&lt;/li&gt;
+&lt;li&gt;Report bugs at &lt;a
+href=&quot;https://github.com/python/cpython/issues&quot;&gt;https://github.com/python/cpython/issues&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.python.org/psf/donations/python-dev/&quot;&gt;Help fund
+Python directly&lt;/a&gt; (or via &lt;a
+href=&quot;https://github.com/sponsors/python&quot;&gt;GitHub Sponsors&lt;/a&gt;) and
+support &lt;a href=&quot;https://www.python.org/psf/donations/&quot;&gt;the Python
+community&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;and-now-for-something-completely-different&quot;&gt;And now for
+something completely different&lt;/h2&gt;
+&lt;blockquote&gt;
+&lt;p&gt;Upon this every soul was confounded; for the phenomenon just then
+observed by Ahab had unaccountably escaped every one else; but its very
+blinding palpableness must have been the cause.&lt;/p&gt;
+&lt;p&gt;Thrusting his head half way into the binnacle, Ahab caught one
+glimpse of the compasses; his uplifted arm slowly fell; for a moment he
+almost seemed to stagger. Standing behind him Starbuck looked, and lo!
+the two compasses pointed East, and the Pequod was as infallibly going
+West.&lt;/p&gt;
+&lt;p&gt;But ere the first wild alarm could get out abroad among the crew, the
+old man with a rigid laugh exclaimed, “I have it! It has happened
+before. Mr. Starbuck, last night’s thunder turned our compasses—that’s
+all. Thou hast before now heard of such a thing, I take it.”&lt;/p&gt;
+&lt;p&gt;“Aye; but never before has it happened to me, sir,” said the pale
+mate, gloomily.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h2 id=&quot;enjoy-the-new-release&quot;&gt;Enjoy the new release&lt;/h2&gt;
+&lt;p&gt;Thanks to all of the many volunteers who help make Python Development
+and these releases possible! Please consider supporting our efforts by
+volunteering yourself or through organisation contributions to the &lt;a
+href=&quot;https://www.python.org/psf/donations/&quot;&gt;Python Software
+Foundation&lt;/a&gt;.&lt;/p&gt;
+
+&lt;p&gt;Regards from a snowfully subzero Helsinki,&lt;/p&gt;
+&lt;p&gt;Your release team,
+  &lt;br&gt;Hugo van Kemenade
+  &lt;br&gt;Ned Deily
+  &lt;br&gt;Steve Dower
+  &lt;br&gt;Łukasz Langa
+&lt;/p&gt;
+</content><link rel='edit' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/6350391120978376033'/><link rel='self' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/6350391120978376033'/><link rel='alternate' type='text/html' href='https://pythoninsider.blogspot.com/2026/01/python-3150-alpha-4.html' title='Python 3.15.0 alpha 4'/><author><name>Hugo</name><uri>http://www.blogger.com/profile/02811718172961252565</uri><email>noreply@blogger.com</email><gd:image rel='http://schemas.google.com/g/2005#thumbnail' width='16' height='16' src='https://img1.blogblog.com/img/b16-rounded.gif'/></author></entry><entry><id>tag:blogger.com,1999:blog-3941553907430899163.post-3929087211406746971</id><published>2025-12-16T09:44:00.004-05:00</published><updated>2025-12-16T09:44:24.962-05:00</updated><category scheme="http://www.blogger.com/atom/ns#" term="releases"/><title type='text'>Python 3.15.0 alpha 3</title><content type='html'>&lt;p&gt;&lt;strong&gt;This is an early developer preview of Python
+3.15&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;https://www.python.org/downloads/release/python-3150a3/&quot;&gt;www.python.org/downloads/release/python-3150a3/&lt;/a&gt;&lt;/p&gt;
+&lt;h2 id=&quot;major-new-features-of-the-3.15-series-compared-to-3.14&quot;&gt;Major
+new features of the 3.15 series, compared to 3.14&lt;/h2&gt;
+&lt;p&gt;Python 3.15 is still in development. This release, 3.15.0a3, is the
+third of seven planned alpha releases.&lt;/p&gt;
+&lt;p&gt;Alpha releases are intended to make it easier to test the current
+state of new features and bug fixes and to test the release process.&lt;/p&gt;
+&lt;p&gt;During the alpha phase, features may be added up until the start of
+the beta phase (2026-05-05) and, if necessary, may be modified or
+deleted up until the release candidate phase (2026-07-28). Please keep
+in mind that this is a preview release and its use is
+&lt;strong&gt;not&lt;/strong&gt; recommended for production environments.&lt;/p&gt;
+&lt;p&gt;Many new features for Python 3.15 are still being planned and
+written. Among the new major new features and changes so far:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.15/whatsnew/3.15.html#whatsnew315-sampling-profiler&quot;&gt;PEP
+799&lt;/a&gt;: A new high-frequency, low-overhead, statistical sampling
+profiler and dedicated profiling package&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.15/whatsnew/3.15.html#whatsnew315-utf8-default&quot;&gt;PEP
+686&lt;/a&gt;: Python now uses UTF-8 as the default encoding&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.15/whatsnew/3.15.html#whatsnew315-pep782&quot;&gt;PEP
+782&lt;/a&gt;: A new &lt;code&gt;PyBytesWriter&lt;/code&gt; C API to create a Python bytes
+object&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.15/whatsnew/3.15.html#improved-error-messages&quot;&gt;Improved
+error messages&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;small&gt;(Hey, &lt;strong&gt;fellow core developer,&lt;/strong&gt; if a feature
+you find important is missing from this list, let Hugo
+know.)&lt;/small&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;The next pre-release of Python 3.15 will be 3.15.0a4, currently
+scheduled for 2026-01-13.&lt;/p&gt;
+&lt;h2 id=&quot;more-resources&quot;&gt;More resources&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3.15/&quot;&gt;Online
+documentation&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://peps.python.org/pep-0790/&quot;&gt;PEP 790&lt;/a&gt;, 3.15
+release schedule&lt;/li&gt;
+&lt;li&gt;Report bugs at &lt;a
+href=&quot;https://github.com/python/cpython/issues&quot;&gt;https://github.com/python/cpython/issues&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.python.org/psf/donations/python-dev/&quot;&gt;Help fund
+Python directly&lt;/a&gt; (or via &lt;a
+href=&quot;https://github.com/sponsors/python&quot;&gt;GitHub Sponsors&lt;/a&gt;) and
+support &lt;a href=&quot;https://donate.python.org/&quot;&gt;the Python
+community&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;and-now-for-something-completely-different&quot;&gt;And now for
+something completely different&lt;/h2&gt;
+&lt;blockquote&gt;
+&lt;p&gt;Instantly the captain ran forward, and in a loud voice commanded his
+crew to desist from hoisting the cutting-tackles, and at once cast loose
+the cables and chains confining the whales to the ship.&lt;/p&gt;
+&lt;p&gt;“What now?” said the Guernsey-man, when the Captain had returned to
+them.&lt;/p&gt;
+&lt;p&gt;“Why, let me see; yes, you may as well tell him now that—that—in
+fact, tell him I’ve diddled him, and (aside to himself) perhaps somebody
+else.”&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h2 id=&quot;enjoy-the-new-release&quot;&gt;Enjoy the new release&lt;/h2&gt;
+&lt;p&gt;Thanks to all of the many volunteers who help make Python Development
+and these releases possible! Please consider supporting our efforts by
+volunteering yourself or through organisation contributions to the &lt;a
+href=&quot;https://donate.python.org/&quot;&gt;Python Software Foundation&lt;/a&gt;.&lt;/p&gt;
+
+&lt;p&gt;Regards from an even deeper darker Helsinki,&lt;/p&gt;
+&lt;p&gt;Your release team,
+  &lt;br&gt;Hugo van Kemenade
+  &lt;br&gt;Ned Deily
+  &lt;br&gt;Steve Dower
+  &lt;br&gt;Łukasz Langa
+&lt;/p&gt;
+</content><link rel='edit' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/3929087211406746971'/><link rel='self' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/3929087211406746971'/><link rel='alternate' type='text/html' href='https://pythoninsider.blogspot.com/2025/12/python-3150-alpha-3.html' title='Python 3.15.0 alpha 3'/><author><name>Hugo</name><uri>http://www.blogger.com/profile/02811718172961252565</uri><email>noreply@blogger.com</email><gd:image rel='http://schemas.google.com/g/2005#thumbnail' width='16' height='16' src='https://img1.blogblog.com/img/b16-rounded.gif'/></author></entry><entry><id>tag:blogger.com,1999:blog-3941553907430899163.post-3914031266089986714</id><published>2025-12-05T16:29:00.001-05:00</published><updated>2025-12-05T16:29:32.258-05:00</updated><category scheme="http://www.blogger.com/atom/ns#" term="releases"/><title type='text'>Python 3.14.2 and 3.13.11 are now available!</title><content type='html'>&lt;p&gt;Two more, just three days after the last? Yes!&lt;/p&gt;
+&lt;p&gt;We found some regressions, so here’s an expedited pair of releases.
+They also come with some bonus security fixes.&lt;/p&gt;
+&lt;h2 id=&quot;python-3.14.2&quot;&gt;Python 3.14.2&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://www.python.org/downloads/release/python-3142&quot;&gt;www.python.org/downloads/release/python-3142/&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Python 3.14.2 is the second maintenance release of 3.14, containing
+18 bugfixes, build improvements and documentation changes since
+3.14.1.&lt;/p&gt;
+&lt;p&gt;This is an expedited release to fix the following regressions:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;p&gt;&lt;a
+href=&quot;https://github.com/python/cpython/issues/142206&quot;&gt;gh-142206&lt;/a&gt;:
+Exceptions in &lt;code&gt;multiprocessing&lt;/code&gt; in running programs while
+upgrading Python.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a
+href=&quot;https://github.com/python/cpython/issues/142214&quot;&gt;gh-142214&lt;/a&gt;:
+Exceptions in dataclasses without &lt;code&gt;__init__&lt;/code&gt; method.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a
+href=&quot;https://github.com/python/cpython/issues/142218&quot;&gt;gh-142218&lt;/a&gt;:
+Segmentation faults and assertion failures in insertdict.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a
+href=&quot;https://github.com/python/cpython/issues/140797&quot;&gt;gh-140797&lt;/a&gt;:
+Crash when using multiple capturing groups in
+&lt;code&gt;re.Scanner&lt;/code&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;And these security fixes:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;p&gt;&lt;a
+href=&quot;https://github.com/python/cpython/issues/142145&quot;&gt;gh-142145&lt;/a&gt;:
+Remove quadratic behavior in node ID cache clearing (&lt;a
+href=&quot;https://www.cve.org/CVERecord?id=CVE-2025-12084&quot;&gt;CVE-2025-12084&lt;/a&gt;)&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a
+href=&quot;https://github.com/python/cpython/issues/119452&quot;&gt;gh-119452&lt;/a&gt;:
+Fix a potential virtual memory allocation denial of service in
+http.server&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;See the full &lt;a
+href=&quot;https://docs.python.org/release/3.14.2/whatsnew/changelog.html&quot;&gt;changelog&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;python-3.13.11&quot;&gt;Python 3.13.11&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://www.python.org/downloads/release/python-31311/&quot;&gt;www.python.org/downloads/release/python-31311/&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Python 3.13.11 is the eleventh maintenance release of 3.13. This is
+an expedited release to fix the following regressions:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;p&gt;&lt;a
+href=&quot;https://github.com/python/cpython/issues/142206&quot;&gt;gh-142206&lt;/a&gt;:
+Exceptions in &lt;code&gt;multiprocessing&lt;/code&gt; in running programs while
+upgrading Python.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a
+href=&quot;https://github.com/python/cpython/issues/142218&quot;&gt;gh-142218&lt;/a&gt;:
+Segmentation faults and assertion failures in insertdict.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a
+href=&quot;https://github.com/python/cpython/issues/140797&quot;&gt;gh-140797&lt;/a&gt;:
+Crash when using multiple capturing groups in
+&lt;code&gt;re.Scanner&lt;/code&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;And these security fixes:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;p&gt;&lt;a
+href=&quot;https://github.com/python/cpython/issues/142145&quot;&gt;gh-142145&lt;/a&gt;:
+Remove quadratic behavior in node ID cache clearing (&lt;a
+href=&quot;https://www.cve.org/CVERecord?id=CVE-2025-12084&quot;&gt;CVE-2025-12084&lt;/a&gt;)&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a
+href=&quot;https://github.com/python/cpython/issues/119451&quot;&gt;gh-119451&lt;/a&gt;:
+Fix a potential denial of service in http.client&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;a
+href=&quot;https://github.com/python/cpython/issues/119452&quot;&gt;gh-119452&lt;/a&gt;:
+Fix a potential virtual memory allocation denial of service in
+http.server&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;See the full &lt;a
+href=&quot;https://docs.python.org/release/3.13.11/whatsnew/changelog.html&quot;&gt;changelog&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;enjoy-the-new-release&quot;&gt;Enjoy the new release&lt;/h2&gt;
+&lt;p&gt;Thanks to all of the many volunteers who help make Python Development
+and these releases possible! Please consider supporting our efforts by
+volunteering yourself or through organisation contributions to the &lt;a
+href=&quot;https://donate.python.org/&quot;&gt;Python Software Foundation&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Regards from deeper darker Helsinki,&lt;/p&gt;
+&lt;p&gt;Your release team,
+  &lt;br&gt;Hugo van Kemenade
+  &lt;br&gt;Thomas Wouters
+  &lt;br&gt;Ned Deily
+  &lt;br&gt;Steve Dower
+  &lt;br&gt;Łukasz Langa
+&lt;/p&gt;
+</content><link rel='edit' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/3914031266089986714'/><link rel='self' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/3914031266089986714'/><link rel='alternate' type='text/html' href='https://pythoninsider.blogspot.com/2025/12/python-3142-and-31311-are-now-available.html' title='Python 3.14.2 and 3.13.11 are now available!'/><author><name>Hugo</name><uri>http://www.blogger.com/profile/02811718172961252565</uri><email>noreply@blogger.com</email><gd:image rel='http://schemas.google.com/g/2005#thumbnail' width='16' height='16' src='https://img1.blogblog.com/img/b16-rounded.gif'/></author></entry><entry><id>tag:blogger.com,1999:blog-3941553907430899163.post-3486853991373185096</id><published>2025-12-02T13:50:00.005-05:00</published><updated>2025-12-03T05:21:19.989-05:00</updated><category scheme="http://www.blogger.com/atom/ns#" term="releases"/><title type='text'>Python 3.13.10 is now available, too, you know!</title><content type='html'>&lt;p&gt;&lt;br /&gt;&lt;/p&gt;&lt;p&gt;The latest version of Python 3.13 is now available!&lt;/p&gt;&lt;h1&gt;Python 3.13.10&lt;/h1&gt;
+&lt;aside class=&quot;onebox allowlistedgeneric&quot; data-onebox-src=&quot;https://www.python.org/downloads/release/python-3136/&quot;&gt;&amp;nbsp;&lt;/aside&gt;&lt;aside class=&quot;onebox allowlistedgeneric&quot; data-onebox-src=&quot;https://www.python.org/downloads/release/python-3136/&quot;&gt;&lt;a href=&quot;https://www.python.org/downloads/release/python-31310/&quot;&gt;https://www.python.org/downloads/release/python-31310/&lt;/a&gt;&lt;div class=&quot;onebox-metadata&quot;&gt;
+    
+    
+  &lt;/div&gt;
+
+  
+&lt;br /&gt;&lt;/aside&gt;&lt;h1&gt;This is the tenth maintenance release of Python 3.13&lt;/h1&gt;
+&lt;p&gt;Python&amp;nbsp;3.13.10 is the tenth maintenance 
+release of 3.13, containing around 300 bugfixes, build improvements and 
+documentation changes since 3.13.9.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://docs.python.org/release/3.13.10/whatsnew/changelog.html#python-3-13-10&quot;&gt;Full Changelog&lt;/a&gt;&lt;/p&gt;&lt;h1&gt;&lt;a class=&quot;anchor&quot; href=&quot;https://discuss.python.org/t/python-3-13-6-has-been-released/101482#p-265330-more-resources-3&quot; name=&quot;p-265330-more-resources-3&quot;&gt;&lt;/a&gt;More resources&lt;/h1&gt;
+&lt;ul&gt;&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3.13/&quot;&gt;Online Documentation&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://peps.python.org/pep-0719/&quot;&gt;PEP 719&lt;/a&gt;, 3.13 Release Schedule&lt;/li&gt;&lt;li&gt;Report bugs at &lt;a href=&quot;https://github.com/python/cpython/issues&quot;&gt;https://github.com/python/cpython/issues&lt;/a&gt;.&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://www.python.org/psf/donations/python-dev/&quot;&gt;Help fund Python directly&lt;/a&gt; (or &lt;a href=&quot;https://github.com/sponsors/python&quot;&gt;via GitHub Sponsors&lt;/a&gt;), and support &lt;a href=&quot;https://www.python.org/psf/donations/&quot;&gt;the Python community&lt;/a&gt;.&lt;/li&gt;&lt;/ul&gt;&amp;nbsp;&lt;br /&gt;&lt;div&gt;&lt;h1 style=&quot;text-align: left;&quot;&gt;&lt;a class=&quot;anchor&quot; href=&quot;https://discuss.python.org/t/python-3-13-6-has-been-released/101482#p-265330-enjoy-the-new-releases-4&quot; name=&quot;p-265330-enjoy-the-new-releases-4&quot;&gt;&lt;/a&gt;Enjoy the new releases&lt;/h1&gt;
+&lt;p&gt;Thanks to all of the many volunteers who help make Python Development
+ and these releases possible! Please consider supporting our efforts by 
+volunteering yourself or through organization contributions to the 
+Python Software Foundation.&lt;/p&gt;
+&lt;p&gt;Regards from your package managers,&lt;/p&gt;
+Thomas Wouters &lt;br /&gt;
+Ned Deily &lt;br /&gt;
+Steve Dower &lt;br /&gt;Łukasz Langa &lt;/div&gt;</content><link rel='edit' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/3486853991373185096'/><link rel='self' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/3486853991373185096'/><link rel='alternate' type='text/html' href='https://pythoninsider.blogspot.com/2025/12/python-31310-is-now-available-too-you.html' title='Python 3.13.10 is now available, too, you know!'/><author><name>Thomas Wouters</name><uri>http://www.blogger.com/profile/10346112333332923135</uri><email>noreply@blogger.com</email><gd:image rel='http://schemas.google.com/g/2005#thumbnail' width='16' height='16' src='https://img1.blogblog.com/img/b16-rounded.gif'/></author></entry><entry><id>tag:blogger.com,1999:blog-3941553907430899163.post-2990905167420750023</id><published>2025-12-02T11:43:00.001-05:00</published><updated>2025-12-02T11:45:50.038-05:00</updated><category scheme="http://www.blogger.com/atom/ns#" term="releases"/><title type='text'>Python 3.14.1 is now available!</title><content type='html'>&lt;p&gt;&lt;img width=&quot;538&quot; height=&quot;507&quot; src=&quot;https://hugovk.dev/python-3.14.png&quot; alt=&quot;Two snakes enjoying a pie with 3.14 on the top and π crimping&quot;&gt;&lt;/p&gt;
+&lt;h1 id=&quot;this-is-first-maintenance-release-of-python-3.14&quot;&gt;This is first
+maintenance release of Python 3.14&lt;/h1&gt;
+&lt;p&gt;Python 3.14.1 is the first maintenance release of 3.14, containing
+around 558 bugfixes, build improvements and documentation changes since
+3.14.0.&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;https://www.python.org/downloads/release/python-3141/&gt;www.python.org/downloads/release/python-3141/&lt;/a&gt;&lt;/p&gt;
+&lt;h1 id=&quot;major-new-features-of-the-3.14-series-compared-to-3.13&quot;&gt;Major
+new features of the 3.14 series, compared to 3.13&lt;/h1&gt;
+&lt;p&gt;Some of the major new features and changes in Python 3.14 are:&lt;/p&gt;
+&lt;h2 id=&quot;new-features&quot;&gt;New features&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#whatsnew314-free-threaded-now-supported&quot;&gt;PEP
+779&lt;/a&gt;: Free-threaded Python is officially supported&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#whatsnew314-deferred-annotations&quot;&gt;PEP
+649&lt;/a&gt;: The evaluation of annotations is now deferred, improving the
+semantics of using annotations.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#pep-750-template-string-literals&quot;&gt;PEP
+750&lt;/a&gt;: Template string literals (t-strings) for custom string
+processing, using the familiar syntax of f-strings.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#pep-734-multiple-interpreters-in-the-standard-library&quot;&gt;PEP
+734&lt;/a&gt;: Multiple interpreters in the stdlib.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#pep-784-zstandard-support-in-the-standard-library&quot;&gt;PEP
+784&lt;/a&gt;: A new module &lt;code&gt;compression.zstd&lt;/code&gt; providing support
+for the Zstandard compression algorithm.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#pep-758-allow-except-and-except-expressions-without-brackets&quot;&gt;PEP
+758&lt;/a&gt;: &lt;code&gt;except&lt;/code&gt; and &lt;code&gt;except*&lt;/code&gt; expressions may
+now omit the brackets.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#whatsnew314-pyrepl-highlighting&quot;&gt;Syntax
+highlighting in PyREPL&lt;/a&gt;, and support for color in &lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#whatsnew314-color-unittest&quot;&gt;unittest&lt;/a&gt;,
+&lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#whatsnew314-color-argparse&quot;&gt;argparse&lt;/a&gt;,
+&lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#whatsnew314-color-json&quot;&gt;json&lt;/a&gt;
+and &lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#whatsnew314-color-calendar&quot;&gt;calendar&lt;/a&gt;
+CLIs.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#pep-768-safe-external-debugger-interface&quot;&gt;PEP
+768&lt;/a&gt;: A zero-overhead external debugger interface for CPython.&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3/whatsnew/3.14.html#uuid&quot;&gt;UUID
+versions 6-8&lt;/a&gt; are now supported by the &lt;code&gt;uuid&lt;/code&gt; module, and
+generation of versions 3-5 are up to 40% faster.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#pep-765-control-flow-in-finally-blocks&quot;&gt;PEP
+765&lt;/a&gt;: Disallow
+&lt;code&gt;return&lt;/code&gt;/&lt;code&gt;break&lt;/code&gt;/&lt;code&gt;continue&lt;/code&gt; that exit a
+&lt;code&gt;finally&lt;/code&gt; block.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#whatsnew314-capi-config&quot;&gt;PEP
+741&lt;/a&gt;: An improved C API for configuring Python.&lt;/li&gt;
+&lt;li&gt;A &lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#whatsnew314-tail-call-interpreter&quot;&gt;new
+type of interpreter&lt;/a&gt;. For certain newer compilers, this interpreter
+provides significantly better performance. Opt-in for now, requires
+building from source.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#improved-error-messages&quot;&gt;Improved
+error messages.&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3/whatsnew/3.14.html#hmac&quot;&gt;Builtin
+implementation of HMAC&lt;/a&gt; with formally verified code from the HACL*
+project.&lt;/li&gt;
+&lt;li&gt;A &lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#asyncio-introspection-capabilities&quot;&gt;new
+command-line interface&lt;/a&gt; to inspect running Python processes using
+asynchronous tasks.&lt;/li&gt;
+&lt;li&gt;The pdb module now supports &lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#pdb&quot;&gt;remote attaching
+to a running Python process&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;For more details on the changes to Python 3.14, see &lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html&quot;&gt;What’s new in Python
+3.14&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;build-changes&quot;&gt;Build changes&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#whatsnew314-no-more-pgp&quot;&gt;PEP
+761&lt;/a&gt;: Python 3.14 and onwards no longer provides PGP signatures for
+release artifacts. Instead, Sigstore is recommended for verifiers.&lt;/li&gt;
+&lt;li&gt;Official macOS and Windows release binaries include an &lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#whatsnew314-jit-compiler&quot;&gt;&lt;em&gt;experimental&lt;/em&gt;
+JIT compiler&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;Official &lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#whatsnew314-build-changes&quot;&gt;Android
+binary releases&lt;/a&gt; are now available.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;incompatible-changes-removals-and-new-deprecations&quot;&gt;Incompatible
+changes, removals and new deprecations&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#incompatible-changes&quot;&gt;Incompatible
+changes&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;Python &lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#removed&quot;&gt;removals&lt;/a&gt;
+and &lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#deprecated&quot;&gt;deprecations&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;C API &lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#removed-c-apis&quot;&gt;removals&lt;/a&gt;
+and &lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#deprecated-c-apis&quot;&gt;deprecations&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;Overview of all &lt;a
+href=&quot;https://docs.python.org/3/deprecations/index.html&quot;&gt;pending
+deprecations&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h1 id=&quot;python-install-manager&quot;&gt;Python install manager&lt;/h1&gt;
+&lt;p&gt;The installer we offer for Windows is being replaced by our new
+install manager, which can be installed from &lt;a
+href=&quot;https://apps.microsoft.com/detail/9NQ7512CXL7T&quot;&gt;the Windows
+Store&lt;/a&gt; or from its &lt;a
+href=&quot;https://www.python.org/downloads/latest/pymanager/&quot;&gt;download
+page&lt;/a&gt;. See &lt;a href=&quot;https://docs.python.org/3/using/windows.html&quot;&gt;our
+documentation&lt;/a&gt; for more information. The JSON file available for
+download contains the list of all the installable packages available as
+part of this release, including file URLs and hashes, but is not
+required to install the latest release. The traditional installer will
+remain available throughout the 3.14 and 3.15 releases.&lt;/p&gt;
+&lt;h1 id=&quot;more-resources&quot;&gt;More resources&lt;/h1&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3/&quot;&gt;Online documentation&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://peps.python.org/pep-0745/&quot;&gt;PEP 745&lt;/a&gt;, 3.14
+Release Schedule&lt;/li&gt;
+&lt;li&gt;Report bugs at &lt;a
+href=&quot;https://github.com/python/cpython/issues&quot;&gt;github.com/python/cpython/issues&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.python.org/psf/donations/python-dev/&quot;&gt;Help fund
+Python directly&lt;/a&gt; (or via &lt;a
+href=&quot;https://github.com/sponsors/python&quot;&gt;GitHub Sponsors&lt;/a&gt;) and
+support &lt;a href=&quot;https://www.python.org/psf/donations/&quot;&gt;the Python
+community&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h1 id=&quot;and-now-for-something-completely-different&quot;&gt;And now for
+something completely different&lt;/h1&gt;
+&lt;p&gt;Seki Takakazu (関 孝和; c. March 1642 – December 5, 1708) was a
+Japanese mathematician and samurai who laid the foundations of Japanese
+mathematics, later known as &lt;em&gt;wasan&lt;/em&gt; (和算, from &lt;em&gt;wa&lt;/em&gt;
+(“Japanese”) and &lt;em&gt;san&lt;/em&gt; (“calculation”).&lt;/p&gt;
+&lt;p&gt;Seki was a contemporary of Isaac Newton and Gottfried Leibniz but
+worked independently. He created a new algebraic system, worked on
+infinitesimal calculus, and is credited with the discovery of Bernoulli
+numbers (before Bernoulli’s birth).&lt;/p&gt;
+&lt;p&gt;Seki also &lt;a href=&quot;https://dl.ndl.go.jp/pid/3508174/1/13&quot;&gt;calculated
+&lt;em&gt;π&lt;/em&gt; to 11 decimal places&lt;/a&gt; using a polygon with 131,072 sides
+inscribed within a circle, using an acceleration method now known as
+Aitken’s delta-squared process, which was rediscovered by Alexander
+Aitken in 1926.&lt;/p&gt;
+&lt;h1 id=&quot;enjoy-the-new-release&quot;&gt;Enjoy the new release&lt;/h1&gt;
+&lt;p&gt;Thanks to all of the many volunteers who help make Python Development
+and these releases possible! Please consider supporting our efforts by
+volunteering yourself or through organisation contributions to the &lt;a
+href=&quot;https://www.python.org/psf-landing/&quot;&gt;Python Software
+Foundation&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Regards from deepest darkest Helsinki,&lt;/p&gt;
+    &lt;p&gt;Your release team,
+      &lt;br&gt;Hugo van Kemenade
+      &lt;br&gt;Ned Deily
+      &lt;br&gt;Steve Dower
+      &lt;br&gt;Łukasz Langa
+    &lt;/p&gt;
+
+</content><link rel='edit' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/2990905167420750023'/><link rel='self' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/2990905167420750023'/><link rel='alternate' type='text/html' href='https://pythoninsider.blogspot.com/2025/12/python-3141-is-now-available.html' title='Python 3.14.1 is now available!'/><author><name>Hugo</name><uri>http://www.blogger.com/profile/02811718172961252565</uri><email>noreply@blogger.com</email><gd:image rel='http://schemas.google.com/g/2005#thumbnail' width='16' height='16' src='https://img1.blogblog.com/img/b16-rounded.gif'/></author></entry><entry><id>tag:blogger.com,1999:blog-3941553907430899163.post-2692416202118024351</id><published>2025-11-19T04:56:00.002-05:00</published><updated>2025-11-19T04:56:43.901-05:00</updated><category scheme="http://www.blogger.com/atom/ns#" term="releases"/><title type='text'>Python 3.15.0 alpha 2</title><content type='html'>&lt;p&gt;&lt;strong&gt;This is an early developer preview of Python
+3.15&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;https://www.python.org/downloads/release/python-3150a2/&lt;/p&gt;
+&lt;h1 id=&quot;major-new-features-of-the-3.15-series-compared-to-3.14&quot;&gt;Major
+new features of the 3.15 series, compared to 3.14&lt;/h1&gt;
+&lt;p&gt;Python 3.15 is still in development. This release, 3.15.0a2, is the
+second of seven planned alpha releases.&lt;/p&gt;
+&lt;p&gt;Alpha releases are intended to make it easier to test the current
+state of new features and bug fixes and to test the release process.&lt;/p&gt;
+&lt;p&gt;During the alpha phase, features may be added up until the start of
+the beta phase (2026-05-05) and, if necessary, may be modified or
+deleted up until the release candidate phase (2026-07-28). Please keep
+in mind that this is a preview release and its use is
+&lt;strong&gt;not&lt;/strong&gt; recommended for production environments.&lt;/p&gt;
+&lt;p&gt;Many new features for Python 3.15 are still being planned and
+written. Among the new major new features and changes so far:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.15/whatsnew/3.15.html#whatsnew315-sampling-profiler&quot;&gt;PEP
+799&lt;/a&gt;: A new high-frequency, low-overhead, statistical sampling
+profiler and dedicated profiling package&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.15/whatsnew/3.15.html#whatsnew315-utf8-default&quot;&gt;PEP
+686&lt;/a&gt;: Python now uses UTF-8 as the default encoding&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.15/whatsnew/3.15.html#whatsnew315-pep782&quot;&gt;PEP
+782&lt;/a&gt;: A new &lt;code&gt;PyBytesWriter&lt;/code&gt; C API to create a Python bytes
+object&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.15/whatsnew/3.15.html#improved-error-messages&quot;&gt;Improved
+error messages&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;small&gt;(Hey, &lt;strong&gt;fellow core developer,&lt;/strong&gt; if a feature
+you find important is missing from this list, let Hugo
+know.)&lt;/small&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;The next pre-release of Python 3.15 will be 3.15.0a3, currently
+scheduled for 2025-12-16.&lt;/p&gt;
+&lt;h1 id=&quot;more-resources&quot;&gt;More resources&lt;/h1&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3.15/&quot;&gt;Online
+documentation&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://peps.python.org/pep-0790/&quot;&gt;PEP 790&lt;/a&gt;, 3.15
+release schedule&lt;/li&gt;
+&lt;li&gt;Report bugs at &lt;a
+href=&quot;https://github.com/python/cpython/issues&quot;&gt;https://github.com/python/cpython/issues&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.python.org/psf/donations/python-dev/&quot;&gt;Help fund
+Python directly&lt;/a&gt; (or via &lt;a
+href=&quot;https://github.com/sponsors/python&quot;&gt;GitHub Sponsors&lt;/a&gt;) and
+support &lt;a href=&quot;https://donate.python.org/&quot;&gt;the Python
+community&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h1 id=&quot;and-now-for-something-completely-different&quot;&gt;And now for
+something completely different&lt;/h1&gt;
+&lt;blockquote&gt;
+&lt;p&gt;“An hour,” said Ahab, standing rooted in his boat’s stern; and he
+gazed beyond the whale’s place, towards the dim blue spaces and wide
+wooing vacancies to leeward. It was only an instant; for again his eyes
+seemed whirling round in his head as he swept the watery circle. The
+breeze now freshened; the sea began to swell.&lt;/p&gt;
+&lt;p&gt;“The birds!—the birds!” cried Tashtego.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h1 id=&quot;enjoy-the-new-release&quot;&gt;Enjoy the new release&lt;/h1&gt;
+&lt;p&gt;Thanks to all of the many volunteers who help make Python Development
+and these releases possible! Please consider supporting our efforts by
+volunteering yourself or through organisation contributions to the &lt;a
+href=&quot;https://donate.python.org/&quot;&gt;Python Software Foundation&lt;/a&gt;.&lt;/p&gt;
+
+&lt;p&gt;Regards from a crisp and sunny subzero Helsinki,&lt;/p&gt;
+&lt;p&gt;Your release team,
+  &lt;br&gt;Hugo van Kemenade
+  &lt;br&gt;Ned Deily
+  &lt;br&gt;Steve Dower
+  &lt;br&gt;Łukasz Langa
+&lt;/p&gt;
+</content><link rel='edit' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/2692416202118024351'/><link rel='self' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/2692416202118024351'/><link rel='alternate' type='text/html' href='https://pythoninsider.blogspot.com/2025/11/python-3150a2.html' title='Python 3.15.0 alpha 2'/><author><name>Hugo</name><uri>http://www.blogger.com/profile/02811718172961252565</uri><email>noreply@blogger.com</email><gd:image rel='http://schemas.google.com/g/2005#thumbnail' width='16' height='16' src='https://img1.blogblog.com/img/b16-rounded.gif'/></author></entry><entry><id>tag:blogger.com,1999:blog-3941553907430899163.post-4893173849679062887</id><published>2025-10-15T02:13:00.000-04:00</published><updated>2025-10-15T02:13:48.984-04:00</updated><category scheme="http://www.blogger.com/atom/ns#" term="releases"/><title type='text'>Python 3.15.0 alpha 1</title><content type='html'>&lt;p&gt;&lt;strong&gt;This is an early developer preview of Python
+3.15&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;https://www.python.org/downloads/release/python-3150a1/&lt;/p&gt;
+&lt;h1 id=&quot;major-new-features-of-the-3.15-series-compared-to-3.14&quot;&gt;Major
+new features of the 3.15 series, compared to 3.14&lt;/h1&gt;
+&lt;p&gt;Python 3.15 is still in development. This release, 3.15.0a1, is the
+first of seven planned alpha releases.&lt;/p&gt;
+&lt;p&gt;Alpha releases are intended to make it easier to test the current
+state of new features and bug fixes and to test the release process.&lt;/p&gt;
+&lt;p&gt;During the alpha phase, features may be added up until the start of
+the beta phase (2026-05-05) and, if necessary, may be modified or
+deleted up until the release candidate phase (2026-07-28). Please keep
+in mind that this is a preview release and its use is
+&lt;strong&gt;not&lt;/strong&gt; recommended for production environments.&lt;/p&gt;
+&lt;p&gt;Many new features for Python 3.15 are still being planned and
+written. Among the new major new features and changes so far:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.15/whatsnew/3.15.html#whatsnew315-sampling-profiler&quot;&gt;PEP
+799&lt;/a&gt;: A dedicated profiling package for Python profiling tools&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.15/whatsnew/3.15.html#whatsnew315-utf8-default&quot;&gt;PEP
+686&lt;/a&gt;: Python now uses UTF-8 as the default encoding&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.15/whatsnew/3.15.html#whatsnew315-pep782&quot;&gt;PEP
+782&lt;/a&gt;: A new &lt;code&gt;PyBytesWriter&lt;/code&gt; C API to create a Python bytes
+object&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.15/whatsnew/3.15.html#improved-error-messages&quot;&gt;Improved
+error messages&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;small&gt;(Hey, &lt;strong&gt;fellow core developer,&lt;/strong&gt; if a feature
+you find important is missing from this list, let Hugo
+know.)&lt;/small&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;The next pre-release of Python 3.15 will be 3.15.0a2, currently
+scheduled for 2025-11-18.&lt;/p&gt;
+&lt;h1 id=&quot;more-resources&quot;&gt;More resources&lt;/h1&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3.15/&quot;&gt;Online
+documentation&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://peps.python.org/pep-0790/&quot;&gt;PEP 790&lt;/a&gt;, 3.15
+Release Schedule&lt;/li&gt;
+&lt;li&gt;Report bugs at &lt;a
+href=&quot;https://github.com/python/cpython/issues&quot;&gt;https://github.com/python/cpython/issues&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.python.org/psf/donations/python-dev/&quot;&gt;Help fund
+Python directly&lt;/a&gt; (or via &lt;a
+href=&quot;https://github.com/sponsors/python&quot;&gt;GitHub Sponsors&lt;/a&gt;) and
+support &lt;a href=&quot;https://www.python.org/psf/donations/&quot;&gt;the Python
+community&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h1 id=&quot;and-now-for-something-completely-different&quot;&gt;And now for
+something completely different&lt;/h1&gt;
+&lt;blockquote&gt;
+&lt;p&gt;And hence not only at substantiated times, upon well known separate
+feeding-grounds, could Ahab hope to encounter his prey; but in crossing
+the widest expanses of water between those grounds he could, by his art,
+so place and time himself on his way, as even then not to be wholly
+without prospect of a meeting.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h1 id=&quot;enjoy-the-new-release&quot;&gt;Enjoy the new release&lt;/h1&gt;
+&lt;p&gt;Thanks to all of the many volunteers who help make Python Development
+and these releases possible! Please consider supporting our efforts by
+volunteering yourself or through organisation contributions to the &lt;a
+href=&quot;https://www.python.org/psf-landing/&quot;&gt;Python Software
+Foundation&lt;/a&gt;.&lt;/p&gt;
+
+&lt;p&gt;Regards from Helsinki before the first PyCon Finland in 9 years,&lt;/p&gt;
+&lt;p&gt;Your release team,
+  &lt;br&gt;Hugo van Kemenade
+  &lt;br&gt;Ned Deily
+  &lt;br&gt;Steve Dower
+  &lt;br&gt;Łukasz Langa
+&lt;/p&gt;
+</content><link rel='edit' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/4893173849679062887'/><link rel='self' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/4893173849679062887'/><link rel='alternate' type='text/html' href='https://pythoninsider.blogspot.com/2025/10/python-3150-alpha-1.html' title='Python 3.15.0 alpha 1'/><author><name>Hugo</name><uri>http://www.blogger.com/profile/02811718172961252565</uri><email>noreply@blogger.com</email><gd:image rel='http://schemas.google.com/g/2005#thumbnail' width='16' height='16' src='https://img1.blogblog.com/img/b16-rounded.gif'/></author></entry><entry><id>tag:blogger.com,1999:blog-3941553907430899163.post-6412943070719851230</id><published>2025-10-14T15:07:00.004-04:00</published><updated>2025-10-14T15:09:22.582-04:00</updated><category scheme="http://www.blogger.com/atom/ns#" term="releases"/><title type='text'>Python 3.13.9 is now available!</title><content type='html'>&lt;div style=&quot;text-align: left;&quot;&gt;&amp;nbsp;&lt;/div&gt;&lt;h1 style=&quot;text-align: left;&quot;&gt;Python 3.13.9&lt;/h1&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&amp;nbsp;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;a href=&quot;https://www.python.org/downloads/release/python-3139/&quot;&gt;https://www.python.org/downloads/release/python-3139/&lt;/a&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&amp;nbsp;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;3.13.9 is an expedited release containing a fix for one specific regression in Python 3.13.8:&lt;ul&gt;&lt;li&gt;&lt;a href=&quot;https://github.com/python/cpython/issues/139783&quot;&gt;gh-139783&lt;/a&gt;: Fix &lt;code&gt;inspect.getsourcelines&lt;/code&gt; for the case when a decorator is followed by a comment or an empty line.&lt;/li&gt;&lt;/ul&gt;
+&lt;p&gt;There are no other changes in this release, compared to 3.13.8.&lt;/p&gt;
+&lt;h1&gt;&lt;a class=&quot;anchor&quot; href=&quot;https://discuss.python.org/t/python-3-13-9-released/104362#p-274483-more-resources-2&quot; name=&quot;p-274483-more-resources-2&quot;&gt;&lt;/a&gt;More resources&lt;/h1&gt;
+&lt;ul&gt;&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3/&quot;&gt;3.13 online documentation&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://peps.python.org/pep-0745/&quot;&gt;PEP 745&lt;/a&gt;, 3.13 release schedule&lt;/li&gt;&lt;li&gt;Report bugs at &lt;a href=&quot;https://github.com/python/cpython/issues&quot;&gt;github.com/python/cpython/issues&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://www.python.org/psf/donations/&quot;&gt;Help fund Python and its community&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;&amp;nbsp;&amp;nbsp;&lt;br /&gt;&lt;/div&gt;&lt;div style=&quot;text-align: left;&quot;&gt;&lt;h1&gt;&lt;a class=&quot;anchor&quot; href=&quot;https://discuss.python.org/t/python-3-13-9-released/104362#p-274483-enjoy-the-new-releases-3&quot; name=&quot;p-274483-enjoy-the-new-releases-3&quot;&gt;&lt;/a&gt;Enjoy the new releases&lt;/h1&gt;
+&lt;p&gt;&amp;nbsp;&lt;/p&gt;&lt;p&gt;Thanks to all of the many volunteers who help make Python Development
+ and this release possible! Please consider supporting our efforts by 
+volunteering yourself or through organisation contributions to the &lt;a href=&quot;https://www.python.org/psf-landing/&quot;&gt;Python Software Foundation&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Your expedited release team,&lt;br /&gt;
+Your release team,&lt;br /&gt;
+Thomas Wouters &lt;br /&gt;
+Ned Deily &lt;br /&gt;
+Steve Dower &lt;br /&gt;
+Łukasz Langa &lt;/p&gt;&lt;/div&gt;</content><link rel='edit' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/6412943070719851230'/><link rel='self' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/6412943070719851230'/><link rel='alternate' type='text/html' href='https://pythoninsider.blogspot.com/2025/10/python-3139-is-now-available.html' title='Python 3.13.9 is now available!'/><author><name>Thomas Wouters</name><uri>http://www.blogger.com/profile/10346112333332923135</uri><email>noreply@blogger.com</email><gd:image rel='http://schemas.google.com/g/2005#thumbnail' width='16' height='16' src='https://img1.blogblog.com/img/b16-rounded.gif'/></author></entry><entry><id>tag:blogger.com,1999:blog-3941553907430899163.post-1511418422890358277</id><published>2025-10-09T17:00:00.004-04:00</published><updated>2025-10-14T15:09:35.238-04:00</updated><category scheme="http://www.blogger.com/atom/ns#" term="releases"/><title type='text'>Python 3.12.12, 3.11.14, 3.10.19 and 3.9.24 are now available!</title><content type='html'>&lt;p&gt;&amp;nbsp;&lt;/p&gt;&lt;h1 style=&quot;text-align: left;&quot;&gt;&lt;a class=&quot;anchor&quot; href=&quot;https://discuss.python.org/t/python-3-12-12-3-11-14-3-10-19-and-3-9-24-are-now-available/104273#p-273973-old-timer-release-party-1&quot; name=&quot;p-273973-old-timer-release-party-1&quot;&gt;&lt;/a&gt;Old-timer Release Party&lt;/h1&gt;
+&lt;p&gt;We couldn’t just let Hugo have fun with 3.14.0, so here are new 
+security releases of the venerated Python versions, 3.12 through 3.9!&lt;/p&gt;
+&lt;h1 style=&quot;text-align: left;&quot;&gt;&lt;a class=&quot;anchor&quot; href=&quot;https://discuss.python.org/t/python-3-12-12-3-11-14-3-10-19-and-3-9-24-are-now-available/104273#p-273973-security-content-in-these-releases-2&quot; name=&quot;p-273973-security-content-in-these-releases-2&quot;&gt;&lt;/a&gt;Security content in these releases&lt;/h1&gt;
+&lt;h3&gt;&lt;a class=&quot;anchor&quot; href=&quot;https://discuss.python.org/t/python-3-12-12-3-11-14-3-10-19-and-3-9-24-are-now-available/104273#p-273973-xml-related-3&quot; name=&quot;p-273973-xml-related-3&quot;&gt;&lt;/a&gt;&amp;nbsp;&lt;/h3&gt;&lt;h3&gt;XML-related&lt;/h3&gt;
+&lt;ul&gt;&lt;li&gt;&lt;a href=&quot;https://github.com/python/cpython/issues/139312&quot;&gt;gh-139312&lt;/a&gt;: Upgraded bundled libexpat to 2.7.3 to fix &lt;a href=&quot;https://nvd.nist.gov/vuln/detail/CVE-2025-59375&quot;&gt;CVE-2025-59375&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://github.com/python/cpython/issues/139400&quot;&gt;gh-139400&lt;/a&gt;: &lt;a href=&quot;https://www.python.org/downloads/release/library/pyexpat.html#module-xml.parsers.expat&quot;&gt;&lt;code&gt;xml.parsers.expat&lt;/code&gt;&lt;/a&gt;: Made sure that parent Expat parsers are only garbage-collected once they are no longer referenced by subparsers created by &lt;a href=&quot;https://www.python.org/downloads/release/library/pyexpat.html#xml.parsers.expat.xmlparser.ExternalEntityParserCreate&quot;&gt;&lt;code&gt;ExternalEntityParserCreate()&lt;/code&gt;&lt;/a&gt;.&lt;/li&gt;&lt;/ul&gt;
+&lt;h3&gt;&lt;a class=&quot;anchor&quot; href=&quot;https://discuss.python.org/t/python-3-12-12-3-11-14-3-10-19-and-3-9-24-are-now-available/104273#p-273973-archive-related-4&quot; name=&quot;p-273973-archive-related-4&quot;&gt;&lt;/a&gt;Archive-related&lt;/h3&gt;
+&lt;ul&gt;&lt;li&gt;&lt;a href=&quot;https://github.com/python/cpython/issues/130577&quot;&gt;gh-130577&lt;/a&gt;: &lt;a href=&quot;https://www.python.org/downloads/release/library/tarfile.html#module-tarfile&quot;&gt;&lt;code&gt;tarfile&lt;/code&gt;&lt;/a&gt; now validates archives to ensure member offsets are non-negative.&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://github.com/python/cpython/issues/139700&quot;&gt;gh-139700&lt;/a&gt;:
+ Now checking consistency of the zip64 end of central directory record. 
+Added support for records with “zip64 extensible data” if there are no 
+bytes prepended to the ZIP file.&lt;/li&gt;&lt;/ul&gt;
+&lt;h3&gt;&lt;a class=&quot;anchor&quot; href=&quot;https://discuss.python.org/t/python-3-12-12-3-11-14-3-10-19-and-3-9-24-are-now-available/104273#p-273973-html-parsing-related-5&quot; name=&quot;p-273973-html-parsing-related-5&quot;&gt;&lt;/a&gt;HTML parsing-related&lt;/h3&gt;
+&lt;ul&gt;&lt;li&gt;&lt;a href=&quot;https://github.com/python/cpython/issues/135661&quot;&gt;gh-135661&lt;/a&gt;: Fixed parsing start and end tags in &lt;a href=&quot;https://www.python.org/downloads/release/library/html.parser.html#html.parser.HTMLParser&quot;&gt;&lt;code&gt;html.parser.HTMLParser&lt;/code&gt;&lt;/a&gt; according to the HTML5 standard.&lt;/li&gt;&lt;li&gt;Whitespaces no longer accepted between &lt;code&gt;&amp;lt;/&lt;/code&gt; and the tag name. E.g. &lt;code&gt;&amp;lt;/ script&amp;gt;&lt;/code&gt; does not end the script section.&lt;/li&gt;&lt;li&gt;Vertical tabulation (&lt;code&gt;\v&lt;/code&gt;) and non-ASCII whitespaces no longer recognized as whitespaces. The only whitespaces are &lt;code&gt;\t\n\r\f&lt;/code&gt; and space.&lt;/li&gt;&lt;li&gt;Null character (U+0000) no longer ends the tag name.&lt;/li&gt;&lt;li&gt;Attributes and slashes after the tag name in end tags are now ignored, instead of terminating after the first &lt;code&gt;&amp;gt;&lt;/code&gt; in quoted attribute value. E.g. &lt;code&gt;&amp;lt;/script/foo=&quot;&amp;gt;&quot;/&amp;gt;&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;Multiple slashes and whitespaces between the last attribute and closing &lt;code&gt;&amp;gt;&lt;/code&gt; are now ignored in both start and end tags. E.g. &lt;code&gt;&amp;lt;a foo=bar/ //&amp;gt;&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;Multiple &lt;code&gt;=&lt;/code&gt; between attribute name and value are no longer collapsed. E.g. &lt;code&gt;&amp;lt;a foo==bar&amp;gt;&lt;/code&gt; produces attribute “foo” with value “=bar”.&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://github.com/python/cpython/issues/135661&quot;&gt;gh-135661&lt;/a&gt;: Fixed CDATA section parsing in &lt;a href=&quot;https://www.python.org/downloads/release/library/html.parser.html#html.parser.HTMLParser&quot;&gt;&lt;code&gt;html.parser.HTMLParser&lt;/code&gt;&lt;/a&gt; according to the HTML5 standard: &lt;code&gt;] ]&amp;gt;&lt;/code&gt; and &lt;code&gt;]] &amp;gt;&lt;/code&gt; no longer end the CDATA section. Add private method &lt;code&gt;_set_support_cdata()&lt;/code&gt; which can be used to specify how to parse &lt;code&gt;&amp;lt;[CDATA[&lt;/code&gt; — as a CDATA section in foreign content (SVG or MathML) or as a bogus comment in the HTML namespace.&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://github.com/python/cpython/issues/102555&quot;&gt;gh-102555&lt;/a&gt;: Fixed comment parsing in &lt;a href=&quot;https://www.python.org/downloads/release/library/html.parser.html#html.parser.HTMLParser&quot;&gt;&lt;code&gt;html.parser.HTMLParser&lt;/code&gt;&lt;/a&gt; according to the HTML5 standard. &lt;code&gt;--!&amp;gt;&lt;/code&gt; now ends the comment. &lt;code&gt;-- &amp;gt;&lt;/code&gt; no longer ends the comment. Support abnormally ended empty comments &lt;code&gt;&amp;lt;--&amp;gt;&lt;/code&gt; and &lt;code&gt;&amp;lt;---&amp;gt;&lt;/code&gt;.&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://github.com/python/cpython/issues/135462&quot;&gt;gh-135462&lt;/a&gt;: Fixed quadratic complexity in processing specially crafted input in &lt;a href=&quot;https://www.python.org/downloads/release/library/html.parser.html#html.parser.HTMLParser&quot;&gt;&lt;code&gt;html.parser.HTMLParser&lt;/code&gt;&lt;/a&gt;.
+ End-of-file errors are now handled according to the HTML5 specs – 
+comments and declarations are automatically closed, tags are ignored.&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://github.com/python/cpython/issues/118350&quot;&gt;gh-118350&lt;/a&gt;: Fixed support of escapable raw text mode (elements “textarea” and “title”) in &lt;a href=&quot;https://www.python.org/downloads/release/library/html.parser.html#html.parser.HTMLParser&quot;&gt;&lt;code&gt;html.parser.HTMLParser&lt;/code&gt;&lt;/a&gt;.&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://github.com/python/cpython/issues/86155&quot;&gt;gh-86155&lt;/a&gt;: &lt;a href=&quot;https://www.python.org/downloads/release/library/html.parser.html#html.parser.HTMLParser.close&quot;&gt;&lt;code&gt;html.parser.HTMLParser.close()&lt;/code&gt;&lt;/a&gt; no longer loses data when the &lt;code&gt;&amp;lt;script&amp;gt;&lt;/code&gt; tag is not closed.&lt;/li&gt;&lt;/ul&gt;
+&lt;h2&gt;&lt;a class=&quot;anchor&quot; href=&quot;https://discuss.python.org/t/python-3-12-12-3-11-14-3-10-19-and-3-9-24-are-now-available/104273#p-273973-python-31212-6&quot; name=&quot;p-273973-python-31212-6&quot;&gt;&lt;/a&gt;&amp;nbsp;&lt;/h2&gt;&lt;h3 style=&quot;text-align: left;&quot;&gt;Python 3.12.12&lt;/h3&gt;
+&lt;aside class=&quot;onebox allowlistedgeneric&quot; data-onebox-src=&quot;https://www.python.org/downloads/release/python-31212/&quot;&gt;&amp;nbsp;&lt;/aside&gt;&lt;aside class=&quot;onebox allowlistedgeneric&quot; data-onebox-src=&quot;https://www.python.org/downloads/release/python-31212/&quot;&gt;&lt;a href=&quot;https://www.python.org/downloads/release/python-31212/&quot;&gt;https://www.python.org/downloads/release/python-31212/&lt;/a&gt;&lt;div class=&quot;onebox-metadata&quot;&gt;
+    
+    
+  &lt;/div&gt;
+
+  
+&lt;br /&gt;&lt;/aside&gt;
+
+&lt;h2&gt;&lt;br /&gt;&lt;/h2&gt;&lt;h3 style=&quot;text-align: left;&quot;&gt;Python 3.11.14&lt;/h3&gt;
+&lt;p&gt;Additional security content in this release:&lt;/p&gt;
+&lt;ul&gt;&lt;li&gt;&lt;a href=&quot;https://github.com/python/cpython/issues/135374&quot;&gt;gh-135374&lt;/a&gt;: Update the bundled copy of setuptools to 79.0.1 to fix &lt;a href=&quot;https://nvd.nist.gov/vuln/detail/CVE-2025-47273&quot;&gt;CVE-2025-47273&lt;/a&gt; and &lt;a href=&quot;https://nvd.nist.gov/vuln/detail/CVE-2024-6345&quot;&gt;CVE-2024-6345&lt;/a&gt;.&lt;/li&gt;&lt;/ul&gt;
+&lt;aside class=&quot;onebox allowlistedgeneric&quot; data-onebox-src=&quot;https://www.python.org/downloads/release/python-31114/&quot;&gt;&lt;br /&gt;&lt;div class=&quot;onebox-metadata&quot;&gt;
+    
+    
+  &lt;/div&gt;&lt;a href=&quot;https://www.python.org/downloads/release/python-31114/&quot;&gt;https://www.python.org/downloads/release/python-31114/&lt;/a&gt;&lt;/aside&gt;
+
+&lt;h2&gt;&lt;br /&gt;&lt;/h2&gt;&lt;h3 style=&quot;text-align: left;&quot;&gt;Python 3.10.19&lt;/h3&gt;
+&lt;p&gt;Additional security content in this release:&lt;/p&gt;
+&lt;ul&gt;&lt;li&gt;&lt;a href=&quot;https://github.com/python/cpython/issues/135374&quot;&gt;gh-135374&lt;/a&gt;: Update the bundled copy of setuptools to 79.0.1 to fix &lt;a href=&quot;https://nvd.nist.gov/vuln/detail/CVE-2025-47273&quot;&gt;CVE-2025-47273&lt;/a&gt; and &lt;a href=&quot;https://nvd.nist.gov/vuln/detail/CVE-2024-6345&quot;&gt;CVE-2024-6345&lt;/a&gt;.&lt;/li&gt;&lt;/ul&gt;
+&lt;aside class=&quot;onebox allowlistedgeneric&quot; data-onebox-src=&quot;https://www.python.org/downloads/release/python-31019/&quot;&gt;&lt;br /&gt;&lt;div class=&quot;onebox-metadata&quot;&gt;
+    
+    
+  &lt;/div&gt;&lt;a href=&quot;https://www.python.org/downloads/release/python-31019/&quot;&gt;https://www.python.org/downloads/release/python-31019/&lt;/a&gt;&lt;/aside&gt;
+
+&lt;h2&gt;&lt;br /&gt;&lt;/h2&gt;&lt;h3 style=&quot;text-align: left;&quot;&gt;Python 3.9.24&lt;/h3&gt;
+&lt;p&gt;Additional security content in this release:&lt;/p&gt;
+&lt;ul&gt;&lt;li&gt;&lt;a href=&quot;https://github.com/python/cpython/issues/135374&quot;&gt;gh-135374&lt;/a&gt;: Update the bundled copy of setuptools to 79.0.1 to fix &lt;a href=&quot;https://nvd.nist.gov/vuln/detail/CVE-2025-47273&quot;&gt;CVE-2025-47273&lt;/a&gt; and &lt;a href=&quot;https://nvd.nist.gov/vuln/detail/CVE-2024-6345&quot;&gt;CVE-2024-6345&lt;/a&gt;.&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://github.com/python/cpython/issues/121227&quot;&gt;gh-121227&lt;/a&gt;: Raise an &lt;code&gt;SSL.SSLError&lt;/code&gt; if an empty &lt;em&gt;protocols&lt;/em&gt; argument is passed to &lt;a href=&quot;https://www.python.org/downloads/release/library/ssl.html#ssl.SSLContext.set_npn_protocols&quot;&gt;&lt;code&gt;ssl.SSLContext.set_npn_protocols()&lt;/code&gt;&lt;/a&gt; to fix &lt;a href=&quot;https://nvd.nist.gov/vuln/detail/CVE-2024-5642&quot;&gt;CVE-2024-5642&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;
+&lt;aside class=&quot;onebox allowlistedgeneric&quot; data-onebox-src=&quot;https://www.python.org/downloads/release/python-3924/&quot;&gt;
+  &lt;header class=&quot;source&quot;&gt;&amp;nbsp;&lt;/header&gt;&lt;header class=&quot;source&quot;&gt;&lt;a href=&quot;https://www.python.org/downloads/release/python-3924/&quot;&gt;https://www.python.org/downloads/release/python-3924/&lt;/a&gt;&lt;/header&gt;&lt;div class=&quot;onebox-metadata&quot;&gt;
+    
+    
+  &lt;/div&gt;
+
+  &lt;div style=&quot;clear: both;&quot;&gt;&lt;/div&gt;
+&lt;/aside&gt;
+
+&lt;h2&gt;&lt;br /&gt;&lt;/h2&gt;&lt;h1 style=&quot;text-align: left;&quot;&gt;Stay safe and upgrade!&lt;/h1&gt;
+&lt;p&gt;As always, upgrading is highly recommended to all users of affected versions.&lt;/p&gt;
+&lt;h1 style=&quot;text-align: left;&quot;&gt;&lt;a class=&quot;anchor&quot; href=&quot;https://discuss.python.org/t/python-3-12-12-3-11-14-3-10-19-and-3-9-24-are-now-available/104273#p-273973-enjoy-the-new-releases-11&quot; name=&quot;p-273973-enjoy-the-new-releases-11&quot;&gt;&lt;/a&gt;Enjoy the new releases&lt;/h1&gt;
+&lt;p&gt;Thanks to all of the many volunteers who help make Python Development
+ and these releases possible! Please consider supporting our efforts by 
+volunteering yourself or through organization contributions to the 
+Python Software Foundation.&lt;/p&gt;
+&lt;p&gt;Regards from your &lt;s&gt;very old&lt;/s&gt; tireless release team,&lt;br /&gt;
+Thomas Wouters &lt;br /&gt;
+Pablo Galindo Salgado &lt;br /&gt;
+Łukasz Langa &lt;br /&gt;
+Ned Deily &lt;br /&gt;
+Steve Dower &lt;/p&gt;</content><link rel='edit' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/1511418422890358277'/><link rel='self' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/1511418422890358277'/><link rel='alternate' type='text/html' href='https://pythoninsider.blogspot.com/2025/10/python-31212-31114-31019-and-3924-are.html' title='Python 3.12.12, 3.11.14, 3.10.19 and 3.9.24 are now available!'/><author><name>Thomas Wouters</name><uri>http://www.blogger.com/profile/10346112333332923135</uri><email>noreply@blogger.com</email><gd:image rel='http://schemas.google.com/g/2005#thumbnail' width='16' height='16' src='https://img1.blogblog.com/img/b16-rounded.gif'/></author></entry><entry><id>tag:blogger.com,1999:blog-3941553907430899163.post-8993877754845489774</id><published>2025-10-07T11:09:00.001-04:00</published><updated>2025-10-07T11:30:50.363-04:00</updated><category scheme="http://www.blogger.com/atom/ns#" term="releases"/><title type='text'>Python 3.14.0 (final) is here!</title><content type='html'>&lt;p&gt;&lt;img width=&quot;538&quot; height=&quot;507&quot; src=&quot;https://hugovk.dev/python-3.14.png&quot; alt=&quot;Two snakes enjoying a pie with 3.14 on the top and π crimping&quot;&gt;&lt;/p&gt;
+&lt;h1 id=&quot;python-3.14.0-is-now-available&quot;&gt;Python 3.14.0 is now
+available&lt;/h1&gt;
+&lt;p&gt;&lt;a href=&quot;https://www.python.org/downloads/release/python-3140/&quot;&gt;python.org/downloads/release/python-3140/&lt;/a&gt;&lt;/p&gt;
+&lt;h1 id=&quot;this-is-the-stable-release-of-python-3.14.0&quot;&gt;This is the stable
+release of Python 3.14.0&lt;/h1&gt;
+&lt;p&gt;Python 3.14.0 is the newest major release of the Python programming
+language, and it contains many new features and optimisations compared
+to Python 3.13.&lt;/p&gt;
+&lt;h1 id=&quot;major-new-features-of-the-3.14-series-compared-to-3.13&quot;&gt;Major
+new features of the 3.14 series, compared to 3.13&lt;/h1&gt;
+&lt;p&gt;Some of the major new features and changes in Python 3.14 are:&lt;/p&gt;
+&lt;h2 id=&quot;new-features&quot;&gt;New features&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#whatsnew314-free-threaded-now-supported&quot;&gt;PEP
+779&lt;/a&gt;: Free-threaded Python is officially supported&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#whatsnew314-deferred-annotations&quot;&gt;PEP
+649&lt;/a&gt;: The evaluation of annotations is now deferred, improving the
+semantics of using annotations.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#pep-750-template-string-literals&quot;&gt;PEP
+750&lt;/a&gt;: Template string literals (t-strings) for custom string
+processing, using the familiar syntax of f-strings.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#pep-734-multiple-interpreters-in-the-standard-library&quot;&gt;PEP
+734&lt;/a&gt;: Multiple interpreters in the stdlib.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#pep-784-zstandard-support-in-the-standard-library&quot;&gt;PEP
+784&lt;/a&gt;: A new module &lt;code&gt;compression.zstd&lt;/code&gt; providing support
+for the Zstandard compression algorithm.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#pep-758-allow-except-and-except-expressions-without-brackets&quot;&gt;PEP
+758&lt;/a&gt;: &lt;code&gt;except&lt;/code&gt; and &lt;code&gt;except*&lt;/code&gt; expressions may
+now omit the brackets.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#whatsnew314-pyrepl-highlighting&quot;&gt;Syntax
+highlighting in PyREPL&lt;/a&gt;, and support for color in &lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#whatsnew314-color-unittest&quot;&gt;unittest&lt;/a&gt;,
+&lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#whatsnew314-color-argparse&quot;&gt;argparse&lt;/a&gt;,
+&lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#whatsnew314-color-json&quot;&gt;json&lt;/a&gt;
+and &lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#whatsnew314-color-calendar&quot;&gt;calendar&lt;/a&gt;
+CLIs.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#pep-768-safe-external-debugger-interface&quot;&gt;PEP
+768&lt;/a&gt;: A zero-overhead external debugger interface for CPython.&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3/whatsnew/3.14.html#uuid&quot;&gt;UUID
+versions 6-8&lt;/a&gt; are now supported by the &lt;code&gt;uuid&lt;/code&gt; module, and
+generation of versions 3-5 are up to 40% faster.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#pep-765-control-flow-in-finally-blocks&quot;&gt;PEP
+765&lt;/a&gt;: Disallow
+&lt;code&gt;return&lt;/code&gt;/&lt;code&gt;break&lt;/code&gt;/&lt;code&gt;continue&lt;/code&gt; that exit a
+&lt;code&gt;finally&lt;/code&gt; block.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#whatsnew314-capi-config&quot;&gt;PEP
+741&lt;/a&gt;: An improved C API for configuring Python.&lt;/li&gt;
+&lt;li&gt;A &lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#whatsnew314-tail-call-interpreter&quot;&gt;new
+type of interpreter&lt;/a&gt;. For certain newer compilers, this interpreter
+provides significantly better performance. Opt-in for now, requires
+building from source.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#improved-error-messages&quot;&gt;Improved
+error messages.&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3/whatsnew/3.14.html#hmac&quot;&gt;Builtin
+implementation of HMAC&lt;/a&gt; with formally verified code from the HACL*
+project.&lt;/li&gt;
+&lt;li&gt;A &lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#asyncio-introspection-capabilities&quot;&gt;new
+command-line interface&lt;/a&gt; to inspect running Python processes using
+asynchronous tasks.&lt;/li&gt;
+&lt;li&gt;The pdb module now supports &lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#pdb&quot;&gt;remote attaching
+to a running Python process&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;For more details on the changes to Python 3.14, see &lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html&quot;&gt;What’s new in Python
+3.14&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;build-changes&quot;&gt;Build changes&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#whatsnew314-no-more-pgp&quot;&gt;PEP
+761&lt;/a&gt;: Python 3.14 and onwards no longer provides PGP signatures for
+release artifacts. Instead, Sigstore is recommended for verifiers.&lt;/li&gt;
+&lt;li&gt;Official macOS and Windows release binaries include an &lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#whatsnew314-jit-compiler&quot;&gt;&lt;em&gt;experimental&lt;/em&gt;
+JIT compiler&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;Official &lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#whatsnew314-build-changes&quot;&gt;Android
+binary releases&lt;/a&gt; are now available.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;incompatible-changes-removals-and-new-deprecations&quot;&gt;Incompatible
+changes, removals and new deprecations&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#incompatible-changes&quot;&gt;Incompatible
+changes&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;Python &lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#removed&quot;&gt;removals&lt;/a&gt;
+and &lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#deprecated&quot;&gt;deprecations&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;C API &lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#removed-c-apis&quot;&gt;removals&lt;/a&gt;
+and &lt;a
+href=&quot;https://docs.python.org/3/whatsnew/3.14.html#deprecated-c-apis&quot;&gt;deprecations&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;Overview of all &lt;a
+href=&quot;https://docs.python.org/3/deprecations/index.html&quot;&gt;pending
+deprecations&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h1 id=&quot;python-install-manager&quot;&gt;Python install manager&lt;/h1&gt;
+&lt;p&gt;The installer we offer for Windows is being replaced by our new
+install manager, which can be installed from &lt;a
+href=&quot;https://apps.microsoft.com/detail/9NQ7512CXL7T&quot;&gt;the Windows
+Store&lt;/a&gt; or from its &lt;a
+href=&quot;https://www.python.org/downloads/latest/pymanager/&quot;&gt;download
+page&lt;/a&gt;. See &lt;a href=&quot;https://docs.python.org/3/using/windows.html&quot;&gt;our
+documentation&lt;/a&gt; for more information. The JSON file available for
+download contains the list of all the installable packages
+available as part of this release, including file URLs and hashes, but
+is not required to install the latest release. The traditional installer
+will remain available throughout the 3.14 and 3.15 releases.&lt;/p&gt;
+&lt;h1 id=&quot;more-resources&quot;&gt;More resources&lt;/h1&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3/&quot;&gt;Online documentation&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://peps.python.org/pep-0745/&quot;&gt;PEP 745&lt;/a&gt;, 3.14
+Release Schedule&lt;/li&gt;
+&lt;li&gt;Report bugs at &lt;a
+href=&quot;https://github.com/python/cpython/issues&quot;&gt;github.com/python/cpython/issues&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.python.org/psf/donations/python-dev/&quot;&gt;Help fund
+Python directly&lt;/a&gt; (or via &lt;a
+href=&quot;https://github.com/sponsors/python&quot;&gt;GitHub Sponsors&lt;/a&gt;) and
+support &lt;a href=&quot;https://www.python.org/psf/donations/&quot;&gt;the Python
+community&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h1 id=&quot;and-now-for-something-completely-different&quot;&gt;And now for
+something completely different&lt;/h1&gt;
+&lt;p&gt;Edgar Allen Poe died on 7th October 1849.&lt;/p&gt;
+&lt;p&gt;As we all recall from &lt;a
+href=&quot;https://discuss.python.org/t/python-3-14-0-alpha-1/68039#p-199032-and-now-for-something-completely-different-3&quot;&gt;3.14.0a1&lt;/a&gt;,
+piphilology is the creation of mnemonics to help memorise the digits of
+&lt;em&gt;π&lt;/em&gt;, and the number of letters in each word in a pi-poem (or
+“piem”) successively correspond to the digits of &lt;em&gt;π&lt;/em&gt;.&lt;/p&gt;
+&lt;p&gt;In 1995, Mike Keith, an American mathematician and author of
+constrained writing, retold Poe’s &lt;em&gt;The Raven&lt;/em&gt; as a 740-word piem.
+Here’s the first two stanzas of &lt;a
+href=&quot;http://www.cadaeic.net/naraven.htm&quot;&gt;&lt;em&gt;Near A Raven&lt;/em&gt;&lt;/a&gt;:&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;            Poe, E.&lt;br&gt;       Near a Raven&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;Midnights so dreary, tired and weary.&lt;br&gt;     Silently pondering
+volumes extolling all by-now obsolete lore.&lt;br&gt; During my rather long
+nap - the weirdest tap!&lt;br&gt;     An ominous vibrating sound disturbing my
+chamber’s antedoor.&lt;br&gt;         “This”, I whispered quietly, “I
+ignore”.&lt;br&gt;&lt;/p&gt;
+Perfectly, the intellect remembers: the ghostly fires, a glittering
+ember.&lt;br&gt;     Inflamed by lightning’s outbursts, windows cast penumbras
+upon this floor.&lt;br&gt; Sorrowful, as one mistreated, unhappy thoughts I
+heeded:&lt;br&gt;     That inimitable lesson in elegance - Lenore -&lt;br&gt;
+        Is delighting, exciting…nevermore.
+&lt;/blockquote&gt;
+&lt;h1 id=&quot;enjoy-the-new-release&quot;&gt;Enjoy the new release&lt;/h1&gt;
+&lt;p&gt;Thanks to all of the many volunteers who help make Python Development
+and these releases possible! Please consider supporting our efforts by
+volunteering yourself or through organisation contributions to the &lt;a
+href=&quot;https://www.python.org/psf-landing/&quot;&gt;Python Software
+Foundation&lt;/a&gt;.&lt;/p&gt;
+
+&lt;p&gt;Regards from a colourful autumnal Helsinki,&lt;/p&gt;
+&lt;p&gt;Your release team,
+  &lt;br&gt;Hugo van Kemenade
+  &lt;br&gt;Ned Deily
+  &lt;br&gt;Steve Dower
+  &lt;br&gt;Łukasz Langa
+&lt;/p&gt;
+</content><link rel='edit' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/8993877754845489774'/><link rel='self' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/8993877754845489774'/><link rel='alternate' type='text/html' href='https://pythoninsider.blogspot.com/2025/10/python-3140-final-is-here.html' title='Python 3.14.0 (final) is here!'/><author><name>Hugo</name><uri>http://www.blogger.com/profile/02811718172961252565</uri><email>noreply@blogger.com</email><gd:image rel='http://schemas.google.com/g/2005#thumbnail' width='16' height='16' src='https://img1.blogblog.com/img/b16-rounded.gif'/></author></entry><entry><id>tag:blogger.com,1999:blog-3941553907430899163.post-1589691966612713594</id><published>2025-10-07T10:42:00.000-04:00</published><updated>2025-10-07T10:42:47.573-04:00</updated><title type='text'>Python 3.13.8 is now available</title><content type='html'>&lt;p&gt;&amp;nbsp;&lt;/p&gt;&lt;p&gt;The latest version of Python 3.13 is now available!&lt;/p&gt;&lt;h1&gt;Python 3.13.8&lt;/h1&gt;
+&lt;aside class=&quot;onebox allowlistedgeneric&quot; data-onebox-src=&quot;https://www.python.org/downloads/release/python-3136/&quot;&gt;&amp;nbsp;&lt;/aside&gt;&lt;aside class=&quot;onebox allowlistedgeneric&quot; data-onebox-src=&quot;https://www.python.org/downloads/release/python-3136/&quot;&gt;&lt;a href=&quot;https://www.python.org/downloads/release/python-3138/&quot;&gt;https://www.python.org/downloads/release/python-3138/&lt;/a&gt;&lt;div class=&quot;onebox-metadata&quot;&gt;
+    
+    
+  &lt;/div&gt;
+
+  
+&lt;br /&gt;&lt;/aside&gt;&lt;h1&gt;This is the eighth maintenance release of Python 3.13&lt;/h1&gt;
+&lt;p&gt;Python 3.13 is the &lt;s&gt;newest&lt;/s&gt; previous major release of the Python
+ programming language, and it contains many new features and 
+optimizations compared to Python 3.12. 3.13.8 is the eighth maintenance 
+release of 3.13, containing around 200 bugfixes, build improvements and 
+documentation changes since 3.13.7.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;https://docs.python.org/release/3.13.6/whatsnew/changelog.html#python-3-13-6&quot;&gt;Full Changelog&lt;/a&gt;&lt;/p&gt;&lt;h1&gt;&lt;a class=&quot;anchor&quot; href=&quot;https://discuss.python.org/t/python-3-13-6-has-been-released/101482#p-265330-more-resources-3&quot; name=&quot;p-265330-more-resources-3&quot;&gt;&lt;/a&gt;More resources&lt;/h1&gt;
+&lt;ul&gt;&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3.13/&quot;&gt;Online Documentation&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://peps.python.org/pep-0719/&quot;&gt;PEP 719&lt;/a&gt;, 3.13 Release Schedule&lt;/li&gt;&lt;li&gt;Report bugs at &lt;a href=&quot;https://github.com/python/cpython/issues&quot;&gt;https://github.com/python/cpython/issues&lt;/a&gt;.&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://www.python.org/psf/donations/python-dev/&quot;&gt;Help fund Python directly&lt;/a&gt; (or &lt;a href=&quot;https://github.com/sponsors/python&quot;&gt;via GitHub Sponsors&lt;/a&gt;), and support &lt;a href=&quot;https://www.python.org/psf/donations/&quot;&gt;the Python community&lt;/a&gt;.&lt;/li&gt;&lt;/ul&gt;&amp;nbsp;&lt;br /&gt;&lt;div&gt;&lt;h1 style=&quot;text-align: left;&quot;&gt;&lt;a class=&quot;anchor&quot; href=&quot;https://discuss.python.org/t/python-3-13-6-has-been-released/101482#p-265330-enjoy-the-new-releases-4&quot; name=&quot;p-265330-enjoy-the-new-releases-4&quot;&gt;&lt;/a&gt;Enjoy the new releases&lt;/h1&gt;
+&lt;p&gt;Thanks to all of the many volunteers who help make Python Development
+ and these releases possible! Please consider supporting our efforts by 
+volunteering yourself or through organization contributions to the 
+Python Software Foundation.&lt;/p&gt;
+&lt;p&gt;Regards from your package managers,&lt;/p&gt;
+Thomas Wouters &lt;br /&gt;
+Ned Deily &lt;br /&gt;
+Steve Dower &lt;br /&gt;Łukasz Langa &lt;/div&gt;</content><link rel='edit' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/1589691966612713594'/><link rel='self' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/1589691966612713594'/><link rel='alternate' type='text/html' href='https://pythoninsider.blogspot.com/2025/10/python-3138-is-now-available.html' title='Python 3.13.8 is now available'/><author><name>Thomas Wouters</name><uri>http://www.blogger.com/profile/10346112333332923135</uri><email>noreply@blogger.com</email><gd:image rel='http://schemas.google.com/g/2005#thumbnail' width='16' height='16' src='https://img1.blogblog.com/img/b16-rounded.gif'/></author></entry><entry><id>tag:blogger.com,1999:blog-3941553907430899163.post-6637620150199302082</id><published>2025-09-18T08:06:00.003-04:00</published><updated>2025-10-07T09:05:42.090-04:00</updated><category scheme="http://www.blogger.com/atom/ns#" term="releases"/><title type='text'>Python 3.14.0rc3 is go!</title><content type='html'>&lt;p&gt;It’s 🪄 &lt;em&gt;finally&lt;/em&gt; 🪄 the final 3.14 release candidate!&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;https://www.python.org/downloads/release/python-3140rc3/&quot;
+class=&quot;uri&quot;&gt;https://www.python.org/downloads/release/python-3140rc3/&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;Note: It’s another magic release. We &lt;a
+href=&quot;https://github.com/python/cpython/pull/138363&quot;&gt;fixed another
+bug&lt;/a&gt; that required bumping the magic number stored in Python bytecode
+(&lt;code&gt;.pyc&lt;/code&gt;) files. This means file &lt;code&gt;.pyc&lt;/code&gt; files
+created for rc2 cannot be used for rc3, and they’ll be
+recompiled.&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;The ABI isn’t changing. Wheels built for rc1 should be fine for rc2,
+rc3 and 3.14.x, so this shouldn’t affect too many people.&lt;/p&gt;
+&lt;p&gt;This release, &lt;strong&gt;3.14.0rc3&lt;/strong&gt;, is the final release
+preview. Entering the release candidate phase, only reviewed code
+changes which are clear bug fixes are allowed between this release
+candidate and the final release.&lt;/p&gt;
+&lt;p&gt;The next release of Python 3.14 will be the final release, 3.14.0,
+scheduled for Tuesday, 2025-10-07.&lt;/p&gt;
+&lt;p&gt;There will be &lt;strong&gt;&lt;em&gt;no ABI changes&lt;/em&gt;&lt;/strong&gt; from this
+point forward in the 3.14 series, and the goal is that there will be as
+few code changes as possible.&lt;/p&gt;
+&lt;h1 id=&quot;call-to-action&quot;&gt;Call to action&lt;/h1&gt;
+&lt;p&gt;We &lt;strong&gt;&lt;em&gt;strongly encourage&lt;/em&gt;&lt;/strong&gt; maintainers of
+third-party Python projects to prepare their projects for 3.14 during
+this phase, and publish Python 3.14 wheels on PyPI to be ready for the
+final release of 3.14.0, and to help other projects do their own
+testing. Any binary wheels built against Python 3.14.0 release
+candidates &lt;strong&gt;&lt;em&gt;will work&lt;/em&gt;&lt;/strong&gt; with future versions of
+Python 3.14. As always, report any issues to &lt;a
+href=&quot;https://github.com/python/cpython/issues&quot;&gt;the Python bug
+tracker&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Please keep in mind that this is a preview release and while it’s as
+close to the final release as we can get it, its use is
+&lt;strong&gt;&lt;em&gt;not&lt;/em&gt;&lt;/strong&gt; recommended for production
+environments.&lt;/p&gt;
+&lt;h2 id=&quot;core-developers-time-to-work-on-documentation-now&quot;&gt;Core
+developers: time to work on documentation now&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Are all your changes properly documented?&lt;/li&gt;
+&lt;li&gt;Are they mentioned in &lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html&quot;&gt;What’s
+New&lt;/a&gt;?&lt;/li&gt;
+&lt;li&gt;Did you notice other changes you know of to have insufficient
+documentation?&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h1 id=&quot;major-new-features-of-the-3.14-series-compared-to-3.13&quot;&gt;Major
+new features of the 3.14 series, compared to 3.13&lt;/h1&gt;
+&lt;p&gt;Some of the major new features and changes in Python 3.14 are:&lt;/p&gt;
+&lt;h2 id=&quot;new-features&quot;&gt;New features&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-pep779&quot;&gt;PEP
+779&lt;/a&gt;: Free-threaded Python is officially supported&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-pep649&quot;&gt;PEP
+649&lt;/a&gt;: The evaluation of annotations is now deferred, improving the
+semantics of using annotations.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-pep750&quot;&gt;PEP
+750&lt;/a&gt;: Template string literals (t-strings) for custom string
+processing, using the familiar syntax of f-strings.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-pep734&quot;&gt;PEP
+734&lt;/a&gt;: Multiple interpreters in the stdlib.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-pep784&quot;&gt;PEP
+784&lt;/a&gt;: A new module &lt;code&gt;compression.zstd&lt;/code&gt; providing support
+for the Zstandard compression algorithm.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-pep758&quot;&gt;PEP
+758&lt;/a&gt;: &lt;code&gt;except&lt;/code&gt; and &lt;code&gt;except*&lt;/code&gt; expressions may
+now omit the brackets.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-pyrepl-highlighting&quot;&gt;Syntax
+highlighting in PyREPL&lt;/a&gt;, and support for color in &lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-color-unittest&quot;&gt;unittest&lt;/a&gt;,
+&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-color-argparse&quot;&gt;argparse&lt;/a&gt;,
+&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-color-json&quot;&gt;json&lt;/a&gt;
+and &lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-color-calendar&quot;&gt;calendar&lt;/a&gt;
+CLIs.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-pep768&quot;&gt;PEP
+768&lt;/a&gt;: A zero-overhead external debugger interface for CPython.&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#uuid&quot;&gt;UUID
+versions 6-8&lt;/a&gt; are now supported by the &lt;code&gt;uuid&lt;/code&gt; module, and
+generation of versions 3-5 are up to 40% faster.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-pep765&quot;&gt;PEP
+765&lt;/a&gt;: Disallow
+&lt;code&gt;return&lt;/code&gt;/&lt;code&gt;break&lt;/code&gt;/&lt;code&gt;continue&lt;/code&gt; that exit a
+&lt;code&gt;finally&lt;/code&gt; block.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-pep741&quot;&gt;PEP
+741&lt;/a&gt;: An improved C API for configuring Python.&lt;/li&gt;
+&lt;li&gt;A &lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-tail-call&quot;&gt;new
+type of interpreter&lt;/a&gt;. For certain newer compilers, this interpreter
+provides significantly better performance. Opt-in for now, requires
+building from source.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#improved-error-messages&quot;&gt;Improved
+error messages.&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#hmac&quot;&gt;Builtin
+implementation of HMAC&lt;/a&gt; with formally verified code from the HACL*
+project.&lt;/li&gt;
+&lt;li&gt;A &lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#asyncio-introspection-capabilities&quot;&gt;new
+command-line interface&lt;/a&gt; to inspect running Python processes using
+asynchronous tasks.&lt;/li&gt;
+&lt;li&gt;The pdb module now supports &lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#remote-attaching-to-a-running-python-process-with-pdb&quot;&gt;remote
+attaching to a running Python process&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;small&gt;(Hey, &lt;strong&gt;fellow core developer,&lt;/strong&gt; if a feature you
+find important is missing from this list, let Hugo know.)&lt;/small&gt;&lt;/p&gt;
+&lt;p&gt;For more details on the changes to Python 3.14, see &lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html&quot;&gt;What’s new in
+Python 3.14&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;build-changes&quot;&gt;Build changes&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-pep761&quot;&gt;PEP
+761&lt;/a&gt;: Python 3.14 and onwards no longer provides PGP signatures for
+release artifacts. Instead, Sigstore is recommended for verifiers.&lt;/li&gt;
+&lt;li&gt;Official macOS and Windows release binaries include an &lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-jit-compiler&quot;&gt;&lt;em&gt;experimental&lt;/em&gt;
+JIT compiler&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;Official &lt;a
+href=&quot;https://github.com/python/cpython/issues/137242&quot;&gt;Android binary
+releases&lt;/a&gt; are now available.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;incompatible-changes-removals-and-new-deprecations&quot;&gt;Incompatible
+changes, removals and new deprecations&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#incompatible-changes&quot;&gt;Incompatible
+changes&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;Python &lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#removed&quot;&gt;removals&lt;/a&gt;
+and &lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#deprecated&quot;&gt;deprecations&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;C API &lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#c-api-removed&quot;&gt;removals&lt;/a&gt;
+and &lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#c-api-deprecated&quot;&gt;deprecations&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;Overview of all &lt;a
+href=&quot;https://docs.python.org/3.14/deprecations/index.html&quot;&gt;pending
+deprecations&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h1 id=&quot;python-install-manager&quot;&gt;Python install manager&lt;/h1&gt;
+&lt;p&gt;The installer we offer for Windows is being replaced by our new
+install manager, which can be installed from &lt;a
+href=&quot;https://apps.microsoft.com/detail/9NQ7512CXL7T&quot;&gt;the Windows
+Store&lt;/a&gt; or from its &lt;a
+href=&quot;https://www.python.org/downloads/latest/pymanager/&quot;&gt;download
+page&lt;/a&gt;. See &lt;a
+href=&quot;https://docs.python.org/3.14/using/windows.html&quot;&gt;our
+documentation&lt;/a&gt; for more information. The JSON file available for
+download below contains the list of all the installable packages
+available as part of this release, including file URLs and hashes, but
+is not required to install the latest release. The traditional installer
+will remain available throughout the 3.14 and 3.15 releases.&lt;/p&gt;
+&lt;h1 id=&quot;more-resources&quot;&gt;More resources&lt;/h1&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3.14/&quot;&gt;Online
+documentation&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://peps.python.org/pep-0745/&quot;&gt;PEP 745&lt;/a&gt;, 3.14
+Release Schedule&lt;/li&gt;
+&lt;li&gt;Report bugs at &lt;a
+href=&quot;https://github.com/python/cpython/issues&quot;&gt;github.com/python/cpython/issues&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.python.org/psf/donations/&quot;&gt;Help fund Python and
+its community&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h1 id=&quot;and-now-for-something-completely-different&quot;&gt;And now for
+something completely different&lt;/h1&gt;
+&lt;p&gt;According to Pablo Galindo Salgado at &lt;a
+href=&quot;https://www.youtube.com/live/uTu4H3cynOI?t=29965s&quot;&gt;PyCon
+Greece&lt;/a&gt;:&lt;/p&gt;
+&lt;blockquote&gt;
+There are things that are supercool indeed, like for instance, this is
+one of the results that I’m more proud about. This equation over here,
+which you don’t need to understand, you don’t need to be scared about,
+but this equation here tells what is the maximum time that it takes for
+a ray of light to fall into a black hole. And as you can see the math is
+quite complicated but the answer is quite simple: it’s 2π times the mass
+of the black hole. So if you normalise by the mass of the black hole,
+the answer is 2π. And because there is nothing specific about your
+election of things in this formula, this formula is universal. It means
+it doesn’t depend on anything other than nature itself. Which means that
+you can use this as a definition of π. This is a valid alternative
+definition of the number π. It’s literally half the maximum time it
+takes to fall into a black hole, which is kind of crazy. So next time
+someone asks you what π means you can just drop this thing and impress
+them quite a lot. Maybe Hugo could use this information to put it into
+the release notes of πthon [yes, I can, thank you!].
+&lt;/blockquote&gt;
+&lt;h1 id=&quot;enjoy-the-new-release&quot;&gt;Enjoy the new release&lt;/h1&gt;
+&lt;p&gt;Thanks to all of the many volunteers who help make Python Development
+and these releases possible! Please consider supporting our efforts by
+volunteering yourself or through organisation contributions to the &lt;a
+href=&quot;https://www.python.org/psf-landing/&quot;&gt;Python Software
+Foundation&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Regards from wonderful Cambridge,&lt;/p&gt;
+&lt;p&gt;Your release team,
+  &lt;br&gt;Hugo van Kemenade
+  &lt;br&gt;Ned Deily
+  &lt;br&gt;Steve Dower
+  &lt;br&gt;Łukasz Langa 
+  &lt;br&gt;Savannah Ostrowski
+&lt;/p&gt;
+</content><link rel='edit' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/6637620150199302082'/><link rel='self' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/6637620150199302082'/><link rel='alternate' type='text/html' href='https://pythoninsider.blogspot.com/2025/09/python-3140rc3-is-go.html' title='Python 3.14.0rc3 is go!'/><author><name>Hugo</name><uri>http://www.blogger.com/profile/02811718172961252565</uri><email>noreply@blogger.com</email><gd:image rel='http://schemas.google.com/g/2005#thumbnail' width='16' height='16' src='https://img1.blogblog.com/img/b16-rounded.gif'/></author></entry><entry><id>tag:blogger.com,1999:blog-3941553907430899163.post-4604665784674662147</id><published>2025-08-14T15:15:00.005-04:00</published><updated>2025-08-14T15:37:27.733-04:00</updated><category scheme="http://www.blogger.com/atom/ns#" term="releases"/><title type='text'>Python 3.14.0rc2 and 3.13.7 are go!</title><content type='html'>&lt;p&gt;Not one but two expedited releases!  🎉 🎉&lt;/p&gt;
+&lt;h1 id=&quot;python-3.14.0rc2&quot;&gt;Python 3.14.0rc2&lt;/h1&gt;
+&lt;h2 id=&quot;its-the-final-penultimate-3.14-release-candidate&quot;&gt;&lt;a
+href=&quot;https://www.youtube.com/watch?v=zJpJbL6Pzjo&quot;&gt;It’s&lt;/a&gt; the
+&lt;del&gt;final&lt;/del&gt; 🪄 penultimate 🪄 3.14 release candidate!&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://www.python.org/downloads/release/python-3140rc2/&quot;
+class=&quot;uri&quot;&gt;https://www.python.org/downloads/release/python-3140rc2/&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;Note: rc2 was originally planned for 2025-08-26, but we &lt;a
+href=&quot;https://discuss.python.org/t/heads-up-pyc-magic-number-change-in-3-14-0rc2/102095&quot;&gt;fixed
+a bug&lt;/a&gt; that required bumping the magic number stored in Python
+bytecode (&lt;code&gt;.pyc&lt;/code&gt;) files. This means &lt;code&gt;.pyc&lt;/code&gt;
+files created for rc1 cannot be used for rc2, and they’ll be
+recompiled.&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;The ABI isn’t changing. Wheels built for rc1 should be fine for rc2,
+rc3 and 3.14.x. So this shouldn’t affect too many people but let’s get
+this out for testing sooner.&lt;/p&gt;
+&lt;p&gt;Due to this early release, we’ll also add a third release candidate
+between now and the final 3.14.0 release, with no planned change to the
+final release date.&lt;/p&gt;
+&lt;p&gt;This release, &lt;strong&gt;3.14.0rc2&lt;/strong&gt;, is the penultimate release
+preview. Entering the release candidate phase, only reviewed code
+changes which are clear bug fixes are allowed between this release
+candidate and the final release.&lt;/p&gt;
+&lt;p&gt;The next pre-release of Python 3.14 will be the final release
+candidate, 3.14.0rc3, scheduled for 2025-09-16; the official release of
+3.14.0 is scheduled for Tuesday, 2025-10-07.&lt;/p&gt;
+&lt;p&gt;There will be &lt;strong&gt;&lt;em&gt;no ABI changes&lt;/em&gt;&lt;/strong&gt; from this
+point forward in the 3.14 series, and the goal is that there will be as
+few code changes as possible.&lt;/p&gt;
+&lt;h2 id=&quot;call-to-action&quot;&gt;Call to action&lt;/h2&gt;
+&lt;p&gt;We &lt;strong&gt;&lt;em&gt;strongly encourage&lt;/em&gt;&lt;/strong&gt; maintainers of
+third-party Python projects to prepare their projects for 3.14 during
+this phase, and publish Python 3.14 wheels on PyPI to be ready for the
+final release of 3.14.0, and to help other projects do their own
+testing. Any binary wheels built against Python 3.14.0 release
+candidates &lt;strong&gt;&lt;em&gt;will work&lt;/em&gt;&lt;/strong&gt; with future versions of
+Python 3.14. As always, report any issues to &lt;a
+href=&quot;https://github.com/python/cpython/issues&quot;&gt;the Python bug
+tracker&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Please keep in mind that this is a preview release and while it’s as
+close to the final release as we can get it, its use is
+&lt;strong&gt;&lt;em&gt;not&lt;/em&gt;&lt;/strong&gt; recommended for production
+environments.&lt;/p&gt;
+&lt;h3 id=&quot;core-developers-time-to-work-on-documentation-now&quot;&gt;Core
+developers: time to work on documentation now&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;Are all your changes properly documented?&lt;/li&gt;
+&lt;li&gt;Are they mentioned in &lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html&quot;&gt;What’s
+New&lt;/a&gt;?&lt;/li&gt;
+&lt;li&gt;Did you notice other changes you know of to have insufficient
+documentation?&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;major-new-features-of-the-3.14-series-compared-to-3.13&quot;&gt;Major
+new features of the 3.14 series, compared to 3.13&lt;/h2&gt;
+&lt;p&gt;Some of the major new features and changes in Python 3.14 are:&lt;/p&gt;
+&lt;h3 id=&quot;new-features&quot;&gt;New features&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-pep779&quot;&gt;PEP
+779&lt;/a&gt;: Free-threaded Python is officially supported&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-pep649&quot;&gt;PEP
+649&lt;/a&gt;: The evaluation of annotations is now deferred, improving the
+semantics of using annotations.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-pep750&quot;&gt;PEP
+750&lt;/a&gt;: Template string literals (t-strings) for custom string
+processing, using the familiar syntax of f-strings.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-pep734&quot;&gt;PEP
+734&lt;/a&gt;: Multiple interpreters in the stdlib.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-pep784&quot;&gt;PEP
+784&lt;/a&gt;: A new module &lt;code&gt;compression.zstd&lt;/code&gt; providing support
+for the Zstandard compression algorithm.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-pep758&quot;&gt;PEP
+758&lt;/a&gt;: &lt;code&gt;except&lt;/code&gt; and &lt;code&gt;except*&lt;/code&gt; expressions may
+now omit the brackets.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-pyrepl-highlighting&quot;&gt;Syntax
+highlighting in PyREPL&lt;/a&gt;, and support for color in &lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-color-unittest&quot;&gt;unittest&lt;/a&gt;,
+&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-color-argparse&quot;&gt;argparse&lt;/a&gt;,
+&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-color-json&quot;&gt;json&lt;/a&gt;
+and &lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-color-calendar&quot;&gt;calendar&lt;/a&gt;
+CLIs.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-pep768&quot;&gt;PEP
+768&lt;/a&gt;: A zero-overhead external debugger interface for CPython.&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#uuid&quot;&gt;UUID
+versions 6-8&lt;/a&gt; are now supported by the &lt;code&gt;uuid&lt;/code&gt; module, and
+generation of versions 3-5 are up to 40% faster.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-pep765&quot;&gt;PEP
+765&lt;/a&gt;: Disallow
+&lt;code&gt;return&lt;/code&gt;/&lt;code&gt;break&lt;/code&gt;/&lt;code&gt;continue&lt;/code&gt; that exit a
+&lt;code&gt;finally&lt;/code&gt; block.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-pep741&quot;&gt;PEP
+741&lt;/a&gt;: An improved C API for configuring Python.&lt;/li&gt;
+&lt;li&gt;A &lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-tail-call&quot;&gt;new
+type of interpreter&lt;/a&gt;. For certain newer compilers, this interpreter
+provides significantly better performance. Opt-in for now, requires
+building from source.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#improved-error-messages&quot;&gt;Improved
+error messages.&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#hmac&quot;&gt;Builtin
+implementation of HMAC&lt;/a&gt; with formally verified code from the HACL*
+project.&lt;/li&gt;
+&lt;li&gt;A &lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#asyncio-introspection-capabilities&quot;&gt;new
+command-line interface&lt;/a&gt; to inspect running Python processes using
+asynchronous tasks.&lt;/li&gt;
+&lt;li&gt;The pdb module now supports &lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#remote-attaching-to-a-running-python-process-with-pdb&quot;&gt;remote
+attaching to a running Python process&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;small&gt;(Hey, &lt;strong&gt;fellow core developer,&lt;/strong&gt; if a feature you
+find important is missing from this list, let Hugo know.)&lt;/small&gt;&lt;/p&gt;
+&lt;p&gt;For more details on the changes to Python 3.14, see &lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html&quot;&gt;What’s new in
+Python 3.14&lt;/a&gt;.&lt;/p&gt;
+&lt;h3 id=&quot;build-changes&quot;&gt;Build changes&lt;/h3&gt;
+&lt;p&gt;&lt;em&gt;Note that Android binaries are new in rc2!&lt;/em&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-pep761&quot;&gt;PEP
+761&lt;/a&gt;: Python 3.14 and onwards no longer provides PGP signatures for
+release artifacts. Instead, Sigstore is recommended for verifiers.&lt;/li&gt;
+&lt;li&gt;Official macOS and Windows release binaries include an &lt;em&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-jit-compiler&quot;&gt;experimental&lt;/a&gt;&lt;/em&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-jit-compiler&quot;&gt;JIT
+compiler&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;Official &lt;a
+href=&quot;https://github.com/python/cpython/issues/137242&quot;&gt;Android binary
+releases&lt;/a&gt; are now available.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;incompatible-changes-removals-and-new-deprecations&quot;&gt;Incompatible
+changes, removals and new deprecations&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#incompatible-changes&quot;&gt;Incompatible
+changes&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;Python &lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#removed&quot;&gt;removals&lt;/a&gt;
+and &lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#deprecated&quot;&gt;deprecations&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;C API &lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#c-api-removed&quot;&gt;removals&lt;/a&gt;
+and &lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#c-api-deprecated&quot;&gt;deprecations&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;Overview of all &lt;a
+href=&quot;https://docs.python.org/3.14/deprecations/index.html&quot;&gt;pending
+deprecations&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;python-install-manager&quot;&gt;Python install manager&lt;/h2&gt;
+&lt;p&gt;The installer we offer for Windows is being replaced by our new
+install manager, which can be installed from &lt;a
+href=&quot;https://apps.microsoft.com/detail/9NQ7512CXL7T&quot;&gt;the Windows
+Store&lt;/a&gt; or from its &lt;a
+href=&quot;https://www.python.org/downloads/latest/pymanager/&quot;&gt;download
+page&lt;/a&gt;. See &lt;a
+href=&quot;https://docs.python.org/3.14/using/windows.html&quot;&gt;our
+documentation&lt;/a&gt; for more information. The JSON file available for
+download below contains the list of all the installable packages
+available as part of this release, including file URLs and hashes, but
+is not required to install the latest release. The traditional installer
+will remain available throughout the 3.14 and 3.15 releases.&lt;/p&gt;
+&lt;h1 id=&quot;python-3.13.7&quot;&gt;Python 3.13.7&lt;/h1&gt;
+&lt;h2 id=&quot;this-is-the-seventh-maintenance-release-of-python-3.13&quot;&gt;This is
+the seventh maintenance release of Python 3.13&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&quot;https://www.python.org/downloads/release/python-3137/&quot;
+class=&quot;uri&quot;&gt;https://www.python.org/downloads/release/python-3137/&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Python 3.13 is the newest major release of the Python programming
+language, and it contains many new features and optimizations compared
+to Python 3.12. 3.13.7 is the seventh maintenance release of 3.13.&lt;/p&gt;
+&lt;p&gt;3.13.7 is an expedited release to fix a significant issue with the
+3.13.6 release:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://github.com/python/cpython/issues/137583&quot;&gt;gh-137583&lt;/a&gt;:
+Regression in ssl module between 3.13.5 and 3.13.6: reading from a
+TLS-encrypted connection blocks&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;A few other bug fixes (which would otherwise have waited until the
+next release) are also included.&lt;/p&gt;
+&lt;h1 id=&quot;more-resources&quot;&gt;More resources&lt;/h1&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3.14/&quot;&gt;3.14 online
+documentation&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3/&quot;&gt;3.13 online
+documentation&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://peps.python.org/pep-0719/&quot;&gt;PEP 719&lt;/a&gt;, 3.14
+release schedule&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://peps.python.org/pep-0745/&quot;&gt;PEP 745&lt;/a&gt;, 3.13
+release schedule&lt;/li&gt;
+&lt;li&gt;Report bugs at &lt;a
+href=&quot;https://github.com/python/cpython/issues&quot;&gt;github.com/python/cpython/issues&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.python.org/psf/donations/&quot;&gt;Help fund Python and
+its community&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h1 id=&quot;and-now-for-something-completely-different&quot;&gt;And now for
+something completely different&lt;/h1&gt;
+&lt;p&gt;The magpie, &lt;em&gt;Pica pica&lt;/em&gt; in Latin, is a black and white bird in
+the crow family, known for its chattering call.&lt;/p&gt;
+&lt;p&gt;The first-known use in English is from a &lt;a
+href=&quot;https://archive.org/details/transactionscong5191cong/page/360/mode/2up?q=magpy&quot;&gt;1589
+poem&lt;/a&gt;, where magpie is spelled “magpy” and cuckoo is “cookow”:&lt;/p&gt;
+&lt;blockquote&gt;
+Th[e]y fly to wood like breeding hauke,&lt;br&gt;
+&amp;nbsp;&amp;nbsp;And leave old neighbours loue,&lt;br&gt;
+They pearch themselves in syluane lodge,&lt;br&gt;
+&amp;nbsp;&amp;nbsp;And soare in th&#39; aire aboue.&lt;br&gt;
+There : magpy teacheth them to chat,&lt;br&gt;
+&amp;nbsp;&amp;nbsp;And cookow soone doth hit them pat.
+&lt;/blockquote&gt;
+&lt;p&gt;The name comes from Mag, short for Margery or Margaret (compare robin
+redbreast, jenny wren, and its corvid relative jackdaw); and pie, a
+magpie or other bird with black and white (or pied) plumage. The sea-pie
+(1552) is the oystercatcher, the grey pie (1678) and murdering pie
+(1688) is the great grey shrike. Others birds include the yellow and
+black pie, red-billed pie, wandering tree-pie, and river pie. The
+rain-pie, wood-pie and French pie are woodpeckers.&lt;/p&gt;
+&lt;p&gt;Pie on its own dates to before 1225, and comes from the Latin name
+for the bird, &lt;em&gt;pica&lt;/em&gt;.&lt;/p&gt;
+&lt;h1 id=&quot;enjoy-the-new-releases&quot;&gt;Enjoy the new releases&lt;/h1&gt;
+&lt;p&gt;Thanks to all of the many volunteers who help make Python Development
+and these releases possible! Please consider supporting our efforts by
+volunteering yourself or through organisation contributions to the &lt;a
+href=&quot;https://www.python.org/psf-landing/&quot;&gt;Python Software
+Foundation&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Regards from a busy Helsinki on &lt;a
+href=&quot;https://helsinkifestival.fi/taiteidenyo/en/&quot;&gt;Night of the
+Arts&lt;/a&gt;,&lt;/p&gt;
+&lt;p&gt;Your release team,&lt;br&gt;
+  Hugo van Kemenade&lt;br&gt;
+  Thomas Wouters&lt;br&gt;
+  Ned Deily&lt;br&gt;
+  Steve Dower&lt;br&gt;
+  Łukasz Langa&lt;/p&gt;
+</content><link rel='edit' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/4604665784674662147'/><link rel='self' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/4604665784674662147'/><link rel='alternate' type='text/html' href='https://pythoninsider.blogspot.com/2025/08/python-3140rc2-and-3137-are-go.html' title='Python 3.14.0rc2 and 3.13.7 are go!'/><author><name>Hugo</name><uri>http://www.blogger.com/profile/02811718172961252565</uri><email>noreply@blogger.com</email><gd:image rel='http://schemas.google.com/g/2005#thumbnail' width='16' height='16' src='https://img1.blogblog.com/img/b16-rounded.gif'/></author></entry><entry><id>tag:blogger.com,1999:blog-3941553907430899163.post-2064619969611231095</id><published>2025-08-06T17:35:00.000-04:00</published><updated>2025-08-06T17:35:04.811-04:00</updated><title type='text'>Python 3.13.6 is now available</title><content type='html'>&lt;p&gt;The latest version of Python 3.13 is now available!&lt;/p&gt;&lt;h1&gt;&lt;a class=&quot;anchor&quot; href=&quot;https://discuss.python.org/t/python-3-13-6-has-been-released/101482#p-265330-python-3136-1&quot; name=&quot;p-265330-python-3136-1&quot;&gt;&lt;/a&gt;Python 3.13.6&lt;/h1&gt;
+&lt;aside class=&quot;onebox allowlistedgeneric&quot; data-onebox-src=&quot;https://www.python.org/downloads/release/python-3136/&quot;&gt;&amp;nbsp;&lt;/aside&gt;&lt;aside class=&quot;onebox allowlistedgeneric&quot; data-onebox-src=&quot;https://www.python.org/downloads/release/python-3136/&quot;&gt;&lt;a href=&quot;https://www.python.org/downloads/release/python-3136/&quot;&gt;https://www.python.org/downloads/release/python-3136/&lt;/a&gt;&lt;div class=&quot;onebox-metadata&quot;&gt;
+    
+    
+  &lt;/div&gt;
+
+  
+&lt;br /&gt;&lt;/aside&gt;&lt;h1&gt;This is the sixth maintenance release of Python 3.13&lt;/h1&gt;
+&lt;p&gt;Python 3.13 is the newest major release of the Python programming 
+language, and it contains many new features and optimizations compared 
+to Python 3.12. 3.13.6 is the sixth maintenance release of 3.13, 
+containing around 200 bugfixes, build improvements and documentation 
+changes since 3.13.5.&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;https://docs.python.org/release/3.13.6/whatsnew/changelog.html#python-3-13-6&quot;&gt;Full Changelog&lt;/a&gt;&lt;/p&gt;&lt;h1&gt;&lt;a class=&quot;anchor&quot; href=&quot;https://discuss.python.org/t/python-3-13-6-has-been-released/101482#p-265330-more-resources-3&quot; name=&quot;p-265330-more-resources-3&quot;&gt;&lt;/a&gt;More resources&lt;/h1&gt;
+&lt;ul&gt;&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3.13/&quot;&gt;Online Documentation&lt;/a&gt;&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://peps.python.org/pep-0719/&quot;&gt;PEP 719&lt;/a&gt;, 3.13 Release Schedule&lt;/li&gt;&lt;li&gt;Report bugs at &lt;a href=&quot;https://github.com/python/cpython/issues&quot;&gt;https://github.com/python/cpython/issues&lt;/a&gt;.&lt;/li&gt;&lt;li&gt;&lt;a href=&quot;https://www.python.org/psf/donations/python-dev/&quot;&gt;Help fund Python directly&lt;/a&gt; (or &lt;a href=&quot;https://github.com/sponsors/python&quot;&gt;via GitHub Sponsors&lt;/a&gt;), and support &lt;a href=&quot;https://www.python.org/psf/donations/&quot;&gt;the Python community&lt;/a&gt;.&lt;/li&gt;&lt;/ul&gt;&amp;nbsp;&lt;br /&gt;&lt;div&gt;&lt;h1 style=&quot;text-align: left;&quot;&gt;&lt;a class=&quot;anchor&quot; href=&quot;https://discuss.python.org/t/python-3-13-6-has-been-released/101482#p-265330-enjoy-the-new-releases-4&quot; name=&quot;p-265330-enjoy-the-new-releases-4&quot;&gt;&lt;/a&gt;Enjoy the new releases&lt;/h1&gt;
+&lt;p&gt;Thanks to all of the many volunteers who help make Python Development
+ and these releases possible! Please consider supporting our efforts by 
+volunteering yourself or through organization contributions to the 
+Python Software Foundation, &lt;a href=&quot;https://pyfound.blogspot.com/2025/08/the-psf-has-paused-our-grants-program.html&quot;&gt;especially now&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Regards from your package managers,&lt;/p&gt;
+Thomas Wouters &lt;br /&gt;
+Ned Deily &lt;br /&gt;
+Steve Dower &lt;br /&gt;Łukasz Langa &lt;/div&gt;</content><link rel='edit' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/2064619969611231095'/><link rel='self' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/2064619969611231095'/><link rel='alternate' type='text/html' href='https://pythoninsider.blogspot.com/2025/08/python-3136-is-now-available.html' title='Python 3.13.6 is now available'/><author><name>Thomas Wouters</name><uri>http://www.blogger.com/profile/10346112333332923135</uri><email>noreply@blogger.com</email><gd:image rel='http://schemas.google.com/g/2005#thumbnail' width='16' height='16' src='https://img1.blogblog.com/img/b16-rounded.gif'/></author></entry><entry><id>tag:blogger.com,1999:blog-3941553907430899163.post-8412948848050014787</id><published>2025-07-22T15:47:00.004-04:00</published><updated>2025-07-30T13:29:30.334-04:00</updated><category scheme="http://www.blogger.com/atom/ns#" term="releases"/><title type='text'>Python 3.14 release candidate 1 is go!</title><content type='html'>&lt;p&gt;&lt;a href=&quot;https://www.youtube.com/watch?v=ydyXFUmv6S4&quot;&gt;It’s&lt;/a&gt; the
+first 3.14 release candidate!&lt;/p&gt;
+&lt;p&gt;&lt;a href=&quot;https://www.python.org/downloads/release/python-3140rc1/&quot;
+class=&quot;uri&quot;&gt;https://www.python.org/downloads/release/python-3140rc1/&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;This is the first release candidate of Python
+3.14&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;This release, &lt;strong&gt;3.14.0rc1&lt;/strong&gt;, is the penultimate release
+preview. Entering the release candidate phase, only reviewed code
+changes which are clear bug fixes are allowed between this release
+candidate and the final release. The second candidate (and the last
+planned release preview) is scheduled for Tuesday, 2025-08-26, while the
+official release of 3.14.0 is scheduled for Tuesday, 2025-10-07.&lt;/p&gt;
+&lt;p&gt;There will be &lt;strong&gt;&lt;em&gt;no ABI changes&lt;/em&gt;&lt;/strong&gt; from this
+point forward in the 3.14 series, and the goal is that there will be as
+few code changes as possible.&lt;/p&gt;
+&lt;h1 id=&quot;call-to-action&quot;&gt;Call to action&lt;/h1&gt;
+&lt;p&gt;We &lt;strong&gt;&lt;em&gt;strongly encourage&lt;/em&gt;&lt;/strong&gt; maintainers of
+third-party Python projects to prepare their projects for 3.14 during
+this phase, and where necessary publish Python 3.14 wheels on PyPI to be
+ready for the final release of 3.14.0, and to help other projects do
+their own testing. Any binary wheels built against Python 3.14.0rc1
+&lt;strong&gt;&lt;em&gt;will work&lt;/em&gt;&lt;/strong&gt; with future versions of Python 3.14.
+As always, report any issues to &lt;a
+href=&quot;https://github.com/python/cpython/issues&quot;&gt;the Python bug
+tracker&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Please keep in mind that this is a preview release and while it’s as
+close to the final release as we can get it, its use is
+&lt;strong&gt;&lt;em&gt;not&lt;/em&gt;&lt;/strong&gt; recommended for production
+environments.&lt;/p&gt;
+&lt;h2 id=&quot;core-developers-time-to-work-on-documentation-now&quot;&gt;Core
+developers: time to work on documentation now&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Are all your changes properly documented?&lt;/li&gt;
+&lt;li&gt;Are they mentioned in &lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html&quot;&gt;What’s
+New&lt;/a&gt;?&lt;/li&gt;
+&lt;li&gt;Did you notice other changes you know of to have insufficient
+documentation?&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h1 id=&quot;major-new-features-of-the-3.14-series-compared-to-3.13&quot;&gt;Major
+new features of the 3.14 series, compared to 3.13&lt;/h1&gt;
+&lt;p&gt;Some of the major new features and changes in Python 3.14 are:&lt;/p&gt;
+&lt;h2 id=&quot;new-features&quot;&gt;New features&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-pep779&quot;&gt;PEP
+779&lt;/a&gt;: Free-threaded Python is officially supported&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-pep649&quot;&gt;PEP
+649&lt;/a&gt;: The evaluation of annotations is now deferred, improving
+the semantics of using annotations.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-pep750&quot;&gt;PEP
+750&lt;/a&gt;: Template string literals (t-strings) for custom string
+processing, using the familiar syntax of f-strings.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-pep734&quot;&gt;PEP
+734&lt;/a&gt;: Multiple interpreters in the stdlib.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-pep784&quot;&gt;PEP
+784&lt;/a&gt;: A new module &lt;code&gt;compression.zstd&lt;/code&gt; providing support
+for the Zstandard compression algorithm.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-pep758&quot;&gt;PEP
+758&lt;/a&gt;: &lt;code&gt;except&lt;/code&gt; and &lt;code&gt;except*&lt;/code&gt; expressions may
+now omit the brackets.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-pyrepl-highlighting&quot;&gt;Syntax
+highlighting in PyREPL&lt;/a&gt;, and support for color in &lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-color-unittest&quot;&gt;unittest&lt;/a&gt;,
+&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-color-argparse&quot;&gt;argparse&lt;/a&gt;,
+&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-color-json&quot;&gt;json&lt;/a&gt;
+and &lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-color-calendar&quot;&gt;calendar&lt;/a&gt;
+CLIs.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-pep768&quot;&gt;PEP
+768&lt;/a&gt;: A zero-overhead external debugger interface for CPython.&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#uuid&quot;&gt;UUID
+versions 6-8&lt;/a&gt; are now supported by the &lt;code&gt;uuid&lt;/code&gt; module, and
+generation of versions 3-5 are up to 40% faster.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-pep765&quot;&gt;PEP
+765&lt;/a&gt;: Disallow
+&lt;code&gt;return&lt;/code&gt;/&lt;code&gt;break&lt;/code&gt;/&lt;code&gt;continue&lt;/code&gt; that exit a
+&lt;code&gt;finally&lt;/code&gt; block.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-pep741&quot;&gt;PEP
+741&lt;/a&gt;: An improved C API for configuring Python.&lt;/li&gt;
+&lt;li&gt;A &lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-tail-call&quot;&gt;new
+type of interpreter&lt;/a&gt;. For certain newer compilers, this interpreter
+provides significantly better performance. Opt-in for now, requires
+building from source.&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#improved-error-messages&quot;&gt;Improved
+error messages.&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#hmac&quot;&gt;Builtin
+implementation of HMAC&lt;/a&gt; with formally verified code from the HACL*
+project.&lt;/li&gt;
+&lt;li&gt;A &lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#asyncio-introspection-capabilities&quot;&gt;new
+command-line interface&lt;/a&gt; to inspect running Python processes using
+asynchronous tasks.&lt;/li&gt;
+&lt;li&gt;The pdb module now supports &lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#remote-attaching-to-a-running-python-process-with-pdb&quot;&gt;remote
+attaching to a running Python process&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;small&gt;(Hey, &lt;strong&gt;fellow core developer,&lt;/strong&gt; if a feature you
+find important is missing from this list, let Hugo know.)&lt;/small&gt;&lt;/p&gt;
+&lt;p&gt;For more details on the changes to Python 3.14, see &lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html&quot;&gt;What’s new in
+Python 3.14&lt;/a&gt;. The next pre-release of Python 3.14 will be the final
+release candidate, 3.14.0rc2, scheduled for 2025-08-26.&lt;/p&gt;
+&lt;h2 id=&quot;build-changes&quot;&gt;Build changes&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-pep761&quot;&gt;PEP
+761&lt;/a&gt;: Python 3.14 and onwards no longer provides PGP signatures for
+release artifacts. Instead, Sigstore is recommended for verifiers.&lt;/li&gt;
+&lt;li&gt;Official macOS and Windows release binaries include an &lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#whatsnew314-jit-compiler&quot;&gt;&lt;em&gt;experimental&lt;/em&gt;
+JIT compiler&lt;/a&gt;.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;incompatible-changes-removals-and-new-deprecations&quot;&gt;Incompatible
+changes, removals and new deprecations&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#incompatible-changes&quot;&gt;Incompatible
+changes&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;Python &lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#removed&quot;&gt;removals&lt;/a&gt;
+and &lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#deprecated&quot;&gt;deprecations&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;C API &lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#c-api-removed&quot;&gt;removals&lt;/a&gt;
+and &lt;a
+href=&quot;https://docs.python.org/3.14/whatsnew/3.14.html#c-api-deprecated&quot;&gt;deprecations&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;Overview of all &lt;a
+href=&quot;https://docs.python.org/3.14/deprecations/index.html&quot;&gt;pending
+deprecations&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h1 id=&quot;python-install-manager&quot;&gt;Python install manager&lt;/h1&gt;
+&lt;p&gt;The installer we offer for Windows is being replaced by our new
+install manager, which can be installed from &lt;a
+href=&quot;https://apps.microsoft.com/detail/9NQ7512CXL7T&quot;&gt;the Windows
+Store&lt;/a&gt; or from its &lt;a
+href=&quot;https://www.python.org/downloads/latest/pymanager/&quot;&gt;download
+page&lt;/a&gt;. See &lt;a
+href=&quot;https://docs.python.org/3.14/using/windows.html&quot;&gt;our
+documentation&lt;/a&gt; for more information. The JSON file available for
+download below contains the list of all the installable packages
+available as part of this release, including file URLs and hashes, but
+is not required to install the latest release. The traditional installer
+will remain available throughout the 3.14 and 3.15 releases.&lt;/p&gt;
+&lt;h1 id=&quot;more-resources&quot;&gt;More resources&lt;/h1&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://docs.python.org/3.14/&quot;&gt;Online
+documentation&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://peps.python.org/pep-0745/&quot;&gt;PEP 745&lt;/a&gt;, 3.14
+Release Schedule&lt;/li&gt;
+&lt;li&gt;Report bugs at &lt;a
+href=&quot;https://github.com/python/cpython/issues&quot;&gt;github.com/python/cpython/issues&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.python.org/psf/donations/&quot;&gt;Help fund Python and
+its community&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h1 id=&quot;and-now-for-something-completely-different&quot;&gt;And now for
+something completely different&lt;/h1&gt;
+&lt;p&gt;Today, 22nd July, is Pi Approximation Day, because 22/7 is a common
+approximation of &lt;em&gt;π&lt;/em&gt; and closer to &lt;em&gt;π&lt;/em&gt; than 3.14.&lt;/p&gt;
+&lt;p&gt;22/7 is a Diophantine approximation, named after Diophantus of
+Alexandria (3rd century CE), which is a way of estimating a real number
+as a ratio of two integers. 22/7 has been known since antiquity;
+Archimedes (3rd century BCE) wrote the first known proof that 22/7
+overestimates &lt;em&gt;π&lt;/em&gt; by comparing 96-sided polygons to the circle it
+circumscribes.&lt;/p&gt;
+&lt;p&gt;Another approximation is 355/113. In Chinese mathematics, 22/7 and
+355/113 are respectively known as Yuelü (约率; yuēlǜ; “approximate
+ratio”) and Milü (密率; mìlǜ; “close ratio”).&lt;/p&gt;
+&lt;p&gt;Happy &lt;a href=&quot;https://piapproximationday.com/&quot;&gt;Pi Approximation
+Day&lt;/a&gt;!&lt;/p&gt;
+&lt;h1 id=&quot;enjoy-the-new-release&quot;&gt;Enjoy the new release&lt;/h1&gt;
+&lt;p&gt;Thanks to all of the many volunteers who help make Python Development
+and these releases possible! Please consider supporting our efforts by
+volunteering yourself or through organisation contributions to the &lt;a
+href=&quot;https://www.python.org/psf-landing/&quot;&gt;Python Software
+Foundation&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Regards from a Helsinki heatwave after an excellent &lt;a
+href=&quot;https://ep2025.europython.eu/&quot;&gt;EuroPython&lt;/a&gt;,&lt;/p&gt;
+&lt;p&gt;Your release team, &lt;br&gt;Hugo van Kemenade 
+  &lt;br&gt;Ned Deily
+  &lt;br&gt;Steve Dower
+  &lt;br&gt;Łukasz Langa
+&lt;/p&gt;
+</content><link rel='edit' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/8412948848050014787'/><link rel='self' type='application/atom+xml' href='https://www.blogger.com/feeds/3941553907430899163/posts/default/8412948848050014787'/><link rel='alternate' type='text/html' href='https://pythoninsider.blogspot.com/2025/07/python-314-release-candidate-1-is-go.html' title='Python 3.14 release candidate 1 is go!'/><author><name>Hugo</name><uri>http://www.blogger.com/profile/02811718172961252565</uri><email>noreply@blogger.com</email><gd:image rel='http://schemas.google.com/g/2005#thumbnail' width='16' height='16' src='https://img1.blogblog.com/img/b16-rounded.gif'/></author></entry>
+</feed>

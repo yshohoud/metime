@@ -81,7 +81,11 @@ class MigrationFixturesTest {
     )
 
     private suspend fun migrated(fixture: Path): Migrated {
-        val driver = JvmDatabaseDriverFactory().open(fixture)
+        // Read from a copy: a committed fixture is never opened read-write (CLEANUP, feature 005 T006).
+        val copy = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "metime-migrate-${System.nanoTime()}" / fixture.name
+        FileSystem.SYSTEM.createDirectories(copy.parent!!)
+        FileSystem.SYSTEM.copy(fixture, copy)
+        val driver = JvmDatabaseDriverFactory().open(copy)
         val columns = columnsOf(driver)
         val before =
             try {
@@ -147,6 +151,28 @@ class MigrationFixturesTest {
                 listOf(DefaultLibrarySchema.version.toString()),
                 driver.strings("SELECT value FROM library_meta WHERE key = 'schema_version'"),
             )
+        }
+
+    /** Feature 005 T006 (data-model.md "Migration 2 → 3"): older libraries gain empty show tables. */
+    @Test
+    fun olderVersionsGainEmptyShowTablesAndNoEpisodeOnTheirEvents() =
+        runTest {
+            for (name in listOf("library-v1.db", "library-v2.db")) {
+                val driver = migrated(fixtures / name).core.connection.driver
+                assertEquals("0", driver.strings("SELECT count(*) FROM feed_show").single(), name)
+                assertEquals("0", driver.strings("SELECT count(*) FROM feed_episode").single(), name)
+                assertEquals(
+                    "0",
+                    driver.strings("SELECT count(*) FROM engagement_event WHERE episode_id IS NOT NULL").single(),
+                    name,
+                )
+                assertTrue(
+                    driver.strings("SELECT count(*) FROM engagement_event").single()!!.toInt() > 0,
+                    "$name keeps its history",
+                )
+                // Items saved from feeds by feature 003 stay links.
+                assertEquals("0", driver.strings("SELECT count(*) FROM content_item WHERE kind = 'show'").single())
+            }
         }
 
     @Test

@@ -29,6 +29,7 @@ internal object CardText {
                 ItemKind.Article -> R.string.kind_article
                 ItemKind.Link -> R.string.kind_link
                 ItemKind.LocalMedia -> R.string.kind_local
+                ItemKind.Show -> R.string.kind_show
                 is ItemKind.Unknown -> R.string.kind_unknown
             },
         )
@@ -91,7 +92,7 @@ internal object CardText {
     fun kindIcon(kind: ItemKind): Int =
         when (kind) {
             ItemKind.Video -> R.drawable.icon_source_generic_video
-            ItemKind.PodcastEpisode -> R.drawable.icon_source_generic_podcast
+            ItemKind.PodcastEpisode, ItemKind.Show -> R.drawable.icon_source_generic_podcast
             ItemKind.Article, ItemKind.Link -> R.drawable.icon_source_generic_link
             ItemKind.LocalMedia -> R.drawable.icon_source_generic_file
             is ItemKind.Unknown -> R.drawable.icon_source_generic

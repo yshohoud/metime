@@ -10,6 +10,7 @@ enum CardText {
         case .article: String(localized: "Article")
         case .link: String(localized: "Link")
         case .localMedia: String(localized: "Your file")
+        case .show: String(localized: "Show")
         case .unknown: String(localized: "Item")
         }
     }
@@ -53,7 +54,7 @@ enum CardText {
     static func kindAsset(_ kind: ItemKind) -> String {
         switch onEnum(of: kind) {
         case .video: "Source-generic-video"
-        case .podcastEpisode: "Source-generic-podcast"
+        case .podcastEpisode, .show: "Source-generic-podcast"
         case .article, .link: "Source-generic-link"
         case .localMedia: "Source-generic-file"
         case .unknown: "Source-generic"

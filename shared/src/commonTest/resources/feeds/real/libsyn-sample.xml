@@ -1,0 +1,603 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<rss version="2.0"
+  xmlns:atom="http://www.w3.org/2005/Atom"
+  xmlns:cc="http://web.resource.org/cc/"
+  xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
+  xmlns:media="http://search.yahoo.com/mrss/"
+  xmlns:content="http://purl.org/rss/1.0/modules/content/"
+  xmlns:podcast="https://podcastindex.org/namespace/1.0"
+  xmlns:googleplay="http://www.google.com/schemas/play-podcasts/1.0"
+  xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+  xmlns:libsyn="https://rss.libsyn.com/ns.xml">
+
+  <channel>
+    <atom:link href="https://rss.libsyn.com/shows/19573/destinations/17023.xml" rel="self" type="application/rss+xml"/>
+    <title>Dan Carlin&apos;s Hardcore History</title>
+    <pubDate>Fri, 31 Jul 2026 17:53:49 +0000</pubDate>
+    <lastBuildDate>Fri, 31 Jul 2026 17:53:49 +0000</lastBuildDate>
+    <generator>Libsyn RSSgen 1.0</generator>
+    <libsyn:show-id>19573</libsyn:show-id>
+    
+    <libsyn:last-updated>2026-05-29T14:34:09Z</libsyn:last-updated>
+    
+    <link>http://www.dancarlin.com</link>
+    <language>en</language>
+    <copyright><![CDATA[dancarlin.com]]></copyright>
+    <docs>http://www.dancarlin.com</docs>
+    <itunes:summary><![CDATA[In "Hardcore History" the very unconventional Dan Carlin takes his "Martian", outside-the-box way of thinking and applies it to the past. Was Alexander the Great as bad a person as Adolf Hitler? What would Apaches with modern weapons be like? Will our modern civilization ever fall like civilizations from past eras? This is a difficult-to-classify show that has a rather sharp edge. It's not for everyone. But the innovative style and approach has made "Dan Carlin's Hardcore History" a New Media hit.]]></itunes:summary>
+    <image>
+      <url>https://static.libsyn.com/p/assets/6/f/a/b/6fab58b8909d85b8e5bbc093207a2619/DC_HH_Logo2.jpg</url>
+      <title>Dan Carlin&apos;s Hardcore History</title>
+      <link><![CDATA[http://www.dancarlin.com]]></link>
+    </image>
+    <itunes:author>Dan Carlin</itunes:author>
+		<itunes:category text="History" />
+<itunes:category text="Society &amp; Culture" />
+    <itunes:image href="https://static.libsyn.com/p/assets/6/f/a/b/6fab58b8909d85b8e5bbc093207a2619/DC_HH_Logo2.jpg" />
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:owner>
+      <itunes:name>Dan Carlin&#39;s Hardcore History</itunes:name>
+      <itunes:email>dan@dancarlin.com</itunes:email>
+    </itunes:owner>
+    <description><![CDATA[In "Hardcore History" the very unconventional Dan Carlin takes his "Martian", outside-the-box way of thinking and applies it to the past. Was Alexander the Great as bad a person as Adolf Hitler? What would Apaches with modern weapons be like? Will our modern civilization ever fall like civilizations from past eras? This is a difficult-to-classify show that has a rather sharp edge. It's not for everyone. But the innovative style and approach has made "Dan Carlin's Hardcore History" a New Media hit.]]></description>
+    
+    <itunes:type>episodic</itunes:type>
+    
+
+    <itunes:keywords />
+
+    
+
+    
+    <podcast:locked owner="dan@dancarlin.com">no</podcast:locked>
+    
+    
+    
+    
+    
+    <item>
+      <title>Show 74 - Mania for Subjugation IV</title>
+      <itunes:title>Mania for Subjugation IV</itunes:title>
+      <pubDate>Fri, 31 Jul 2026 17:02:47 +0000</pubDate>
+      <guid isPermaLink="false"><![CDATA[973bd45a-d0bb-4c7d-8a01-1d5359885cda]]></guid>
+      <link><![CDATA[https://dts.podtrac.com/redirect.mp3/traffic.libsyn.com/dancarlinhh/dchha74_Mania_for_Subjugation_IV.mp3]]></link>
+      <description><![CDATA[<p>The stage is set for an in-person showdown between Alexander and Persia's Great King. The resulting Battle of Issus, although often ignored by Hollywood, is one of the most important battles in all ancient history. It gets its due here.</p>]]></description>
+      
+      <content:encoded><![CDATA[<p>The stage is set for an in-person showdown between Alexander and Persia's Great King. The resulting Battle of Issus, although often ignored by Hollywood, is one of the most important battles in all ancient history. It gets its due here.</p>]]></content:encoded>
+      
+      
+      <enclosure url="https://dts.podtrac.com/redirect.mp3/traffic.libsyn.com/secure/dancarlinhh/dchha74_Mania_for_Subjugation_IV.mp3?dest-id=17023" length="179177054" type="audio/mpeg" />
+      <itunes:duration>04:01:21</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      
+      
+      <itunes:keywords />
+      
+      
+      <itunes:episode>74</itunes:episode>
+      
+      
+      <itunes:image href="https://static.libsyn.com/p/assets/8/2/6/b/826bd177b9d9350516c3140a3186d450/dchha74-Mania-for-Subjugation-square-3000x3000.jpg" />
+      
+      
+      <libsyn:widescreen-image href="https://static.libsyn.com/p/assets/2/c/9/3/2c936f799c8a407fd959afa2a1bf1c87/dchha74-Mania-for-Subjugation-wide-2114-1180.jpg" />
+      
+      <itunes:episodeType>full</itunes:episodeType>
+      
+      <itunes:author>Dan Carlin</itunes:author>
+      
+      
+      
+
+      <libsyn:item-id>42279630</libsyn:item-id>
+      
+      <libsyn:last-updated>2026-07-31T17:48:55Z</libsyn:last-updated>
+      
+      
+      <libsyn:ad-markers>
+        
+        <libsyn:ad-marker type="pre" count="2" />
+        
+        <libsyn:ad-marker type="post" count="2" timestamp="14481" />
+        
+      </libsyn:ad-markers>
+      
+    </item>
+    
+    <item>
+      <title>Show 73 - Mania for Subjugation III</title>
+      <itunes:title>Mania for Subjugation III</itunes:title>
+      <pubDate>Mon, 22 Dec 2025 17:52:00 +0000</pubDate>
+      <guid isPermaLink="false"><![CDATA[6b7641d3-c0f1-4788-bd2e-daf1a13f1d48]]></guid>
+      <link><![CDATA[https://dts.podtrac.com/redirect.mp3/traffic.libsyn.com/dancarlinhh/dchha73_Mania_for_Subjugation_III.mp3]]></link>
+      <description><![CDATA[<p>Attacking the largest empire the world had ever seen is a huge endeavor at any age, but try doing it at 21. Alexander, fusing the qualities of a Napoleon with a gladiator, aims for immortality. The Persians are just in his way.</p>]]></description>
+      
+      <content:encoded><![CDATA[<p>Attacking the largest empire the world had ever seen is a huge endeavor at any age, but try doing it at 21. Alexander, fusing the qualities of a Napoleon with a gladiator, aims for immortality. The Persians are just in his way.</p>]]></content:encoded>
+      
+      
+      <enclosure url="https://dts.podtrac.com/redirect.mp3/traffic.libsyn.com/secure/dancarlinhh/dchha73_Mania_for_Subjugation_III.mp3?dest-id=17023" length="244629796" type="audio/mpeg" />
+      <itunes:duration>04:14:14</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      
+      
+      <itunes:keywords />
+      
+      
+      <itunes:episode>73</itunes:episode>
+      
+      
+      <itunes:image href="https://static.libsyn.com/p/assets/e/0/c/4/e0c420a7f51bc182d959afa2a1bf1c87/dchha73_Mania_for_Subjugation_III.jpg" />
+      
+      
+      <libsyn:widescreen-image href="https://static.libsyn.com/p/assets/4/e/a/5/4ea5daf0ad92e338d959afa2a1bf1c87/dchha73-Mania-for-Subjugation-Wide-2560-1440.jpg" />
+      
+      <itunes:episodeType>full</itunes:episodeType>
+      
+      <itunes:author>Dan Carlin</itunes:author>
+      
+      
+      
+
+      <libsyn:item-id>39505160</libsyn:item-id>
+      
+      <libsyn:last-updated>2026-01-01T00:00:49Z</libsyn:last-updated>
+      
+      
+      <libsyn:ad-markers>
+        
+        <libsyn:ad-marker type="pre" count="2" />
+        
+        <libsyn:ad-marker type="post" count="2" timestamp="15254" />
+        
+      </libsyn:ad-markers>
+      
+    </item>
+    
+    <item>
+      <title>Show 72 - Mania for Subjugation II</title>
+      <itunes:title>Mania for Subjugation II</itunes:title>
+      <pubDate>Fri, 03 Jan 2025 18:21:00 +0000</pubDate>
+      <guid isPermaLink="false"><![CDATA[f1ae275a-12e3-4c78-8b7d-05bd155287ec]]></guid>
+      <link><![CDATA[https://dts.podtrac.com/redirect.mp3/traffic.libsyn.com/dancarlinhh/dchha72_Mania_for_Subjugation_II.mp3]]></link>
+      <description><![CDATA[<p>Is it safe to hand control of the deadliest army in the world to a 20-year old? If you are Thracian, Triballian, Illyrian or Theban, the answer is definitely no. Alexander becomes king and fights off threats to his rule in all directions.</p>]]></description>
+      
+      <content:encoded><![CDATA[<p>Is it safe to hand control of the deadliest army in the world to a 20-year old? If you are Thracian, Triballian, Illyrian or Theban, the answer is definitely no. Alexander becomes king and fights off threats to his rule in all directions.</p>]]></content:encoded>
+      
+      
+      <enclosure url="https://dts.podtrac.com/redirect.mp3/traffic.libsyn.com/secure/dancarlinhh/dchha72_Mania_for_Subjugation_II.mp3?dest-id=17023" length="174062533" type="audio/mpeg" />
+      <itunes:duration>03:51:26</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      
+      
+      <itunes:keywords />
+      
+      
+      <itunes:episode>72</itunes:episode>
+      
+      
+      <itunes:image href="https://static.libsyn.com/p/assets/e/5/d/7/e5d7e70532928c5e16c3140a3186d450/dchha72_Mania_for_Subjugation_II.jpg" />
+      
+      
+      <libsyn:widescreen-image href="https://static.libsyn.com/p/assets/a/5/f/a/a5fa885f14ff1a7416c3140a3186d450/Mania-for-subj-Show72-wide-youtube-23000x1675.jpg" />
+      
+      <itunes:episodeType>full</itunes:episodeType>
+      
+      <itunes:author>Dan Carlin</itunes:author>
+      
+      
+      
+
+      <libsyn:item-id>34711720</libsyn:item-id>
+      
+      <libsyn:last-updated>2025-02-01T00:01:49Z</libsyn:last-updated>
+      
+      
+      <libsyn:ad-markers>
+        
+        <libsyn:ad-marker type="pre" count="2" />
+        
+        <libsyn:ad-marker type="post" count="2" timestamp="13886" />
+        
+      </libsyn:ad-markers>
+      
+    </item>
+    
+    <item>
+      <title>Show 71 - Mania for Subjugation</title>
+      <itunes:title>Mania for Subjugation</itunes:title>
+      <pubDate>Fri, 07 Jun 2024 20:29:00 +0000</pubDate>
+      <guid isPermaLink="false"><![CDATA[3384eb3c-ea55-4433-9f43-6e1c0cab1c29]]></guid>
+      <link><![CDATA[https://dts.podtrac.com/redirect.mp3/traffic.libsyn.com/dancarlinhh/dchha71_Mania_For_Subjugation.mp3]]></link>
+      <description><![CDATA[<p>What's the recipe for making a historically world-class apex predator? In the case of Alexander the Great, it might be the three Ns: Nature, Nurture, and Nepotism.</p>]]></description>
+      
+      <content:encoded><![CDATA[<p>What's the recipe for making a historically world-class apex predator? In the case of Alexander the Great, it might be the three Ns: Nature, Nurture, and Nepotism.</p>]]></content:encoded>
+      
+      
+      <enclosure url="https://dts.podtrac.com/redirect.mp3/traffic.libsyn.com/secure/dancarlinhh/dchha71_Mania_for_Subjugation.mp3?dest-id=17023" length="183796650" type="audio/mpeg" />
+      <itunes:duration>04:11:40</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      
+      
+      <itunes:keywords />
+      
+      
+      <itunes:episode>71</itunes:episode>
+      
+      
+      <itunes:image href="https://static.libsyn.com/p/assets/7/9/1/7/7917e6da4a5833e9e55e3c100dce7605/dchha71_Mania_for_Subjugation.jpg" />
+      
+      
+      <libsyn:widescreen-image href="https://static.libsyn.com/p/assets/7/6/b/2/76b22e5fef566780e55e3c100dce7605/HH-71-cover-4k.jpg" />
+      
+      <itunes:episodeType>full</itunes:episodeType>
+      
+      <itunes:author>Dan Carlin</itunes:author>
+      
+      
+      
+
+      <libsyn:item-id>31659047</libsyn:item-id>
+      
+      <libsyn:last-updated>2024-07-01T00:00:23Z</libsyn:last-updated>
+      
+      
+    </item>
+    
+    <item>
+      <title>Show 70 - Twilight of the Aesir II</title>
+      <itunes:title>Twilight of the Aesir II</itunes:title>
+      <pubDate>Sun, 19 Nov 2023 21:00:00 +0000</pubDate>
+      <guid isPermaLink="false"><![CDATA[180744af-b361-4f8d-adfc-f077662e32a2]]></guid>
+      <link><![CDATA[https://dts.podtrac.com/redirect.mp3/traffic.libsyn.com/dancarlinhh/dchha70_Twilight_of_the_Aesir_II.mp3]]></link>
+      <description><![CDATA[<p>Pagan Viking Sea Kings spend the 10th and 11th centuries morphing into Christian monarchs. But with rulers like Harald Bluetooth and Svein Forkbeard it's debatable whether things will be any less horrific for Scandinavia's neighbors</p>]]></description>
+      
+      <content:encoded><![CDATA[<p>Pagan Viking Sea Kings spend the 10th and 11th centuries morphing into Christian monarchs. But with rulers like Harald Bluetooth and Svein Forkbeard it's debatable whether things will be any less horrific for Scandinavia's neighbors</p>]]></content:encoded>
+      
+      
+      <enclosure url="https://dts.podtrac.com/redirect.mp3/traffic.libsyn.com/secure/dancarlinhh/dchha70_Twilight_of_the_Aesir_II.mp3?dest-id=17023" length="276331055" type="audio/mpeg" />
+      <itunes:duration>06:23:08</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      
+      
+      <itunes:keywords />
+      
+      
+      <itunes:episode>70</itunes:episode>
+      
+      
+      <itunes:image href="https://static.libsyn.com/p/assets/0/0/d/3/00d39e357c783cfce5bbc093207a2619/Dan-Carlin-Hardcore-History-Twilight-of-the-Aseir-3000x3000-Cover-Hardcore-History-70-500kb.jpeg" />
+      
+      
+      <libsyn:widescreen-image href="https://static.libsyn.com/p/assets/2/3/d/7/23d75eacafb068dbe5bbc093207a2619/FINAL-Round-4k-Youtube-Cover-HH70.jpg" />
+      
+      <itunes:episodeType>full</itunes:episodeType>
+      
+      <itunes:author>Dan Carlin</itunes:author>
+      
+      
+      
+
+      <libsyn:item-id>28710133</libsyn:item-id>
+      
+      <libsyn:last-updated>2024-06-08T02:40:24Z</libsyn:last-updated>
+      
+      
+    </item>
+    
+    <item>
+      <title>Show 65 - Supernova in the East IV</title>
+      <itunes:title>Supernova in the East IV</itunes:title>
+      <pubDate>Fri, 17 Nov 2023 21:39:10 +0000</pubDate>
+      <guid isPermaLink="false"><![CDATA[b5a5e964c241b58b4eb0f2f269652ea3]]></guid>
+      <link><![CDATA[https://dts.podtrac.com/redirect.mp3/traffic.libsyn.com/dancarlinhh/dchha65_Supernova_in_the_East_IV.mp3]]></link>
+      <description><![CDATA[<p><span style="font-weight: 400;">Coral Sea, Midway and Guadalcanal are three of the most famous battles of the Second World War. Together they will shift the momentum in the Pacific theater and usher in the era of modern naval and amphibious warfare.</span></p>]]></description>
+      
+      <content:encoded><![CDATA[<p>Coral Sea, Midway and Guadalcanal are three of the most famous battles of the Second World War. Together they will shift the momentum in the Pacific theater and usher in the era of modern naval and amphibious warfare.</p>]]></content:encoded>
+      
+      
+      <enclosure url="https://dts.podtrac.com/redirect.mp3/traffic.libsyn.com/secure/dancarlinhh/dchha65_Supernova_in_the_East_IV.mp3?dest-id=17023" length="174313938" type="audio/mpeg" />
+      <itunes:duration>03:58:34</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      
+      
+      <itunes:keywords />
+      
+      
+      <itunes:episode>65</itunes:episode>
+      
+      
+      <itunes:image href="https://static.libsyn.com/p/assets/f/a/c/7/fac78328f58274e7e55e3c100dce7605/HH-65-Supernova-in-the-East-4.jpg" />
+      
+      
+      <itunes:episodeType>full</itunes:episodeType>
+      
+      <itunes:author>Dan Carlin</itunes:author>
+      
+      
+      
+
+      <libsyn:item-id>14689565</libsyn:item-id>
+      
+      <libsyn:last-updated>2023-11-17T21:42:46Z</libsyn:last-updated>
+      
+      
+    </item>
+    
+    <item>
+      <title>Show 64 - Supernova in the East III</title>
+      <itunes:title>Supernova in the East III</itunes:title>
+      <pubDate>Fri, 17 Nov 2023 21:38:56 +0000</pubDate>
+      <guid isPermaLink="false"><![CDATA[36e0cd3c661895a7d61db2219a6582e8]]></guid>
+      <link><![CDATA[https://dts.podtrac.com/redirect.mp3/traffic.libsyn.com/dancarlinhh/dchha64_Supernova_in_the_East_III.mp3]]></link>
+      <description><![CDATA[<p>Japan's rising sun goes supernova and engulfs a huge area of Asia and the Pacific. A war without mercy begins to develop infusing the whole conflict with a savage vibe.</p>]]></description>
+      
+      <content:encoded><![CDATA[<p>Japan's rising sun goes supernova and engulfs a huge area of Asia and the Pacific. A war without mercy begins to develop infusing the whole conflict with a savage vibe.</p>]]></content:encoded>
+      
+      
+      <enclosure url="https://dts.podtrac.com/redirect.mp3/traffic.libsyn.com/secure/dancarlinhh/dchha64_Supernova_in_the_East_III.mp3?dest-id=17023" length="282703164" type="audio/mpeg" />
+      <itunes:duration>04:53:44</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      
+      
+      <itunes:keywords />
+      
+      
+      <itunes:episode>64</itunes:episode>
+      
+      
+      <itunes:image href="https://static.libsyn.com/p/assets/7/7/c/b/77cb7b019e51544127a2322813b393ee/HH-64-Supernova-in-the-East-3.jpg" />
+      
+      
+      <itunes:episodeType>full</itunes:episodeType>
+      
+      <itunes:author>Dan Carlin</itunes:author>
+      
+      
+      
+
+      <libsyn:item-id>11775164</libsyn:item-id>
+      
+      <libsyn:last-updated>2023-11-19T20:55:03Z</libsyn:last-updated>
+      
+      
+    </item>
+    
+    <item>
+      <title>Show 69 - Twilight of the Aesir</title>
+      <itunes:title>Twilight of the Aesir</itunes:title>
+      <pubDate>Mon, 16 Jan 2023 06:02:00 +0000</pubDate>
+      <guid isPermaLink="false"><![CDATA[7981733f-a14f-43e6-9db1-286bb2624764]]></guid>
+      <link><![CDATA[https://dts.podtrac.com/redirect.mp3/traffic.libsyn.com/dancarlinhh/dchha69_Twilight_of_the_Aesir.mp3]]></link>
+      <description><![CDATA[<p><span style="font-weight: 400;">This show picks up where Dan's Thor's Angels show left off. In the early Middle Ages Pagan Germanic-language speakers like the Vikings are a dying breed. Many of their contemporaries wish they'd die faster.</span></p>]]></description>
+      
+      <content:encoded><![CDATA[<p>This show picks up where Dan's Thor's Angels show left off. In the early Middle Ages Pagan Germanic-language speakers like the Vikings are a dying breed. Many of their contemporaries wish they'd die faster.</p>]]></content:encoded>
+      
+      
+      <enclosure url="https://dts.podtrac.com/redirect.mp3/traffic.libsyn.com/secure/dancarlinhh/dchha69_Twilight_of_the_Aesir.mp3?dest-id=17023" length="228751240" type="audio/mpeg" />
+      <itunes:duration>05:14:21</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      
+      
+      <itunes:keywords />
+      
+      
+      <itunes:episode>69</itunes:episode>
+      
+      
+      <itunes:image href="https://static.libsyn.com/p/assets/b/f/2/5/bf256aac01c5da4ee5bbc093207a2619/HH-69.jpg" />
+      
+      
+      <libsyn:widescreen-image href="https://static.libsyn.com/p/assets/e/3/c/3/e3c3366135bdde1527a2322813b393ee/Dan-CarlinsHardcore-History-Show-69-Wide-Cover.jpg" />
+      
+      <itunes:episodeType>full</itunes:episodeType>
+      
+      <itunes:author>Dan Carlin</itunes:author>
+      
+      
+      
+
+      <libsyn:item-id>25619010</libsyn:item-id>
+      
+      <libsyn:last-updated>2023-11-17T21:46:45Z</libsyn:last-updated>
+      
+      
+    </item>
+    
+    <item>
+      <title>Show 68 - BLITZ Human Resources</title>
+      <itunes:title>BLITZ Human Resources</itunes:title>
+      <pubDate>Mon, 07 Mar 2022 05:40:44 +0000</pubDate>
+      <guid isPermaLink="false"><![CDATA[1900c4b0-620a-4ee4-ab70-8a3101915e53]]></guid>
+      <link><![CDATA[https://dts.podtrac.com/redirect.mp3/traffic.libsyn.com/forcedn/dancarlinhh/dchha68_BLITZ_Human_Resources.mp3]]></link>
+      <description><![CDATA[<p><span style="font-weight: 400;">The Atlantic Slave Trade mixes centuries of human bondage with violence, economics, commerce, geo-political competition, liberty, morality, injustice, revolution, tragedy and bloody reckonings. That sounds like a lot, yet this show merely scratches the surface of this enormous subject.</span></p>]]></description>
+      
+      <content:encoded><![CDATA[<p>The Atlantic Slave Trade mixes centuries of human bondage with violence, economics, commerce, geo-political competition, liberty, morality, injustice, revolution, tragedy and bloody reckonings. That sounds like a lot, yet this show merely scratches the surface of this enormous subject.</p>]]></content:encoded>
+      
+      
+      <enclosure url="https://dts.podtrac.com/redirect.mp3/traffic.libsyn.com/secure/dancarlinhh/dchha68_BLITZ_Human_Resources.mp3?dest-id=17023" length="246300471" type="audio/mpeg" />
+      <itunes:duration>05:39:13</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      
+      
+      <itunes:keywords />
+      
+      
+      <itunes:episode>68</itunes:episode>
+      
+      
+      <itunes:image href="https://static.libsyn.com/p/assets/1/f/9/6/1f96d49a90c4eed2e5bbc093207a2619/HH_68-3000.jpg" />
+      
+      
+      <itunes:episodeType>full</itunes:episodeType>
+      
+      <itunes:author>Dan Carlin</itunes:author>
+      
+      
+      
+
+      <libsyn:item-id>22361795</libsyn:item-id>
+      
+      <libsyn:last-updated>2023-11-19T20:54:44Z</libsyn:last-updated>
+      
+      
+    </item>
+    
+    <item>
+      <title>Show 67 -  Supernova in the East VI</title>
+      <itunes:title>Supernova in the East VI</itunes:title>
+      <pubDate>Tue, 08 Jun 2021 23:59:46 +0000</pubDate>
+      <guid isPermaLink="false"><![CDATA[3361ec35-42db-443a-9c5e-e033791ceacc]]></guid>
+      <link><![CDATA[https://dts.podtrac.com/redirect.mp3/traffic.libsyn.com/forcedn/dancarlinhh/dchha67_Supernova_in_the_East_VI.mp3]]></link>
+      <description><![CDATA[<p><span style="font-weight: 400;">When do spirit, tenacity, resilience and bravery cross into madness? When cities are incinerated? When suicide attacks become the norm? When atomic weapons are used? Japan's leaders test the limits of national endurance in the war's last year.</span></p>]]></description>
+      
+      <content:encoded><![CDATA[<p>When do spirit, tenacity, resilience and bravery cross into madness? When cities are incinerated? When suicide attacks become the norm? When atomic weapons are used? Japan's leaders test the limits of national endurance in the war's last year.</p>]]></content:encoded>
+      
+      
+      <enclosure url="https://dts.podtrac.com/redirect.mp3/traffic.libsyn.com/secure/dancarlinhh/dchha67_Supernova_in_the_East_VI.mp3?dest-id=17023" length="250137274" type="audio/mpeg" />
+      <itunes:duration>05:45:52</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      
+      
+      <itunes:keywords />
+      
+      
+      <itunes:episode>67</itunes:episode>
+      
+      
+      <itunes:image href="https://static.libsyn.com/p/assets/8/a/4/8/8a4883fe4fc1dd7240be95ea3302a6a1/HH-67-Supernova-in-the-East-6.jpg" />
+      
+      
+      <itunes:episodeType>full</itunes:episodeType>
+      
+      <itunes:author>Dan Carlin</itunes:author>
+      
+      
+      
+
+      <libsyn:item-id>19407680</libsyn:item-id>
+      
+      <libsyn:last-updated>2023-10-26T01:38:44Z</libsyn:last-updated>
+      
+      
+    </item>
+    
+    <item>
+      <title>Show 66 - Supernova in the East V</title>
+      <itunes:title>Supernova in the East V</itunes:title>
+      <pubDate>Sat, 14 Nov 2020 00:50:10 +0000</pubDate>
+      <guid isPermaLink="false"><![CDATA[320b095f-347f-4704-a07b-b4e5062a00fb]]></guid>
+      <link><![CDATA[https://dts.podtrac.com/redirect.mp3/traffic.libsyn.com/forcedn/dancarlinhh/dchha66_Supernova_in_the_East_V.mp3]]></link>
+      <description><![CDATA[<p><span style="font-weight: 400;">Can suicidal bravery and fanatical determination make up for material, industrial and numerical insufficiency? As the Asia-Pacific conflict turns against the Japanese these questions are put to the test. The results are nightmarish.</span></p>]]></description>
+      
+      <content:encoded><![CDATA[<p>Can suicidal bravery and fanatical determination make up for material, industrial and numerical insufficiency? As the Asia-Pacific conflict turns against the Japanese these questions are put to the test. The results are nightmarish.</p>]]></content:encoded>
+      
+      
+      <enclosure url="https://dts.podtrac.com/redirect.mp3/traffic.libsyn.com/secure/dancarlinhh/dchha66_Supernova_in_the_East_V.mp3?dest-id=17023" length="154515740" type="audio/mpeg" />
+      <itunes:duration>03:32:34</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      
+      
+      <itunes:keywords />
+      
+      
+      <itunes:episode>66</itunes:episode>
+      
+      
+      <itunes:image href="https://static.libsyn.com/p/assets/8/9/1/9/8919a1a7b5b0fb5c27a2322813b393ee/HH-66-Supernova-in-the-East-5.jpg" />
+      
+      
+      <itunes:episodeType>full</itunes:episodeType>
+      
+      <itunes:author>Dan Carlin</itunes:author>
+      
+      
+      
+
+      <libsyn:item-id>16805744</libsyn:item-id>
+      
+      <libsyn:last-updated>2023-11-19T20:57:23Z</libsyn:last-updated>
+      
+      
+    </item>
+    
+    <item>
+      <title>Show 63 - Supernova in the East II</title>
+      <itunes:title>Supernova in the East II</itunes:title>
+      <pubDate>Sat, 12 Jan 2019 21:02:06 +0000</pubDate>
+      <guid isPermaLink="false"><![CDATA[9844c2dd2e394ef9b7d7af7b1b29bf74]]></guid>
+      <link><![CDATA[https://dts.podtrac.com/redirect.mp3/traffic.libsyn.com/dancarlinhh/dchha63_Supernova_in_the_East_II.mp3]]></link>
+      <description><![CDATA[<p>Deep themes run through this show, with allegations of Japanese war crimes and atrocities in China at the start leading to eerily familiar, almost modern questions over how the world should respond. And then Dec 7, 1941 arrives...</p>]]></description>
+      
+      <content:encoded><![CDATA[<p>Deep themes run through this show, with allegations of Japanese war crimes and atrocities in China at the start leading to eerily familiar, almost modern questions over how the world should respond. And then Dec 7, 1941 arrives...</p>]]></content:encoded>
+      
+      
+      <enclosure url="https://dts.podtrac.com/redirect.mp3/traffic.libsyn.com/secure/dancarlinhh/dchha63_Supernova_in_the_East_II.mp3?dest-id=17023" length="177723713" type="audio/mpeg" />
+      <itunes:duration>04:05:23</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      
+      
+      <itunes:keywords />
+      
+      
+      <itunes:episode>63</itunes:episode>
+      
+      
+      <itunes:image href="https://static.libsyn.com/p/assets/1/5/e/a/15eaab9310c6fa6627a2322813b393ee/HH-63-Supernova-in-the-East-2.jpg" />
+      
+      
+      <itunes:episodeType>full</itunes:episodeType>
+      
+      <itunes:author>Dan Carlin</itunes:author>
+      
+      
+      
+
+      <libsyn:item-id>8231354</libsyn:item-id>
+      
+      <libsyn:last-updated>2023-10-26T00:34:09Z</libsyn:last-updated>
+      
+      
+    </item>
+    
+    <item>
+      <title>Show 62 - Supernova in the East I</title>
+      <itunes:title>Supernova in the East I</itunes:title>
+      <pubDate>Sun, 15 Jul 2018 14:48:48 +0000</pubDate>
+      <guid isPermaLink="false"><![CDATA[eba21f4a27a3adcfb3c45d860ad97d88]]></guid>
+      <link><![CDATA[https://dts.podtrac.com/redirect.mp3/traffic.libsyn.com/dancarlinhh/dchha62_Supernova_in_the_East_I.mp3]]></link>
+      <description><![CDATA[<p>The Asia-Pacific War of 1937-1945 has deep roots. It also involves a Japanese society that's been called one of the most distinctive on Earth. If there were a Japanese version of Captain America, this would be his origin story.</p>]]></description>
+      
+      <content:encoded><![CDATA[<p>The Asia-Pacific War of 1937-1945 has deep roots. It also involves a Japanese society that's been called one of the most distinctive on Earth. If there were a Japanese version of Captain America, this would be his origin story.</p>]]></content:encoded>
+      
+      
+      <enclosure url="https://dts.podtrac.com/redirect.mp3/traffic.libsyn.com/secure/dancarlinhh/dchha62_Supernova_in_the_East_I.mp3?dest-id=17023" length="196381949" type="audio/mpeg" />
+      <itunes:duration>04:31:38</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      
+      
+      <itunes:keywords />
+      
+      
+      <itunes:episode>62</itunes:episode>
+      
+      
+      <itunes:image href="https://static.libsyn.com/p/assets/9/1/a/8/91a81714d29b8577d959afa2a1bf1c87/HH-62-Supernova-in-the-East-1.jpg" />
+      
+      
+      <itunes:episodeType>full</itunes:episodeType>
+      
+      <itunes:author>Dan Carlin</itunes:author>
+      
+      
+      
+
+      <libsyn:item-id>6811393</libsyn:item-id>
+      
+      <libsyn:last-updated>2023-10-26T00:30:32Z</libsyn:last-updated>
+      
+      
+    </item>
+    
+  </channel>
+</rss>

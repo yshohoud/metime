@@ -34,6 +34,14 @@ class LibraryRecoveryTest {
 
     private fun core(services: TestPlatformServices = platform) = AppCore(services.services).also { cores += it }
 
+    private companion object {
+        /**
+         * Rows of every table are interleaved across the file, so a window this wide in the middle
+         * hits item pages whatever the schema's size (feature 005 added tables, shifting the layout).
+         */
+        const val DAMAGED_PAGES = 9
+    }
+
     private suspend fun createLibrary(items: Int) {
         val c = core()
         assertIs<StartupState.Ready>(c.start())
@@ -51,7 +59,7 @@ class LibraryRecoveryTest {
             createLibrary(items = 300)
             val original = platform.locations.libraryDb
             val pages = (fs.metadata(original).size!! / 4096).toInt()
-            LibraryFixtures.damagePages(fs, original, fromPage = pages / 2, toPage = pages / 2 + 3)
+            LibraryFixtures.damagePages(fs, original, fromPage = pages / 2, toPage = pages / 2 + DAMAGED_PAGES)
             val damagedHash = hash(original)
 
             val repaired = core()
@@ -185,7 +193,7 @@ class LibraryRecoveryTest {
             createLibrary(items = 300)
             val original = platform.locations.libraryDb
             val pages = (fs.metadata(original).size!! / 4096).toInt()
-            LibraryFixtures.damagePages(fs, original, fromPage = pages / 2, toPage = pages / 2 + 3)
+            LibraryFixtures.damagePages(fs, original, fromPage = pages / 2, toPage = pages / 2 + DAMAGED_PAGES)
             // Every clock read moves time forward 1 s. Splitting the damaged ranges takes far more than
             // 30 reads, so the 30 s budget runs out part-way through.
             platform.clock.autoAdvance = 1.seconds

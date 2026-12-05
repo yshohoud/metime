@@ -1,0 +1,106 @@
+-- Feature 005, data-model.md feed_show: one row per show item (a content_item of kind 'show').
+-- Enumerated columns are plain TEXT with no CHECK (values from a newer version survive). The
+-- password is never stored here: has_credentials only says the platform's secure store holds one.
+CREATE TABLE feed_show (
+    item_id TEXT NOT NULL PRIMARY KEY REFERENCES content_item (id) ON DELETE CASCADE,
+    show_type TEXT NOT NULL DEFAULT 'pending',
+    feed_url TEXT NOT NULL,
+    pending_lookup TEXT,
+    author TEXT,
+    description TEXT,
+    web_url TEXT,
+    artwork_url TEXT,
+    etag TEXT,
+    last_modified TEXT,
+    last_checked_at INTEGER,
+    last_success_at INTEGER,
+    last_outcome TEXT,
+    needs_sign_in INTEGER NOT NULL DEFAULT 0 CHECK (needs_sign_in IN (0, 1)),
+    has_credentials INTEGER NOT NULL DEFAULT 0 CHECK (has_credentials IN (0, 1)),
+    episode_count INTEGER NOT NULL DEFAULT 0 CHECK (episode_count >= 0),
+    new_count INTEGER NOT NULL DEFAULT 0 CHECK (new_count >= 0),
+    first_filled INTEGER NOT NULL DEFAULT 0 CHECK (first_filled IN (0, 1)),
+    older_not_kept INTEGER NOT NULL DEFAULT 0 CHECK (older_not_kept IN (0, 1)),
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+
+CREATE INDEX feed_show_due ON feed_show (last_checked_at);
+
+insert:
+INSERT INTO feed_show (
+    item_id, show_type, feed_url, pending_lookup, author, description, web_url, artwork_url, etag,
+    last_modified, last_checked_at, last_success_at, last_outcome, needs_sign_in, has_credentials,
+    episode_count, new_count, first_filled, older_not_kept, created_at, updated_at
+) VALUES ?;
+
+selectById:
+SELECT * FROM feed_show WHERE item_id = ?;
+
+-- The show's screen: the show and its item, live only.
+showScreen:
+SELECT feed_show.*, content_item.title, content_item.thumbnail_url, content_item.metadata,
+       content_item.deleted_at
+FROM feed_show JOIN content_item ON content_item.id = feed_show.item_id
+WHERE feed_show.item_id = ?;
+
+-- Library cards (research R12): the shows among a page's items, one primary-key probe each.
+summaries:
+SELECT item_id, show_type, episode_count, new_count, needs_sign_in, last_outcome
+FROM feed_show WHERE item_id IN ?;
+
+-- Shows to check, among the given ones, last checked before :before or never (research R11).
+dueAmong:
+SELECT feed_show.item_id FROM feed_show
+JOIN content_item ON content_item.id = feed_show.item_id
+WHERE feed_show.item_id IN :ids AND content_item.deleted_at IS NULL
+  AND (feed_show.last_checked_at IS NULL OR feed_show.last_checked_at < :before);
+
+-- A show added from the share sheet or the app before its first successful read.
+pendingIds:
+SELECT feed_show.item_id FROM feed_show
+JOIN content_item ON content_item.id = feed_show.item_id
+WHERE feed_show.first_filled = 0 AND content_item.deleted_at IS NULL;
+
+updateFetchMeta:
+UPDATE feed_show SET etag = :etag, last_modified = :lastModified, last_checked_at = :checkedAt,
+    last_success_at = :successAt, last_outcome = :outcome, updated_at = :checkedAt
+WHERE item_id = :itemId;
+
+checked:
+UPDATE feed_show SET last_checked_at = :checkedAt, last_outcome = :outcome, updated_at = :checkedAt
+WHERE item_id = :itemId;
+
+updateShowFields:
+UPDATE feed_show SET show_type = :showType, author = :author, description = :description,
+    web_url = :webUrl, artwork_url = :artworkUrl, first_filled = 1, older_not_kept = :olderNotKept,
+    updated_at = :updatedAt
+WHERE item_id = :itemId;
+
+setFeedUrl:
+UPDATE feed_show SET feed_url = :feedUrl, etag = NULL, last_modified = NULL, updated_at = :updatedAt
+WHERE item_id = :itemId;
+
+setPendingLookup:
+UPDATE feed_show SET pending_lookup = :pendingLookup, updated_at = :updatedAt WHERE item_id = :itemId;
+
+setSignIn:
+UPDATE feed_show SET needs_sign_in = :needsSignIn, has_credentials = :hasCredentials, updated_at = :updatedAt
+WHERE item_id = :itemId;
+
+setCounts:
+UPDATE feed_show SET episode_count = :episodeCount, new_count = :newCount WHERE item_id = :itemId;
+
+count:
+SELECT count(*) FROM feed_show;
+
+-- Export (feature 005, research R14): live shows, in id order.
+exportPage:
+SELECT feed_show.* FROM feed_show
+JOIN content_item ON content_item.id = feed_show.item_id
+WHERE content_item.deleted_at IS NULL AND feed_show.item_id > :after
+ORDER BY feed_show.item_id LIMIT :limit;
+
+-- Erase and tests: every show that holds credentials.
+withCredentials:
+SELECT item_id FROM feed_show WHERE has_credentials = 1;

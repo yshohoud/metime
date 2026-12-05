@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>Slow Mornings</title>
+    <link>https://slow.example.com/</link>
+    <atom:link href="https://slow.example.com/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>&lt;p&gt;Channel description&lt;/p&gt;</description>
+    <itunes:summary><![CDATA[<p>A show about <b>slow</b> mornings.</p><script>alert(1)</script>]]></itunes:summary>
+    <itunes:author>Ada &amp; Grace</itunes:author>
+    <managingEditor>editor@example.com</managingEditor>
+    <itunes:image href="http://slow.example.com/art.jpg"/>
+    <image><url>https://slow.example.com/small.jpg</url></image>
+    <item>
+      <title>Episode 3: Coffee &amp; quiet</title>
+      <guid isPermaLink="false">slow-3</guid>
+      <link>https://slow.example.com/3</link>
+      <pubDate>Wed, 03 Dec 2025 06:00:00 +0000</pubDate>
+      <itunes:duration>1:02:03</itunes:duration>
+      <enclosure url="https://cdn.example.com/slow-3.mp3" length="1234" type="audio/mpeg"/>
+      <description>Short &amp;nbsp;summary of three.</description>
+      <content:encoded><![CDATA[<p>Full notes for three, with a <a href="https://example.com/link">link</a> and <a href="javascript:alert(1)">bad</a>.</p><img src="http://cdn.example.com/pic.jpg" alt="A cup" onerror="x()"><iframe src="https://www.youtube.com/embed/abc"></iframe>]]></content:encoded>
+      <itunes:image href="https://cdn.example.com/ep3.jpg"/>
+    </item>
+    <item>
+      <title>Episode 2</title>
+      <link>https://slow.example.com/2</link>
+      <pubDate>Mon, 1 Dec 25 06:00 GMT</pubDate>
+      <itunes:duration>2700</itunes:duration>
+      <enclosure url="https://cdn.example.com/slow-2.m4a?x=1" type="application/octet-stream"/>
+      <itunes:summary>Summary of two from itunes.</itunes:summary>
+    </item>
+    <item>
+      <title>Episode 1</title>
+      <pubDate>Sat, 29 Nov 2025 06:00:00 EST</pubDate>
+      <itunes:duration>45:30</itunes:duration>
+      <media:content url="https://cdn.example.com/slow-1-low.mp3" type="audio/mpeg" fileSize="100"/>
+      <media:content url="https://cdn.example.com/slow-1-high.mp3" type="audio/mpeg" fileSize="900"/>
+      <media:content url="https://cdn.example.com/slow-1.mp4" type="video/mp4" fileSize="5000"/>
+    </item>
+    <item>
+      <title>Bonus: no date, no file</title>
+      <guid>https://slow.example.com/bonus</guid>
+      <description>Just words.</description>
+    </item>
+    <item>
+      <description>An item with neither title nor id.</description>
+      <enclosure url="https://cdn.example.com/doc.pdf" type="application/pdf"/>
+    </item>
+  </channel>
+</rss>

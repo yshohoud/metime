@@ -1,0 +1,1594 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss
+        xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
+        xmlns:podcast="https://podcastindex.org/namespace/1.0"
+        xmlns:atom="http://www.w3.org/2005/Atom"
+        xmlns:content="http://purl.org/rss/1.0/modules/content/"
+        version="2.0">
+    <channel>
+        <title>Talk Python To Me</title>
+        <description>Talk Python to Me is a weekly podcast for Python developers, data scientists, and AI builders, hosted by developer and entrepreneur Michael Kennedy. We dive deep into the packages, tools, and people shaping Python, from web development and data science to AI and LLMs. If you're new to Python, you'll quickly learn the ins and outs of the community by hearing from its leaders. And if you've been Pythoning for years, you'll hear about your favorite packages and the hot new ones coming out of open source.</description>
+        <link>https://talkpython.fm/</link>
+        <language>en-us</language>
+        <copyright>Copyright 2015-2026</copyright>
+        <lastBuildDate>Fri, 04 Dec 2026 18:07:49 +0000</lastBuildDate>
+        <pubDate>Fri, 04 Dec 2026 18:07:49 +0000</pubDate>
+        <docs>https://talkpython.fm</docs>
+        <webMaster>mikeckennedy@gmail.com (Michael Kennedy)</webMaster>
+        <ttl>60</ttl>
+        <itunes:author>Michael Kennedy</itunes:author>
+        <itunes:subtitle>The podcast for Python developers, data scientists, and AI builders</itunes:subtitle>
+        <itunes:summary>Talk Python to Me is a weekly podcast for Python developers, data scientists, and AI builders, hosted by developer and entrepreneur Michael Kennedy. We dive deep into the packages, tools, and people shaping Python, from web development and data science to AI and LLMs. If you're new to Python, you'll quickly learn the ins and outs of the community by hearing from its leaders. And if you've been Pythoning for years, you'll hear about your favorite packages and the hot new ones coming out of open source.</itunes:summary>
+        <itunes:owner>
+            <itunes:name>Michael Kennedy</itunes:name>
+            <itunes:email>mikeckennedy@gmail.com</itunes:email>
+        </itunes:owner>
+        <itunes:explicit>false</itunes:explicit>
+        <itunes:image href="https://cdn-podcast.talkpython.fm/static/img/talk-python-3000.jpg"/>
+        <itunes:category text="Technology"/>
+        <atom:link href="https://talkpython.fm/episodes/rss" rel="self" type="application/rss+xml"/>
+        <itunes:type>episodic</itunes:type>
+        <podcast:locked owner="mikeckennedy@gmail.com">yes</podcast:locked>
+        <podcast:guid>1cda4dc9-ca77-5461-b0f6-11c9335480e1</podcast:guid>
+        <item>
+            <title>#571: Hello Python 3.15, now we can use 3.11</title>
+            <link>https://talkpython.fm/episodes/show/571/hello-python-3.15-now-we-can-use-3.11</link>
+            <guid isPermaLink="false">95a3bf45-f17f-4eef-a5aa-d729d4b246fc</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/talkpython.fm/episodes/download/571/hello-python-3.15-now-we-can-use-3.11.mp3?v=2"
+                    length="61023416"
+                    type="audio/mpeg"/>
+            <category>Technology</category>
+            <pubDate>Fri, 04 Dec 2026 18:07:49 +0000</pubDate>
+            <itunes:author>Michael Kennedy (@mkennedy)</itunes:author>
+            <itunes:title>Hello Python 3.15, now we can use 3.11</itunes:title>
+            <itunes:episode>571</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[When a new Python ships, which what’s new doc do you read? For library maintainers, it’s two. Python 3.15 just landed. That pushed 3.10 out of support. So 3.11 is finally the floor. Simon Willison is back to cover both. He co-created Django and built Datasette and LLM. His rule is simple. If the core team supports a Python version, so do his libraries. We catch up on Datasette first. Then both releases. From 3.15, lazy imports and the new sampling profiler. From 3.11, tomllib and task groups. And 3.11 runs 10 to 60 percent faster than 3.10.]]></itunes:summary>
+            <itunes:duration>3795</itunes:duration>
+            <itunes:image href="https://cdn-podcast.talkpython.fm/static/img/talk-python-3000.jpg"/>
+            <itunes:keywords>python, pycharm, python3, python2, software, programming, web, web development, developer,
+                ide, podcast, software developer, training, course, online, online course, data science, nosql, mongodb,
+                cloud computing
+            </itunes:keywords>
+            <description>
+                <![CDATA[When a new Python ships, which what’s new doc do you read? For library maintainers, it’s two. Python 3.15 just landed. That pushed 3.10 out of support. So 3.11 is finally the floor. Simon Willison is back to cover both. He co-created Django and built Datasette and LLM. His rule is simple. If the core team supports a Python version, so do his libraries. We catch up on Datasette first. Then both releases. From 3.15, lazy imports and the new sampling profiler. From 3.11, tomllib and task groups. And 3.11 runs 10 to 60 percent faster than 3.10.<br/>
+<br/>
+<strong>Episode sponsors</strong><br/>
+<br/>
+<a href='https://talkpython.fm/talk-python-membership-inner-circle'>Talk Python Membership</a><br>
+<a href='https://talkpython.fm/talk-python-membership-continue-conversation'>Talk Python Membership</a><br>
+<a href='https://talkpython.fm/training'>Talk Python Courses</a><br/>
+<br/>
+<h2 class="links-heading mb-4">Links from the show</h2>
+<div><strong>Datasette and Dogsheep</strong>: <a href="https://talkpython.fm/episodes/show/299/personal-search-engine-with-datasette-and-dogsheep" target="_blank" >talkpython.fm</a><br/>
+<strong>Django 20th birthday panel</strong>: <a href="https://talkpython.fm/episodes/show/518/celebrating-djangos-20th-birthday-with-its-creators" target="_blank" >talkpython.fm</a><br/>
+<strong>Donate here</strong>: <a href="https://donate.python.org?featured_on=talkpython" target="_blank" >donate.python.org</a><br/>
+<strong>supported version</strong>: <a href="https://devguide.python.org/versions/?featured_on=talkpython" target="_blank" >devguide.python.org</a><br/>
+<strong>PEP 810</strong>: <a href="https://peps.python.org/pep-0810/?featured_on=talkpython" target="_blank" >peps.python.org</a><br/>
+<strong>LLM</strong>: <a href="https://llm.datasette.io/?featured_on=talkpython" target="_blank" >llm.datasette.io</a><br/>
+<strong>told plugin authors to lazy load by hand</strong>: <a href="https://llm.datasette.io/en/stable/plugins/advanced-model-plugins.html#tip-lazily-load-expensive-dependencies" target="_blank" >llm.datasette.io</a><br/>
+<strong>PEP 798</strong>: <a href="https://peps.python.org/pep-0798/?featured_on=talkpython" target="_blank" >peps.python.org</a><br/>
+<strong>a whole episode on it</strong>: <a href="https://talkpython.fm/episodes/show/565/tachyon-python-3.15s-built-in-sampling-profiler" target="_blank" >talkpython.fm</a><br/>
+<strong>py-spy</strong>: <a href="https://github.com/benfred/py-spy?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>profiling.tracing</strong>: <a href="https://docs.python.org/3.15/library/profiling.tracing.html?featured_on=talkpython" target="_blank" >docs.python.org</a><br/>
+<strong>Flame graphs</strong>: <a href="https://simonw.github.io/research/python-3-15-web-edit-profiling/artifacts/flamegraph.html?featured_on=talkpython" target="_blank" >simonw.github.io</a><br/>
+<strong>heat maps</strong>: <a href="https://simonw.github.io/research/python-3-15-web-edit-profiling/artifacts/heatmap/index.html?featured_on=talkpython" target="_blank" >simonw.github.io</a><br/>
+<strong>Miguel Grinbergs numbers</strong>: <a href="https://blog.miguelgrinberg.com/post/how-fast-is-python-3-15?featured_on=talkpython" target="_blank" >blog.miguelgrinberg.com</a><br/>
+<strong>3.11</strong>: <a href="https://docs.python.org/3/whatsnew/3.11.html?featured_on=talkpython" target="_blank" >docs.python.org</a><br/>
+<strong>tomllib</strong>: <a href="https://docs.python.org/3/library/tomllib.html?featured_on=talkpython" target="_blank" >docs.python.org</a><br/>
+<strong>TaskGroup</strong>: <a href="https://docs.python.org/3/library/asyncio-task.html#asyncio.TaskGroup" target="_blank" >docs.python.org</a><br/>
+<strong>timeout()</strong>: <a href="https://docs.python.org/3/library/asyncio-task.html#asyncio.timeout" target="_blank" >docs.python.org</a><br/>
+<strong>cookiecutter templates</strong>: <a href="https://github.com/simonw/click-app?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>create\_window\_function()</strong>: <a href="https://docs.python.org/3/library/sqlite3.html#sqlite3.Connection.create_window_function" target="_blank" >docs.python.org</a><br/>
+<strong>blobopen()</strong>: <a href="https://docs.python.org/3/library/sqlite3.html#sqlite3.Connection.blobopen" target="_blank" >docs.python.org</a><br/>
+<strong>setlimit()</strong>: <a href="https://docs.python.org/3/library/sqlite3.html#sqlite3.Connection.setlimit" target="_blank" >docs.python.org</a><br/>
+<strong>Your first PR</strong>: <a href="https://github.com/simonw/datasette/pull/2998?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>ai</strong>: <a href="https://simonwillison.net/tags/ai/?featured_on=talkpython" target="_blank" >simonwillison.net</a><br/>
+<strong>an inflection point in November 2025</strong>: <a href="https://simonwillison.net/tags/november-2025-inflection/?featured_on=talkpython" target="_blank" >simonwillison.net</a><br/>
+<strong>The October inflection point for vibe game development</strong>: <a href="https://simonwillison.net/2026/Oct/28/vibe-game-development/?featured_on=talkpython" target="_blank" >simonwillison.net</a><br/>
+<strong>Battle Drones</strong>: <a href="https://simonwillison.net/2026/Oct/20/battledrones/?featured_on=talkpython" target="_blank" >simonwillison.net</a><br/>
+<strong>Qwen 3.8 27B on your laptop</strong>: <a href="https://simonwillison.net/2026/Nov/3/qwen-can-interpret-model-weights/?featured_on=talkpython" target="_blank" >simonwillison.net</a><br/>
+<strong>LM Studio</strong>: <a href="https://lmstudio.ai?featured_on=talkpython" target="_blank" >lmstudio.ai</a><br/>
+<strong>llm-lmstudio</strong>: <a href="https://github.com/llm-lmstudio/llm-lmstudio?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>Weight-space programming</strong>: <a href="https://rikiyat.github.io/blog/weight-space-programming/?featured_on=talkpython" target="_blank" >rikiyat.github.io</a><br/>
+<strong>LLM Building Blocks</strong>: <a href="https://training.talkpython.fm/courses/llm-building-blocks-for-python" target="_blank" >training.talkpython.fm</a><br/>
+<strong>monthly briefing</strong>: <a href="https://github.com/sponsors/simonw/?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<br/>
+<strong>Watch this episode on YouTube</strong>: <a href="https://www.youtube.com/watch?v=wklLUXO6Nfg" target="_blank" >youtube.com</a><br/>
+<strong>Episode #571 deep-dive</strong>: <a href="https://talkpython.fm/episodes/show/571/hello-python-3.15-now-we-can-use-3.11#takeaways-anchor" target="_blank" >talkpython.fm/571</a><br/>
+<strong>Episode transcripts</strong>: <a href="https://talkpython.fm/episodes/show/571/hello-python-3.15-now-we-can-use-3.11#transcript-section" target="_blank" >talkpython.fm</a><br/>
+<br/>
+<strong>Theme Song: Developer Rap</strong><br/>
+<strong>🥁 Served in a Flask 🎸</strong>: <a href="https://talkpython.fm/flasksong" target="_blank" >talkpython.fm/flasksong</a><br/>
+<br/>
+<strong>---==  Don't be a stranger  ==---</strong><br/>
+<strong>YouTube</strong>: <a href="https://talkpython.fm/youtube" target="_blank" ><i class="fa-brands fa-youtube"></i> youtube.com/@talkpython</a><br/>
+<br/>
+<strong>Bluesky</strong>: <a href="https://bsky.app/profile/talkpython.fm" target="_blank" >@talkpython.fm</a><br/>
+<strong>Mastodon</strong>: <a href="https://fosstodon.org/web/@talkpython" target="_blank" ><i class="fa-brands fa-mastodon"></i> @talkpython@fosstodon.org</a><br/>
+<strong>X.com</strong>: <a href="https://x.com/talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @talkpython</a><br/>
+<br/>
+<strong>Michael on Bluesky</strong>: <a href="https://bsky.app/profile/mkennedy.codes?featured_on=talkpython" target="_blank" >@mkennedy.codes</a><br/>
+<strong>Michael on Mastodon</strong>: <a href="https://fosstodon.org/web/@mkennedy" target="_blank" ><i class="fa-brands fa-mastodon"></i> @mkennedy@fosstodon.org</a><br/>
+<strong>Michael on X.com</strong>: <a href="https://x.com/mkennedy?featured_on=talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @mkennedy</a><br/></div>]]>
+            </description>
+            
+            <podcast:transcript
+                    url="https://talkpython.fm/episodes/show/571/hello-python-3.15-now-we-can-use-3.11.vtt" type="text/vtt"/>
+        </item>
+        <item>
+            <title>#570: Free-Threaded Python</title>
+            <link>https://talkpython.fm/episodes/show/570/free-threaded-python</link>
+            <guid isPermaLink="false">4ee0937d-a97b-414c-a067-221e573226ca</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/talkpython.fm/episodes/download/570/free-threaded-python.mp3?v=2"
+                    length="59649519"
+                    type="audio/mpeg"/>
+            <category>Technology</category>
+            <pubDate>Thu, 26 Nov 2026 00:17:34 +0000</pubDate>
+            <itunes:author>Michael Kennedy (@mkennedy)</itunes:author>
+            <itunes:title>Free-Threaded Python</itunes:title>
+            <itunes:episode>570</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[NumPy already releases the GIL. So threads should already pay off for your NumPy code, right? Christopher Ariza tested that. He summed the rows of a 10,000 by 10,000 array on Python 3.14. Sequential took 360 milliseconds. A thread pool took 373, slower than doing nothing. The same code on free- threaded Python 3.14t took 83.7 milliseconds. Free-threaded Python is officially supported as of 3.14. The GIL isn’t gone, though. It’s a zombie. Import one compiled package that hasn’t opted in, psycopg2 for example, and the GIL comes back for your entire process. You get a warning, not an error. Chris is the creator of StaticFrame and its C extension library ArrayKit. We dig into when threads beat plain NumPy, how to tell if you’re actually running free-threaded, and conditional-futures, his drop-in thread pool that stops your code from getting slower when the GIL wakes back up.]]></itunes:summary>
+            <itunes:duration>3709</itunes:duration>
+            <itunes:image href="https://cdn-podcast.talkpython.fm/static/img/talk-python-3000.jpg"/>
+            <itunes:keywords>python, pycharm, python3, python2, software, programming, web, web development, developer,
+                ide, podcast, software developer, training, course, online, online course, data science, nosql, mongodb,
+                cloud computing
+            </itunes:keywords>
+            <description>
+                <![CDATA[NumPy already releases the GIL. So threads should already pay off for your NumPy code, right? Christopher Ariza tested that. He summed the rows of a 10,000 by 10,000 array on Python 3.14. Sequential took 360 milliseconds. A thread pool took 373, slower than doing nothing. The same code on free-threaded Python 3.14t took 83.7 milliseconds. Free-threaded Python is officially supported as of 3.14. The GIL isn’t gone, though. It’s a zombie. Import one compiled package that hasn’t opted in, psycopg2 for example, and the GIL comes back for your entire process. You get a warning, not an error.<br/>
+<br/>
+Chris is the creator of StaticFrame and its C extension library ArrayKit. We dig into when threads beat plain NumPy, how to tell if you’re actually running free-threaded, and conditional-futures, his drop-in thread pool that stops your code from getting slower when the GIL wakes back up.<br/>
+<br/>
+<strong>Episode sponsors</strong><br/>
+<br/>
+<a href='https://talkpython.fm/talk-python-membership-fewer-ads'>Talk Python Membership</a><br>
+<a href='https://talkpython.fm/talk-python-membership-inner-circle'>Talk Python Membership</a><br>
+<a href='https://talkpython.fm/training'>Talk Python Courses</a><br/>
+<br/>
+<h2 class="links-heading mb-4">Links from the show</h2>
+<div><strong>Guest</strong><br/>
+<strong>Christopher Ariza</strong>: <a href="https://github.com/flexatone?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<br/>
+<strong>GIL Guard project</strong>: <a href="https://mkennedy.codes/posts/catch-the-import-name-the-culprit-keep-threads-free-introducing-gilguard/?featured_on=talkpython" target="_blank" >mkennedy.codes</a><br/>
+<strong>chameleon-rs</strong>: <a href="https://mkennedy.codes/posts/chameleon-templates-modernized-chameleon-rs/?featured_on=talkpython" target="_blank" >mkennedy.codes</a><br/>
+<strong>diskcache-oxide</strong>: <a href="https://mkennedy.codes/docs/diskcache-oxide/?featured_on=talkpython" target="_blank" >mkennedy.codes</a><br/>
+<br/>
+<strong>Black Friday at Talk Python</strong>: <a href="https://talkpython.fm/black-friday" target="_blank" >talkpython.fm/black-friday</a><br/>
+<br/>
+<strong>episode 204</strong>: <a href="https://talkpython.fm/episodes/show/204/staticframe-like-pandas-but-safer" target="_blank" >talkpython.fm</a><br/>
+<strong>Fetter</strong>: <a href="https://fetter.io?featured_on=talkpython" target="_blank" >fetter.io</a><br/>
+<strong>PyBay 2026</strong>: <a href="https://pybay.org?featured_on=talkpython" target="_blank" >pybay.org</a><br/>
+<strong>StaticFrame</strong>: <a href="https://github.com/static-frame/static-frame?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>Free-threaded row-wise apply</strong>: <a href="https://static-frame.readthedocs.io/en/latest/articles/freethread.html?featured_on=talkpython" target="_blank" >static-frame.readthedocs.io</a><br/>
+<strong>Getting Started with Free-Threaded Python Using NumPy</strong>: <a href="https://github.com/flexatone/present-free-thread?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>Free-threaded Python</strong>: <a href="https://docs.python.org/3/howto/free-threading-python.html?featured_on=talkpython" target="_blank" >docs.python.org</a><br/>
+<strong>abi3t</strong>: <a href="https://peps.python.org/pep-0803/?featured_on=talkpython" target="_blank" >peps.python.org</a><br/>
+<strong>TonIO</strong>: <a href="https://talkpython.fm/episodes/show/561/tonio-a-multi-threaded-async-runtime-for-python" target="_blank" >talkpython.fm</a><br/>
+<strong>did a whole course</strong>: <a href="https://training.talkpython.fm/courses/python-concurrency-deep-dive" target="_blank" >training.talkpython.fm</a><br/>
+<strong>psycopg2</strong>: <a href="https://pypi.org/project/psycopg2/?featured_on=talkpython" target="_blank" >pypi.org</a><br/>
+<strong>ArrayKit</strong>: <a href="https://github.com/static-frame/arraykit?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>217 of the top 360</strong>: <a href="https://hugovk.dev/free-threaded-wheels/?featured_on=talkpython" target="_blank" >hugovk.dev</a><br/>
+<strong>Quansights free-threading guide</strong>: <a href="https://py-free-threading.github.io?featured_on=talkpython" target="_blank" >py-free-threading.github.io</a><br/>
+<strong>conditional-futures</strong>: <a href="https://github.com/static-frame/conditional-futures?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>rayon</strong>: <a href="https://github.com/rayon-rs/rayon?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<br/>
+<strong>Watch this episode on YouTube</strong>: <a href="https://www.youtube.com/watch?v=9PhWaXMOjqw" target="_blank" >youtube.com</a><br/>
+<strong>Episode #570 deep-dive</strong>: <a href="https://talkpython.fm/episodes/show/570/free-threaded-python#takeaways-anchor" target="_blank" >talkpython.fm/570</a><br/>
+<strong>Episode transcripts</strong>: <a href="https://talkpython.fm/episodes/show/570/free-threaded-python#transcript-section" target="_blank" >talkpython.fm</a><br/>
+<br/>
+<strong>Theme Song: Developer Rap</strong><br/>
+<strong>🥁 Served in a Flask 🎸</strong>: <a href="https://talkpython.fm/flasksong" target="_blank" >talkpython.fm/flasksong</a><br/>
+<br/>
+<strong>---==  Don't be a stranger  ==---</strong><br/>
+<strong>YouTube</strong>: <a href="https://talkpython.fm/youtube" target="_blank" ><i class="fa-brands fa-youtube"></i> youtube.com/@talkpython</a><br/>
+<br/>
+<strong>Bluesky</strong>: <a href="https://bsky.app/profile/talkpython.fm" target="_blank" >@talkpython.fm</a><br/>
+<strong>Mastodon</strong>: <a href="https://fosstodon.org/web/@talkpython" target="_blank" ><i class="fa-brands fa-mastodon"></i> @talkpython@fosstodon.org</a><br/>
+<strong>X.com</strong>: <a href="https://x.com/talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @talkpython</a><br/>
+<br/>
+<strong>Michael on Bluesky</strong>: <a href="https://bsky.app/profile/mkennedy.codes?featured_on=talkpython" target="_blank" >@mkennedy.codes</a><br/>
+<strong>Michael on Mastodon</strong>: <a href="https://fosstodon.org/web/@mkennedy" target="_blank" ><i class="fa-brands fa-mastodon"></i> @mkennedy@fosstodon.org</a><br/>
+<strong>Michael on X.com</strong>: <a href="https://x.com/mkennedy?featured_on=talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @mkennedy</a><br/></div>]]>
+            </description>
+            
+            <podcast:transcript
+                    url="https://talkpython.fm/episodes/show/570/free-threaded-python.vtt" type="text/vtt"/>
+        </item>
+        <item>
+            <title>#569: Connecting Agents to Data via MCP, CLI, and More</title>
+            <link>https://talkpython.fm/episodes/show/569/connecting-agents-to-data-via-mcp-cli-and-more</link>
+            <guid isPermaLink="false">abe39770-ad50-46f9-8104-22eb7ab20597</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/talkpython.fm/episodes/download/569/connecting-agents-to-data-via-mcp-cli-and-more.mp3?v=2"
+                    length="60527110"
+                    type="audio/mpeg"/>
+            <category>Technology</category>
+            <pubDate>Mon, 16 Nov 2026 20:21:45 +0000</pubDate>
+            <itunes:author>Michael Kennedy (@mkennedy)</itunes:author>
+            <itunes:title>Connecting Agents to Data via MCP, CLI, and More</itunes:title>
+            <itunes:episode>569</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[Should your agent call an MCP server or just run a CLI? Pamela Fox joins us to share how she thinks about connecting AI and her data. She’s taught MCP workshops from PyCon to WeAreDevelopers. And, every week, an agent combs her Gmail, Outlook, and X history to build her news roundup. She uses MCP all day. Yet, there are still times you when to skip it. You'll hear how her colleague pitted the GitHub CLI against the GitHub MCP server on a real bug fix. The CLI used fewer tokens. It succeeded more often. So do we choose CLIs, MCPs, or even just APIs for connecting our agents to our data and services? Let's find out.]]></itunes:summary>
+            <itunes:duration>3764</itunes:duration>
+            <itunes:image href="https://cdn-podcast.talkpython.fm/static/img/talk-python-3000.jpg"/>
+            <itunes:keywords>python, pycharm, python3, python2, software, programming, web, web development, developer,
+                ide, podcast, software developer, training, course, online, online course, data science, nosql, mongodb,
+                cloud computing
+            </itunes:keywords>
+            <description>
+                <![CDATA[Should your agent call an MCP server or just run a CLI? Pamela Fox joins us to share how she thinks about connecting AI and her data. She’s taught MCP workshops from PyCon to WeAreDevelopers. And, every week, an agent combs her Gmail, Outlook, and X history to build her news roundup. She uses MCP all day. Yet, there are still times you when to skip it. You'll hear how her colleague pitted the GitHub CLI against the GitHub MCP server on a real bug fix. The CLI used fewer tokens. It succeeded more often. So do we choose CLIs, MCPs, or even just APIs for connecting our agents to our data and services? Let's find out.<br/>
+<br/>
+<strong>Episode sponsors</strong><br/>
+<br/>
+<a href='https://talkpython.fm/talk-python-membership-continue-conversation'>Talk Python Membership</a><br>
+<a href='https://talkpython.fm/talk-python-membership-inner-circle'>Talk Python Membership</a><br>
+<a href='https://talkpython.fm/training'>Talk Python Courses</a><br/>
+<br/>
+<h2 class="links-heading mb-4">Links from the show</h2>
+<div><strong>Guest</strong><br/>
+<strong>Pamela Fox</strong>: <a href="https://pamelafox.org?featured_on=talkpython" target="_blank" >pamelafox.org</a><br/>
+<br/>
+<strong>Meetup: SQLite Might *Actually* Be All You Need</strong>: <a href="https://talkpython.fm/meetups/sqlite-might-actually-be-all-you-need" target="_blank" >talkpython.fm</a><br/>
+<br/>
+<strong>MCP</strong>: <a href="https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro?featured_on=talkpython" target="_blank" >modelcontextprotocol.io</a><br/>
+<strong>WeAreDevelopers workshop</strong>: <a href="https://pamelafox.github.io/github-copilot-mcp-skills-workshop/?featured_on=talkpython" target="_blank" >pamelafox.github.io</a><br/>
+<strong>slide 16</strong>: <a href="https://pamelafox.github.io/github-copilot-mcp-skills-workshop/#/16" target="_blank" >pamelafox.github.io</a><br/>
+<strong>To MCP or not to MCP</strong>: <a href="http://blog.pamelafox.org/2025/07/to-mcp-or-not-to-mcp.html?featured_on=talkpython" target="_blank" >blog.pamelafox.org</a><br/>
+<strong>MCP: Bringing mashups back</strong>: <a href="http://blog.pamelafox.org/2025/07/mcp-bringing-mashups-back.html?featured_on=talkpython" target="_blank" >blog.pamelafox.org</a><br/>
+<strong>MCP auth session</strong>: <a href="https://www.youtube.com/watch?v=_Redi3ChzFA" target="_blank" >www.youtube.com</a><br/>
+<strong>Pydantic AI \+ Playwright</strong>: <a href="http://blog.pamelafox.org/2026/08/browser-automation-with-pydantic-ai.html?featured_on=talkpython" target="_blank" >blog.pamelafox.org</a><br/>
+<strong>post</strong>: <a href="http://blog.pamelafox.org/2026/03/do-stricter-mcp-tool-schemas-increase.html?featured_on=talkpython" target="_blank" >blog.pamelafox.org</a><br/>
+<strong>PyAI talk</strong>: <a href="https://www.youtube.com/watch?v=l0McGgmngeU" target="_blank" >www.youtube.com</a><br/>
+<strong>post</strong>: <a href="http://blog.pamelafox.org/2026/08/building-safe-mcp-servers-for-your.html?featured_on=talkpython" target="_blank" >blog.pamelafox.org</a><br/>
+<strong>POSETTE talk</strong>: <a href="https://www.youtube.com/watch?v=3_JPHuXgDyQ" target="_blank" >www.youtube.com</a><br/>
+<strong>post</strong>: <a href="http://blog.pamelafox.org/2025/09/filter-tools-from-mcp-servers.html?featured_on=talkpython" target="_blank" >blog.pamelafox.org</a><br/>
+<strong>Can MCP choose my outfit</strong>: <a href="http://blog.pamelafox.org/2026/03/can-mcp-choose-my-outfit.html?featured_on=talkpython" target="_blank" >blog.pamelafox.org</a><br/>
+<strong>Talk Python now has a CLI</strong>: <a href="https://talkpython.fm/blog/posts/talk-python-now-has-a-cli/" target="_blank" >talkpython.fm</a><br/>
+<strong>FastMCP</strong>: <a href="https://gofastmcp.com?featured_on=talkpython" target="_blank" >gofastmcp.com</a><br/>
+<strong>Typer</strong>: <a href="https://typer.tiangolo.com?featured_on=talkpython" target="_blank" >typer.tiangolo.com</a><br/>
+<strong>Click CLI</strong>: <a href="https://click.palletsprojects.com/en/stable/?featured_on=talkpython" target="_blank" >click.palletsprojects.com</a><br/>
+<strong>Boldin</strong>: <a href="https://www.boldin.com?featured_on=talkpython" target="_blank" >www.boldin.com</a><br/>
+<strong>Sentry MCP</strong>: <a href="https://mcp.sentry.dev?utm_source=talkpython" target="_blank" >mcp.sentry.dev</a><br/>
+<strong>X.com MCP</strong>: <a href="https://docs.x.com/tools/mcp?featured_on=talkpython" target="_blank" >docs.x.com</a><br/>
+<br/>
+<strong>Watch this episode on YouTube</strong>: <a href="https://www.youtube.com/watch?v=F5-DtOl-9oM" target="_blank" >youtube.com</a><br/>
+<strong>Episode #569 deep-dive</strong>: <a href="https://talkpython.fm/episodes/show/569/connecting-agents-to-data-via-mcp-cli-and-more#takeaways-anchor" target="_blank" >talkpython.fm/569</a><br/>
+<strong>Episode transcripts</strong>: <a href="https://talkpython.fm/episodes/show/569/connecting-agents-to-data-via-mcp-cli-and-more#transcript-section" target="_blank" >talkpython.fm</a><br/>
+<br/>
+<strong>Theme Song: Developer Rap</strong><br/>
+<strong>🥁 Served in a Flask 🎸</strong>: <a href="https://talkpython.fm/flasksong" target="_blank" >talkpython.fm/flasksong</a><br/>
+<br/>
+<strong>---==  Don't be a stranger  ==---</strong><br/>
+<strong>YouTube</strong>: <a href="https://talkpython.fm/youtube" target="_blank" ><i class="fa-brands fa-youtube"></i> youtube.com/@talkpython</a><br/>
+<br/>
+<strong>Bluesky</strong>: <a href="https://bsky.app/profile/talkpython.fm" target="_blank" >@talkpython.fm</a><br/>
+<strong>Mastodon</strong>: <a href="https://fosstodon.org/web/@talkpython" target="_blank" ><i class="fa-brands fa-mastodon"></i> @talkpython@fosstodon.org</a><br/>
+<strong>X.com</strong>: <a href="https://x.com/talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @talkpython</a><br/>
+<br/>
+<strong>Michael on Bluesky</strong>: <a href="https://bsky.app/profile/mkennedy.codes?featured_on=talkpython" target="_blank" >@mkennedy.codes</a><br/>
+<strong>Michael on Mastodon</strong>: <a href="https://fosstodon.org/web/@mkennedy" target="_blank" ><i class="fa-brands fa-mastodon"></i> @mkennedy@fosstodon.org</a><br/>
+<strong>Michael on X.com</strong>: <a href="https://x.com/mkennedy?featured_on=talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @mkennedy</a><br/></div>]]>
+            </description>
+            
+            <podcast:transcript
+                    url="https://talkpython.fm/episodes/show/569/connecting-agents-to-data-via-mcp-cli-and-more.vtt" type="text/vtt"/>
+        </item>
+        <item>
+            <title>#568: Cloudflare Python Workers</title>
+            <link>https://talkpython.fm/episodes/show/568/cloudflare-python-workers</link>
+            <guid isPermaLink="false">e8312da7-f633-4bfb-a2d2-87a88ff24620</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/talkpython.fm/episodes/download/568/cloudflare-python-workers.mp3?v=2"
+                    length="60001382"
+                    type="audio/mpeg"/>
+            <category>Technology</category>
+            <pubDate>Tue, 03 Nov 2026 20:33:06 +0000</pubDate>
+            <itunes:author>Michael Kennedy (@mkennedy)</itunes:author>
+            <itunes:title>Cloudflare Python Workers</itunes:title>
+            <itunes:episode>568</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[Where does your Python code actually run? A server in Virginia? A container in Frankfurt? Pyodide put Python into the browser. Cloudflare put the browser into the server. Combine the two and you get Python Workers, now generally available. My guests are Hood Chatham, Gyeongjae Choi, and Dominik Picheta from Cloudflare. Hood and Gyeongjae maintain Pyodide. Dominik got Python running in Cloudflare Workers in the first place. Your FastAPI app ships as plain Python files. It runs on CPython compiled to WebAssembly, inside V8, at over 350 locations worldwide.]]></itunes:summary>
+            <itunes:duration>3731</itunes:duration>
+            <itunes:image href="https://cdn-podcast.talkpython.fm/static/img/talk-python-3000.jpg"/>
+            <itunes:keywords>python, pycharm, python3, python2, software, programming, web, web development, developer,
+                ide, podcast, software developer, training, course, online, online course, data science, nosql, mongodb,
+                cloud computing
+            </itunes:keywords>
+            <description>
+                <![CDATA[Where does your Python code actually run? A server in Virginia? A container in Frankfurt? Pyodide put Python into the browser. Cloudflare put the browser into the server. Combine the two and you get Python Workers, now generally available. My guests are Hood Chatham, Gyeongjae Choi, and Dominik Picheta from Cloudflare. Hood and Gyeongjae maintain Pyodide. Dominik got Python running in Cloudflare Workers in the first place. Your FastAPI app ships as plain Python files. It runs on CPython compiled to WebAssembly, inside V8, at over 350 locations worldwide.<br/>
+<br/>
+<strong>Episode sponsors</strong><br/>
+<br/>
+<a href='https://talkpython.fm/talk-python-membership-inner-circle'>Talk Python Membership</a><br>
+<a href='https://talkpython.fm/talk-python-membership-continue-conversation'>Talk Python Membership</a><br>
+<a href='https://talkpython.fm/training'>Talk Python Courses</a><br/>
+<br/>
+<h2 class="links-heading mb-4">Links from the show</h2>
+<div><strong>Guests</strong><br/>
+<strong>Gyeongjae Choi</strong>: <a href="https://www.linkedin.com/in/gyeongjae-choi-b259b0163?featured_on=talkpython" target="_blank" >linkedin.com</a><br/>
+<strong>Hood Chatham</strong><br/>
+<strong>Dominik Picheta</strong><br/>
+<br/>
+<strong>Pyodide</strong>: <a href="https://pyodide.com?featured_on=talkpython" target="_blank" >pyodide.com</a><br/>
+<strong>Python Everywhere: The State of Python on WebAssembly - Hood Chatham, Gyeongjae Choi</strong>: <a href="https://www.youtube.com/watch?v=HklunTc9giA" target="_blank" >www.youtube.com</a><br/>
+<strong>PEP 783</strong>: <a href="https://peps.python.org/pep-0783/?featured_on=talkpython" target="_blank" >peps.python.org</a><br/>
+<strong>D1 Databases</strong>: <a href="https://www.cloudflare.com/products/d1/?featured_on=talkpython" target="_blank" >www.cloudflare.com</a><br/>
+<strong>Hyperdrive</strong>: <a href="https://www.cloudflare.com/products/hyperdrive/?featured_on=talkpython" target="_blank" >www.cloudflare.com</a><br/>
+<strong>R2 Object Storage</strong>: <a href="https://www.cloudflare.com/products/r2/?featured_on=talkpython" target="_blank" >www.cloudflare.com</a><br/>
+<strong>Queues</strong>: <a href="https://developers.cloudflare.com/queues/?featured_on=talkpython" target="_blank" >developers.cloudflare.com</a><br/>
+<strong>AI</strong>: <a href="https://www.cloudflare.com/products/workers-ai/?featured_on=talkpython" target="_blank" >www.cloudflare.com</a><br/>
+<strong>now generally available</strong>: <a href="https://blog.cloudflare.com/python-workers-ga/?featured_on=talkpython" target="_blank" >blog.cloudflare.com</a><br/>
+<strong>Memory Snapshots for CPython (Python Language Summit 2026\)</strong>: <a href="https://blog.python.org/2026/09/language-summit-2026-memory-snapshots/?featured_on=talkpython" target="_blank" >blog.python.org</a><br/>
+<strong>Cloudflare Worker Limits</strong>: <a href="https://developers.cloudflare.com/workers/platform/limits/?featured_on=talkpython" target="_blank" >developers.cloudflare.com</a><br/>
+<strong>Litestream</strong>: <a href="https://litestream.io?featured_on=talkpython" target="_blank" >litestream.io</a><br/>
+<strong>workerd</strong>: <a href="https://github.com/cloudflare/workerd?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>Are we PEP 783 yet?</strong>: <a href="https://pyodide.github.io/are-we-pep783-yet/?featured_on=talkpython" target="_blank" >pyodide.github.io</a><br/>
+<strong>The Birth &amp; Death of JavaScript</strong>: <a href="https://www.destroyallsoftware.com/talks/the-birth-and-death-of-javascript?featured_on=talkpython" target="_blank" >www.destroyallsoftware.com</a><br/>
+<br/>
+<strong>Watch this episode on YouTube</strong>: <a href="https://www.youtube.com/watch?v=Kgh9-p7yb9A" target="_blank" >youtube.com</a><br/>
+<strong>Episode #568 deep-dive</strong>: <a href="https://talkpython.fm/episodes/show/568/cloudflare-python-workers#takeaways-anchor" target="_blank" >talkpython.fm/568</a><br/>
+<strong>Episode transcripts</strong>: <a href="https://talkpython.fm/episodes/show/568/cloudflare-python-workers#transcript-section" target="_blank" >talkpython.fm</a><br/>
+<br/>
+<strong>Theme Song: Developer Rap</strong><br/>
+<strong>🥁 Served in a Flask 🎸</strong>: <a href="https://talkpython.fm/flasksong" target="_blank" >talkpython.fm/flasksong</a><br/>
+<br/>
+<strong>---==  Don't be a stranger  ==---</strong><br/>
+<strong>YouTube</strong>: <a href="https://talkpython.fm/youtube" target="_blank" ><i class="fa-brands fa-youtube"></i> youtube.com/@talkpython</a><br/>
+<br/>
+<strong>Bluesky</strong>: <a href="https://bsky.app/profile/talkpython.fm" target="_blank" >@talkpython.fm</a><br/>
+<strong>Mastodon</strong>: <a href="https://fosstodon.org/web/@talkpython" target="_blank" ><i class="fa-brands fa-mastodon"></i> @talkpython@fosstodon.org</a><br/>
+<strong>X.com</strong>: <a href="https://x.com/talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @talkpython</a><br/>
+<br/>
+<strong>Michael on Bluesky</strong>: <a href="https://bsky.app/profile/mkennedy.codes?featured_on=talkpython" target="_blank" >@mkennedy.codes</a><br/>
+<strong>Michael on Mastodon</strong>: <a href="https://fosstodon.org/web/@mkennedy" target="_blank" ><i class="fa-brands fa-mastodon"></i> @mkennedy@fosstodon.org</a><br/>
+<strong>Michael on X.com</strong>: <a href="https://x.com/mkennedy?featured_on=talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @mkennedy</a><br/></div>]]>
+            </description>
+            
+            <podcast:transcript
+                    url="https://talkpython.fm/episodes/show/568/cloudflare-python-workers.vtt" type="text/vtt"/>
+        </item>
+        <item>
+            <title>#567: Personal AI Agents for Pythonistas</title>
+            <link>https://talkpython.fm/episodes/show/567/personal-ai-agents-for-pythonistas</link>
+            <guid isPermaLink="false">8c60b4de-9eff-440e-bdb5-bd51c446c713</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/talkpython.fm/episodes/download/567/personal-ai-agents-for-pythonistas.mp3?v=2"
+                    length="64267370"
+                    type="audio/mpeg"/>
+            <category>Technology</category>
+            <pubDate>Tue, 27 Oct 2026 22:27:47 +0000</pubDate>
+            <itunes:author>Michael Kennedy (@mkennedy)</itunes:author>
+            <itunes:title>Personal AI Agents for Pythonistas</itunes:title>
+            <itunes:episode>567</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[The most popular Python project you've probably never heard of has 252,000 GitHub stars and merged over 1,800 pull requests in a single week. It's Hermes, a self-hosted AI agent you program just by talking to it. And it never clocks out. It runs 24/7 on a box in your house, wakes up every 15 minutes, keeps your YouTube channel in sync, and has your morning briefing ready before you're up. Mine started as a few config files. A few months later, it's 16,000 files of skills, memories, and tools it built for itself, all while I wasn't watching. Jeff Triplett joins me to explore this honestly weird but kind of amazing world. And yes, Hermes has a few words for you, too.]]></itunes:summary>
+            <itunes:duration>3998</itunes:duration>
+            <itunes:image href="https://cdn-podcast.talkpython.fm/static/img/talk-python-3000.jpg"/>
+            <itunes:keywords>python, pycharm, python3, python2, software, programming, web, web development, developer,
+                ide, podcast, software developer, training, course, online, online course, data science, nosql, mongodb,
+                cloud computing
+            </itunes:keywords>
+            <description>
+                <![CDATA[The most popular Python project you've probably never heard of has 252,000 GitHub stars and merged over 1,800 pull requests in a single week. It's Hermes, a self-hosted AI agent you program just by talking to it. And it never clocks out. It runs 24/7 on a box in your house, wakes up every 15 minutes, keeps your YouTube channel in sync, and has your morning briefing ready before you're up. Mine started as a few config files. A few months later, it's 16,000 files of skills, memories, and tools it built for itself, all while I wasn't watching. Jeff Triplett joins me to explore this honestly weird but kind of amazing world. And yes, Hermes has a few words for you, too.<br/>
+<br/>
+<strong>Episode sponsors</strong><br/>
+<br/>
+<a href='https://talkpython.fm/talk-python-membership-inner-circle'>Talk Python Membership</a><br>
+<a href='https://talkpython.fm/talk-python-membership-inner-circle'>Talk Python Membership</a><br>
+<a href='https://talkpython.fm/training'>Talk Python Courses</a><br/>
+<br/>
+<h2 class="links-heading mb-4">Links from the show</h2>
+<div><strong>Talk Python Tech Talks</strong>: <a href="https://talkpython.fm/meetups" target="_blank" >talkpython.fm/meetups</a><br/>
+<br/>
+<strong>Hermes</strong>: <a href="https://github.com/NousResearch/hermes-agent?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>Ollama cloud models</strong>: <a href="https://ollama.com/search?c=cloud&amp;featured_on=talkpython" target="_blank" >ollama.com</a><br/>
+<strong>https\://hermes-agent.nousresearch.com</strong>: <a href="https://hermes-agent.nousresearch.com?featured_on=talkpython" target="_blank" >hermes-agent.nousresearch.com</a><br/>
+<strong>Hermes Web UI</strong>: <a href="https://get-hermes.ai/setup/?featured_on=talkpython" target="_blank" >get-hermes.ai</a><br/>
+<strong>built my own UI</strong>: <a href="https://blobs.talkpython.fm/hermes-iris-example.webp?cache_id=a338c4" target="_blank" >blobs.talkpython.fm</a><br/>
+<strong>the Hermes Dashboard</strong>: <a href="https://blobs.talkpython.fm/hermes-dashboard.png?cache_id=931bf5" target="_blank" >blobs.talkpython.fm</a><br/>
+<strong>the audio from the chat example</strong>: <a href="https://blobs.talkpython.fm/hermes-greets-talk-python-listeners.mp3?cache_id=9c1669" target="_blank" >blobs.talkpython.fm</a><br/>
+<strong>the CLI</strong>: <a href="https://blobs.talkpython.fm/hermes-cli.webp?cache_id=4f8b2c" target="_blank" >blobs.talkpython.fm</a><br/>
+<strong>Tailscale</strong>: <a href="https://tailscale.com?featured_on=talkpython" target="_blank" >tailscale.com</a><br/>
+<strong>Hindsight</strong>: <a href="https://hindsight.vectorize.io?featured_on=talkpython" target="_blank" >hindsight.vectorize.io</a><br/>
+<strong>trmnl display</strong>: <a href="https://trmnl.com?featured_on=talkpython" target="_blank" >trmnl.com</a><br/>
+<strong>JEV</strong>: <a href="https://typesafe.ai/blog/introducing-system-one-models-and-jev?featured_on=talkpython" target="_blank" >typesafe.ai</a><br/>
+<strong>Home Assistant Green</strong>: <a href="https://www.home-assistant.io/green/?featured_on=talkpython" target="_blank" >www.home-assistant.io</a><br/>
+<strong>QMD - Query Markup Documents</strong>: <a href="https://github.com/tobi/qmd?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>OrangePi</strong>: <a href="http://www.orangepi.org?featured_on=talkpython" target="_blank" >www.orangepi.org</a><br/>
+<br/>
+<strong>Watch this episode on YouTube</strong>: <a href="https://www.youtube.com/watch?v=ZfV5G5EsJa8" target="_blank" >youtube.com</a><br/>
+<strong>Episode #567 deep-dive</strong>: <a href="https://talkpython.fm/episodes/show/567/personal-ai-agents-for-pythonistas#takeaways-anchor" target="_blank" >talkpython.fm/567</a><br/>
+<strong>Episode transcripts</strong>: <a href="https://talkpython.fm/episodes/show/567/personal-ai-agents-for-pythonistas#transcript-section" target="_blank" >talkpython.fm</a><br/>
+<br/>
+<strong>Theme Song: Developer Rap</strong><br/>
+<strong>🥁 Served in a Flask 🎸</strong>: <a href="https://talkpython.fm/flasksong" target="_blank" >talkpython.fm/flasksong</a><br/>
+<br/>
+<strong>---==  Don't be a stranger  ==---</strong><br/>
+<strong>YouTube</strong>: <a href="https://talkpython.fm/youtube" target="_blank" ><i class="fa-brands fa-youtube"></i> youtube.com/@talkpython</a><br/>
+<br/>
+<strong>Bluesky</strong>: <a href="https://bsky.app/profile/talkpython.fm" target="_blank" >@talkpython.fm</a><br/>
+<strong>Mastodon</strong>: <a href="https://fosstodon.org/web/@talkpython" target="_blank" ><i class="fa-brands fa-mastodon"></i> @talkpython@fosstodon.org</a><br/>
+<strong>X.com</strong>: <a href="https://x.com/talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @talkpython</a><br/>
+<br/>
+<strong>Michael on Bluesky</strong>: <a href="https://bsky.app/profile/mkennedy.codes?featured_on=talkpython" target="_blank" >@mkennedy.codes</a><br/>
+<strong>Michael on Mastodon</strong>: <a href="https://fosstodon.org/web/@mkennedy" target="_blank" ><i class="fa-brands fa-mastodon"></i> @mkennedy@fosstodon.org</a><br/>
+<strong>Michael on X.com</strong>: <a href="https://x.com/mkennedy?featured_on=talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @mkennedy</a><br/></div>]]>
+            </description>
+            
+            <podcast:transcript
+                    url="https://talkpython.fm/episodes/show/567/personal-ai-agents-for-pythonistas.vtt" type="text/vtt"/>
+        </item>
+        <item>
+            <title>#566: State of the art in Python 2026</title>
+            <link>https://talkpython.fm/episodes/show/566/state-of-the-art-in-python-2026</link>
+            <guid isPermaLink="false">d04142a6-ad9b-4ec8-a27a-8c238ad151bc</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/talkpython.fm/episodes/download/566/state-of-the-art-in-python-2026.mp3?v=2"
+                    length="62904604"
+                    type="audio/mpeg"/>
+            <category>Technology</category>
+            <pubDate>Sat, 17 Oct 2026 11:36:21 +0000</pubDate>
+            <itunes:author>Michael Kennedy (@mkennedy)</itunes:author>
+            <itunes:title>State of the art in Python 2026</itunes:title>
+            <itunes:episode>566</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[Which of your Python tools would you still pick if you started fresh today? For a long time, the answer was easy. The stack felt settled. AI has reopened almost every one of those choices. Some tools got faster. Others got replaced outright. On this episode, a panel takes stock of the state of the art in Python for 2026. Calvin Hendryx-Parker is CTO and co-founder of Six Feet Up. Pat Decker works in DevOps at Hibu. Reuven Lerner has trained Python developers for 15 years. Sydney Runkle does product management for open source at LangChain. One of them barely opens an editor anymore. Listen in to hear the surprising replacement.]]></itunes:summary>
+            <itunes:duration>3913</itunes:duration>
+            <itunes:image href="https://cdn-podcast.talkpython.fm/static/img/talk-python-3000.jpg"/>
+            <itunes:keywords>python, pycharm, python3, python2, software, programming, web, web development, developer,
+                ide, podcast, software developer, training, course, online, online course, data science, nosql, mongodb,
+                cloud computing
+            </itunes:keywords>
+            <description>
+                <![CDATA[Which of your Python tools would you still pick if you started fresh today? For a long time, the answer was easy. The stack felt settled. AI has reopened almost every one of those choices. Some tools got faster. Others got replaced outright. On this episode, a panel takes stock of the state of the art in Python for 2026. Calvin Hendryx-Parker is CTO and co-founder of Six Feet Up. Pat Decker works in DevOps at Hibu. Reuven Lerner has trained Python developers for 15 years. Sydney Runkle does product management for open source at LangChain. One of them barely opens an editor anymore. Listen in to hear the surprising replacement.<br/>
+<br/>
+<strong>Episode sponsors</strong><br/>
+<br/>
+<a href='https://talkpython.fm/talk-python-membership-inner-circle'>Talk Python Membership</a><br>
+<a href='https://talkpython.fm/talk-python-membership-inner-circle'>Talk Python Membership</a><br>
+<a href='https://talkpython.fm/training'>Talk Python Courses</a><br/>
+<br/>
+<h2 class="links-heading mb-4">Links from the show</h2>
+<div><strong>Guests</strong><br/>
+<strong>Pat Decker</strong><br/>
+<strong>Reuven Lerner</strong>: <a href="https://github.com/reuven?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>Calvin Hendryx-Parker</strong>: <a href="https://www.linkedin.com/in/calvinhp?featured_on=talkpython" target="_blank" >linkedin.com</a><br/>
+<strong>Sydney Runkle</strong>: <a href="https://github.com/sydney-runkle?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<br/>
+<strong>Talk Python Membership</strong>: <a href="https://talkpython.fm/community" target="_blank" >talkpython.fm/community</a><br/>
+<br/>
+<strong>This Reddit post</strong>: <a href="https://www.reddit.com/r/Python/comments/1wkziub/state_of_the_art_in_python_2026/?featured_on=talkpython" target="_blank" >www.reddit.com</a><br/>
+<strong>PSF+Jetbrains survey</strong>: <a href="https://blog.jetbrains.com/pycharm/2025/08/the-state-of-python-2025/?featured_on=talkpython" target="_blank" >blog.jetbrains.com</a><br/>
+<strong>vscode</strong>: <a href="https://code.visualstudio.com?featured_on=talkpython" target="_blank" >code.visualstudio.com</a><br/>
+<strong>pycharm</strong>: <a href="https://www.jetbrains.com/pycharm/?featured_on=talkpython" target="_blank" >www.jetbrains.com</a><br/>
+<strong>cmux</strong>: <a href="https://cmux.com/?featured_on=talkpython" target="_blank" >cmux.com</a><br/>
+<strong>warp.dev</strong>: <a href="https://www.warp.dev?featured_on=talkpython" target="_blank" >www.warp.dev</a><br/>
+<strong>herdr</strong>: <a href="https://herdr.dev/?featured_on=talkpython" target="_blank" >herdr.dev</a><br/>
+<strong>Royal TS</strong>: <a href="https://apps.microsoft.com/detail/xp99wvbk3knn3s?hl=en-US&amp;gl=US&amp;featured_on=talkpython" target="_blank" >apps.microsoft.com</a><br/>
+<strong>Tailscale</strong>: <a href="https://tailscale.com/?featured_on=talkpython" target="_blank" >tailscale.com</a><br/>
+<strong>uv</strong>: <a href="https://docs.astral.sh/uv/?featured_on=talkpython" target="_blank" >docs.astral.sh</a><br/>
+<strong>FastAPI</strong>: <a href="https://fastapi.tiangolo.com/?featured_on=talkpython" target="_blank" >fastapi.tiangolo.com</a><br/>
+<strong>Litestar</strong>: <a href="https://litestar.dev/?featured_on=talkpython" target="_blank" >litestar.dev</a><br/>
+<strong>Django</strong>: <a href="https://www.djangoproject.com?featured_on=talkpython" target="_blank" >www.djangoproject.com</a><br/>
+<strong>httpx2</strong>: <a href="https://github.com/pydantic/httpx2?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>ty</strong>: <a href="https://github.com/astral-sh/ty?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>pyrefly</strong>: <a href="https://pyrefly.org/?featured_on=talkpython" target="_blank" >pyrefly.org</a><br/>
+<strong>postgres</strong>: <a href="https://www.postgresql.org/?featured_on=talkpython" target="_blank" >www.postgresql.org</a><br/>
+<strong>sqlite</strong>: <a href="https://www.sqlite.org/?featured_on=talkpython" target="_blank" >www.sqlite.org</a><br/>
+<strong>duckdb</strong>: <a href="https://duckdb.org/?featured_on=talkpython" target="_blank" >duckdb.org</a><br/>
+<strong>Hetzner</strong>: <a href="https://www.hetzner.com/?featured_on=talkpython" target="_blank" >www.hetzner.com</a><br/>
+<strong>DigitalOcean</strong>: <a href="https://www.digitalocean.com/?featured_on=talkpython" target="_blank" >www.digitalocean.com</a><br/>
+<strong>AWS</strong>: <a href="https://aws.amazon.com/?featured_on=talkpython" target="_blank" >aws.amazon.com</a><br/>
+<strong>Great Docs</strong>: <a href="https://posit-dev.github.io/great-docs/?featured_on=talkpython" target="_blank" >posit-dev.github.io</a><br/>
+<strong>Zensical</strong>: <a href="https://zensical.org/?featured_on=talkpython" target="_blank" >zensical.org</a><br/>
+<strong>Vue.js</strong>: <a href="http://Vue.js?featured_on=talkpython" target="_blank" >Vue.js</a><br/>
+<strong>AgentsView</strong>: <a href="https://www.agentsview.io?featured_on=talkpython" target="_blank" >www.agentsview.io</a><br/>
+<strong>LangChain Blog</strong>: <a href="https://www.langchain.com/blog?featured_on=talkpython" target="_blank" >www.langchain.com</a><br/>
+<strong>Umami Example of Great Docs</strong>: <a href="https://mkennedy.codes/docs/umami-python/?featured_on=talkpython" target="_blank" >mkennedy.codes</a><br/>
+<strong>Mintlify</strong>: <a href="https://www.mintlify.com/?featured_on=talkpython" target="_blank" >www.mintlify.com</a><br/>
+<strong>DuckLake</strong>: <a href="https://ducklake.select/2025/05/27/ducklake-01/?featured_on=talkpython" target="_blank" >ducklake.select</a><br/>
+<strong>Robyn Web Framework</strong>: <a href="https://robyn.tech?featured_on=talkpython" target="_blank" >robyn.tech</a><br/>
+<strong>Django Ninja</strong>: <a href="https://django-ninja.dev?featured_on=talkpython" target="_blank" >django-ninja.dev</a><br/>
+<strong>Talk Python CLI</strong>: <a href="https://talkpython.fm/ai-integration" target="_blank" >talkpython.fm</a><br/>
+<strong>KEdit</strong>: <a href="https://www.kedit.com?featured_on=talkpython" target="_blank" >www.kedit.com</a><br/>
+<strong>Kitty</strong>: <a href="https://sw.kovidgoyal.net/kitty/?featured_on=talkpython" target="_blank" >sw.kovidgoyal.net</a><br/>
+<br/>
+<strong>Watch this episode on YouTube</strong>: <a href="https://www.youtube.com/watch?v=Rzn1Gf89N2Q" target="_blank" >youtube.com</a><br/>
+<strong>Episode #566 deep-dive</strong>: <a href="https://talkpython.fm/episodes/show/566/state-of-the-art-in-python-2026#takeaways-anchor" target="_blank" >talkpython.fm/566</a><br/>
+<strong>Episode transcripts</strong>: <a href="https://talkpython.fm/episodes/show/566/state-of-the-art-in-python-2026#transcript-section" target="_blank" >talkpython.fm</a><br/>
+<br/>
+<strong>Theme Song: Developer Rap</strong><br/>
+<strong>🥁 Served in a Flask 🎸</strong>: <a href="https://talkpython.fm/flasksong" target="_blank" >talkpython.fm/flasksong</a><br/>
+<br/>
+<strong>---==  Don't be a stranger  ==---</strong><br/>
+<strong>YouTube</strong>: <a href="https://talkpython.fm/youtube" target="_blank" ><i class="fa-brands fa-youtube"></i> youtube.com/@talkpython</a><br/>
+<br/>
+<strong>Bluesky</strong>: <a href="https://bsky.app/profile/talkpython.fm" target="_blank" >@talkpython.fm</a><br/>
+<strong>Mastodon</strong>: <a href="https://fosstodon.org/web/@talkpython" target="_blank" ><i class="fa-brands fa-mastodon"></i> @talkpython@fosstodon.org</a><br/>
+<strong>X.com</strong>: <a href="https://x.com/talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @talkpython</a><br/>
+<br/>
+<strong>Michael on Bluesky</strong>: <a href="https://bsky.app/profile/mkennedy.codes?featured_on=talkpython" target="_blank" >@mkennedy.codes</a><br/>
+<strong>Michael on Mastodon</strong>: <a href="https://fosstodon.org/web/@mkennedy" target="_blank" ><i class="fa-brands fa-mastodon"></i> @mkennedy@fosstodon.org</a><br/>
+<strong>Michael on X.com</strong>: <a href="https://x.com/mkennedy?featured_on=talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @mkennedy</a><br/></div>]]>
+            </description>
+            
+            <podcast:transcript
+                    url="https://talkpython.fm/episodes/show/566/state-of-the-art-in-python-2026.vtt" type="text/vtt"/>
+        </item>
+        <item>
+            <title>#565: Tachyon, Python 3.15's Built-in Sampling Profiler</title>
+            <link>https://talkpython.fm/episodes/show/565/tachyon-python-3.15s-built-in-sampling-profiler</link>
+            <guid isPermaLink="false">69941f8a-440b-4543-80c5-87dca3e86bb4</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/talkpython.fm/episodes/download/565/tachyon-python-3.15s-built-in-sampling-profiler.mp3"
+                    length="84559781"
+                    type="audio/mpeg"/>
+            <category>Technology</category>
+            <pubDate>Fri, 02 Oct 2026 00:09:20 +0000</pubDate>
+            <itunes:author>Michael Kennedy (@mkennedy)</itunes:author>
+            <itunes:title>Tachyon, Python 3.15's Built-in Sampling Profiler</itunes:title>
+            <itunes:episode>565</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[Do you know what's actually slow in your Python app? Or are you guessing? Until now, profiling Python meant a tracing profiler that made your code 2 to 3 times slower. Or a third-party tool that broke with every new release. Python 3.15 fixes that. It ships Tachyon, a sampling profiler built into the standard library. It attaches to live production apps with almost zero overhead. My guests are Pablo Galindo Salgado, CPython core developer and Steering Council member, and László Kiss Kollár from Bloomberg's Python infrastructure team. Their first prototype ran at two samples a second. Now it does over a million hz. And it lands in Python 3.15 this October.]]></itunes:summary>
+            <itunes:duration>5266</itunes:duration>
+            <itunes:image href="https://cdn-podcast.talkpython.fm/static/img/talk-python-3000.jpg"/>
+            <itunes:keywords>python, pycharm, python3, python2, software, programming, web, web development, developer,
+                ide, podcast, software developer, training, course, online, online course, data science, nosql, mongodb,
+                cloud computing
+            </itunes:keywords>
+            <description>
+                <![CDATA[Do you know what's actually slow in your Python app? Or are you guessing? Until now, profiling Python meant a tracing profiler that made your code 2 to 3 times slower. Or a third-party tool that broke with every new release. Python 3.15 fixes that. It ships Tachyon, a sampling profiler built into the standard library. It attaches to live production apps with almost zero overhead. My guests are Pablo Galindo Salgado, CPython core developer and Steering Council member, and László Kiss Kollár from Bloomberg's Python infrastructure team. Their first prototype ran at two samples a second. Now it does over a million hz. And it lands in Python 3.15 this October.<br/>
+<br/>
+<strong>Episode sponsors</strong><br/>
+<br/>
+<a href='https://talkpython.fm/sentry'>Sentry Error Monitoring, Code talkpython26</a><br>
+<a href='https://talkpython.fm/devopsbook'>Python in Production</a><br>
+<a href='https://talkpython.fm/training'>Talk Python Courses</a><br/>
+<br/>
+<h2 class="links-heading mb-4">Links from the show</h2>
+<div><strong>Guests</strong><br/>
+<strong>László Kiss Kollár</strong>: <a href="https://www.linkedin.com/in/lkollar/?featured_on=talkpython" target="_blank" >linkedin.com</a><br/>
+<strong>Pablo Galindo Salgado</strong><br/>
+<br/>
+<strong>3.11</strong>: <a href="https://talkpython.fm/episodes/show/388/python-3.11-is-here-and-its-fast" target="_blank" >talkpython.fm</a><br/>
+<strong>Memray</strong>: <a href="https://talkpython.fm/episodes/show/425/memray-the-endgame-python-memory-profiler" target="_blank" >talkpython.fm</a><br/>
+<strong>PyStack</strong>: <a href="https://talkpython.fm/episodes/show/419/debugging-python-in-production-with-pystack" target="_blank" >talkpython.fm</a><br/>
+<strong>profile and cProfile</strong>: <a href="https://docs.python.org/3/library/profile.html?featured_on=talkpython" target="_blank" >docs.python.org</a><br/>
+<strong>py-spy</strong>: <a href="https://github.com/benfred/py-spy?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>Austin</strong>: <a href="https://github.com/P403n1x87/austin?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>PEP 799</strong>: <a href="https://peps.python.org/pep-0799/?featured_on=talkpython" target="_blank" >peps.python.org</a><br/>
+<strong>PEP 768</strong>: <a href="https://peps.python.org/pep-0768/?featured_on=talkpython" target="_blank" >peps.python.org</a><br/>
+<strong>PyCon US 2026 talk</strong>: <a href="https://us.pycon.org/2026/schedule/presentation/31?featured_on=talkpython" target="_blank" >us.pycon.org</a><br/>
+<strong>The docs</strong>: <a href="https://docs.python.org/3.15/library/profiling.sampling.html?featured_on=talkpython" target="_blank" >docs.python.org</a><br/>
+<strong>Backport to 3.14</strong>: <a href="https://github.com/pythonbackport/python-profiling?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<br/>
+<strong>Watch this episode on YouTube</strong>: <a href="https://www.youtube.com/watch?v=yZdfOf8kQo4" target="_blank" >youtube.com</a><br/>
+<strong>Episode #565 deep-dive</strong>: <a href="https://talkpython.fm/episodes/show/565/tachyon-python-3.15s-built-in-sampling-profiler#takeaways-anchor" target="_blank" >talkpython.fm/565</a><br/>
+<strong>Episode transcripts</strong>: <a href="https://talkpython.fm/episodes/show/565/tachyon-python-3.15s-built-in-sampling-profiler#transcript-section" target="_blank" >talkpython.fm</a><br/>
+<br/>
+<strong>Theme Song: Developer Rap</strong><br/>
+<strong>🥁 Served in a Flask 🎸</strong>: <a href="https://talkpython.fm/flasksong" target="_blank" >talkpython.fm/flasksong</a><br/>
+<br/>
+<strong>---==  Don't be a stranger  ==---</strong><br/>
+<strong>YouTube</strong>: <a href="https://talkpython.fm/youtube" target="_blank" ><i class="fa-brands fa-youtube"></i> youtube.com/@talkpython</a><br/>
+<br/>
+<strong>Bluesky</strong>: <a href="https://bsky.app/profile/talkpython.fm" target="_blank" >@talkpython.fm</a><br/>
+<strong>Mastodon</strong>: <a href="https://fosstodon.org/web/@talkpython" target="_blank" ><i class="fa-brands fa-mastodon"></i> @talkpython@fosstodon.org</a><br/>
+<strong>X.com</strong>: <a href="https://x.com/talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @talkpython</a><br/>
+<br/>
+<strong>Michael on Bluesky</strong>: <a href="https://bsky.app/profile/mkennedy.codes?featured_on=talkpython" target="_blank" >@mkennedy.codes</a><br/>
+<strong>Michael on Mastodon</strong>: <a href="https://fosstodon.org/web/@mkennedy" target="_blank" ><i class="fa-brands fa-mastodon"></i> @mkennedy@fosstodon.org</a><br/>
+<strong>Michael on X.com</strong>: <a href="https://x.com/mkennedy?featured_on=talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @mkennedy</a><br/></div>]]>
+            </description>
+            
+            <podcast:transcript
+                    url="https://talkpython.fm/episodes/show/565/tachyon-python-3.15s-built-in-sampling-profiler.vtt" type="text/vtt"/>
+        </item>
+        <item>
+            <title>#564: EVE Online Departs for Python 3</title>
+            <link>https://talkpython.fm/episodes/show/564/eve-online-departs-for-python-3</link>
+            <guid isPermaLink="false">ce3be7eb-ceac-47d1-b733-2a579f67b78c</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/talkpython.fm/episodes/download/564/eve-online-departs-for-python-3.mp3"
+                    length="65367807"
+                    type="audio/mpeg"/>
+            <category>Technology</category>
+            <pubDate>Tue, 22 Sep 2026 18:24:30 +0000</pubDate>
+            <itunes:author>Michael Kennedy (@mkennedy)</itunes:author>
+            <itunes:title>EVE Online Departs for Python 3</itunes:title>
+            <itunes:episode>564</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[Every ship in EVE Online eventually undocks and leaves the station. This time, it's the whole game. EVE has run on Python 2 since it launched in 2003, all 2.4 million lines of it, on a custom Stackless interpreter that stopped at 3.8 and was archived last year. Destination: Python 3.12. The route runs through 6,500 lines of division that decide who wins a fight, and 100 gigabytes of pickled Python objects that have to survive the jump intact. Kristinn Sigurbergsson was on this show ten years ago. He's back, with Jamie Bannister, who is flying the EVE Online migration right now, and Thomas Dähling, who took EVE Frontier through first. In EVE, a destroyed ship is gone for good. There are no do-overs, and the universe has to stay online the whole way.]]></itunes:summary>
+            <itunes:duration>4072</itunes:duration>
+            <itunes:image href="https://cdn-podcast.talkpython.fm/static/img/talk-python-3000.jpg"/>
+            <itunes:keywords>python, pycharm, python3, python2, software, programming, web, web development, developer,
+                ide, podcast, software developer, training, course, online, online course, data science, nosql, mongodb,
+                cloud computing
+            </itunes:keywords>
+            <description>
+                <![CDATA[Every ship in EVE Online eventually undocks and leaves the station. This time, it's the whole game. EVE has run on Python 2 since it launched in 2003, all 2.4 million lines of it, on a custom Stackless interpreter that stopped at 3.8 and was archived last year. Destination: Python 3.12. The route runs through 6,500 lines of division that decide who wins a fight, and 100 gigabytes of pickled Python objects that have to survive the jump intact. Kristinn Sigurbergsson was on this show ten years ago. He's back, with Jamie Bannister, who is flying the EVE Online migration right now, and Thomas Dähling, who took EVE Frontier through first. In EVE, a destroyed ship is gone for good. There are no do-overs, and the universe has to stay online the whole way.<br/>
+<br/>
+<strong>Episode sponsors</strong><br/>
+<br/>
+<a href='https://talkpython.fm/sentry'>Sentry Error Monitoring, Code talkpython26</a><br>
+<a href='https://talkpython.fm/training'>Talk Python Courses</a><br/>
+<br/>
+<h2 class="links-heading mb-4">Links from the show</h2>
+<div><strong>Guests</strong><br/>
+<strong>Jamie Bannister</strong>: <a href="https://www.linkedin.com/in/jamiebannister/?featured_on=talkpython" target="_blank" >linkedin.com</a><br/>
+<strong>Thomas Dähling</strong>: <a href="https://www.linkedin.com/in/thomasdaehling/?featured_on=talkpython" target="_blank" >linkedin.com</a><br/>
+<strong>Kristinn Sigurbergsson</strong>: <a href="https://www.linkedin.com/in/kristinn-sigurbergsson-3260b4137/?featured_on=talkpython" target="_blank" >linkedin.com</a><br/>
+<br/>
+<strong>EVE Online</strong>: <a href="https://www.eveonline.com?featured_on=talkpython" target="_blank" >www.eveonline.com</a><br/>
+<strong>EVE Frontier</strong>: <a href="https://evefrontier.com?featured_on=talkpython" target="_blank" >evefrontier.com</a><br/>
+<strong>2.4 million lines of Python</strong>: <a href="https://www.eveonline.com/news/view/the-move-to-python-3-begins?featured_on=talkpython" target="_blank" >www.eveonline.com</a><br/>
+<strong>Example of graphics, ships walk-through</strong>: <a href="https://www.youtube.com/watch?v=e2X1MIR1KMs" target="_blank" >www.youtube.com</a><br/>
+<strong>Stackless</strong>: <a href="https://www.stackless.com/?featured_on=talkpython" target="_blank" >www.stackless.com</a><br/>
+<strong>futurize</strong>: <a href="https://python-future.org/futurize.html?featured_on=talkpython" target="_blank" >python-future.org</a><br/>
+<strong>blue</strong>: <a href="https://github.com/carbonengine/blue?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>Dev blog on the Frontier upgrade</strong>: <a href="https://evefrontier.com/en/news/moving-into-the-future-upgrading-to-python-3?featured_on=talkpython" target="_blank" >evefrontier.com</a><br/>
+<strong>Upgrading CARBON to Python 3</strong>: <a href="https://www.youtube.com/watch?v=4uaEhx7LNAc" target="_blank" >www.youtube.com</a><br/>
+<strong>carbon-scheduler</strong>: <a href="https://github.com/carbonengine/scheduler?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>Scheduling in Carbon: Leaving Stackless Python Behind</strong>: <a href="https://www.youtube.com/watch?v=-x299qHLQs0" target="_blank" >www.youtube.com</a><br/>
+<strong>All of Carbon is on GitHub now</strong>: <a href="https://github.com/carbonengine?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>did a whole course</strong>: <a href="https://training.talkpython.fm/courses/python-concurrency-deep-dive" target="_blank" >training.talkpython.fm</a><br/>
+<strong>Trade Wars BBS (Wikipedia)</strong>: <a href="https://en.wikipedia.org/wiki/Trade_Wars?featured_on=talkpython" target="_blank" >en.wikipedia.org</a><br/>
+<strong>TW 3002 - TradeWars 2002, reimagined as a modern browser game</strong>: <a href="https://www.reddit.com/r/bbs/comments/1tyygnq/tw_3002_tradewars_2002_reimagined_as_a_modern/?featured_on=talkpython" target="_blank" >www.reddit.com</a><br/>
+<br/>
+<strong>Watch this episode on YouTube</strong>: <a href="https://www.youtube.com/watch?v=ybboBZlQoAM" target="_blank" >youtube.com</a><br/>
+<strong>Episode #564 deep-dive</strong>: <a href="https://talkpython.fm/episodes/show/564/eve-online-departs-for-python-3#takeaways-anchor" target="_blank" >talkpython.fm/564</a><br/>
+<strong>Episode transcripts</strong>: <a href="https://talkpython.fm/episodes/show/564/eve-online-departs-for-python-3#transcript-section" target="_blank" >talkpython.fm</a><br/>
+<br/>
+<strong>Theme Song: Developer Rap</strong><br/>
+<strong>🥁 Served in a Flask 🎸</strong>: <a href="https://talkpython.fm/flasksong" target="_blank" >talkpython.fm/flasksong</a><br/>
+<br/>
+<strong>---==  Don't be a stranger  ==---</strong><br/>
+<strong>YouTube</strong>: <a href="https://talkpython.fm/youtube" target="_blank" ><i class="fa-brands fa-youtube"></i> youtube.com/@talkpython</a><br/>
+<br/>
+<strong>Bluesky</strong>: <a href="https://bsky.app/profile/talkpython.fm" target="_blank" >@talkpython.fm</a><br/>
+<strong>Mastodon</strong>: <a href="https://fosstodon.org/web/@talkpython" target="_blank" ><i class="fa-brands fa-mastodon"></i> @talkpython@fosstodon.org</a><br/>
+<strong>X.com</strong>: <a href="https://x.com/talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @talkpython</a><br/>
+<br/>
+<strong>Michael on Bluesky</strong>: <a href="https://bsky.app/profile/mkennedy.codes?featured_on=talkpython" target="_blank" >@mkennedy.codes</a><br/>
+<strong>Michael on Mastodon</strong>: <a href="https://fosstodon.org/web/@mkennedy" target="_blank" ><i class="fa-brands fa-mastodon"></i> @mkennedy@fosstodon.org</a><br/>
+<strong>Michael on X.com</strong>: <a href="https://x.com/mkennedy?featured_on=talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @mkennedy</a><br/></div>]]>
+            </description>
+            
+            <podcast:transcript
+                    url="https://talkpython.fm/episodes/show/564/eve-online-departs-for-python-3.vtt" type="text/vtt"/>
+        </item>
+        <item>
+            <title>#563: Getting Started with Rust as Python Devs</title>
+            <link>https://talkpython.fm/episodes/show/563/getting-started-with-rust-as-python-devs</link>
+            <guid isPermaLink="false">26546533-1714-44c3-93e9-c6be79604c8e</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/talkpython.fm/episodes/download/563/getting-started-with-rust-as-python-devs.mp3"
+                    length="68220812"
+                    type="audio/mpeg"/>
+            <category>Technology</category>
+            <pubDate>Wed, 16 Sep 2026 16:07:43 +0000</pubDate>
+            <itunes:author>Michael Kennedy (@mkennedy)</itunes:author>
+            <itunes:title>Getting Started with Rust as Python Devs</itunes:title>
+            <itunes:episode>563</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[Lint the entire CPython code base from scratch. It takes 0.3 seconds. Three blinks of an eye. That is ruff, and it is written in Rust. So are Pydantic, Polars, uv, and Granian. Rust shows up in Python three ways: tools that happen to be Rust, libraries Python imports, and servers that run Python inside Rust. This is Rust for Python developers, not Rust experts. Christopher Trudeau is back on Talk Python to discuss Rust and his latest course Up and Running with Rust. The core rule is that only one thing can own a value at a time. Pass it around freely in Python and the garbage collector cleans up. Do that in Rust and it will not compile.]]></itunes:summary>
+            <itunes:duration>4250</itunes:duration>
+            <itunes:image href="https://cdn-podcast.talkpython.fm/static/img/talk-python-3000.jpg"/>
+            <itunes:keywords>python, pycharm, python3, python2, software, programming, web, web development, developer,
+                ide, podcast, software developer, training, course, online, online course, data science, nosql, mongodb,
+                cloud computing
+            </itunes:keywords>
+            <description>
+                <![CDATA[Lint the entire CPython code base from scratch. It takes 0.3 seconds. Three blinks of an eye.<br/>
+<br/>
+That is ruff, and it is written in Rust. So are Pydantic, Polars, uv, and Granian. Rust shows up in Python three ways: tools that happen to be Rust, libraries Python imports, and servers that run Python inside Rust. This is Rust for Python developers, not Rust experts.<br/>
+<br/>
+Christopher Trudeau is back on Talk Python to discuss Rust and his latest course Up and Running with Rust. The core rule is that only one thing can own a value at a time. Pass it around freely in Python and the garbage collector cleans up. Do that in Rust and it will not compile.<br/>
+<br/>
+<strong>Episode sponsors</strong><br/>
+<br/>
+<a href='https://talkpython.fm/sentry'>Sentry Error Monitoring, Code talkpython26</a><br>
+<a href='https://talkpython.fm/devopsbook'>Python in Production</a><br>
+<a href='https://talkpython.fm/training'>Talk Python Courses</a><br/>
+<br/>
+<h2 class="links-heading mb-4">Links from the show</h2>
+<div><strong>Up and Running with Rust course</strong>: <a href="https://training.talkpython.fm/courses/up-and-running-with-rust" target="_blank" >training.talkpython.fm</a><br/>
+<br/>
+<strong>Rust</strong>: <a href="https://rust-lang.org?featured_on=talkpython" target="_blank" >rust-lang.org</a><br/>
+<strong>pydantic</strong>: <a href="https://pydantic.dev?featured_on=talkpython" target="_blank" >pydantic.dev</a><br/>
+<strong>ruff</strong>: <a href="https://docs.astral.sh/ruff/?featured_on=talkpython" target="_blank" >docs.astral.sh</a><br/>
+<strong>granian</strong>: <a href="https://github.com/emmett-framework/granian?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>By example</strong>: <a href="https://doc.rust-lang.org/stable/rust-by-example/?featured_on=talkpython" target="_blank" >doc.rust-lang.org</a><br/>
+<strong>rust-lang.org</strong>: <a href="https://rust-lang.org/tools/install/?featured_on=talkpython" target="_blank" >rust-lang.org</a><br/>
+<strong>rustup.rs</strong>: <a href="https://rustup.rs?featured_on=talkpython" target="_blank" >rustup.rs</a><br/>
+<strong>crates.io</strong>: <a href="https://crates.io?featured_on=talkpython" target="_blank" >crates.io</a><br/>
+<strong>main.rs</strong>: <a href="https://main.rs?featured_on=talkpython" target="_blank" >main.rs</a><br/>
+<strong>PyO3</strong>: <a href="https://github.com/pyo3/pyo3?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>https://github.com/ritwiktiwari/awesome-python-rs</strong>: <a href="https://github.com/ritwiktiwari/awesome-python-rs?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>ty</strong>: <a href="https://docs.astral.sh/ty/?featured_on=talkpython" target="_blank" >docs.astral.sh</a><br/>
+<strong>pyrefly</strong>: <a href="https://pyrefly.org?featured_on=talkpython" target="_blank" >pyrefly.org</a><br/>
+<strong>uv</strong>: <a href="https://github.com/astral-sh/uv?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>polars</strong>: <a href="https://pola.rs?featured_on=talkpython" target="_blank" >pola.rs</a><br/>
+<br/>
+<strong>Watch this episode on YouTube</strong>: <a href="https://www.youtube.com/watch?v=kmuoTQcbsnQ" target="_blank" >youtube.com</a><br/>
+<strong>Episode #563 deep-dive</strong>: <a href="https://talkpython.fm/episodes/show/563/getting-started-with-rust-as-python-devs#takeaways-anchor" target="_blank" >talkpython.fm/563</a><br/>
+<strong>Episode transcripts</strong>: <a href="https://talkpython.fm/episodes/show/563/getting-started-with-rust-as-python-devs#transcript-section" target="_blank" >talkpython.fm</a><br/>
+<br/>
+<strong>Theme Song: Developer Rap</strong><br/>
+<strong>🥁 Served in a Flask 🎸</strong>: <a href="https://talkpython.fm/flasksong" target="_blank" >talkpython.fm/flasksong</a><br/>
+<br/>
+<strong>---==  Don't be a stranger  ==---</strong><br/>
+<strong>YouTube</strong>: <a href="https://talkpython.fm/youtube" target="_blank" ><i class="fa-brands fa-youtube"></i> youtube.com/@talkpython</a><br/>
+<br/>
+<strong>Bluesky</strong>: <a href="https://bsky.app/profile/talkpython.fm" target="_blank" >@talkpython.fm</a><br/>
+<strong>Mastodon</strong>: <a href="https://fosstodon.org/web/@talkpython" target="_blank" ><i class="fa-brands fa-mastodon"></i> @talkpython@fosstodon.org</a><br/>
+<strong>X.com</strong>: <a href="https://x.com/talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @talkpython</a><br/>
+<br/>
+<strong>Michael on Bluesky</strong>: <a href="https://bsky.app/profile/mkennedy.codes?featured_on=talkpython" target="_blank" >@mkennedy.codes</a><br/>
+<strong>Michael on Mastodon</strong>: <a href="https://fosstodon.org/web/@mkennedy" target="_blank" ><i class="fa-brands fa-mastodon"></i> @mkennedy@fosstodon.org</a><br/>
+<strong>Michael on X.com</strong>: <a href="https://x.com/mkennedy?featured_on=talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @mkennedy</a><br/></div>]]>
+            </description>
+            
+            <podcast:transcript
+                    url="https://talkpython.fm/episodes/show/563/getting-started-with-rust-as-python-devs.vtt" type="text/vtt"/>
+        </item>
+        <item>
+            <title>#562: DuckLake: The Lakehouse That's Just SQL and Parquet</title>
+            <link>https://talkpython.fm/episodes/show/562/ducklake-the-lakehouse-thats-just-sql-and-parquet</link>
+            <guid isPermaLink="false">f5e9a8a4-babf-4247-916d-b8f157e2953a</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/talkpython.fm/episodes/download/562/ducklake-the-lakehouse-thats-just-sql-and-parquet.mp3"
+                    length="68535149"
+                    type="audio/mpeg"/>
+            <category>Technology</category>
+            <pubDate>Thu, 10 Sep 2026 14:59:40 +0000</pubDate>
+            <itunes:author>Michael Kennedy (@mkennedy)</itunes:author>
+            <itunes:title>DuckLake: The Lakehouse That's Just SQL and Parquet</itunes:title>
+            <itunes:episode>562</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[How many files does your query read before it reads any data? On some data lakes, you go through JSON and metadata files first, just to learn which Parquet files matter. DuckLake asks one SQL question instead. The metadata lives in a real database. The data stays in plain Parquet. That's the entire format. Pedro Holanda joined DuckDB in 2018, when it was still a research prototype at CWI. He's the lead DuckLake developer. Guillermo Sanchez Dionis works on DuckLake and the new Quack protocol. With Quack as the catalog, DuckLake handles 200 transactions a second under heavy contention. No other open table format comes close.]]></itunes:summary>
+            <itunes:duration>4269</itunes:duration>
+            <itunes:image href="https://cdn-podcast.talkpython.fm/static/img/talk-python-3000.jpg"/>
+            <itunes:keywords>python, pycharm, python3, python2, software, programming, web, web development, developer,
+                ide, podcast, software developer, training, course, online, online course, data science, nosql, mongodb,
+                cloud computing
+            </itunes:keywords>
+            <description>
+                <![CDATA[How many files does your query read before it reads any data? On some data lakes, you go through JSON and metadata files first, just to learn which Parquet files matter. DuckLake asks one SQL question instead. The metadata lives in a real database. The data stays in plain Parquet. That's the entire format.<br/>
+<br/>
+Pedro Holanda joined DuckDB in 2018, when it was still a research prototype at CWI. He's the lead DuckLake developer. Guillermo Sanchez Dionis works on DuckLake and the new Quack protocol.<br/>
+<br/>
+With Quack as the catalog, DuckLake handles 200 transactions a second under heavy contention. No other open table format comes close.<br/>
+<br/>
+<strong>Episode sponsors</strong><br/>
+<br/>
+<a href='https://talkpython.fm/sixfeetup'>Six Feet Up</a><br>
+<a href='https://talkpython.fm/training'>Talk Python Courses</a><br/>
+<br/>
+<h2 class="links-heading mb-4">Links from the show</h2>
+<div><strong>Guests</strong><br/>
+<strong>Pedro Holanda</strong>: <a href="https://pedroholanda.org?featured_on=talkpython" target="_blank" >pedroholanda.org</a><br/>
+<strong>Guillermo Sanchez</strong>: <a href="https://www.linkedin.com/in/guillermo-s%C3%A1nchez-dionis/?featured_on=talkpython" target="_blank" >linkedin.com</a><br/>
+<br/>
+<strong>PhD on progressive indexes</strong>: <a href="https://ir.cwi.nl/pub/31048?featured_on=talkpython" target="_blank" >ir.cwi.nl</a><br/>
+<strong>SQLite</strong>: <a href="https://www.sqlite.org?featured_on=talkpython" target="_blank" >www.sqlite.org</a><br/>
+<strong>Litestream</strong>: <a href="https://litestream.io?featured_on=talkpython" target="_blank" >litestream.io</a><br/>
+<strong>boring hardware</strong>: <a href="https://talkpython.fm/episodes/show/531/talk-python-in-production" target="_blank" >talkpython.fm</a><br/>
+<strong>DuckDB</strong>: <a href="https://duckdb.org?featured_on=talkpython" target="_blank" >duckdb.org</a><br/>
+<strong>episode 491</strong>: <a href="https://talkpython.fm/episodes/show/491/duckdb-and-python-ducks-and-snakes-living-together" target="_blank" >talkpython.fm</a><br/>
+<strong>Iceberg</strong>: <a href="https://iceberg.apache.org?featured_on=talkpython" target="_blank" >iceberg.apache.org</a><br/>
+<strong>manifesto</strong>: <a href="https://ducklake.select/manifesto/?featured_on=talkpython" target="_blank" >ducklake.select</a><br/>
+<strong>DuckLake</strong>: <a href="https://ducklake.select?featured_on=talkpython" target="_blank" >ducklake.select</a><br/>
+<strong>spec</strong>: <a href="https://ducklake.select/docs/stable/specification/introduction?featured_on=talkpython" target="_blank" >ducklake.select</a><br/>
+<strong>this diagram</strong>: <a href="https://blobs.talkpython.fm/ducklake-architecture.png?cache_id=13839f" target="_blank" >blobs.talkpython.fm</a><br/>
+<strong>Data inlining</strong>: <a href="https://ducklake.select/2026/04/02/data-inlining-in-ducklake/?featured_on=talkpython" target="_blank" >ducklake.select</a><br/>
+<strong>ducklake-dataframe</strong>: <a href="https://github.com/pdet/ducklake-dataframe?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>Polars course</strong>: <a href="https://training.talkpython.fm/courses/polars-for-power-users" target="_blank" >training.talkpython.fm</a><br/>
+<strong>CSV parser</strong>: <a href="https://duckdb.org/2025/04/16/duckdb-csv-pollock-benchmark.html?featured_on=talkpython" target="_blank" >duckdb.org</a><br/>
+<strong>Zero-copy Arrow</strong>: <a href="https://duckdb.org/2021/12/03/duck-arrow.html?featured_on=talkpython" target="_blank" >duckdb.org</a><br/>
+<strong>ART index</strong>: <a href="https://duckdb.org/2022/07/27/art-storage.html?featured_on=talkpython" target="_blank" >duckdb.org</a><br/>
+<strong>async I/O</strong>: <a href="https://duckdb.org/2026/07/31/asynchronous-io?featured_on=talkpython" target="_blank" >duckdb.org</a><br/>
+<strong>v1.0</strong>: <a href="https://ducklake.select/2026/04/13/ducklake-10/?featured_on=talkpython" target="_blank" >ducklake.select</a><br/>
+<strong>Git-like branching</strong>: <a href="https://ducklake.select/roadmap.html?featured_on=talkpython" target="_blank" >ducklake.select</a><br/>
+<br/>
+<strong>Watch this episode on YouTube</strong>: <a href="https://www.youtube.com/watch?v=wEKbbY5tPtI" target="_blank" >youtube.com</a><br/>
+<strong>Episode #562 deep-dive</strong>: <a href="https://talkpython.fm/episodes/show/562/ducklake-the-lakehouse-thats-just-sql-and-parquet#takeaways-anchor" target="_blank" >talkpython.fm/562</a><br/>
+<strong>Episode transcripts</strong>: <a href="https://talkpython.fm/episodes/show/562/ducklake-the-lakehouse-thats-just-sql-and-parquet#transcript-section" target="_blank" >talkpython.fm</a><br/>
+<br/>
+<strong>Theme Song: Developer Rap</strong><br/>
+<strong>🥁 Served in a Flask 🎸</strong>: <a href="https://talkpython.fm/flasksong" target="_blank" >talkpython.fm/flasksong</a><br/>
+<br/>
+<strong>---==  Don't be a stranger  ==---</strong><br/>
+<strong>YouTube</strong>: <a href="https://talkpython.fm/youtube" target="_blank" ><i class="fa-brands fa-youtube"></i> youtube.com/@talkpython</a><br/>
+<br/>
+<strong>Bluesky</strong>: <a href="https://bsky.app/profile/talkpython.fm" target="_blank" >@talkpython.fm</a><br/>
+<strong>Mastodon</strong>: <a href="https://fosstodon.org/web/@talkpython" target="_blank" ><i class="fa-brands fa-mastodon"></i> @talkpython@fosstodon.org</a><br/>
+<strong>X.com</strong>: <a href="https://x.com/talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @talkpython</a><br/>
+<br/>
+<strong>Michael on Bluesky</strong>: <a href="https://bsky.app/profile/mkennedy.codes?featured_on=talkpython" target="_blank" >@mkennedy.codes</a><br/>
+<strong>Michael on Mastodon</strong>: <a href="https://fosstodon.org/web/@mkennedy" target="_blank" ><i class="fa-brands fa-mastodon"></i> @mkennedy@fosstodon.org</a><br/>
+<strong>Michael on X.com</strong>: <a href="https://x.com/mkennedy?featured_on=talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @mkennedy</a><br/></div>]]>
+            </description>
+            
+            <podcast:transcript
+                    url="https://talkpython.fm/episodes/show/562/ducklake-the-lakehouse-thats-just-sql-and-parquet.vtt" type="text/vtt"/>
+        </item>
+        <item>
+            <title>#561: TonIO, a Multi-threaded Async Runtime for Python</title>
+            <link>https://talkpython.fm/episodes/show/561/tonio-a-multi-threaded-async-runtime-for-python</link>
+            <guid isPermaLink="false">08c23683-c51c-4af4-bac1-dedc3a0566a9</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/talkpython.fm/episodes/download/561/tonio-a-multi-threaded-async-runtime-for-python.mp3"
+                    length="72982293"
+                    type="audio/mpeg"/>
+            <category>Technology</category>
+            <pubDate>Fri, 04 Sep 2026 07:33:34 +0000</pubDate>
+            <itunes:author>Michael Kennedy (@mkennedy)</itunes:author>
+            <itunes:title>TonIO, a Multi-threaded Async Runtime for Python</itunes:title>
+            <itunes:episode>561</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[How many cores does your machine have, 10, 18? Your async Python code uses just one of them. That isn't a bug in asyncio. That's the design, and optimizing event loops to be faster by 20% doesn't change it. So Giovanni Barillari started over. Joe is the creator of Granian, the Rust-based server that powers Talk Python. His new project is TonIO, an async runtime written from scratch for free-threaded Python. Real threads, a handful of primitives instead of asyncio's pile of them, and it flat out refuses to start if the GIL is on.]]></itunes:summary>
+            <itunes:duration>4547</itunes:duration>
+            <itunes:image href="https://cdn-podcast.talkpython.fm/static/img/talk-python-3000.jpg"/>
+            <itunes:keywords>python, pycharm, python3, python2, software, programming, web, web development, developer,
+                ide, podcast, software developer, training, course, online, online course, data science, nosql, mongodb,
+                cloud computing
+            </itunes:keywords>
+            <description>
+                <![CDATA[How many cores does your machine have, 10, 18? Your async Python code uses just one of them. That isn't a bug in asyncio. That's the design, and optimizing event loops to be faster by 20% doesn't change it. So Giovanni Barillari started over. Joe is the creator of Granian, the Rust-based server that powers Talk Python. His new project is TonIO, an async runtime written from scratch for free-threaded Python. Real threads, a handful of primitives instead of asyncio's pile of them, and it flat out refuses to start if the GIL is on.<br/>
+<br/>
+<strong>Episode sponsors</strong><br/>
+<br/>
+<a href='https://talkpython.fm/sentry'>Sentry Error Monitoring, Code talkpython26</a><br>
+<a href='https://talkpython.fm/devopsbook'>Python in Production</a><br>
+<a href='https://talkpython.fm/training'>Talk Python Courses</a><br/>
+<br/>
+<h2 class="links-heading mb-4">Links from the show</h2>
+<div><strong>Guest</strong><br/>
+<strong>Giovanni Barillari</strong>: <a href="https://github.com/gi0baro?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<br/>
+<strong>Granian</strong>: <a href="https://github.com/emmett-framework/granian?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>Hyper</strong>: <a href="https://github.com/hyperium/hyper?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>Free threaded Python</strong>: <a href="https://docs.python.org/3/howto/free-threading-python.html#freethreading-python-howto" target="_blank" >docs.python.org</a><br/>
+<strong>Sort of</strong>: <a href="https://labs.quansight.org/blog/free-threaded-one-year-recap?featured_on=talkpython" target="_blank" >labs.quansight.org</a><br/>
+<strong>did a whole course</strong>: <a href="https://training.talkpython.fm/courses/python-concurrency-deep-dive" target="_blank" >training.talkpython.fm</a><br/>
+<strong>uvloop</strong>: <a href="https://github.com/magicstack/uvloop?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>rloop</strong>: <a href="https://github.com/gi0baro/rloop?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>TonIO</strong>: <a href="https://github.com/gi0baro/tonio?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>your EuroPython 2026 talk</strong>: <a href="https://www.youtube.com/watch?v=3GwyadhJZBQ&amp;list=PLQHk3YPV3Dgk&amp;index=4&amp;t=753s" target="_blank" >www.youtube.com</a><br/>
+<strong>Michael's Cutting Python Web App Memory Over 31% Article</strong>: <a href="https://mkennedy.codes/posts/cutting-python-web-app-memory-over-31-percent/?featured_on=talkpython" target="_blank" >mkennedy.codes</a><br/>
+<br/>
+<strong>Watch this episode on YouTube</strong>: <a href="https://www.youtube.com/watch?v=lmG0ocDTsZo" target="_blank" >youtube.com</a><br/>
+<strong>Episode #561 deep-dive</strong>: <a href="https://talkpython.fm/episodes/show/561/tonio-a-multi-threaded-async-runtime-for-python#takeaways-anchor" target="_blank" >talkpython.fm/561</a><br/>
+<strong>Episode transcripts</strong>: <a href="https://talkpython.fm/episodes/show/561/tonio-a-multi-threaded-async-runtime-for-python#transcript-section" target="_blank" >talkpython.fm</a><br/>
+<br/>
+<strong>Theme Song: Developer Rap</strong><br/>
+<strong>🥁 Served in a Flask 🎸</strong>: <a href="https://talkpython.fm/flasksong" target="_blank" >talkpython.fm/flasksong</a><br/>
+<br/>
+<strong>---==  Don't be a stranger  ==---</strong><br/>
+<strong>YouTube</strong>: <a href="https://talkpython.fm/youtube" target="_blank" ><i class="fa-brands fa-youtube"></i> youtube.com/@talkpython</a><br/>
+<br/>
+<strong>Bluesky</strong>: <a href="https://bsky.app/profile/talkpython.fm" target="_blank" >@talkpython.fm</a><br/>
+<strong>Mastodon</strong>: <a href="https://fosstodon.org/web/@talkpython" target="_blank" ><i class="fa-brands fa-mastodon"></i> @talkpython@fosstodon.org</a><br/>
+<strong>X.com</strong>: <a href="https://x.com/talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @talkpython</a><br/>
+<br/>
+<strong>Michael on Bluesky</strong>: <a href="https://bsky.app/profile/mkennedy.codes?featured_on=talkpython" target="_blank" >@mkennedy.codes</a><br/>
+<strong>Michael on Mastodon</strong>: <a href="https://fosstodon.org/web/@mkennedy" target="_blank" ><i class="fa-brands fa-mastodon"></i> @mkennedy@fosstodon.org</a><br/>
+<strong>Michael on X.com</strong>: <a href="https://x.com/mkennedy?featured_on=talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @mkennedy</a><br/></div>]]>
+            </description>
+            
+            <podcast:transcript
+                    url="https://talkpython.fm/episodes/show/561/tonio-a-multi-threaded-async-runtime-for-python.vtt" type="text/vtt"/>
+        </item>
+        <item>
+            <title>#560: Building a Research OS: From Django to 30,000 Samples</title>
+            <link>https://talkpython.fm/episodes/show/560/building-a-research-os-from-django-to-30-000-samples</link>
+            <guid isPermaLink="false">cfdb8bc8-cb52-411f-ae9e-fae7c49d3bc0</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/talkpython.fm/episodes/download/560/building-a-research-os-from-django-to-30-000-samples.mp3"
+                    length="60519533"
+                    type="audio/mpeg"/>
+            <category>Technology</category>
+            <pubDate>Wed, 26 Aug 2026 20:04:24 +0000</pubDate>
+            <itunes:author>Michael Kennedy (@mkennedy)</itunes:author>
+            <itunes:title>Building a Research OS: From Django to 30,000 Samples</itunes:title>
+            <itunes:episode>560</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[In 2020, a gastroenterologist in Glasgow did the math on his new research study and came up with 30,000 samples, arriving over two years from three cities and a dozen hospitals. He asked around about how researchers keep track of that. The answer was Microsoft Excel. Shaun Chuah had written some HTML by hand in Notepad back in high school and that was about the whole of his programming experience, so he opened the Django tutorial and started reading. Six years later that app is Foundry120, holding 10 terabytes of clinical and genomics data with an agentic AI running on top of it.]]></itunes:summary>
+            <itunes:duration>3769</itunes:duration>
+            <itunes:image href="https://cdn-podcast.talkpython.fm/static/img/talk-python-3000.jpg"/>
+            <itunes:keywords>python, pycharm, python3, python2, software, programming, web, web development, developer,
+                ide, podcast, software developer, training, course, online, online course, data science, nosql, mongodb,
+                cloud computing
+            </itunes:keywords>
+            <description>
+                <![CDATA[In 2020, a gastroenterologist in Glasgow did the math on his new research study and came up with 30,000 samples, arriving over two years from three cities and a dozen hospitals. He asked around about how researchers keep track of that. The answer was Microsoft Excel. Shaun Chuah had written some HTML by hand in Notepad back in high school and that was about the whole of his programming experience, so he opened the Django tutorial and started reading. Six years later that app is Foundry120, holding 10 terabytes of clinical and genomics data with an agentic AI running on top of it.<br/>
+<br/>
+<strong>Episode sponsors</strong><br/>
+<br/>
+<a href='https://talkpython.fm/sentry'>Sentry Error Monitoring, Code talkpython26</a><br>
+<a href='https://talkpython.fm/course-certifications'>Talk Python Courses</a><br>
+<a href='https://talkpython.fm/training'>Talk Python Courses</a><br/>
+<br/>
+<h2 class="links-heading mb-4">Links from the show</h2>
+<div><strong>Guest</strong><br/>
+<strong>Shaun Chuah</strong>: <a href="https://github.com/shaunchuah?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<br/>
+<strong>Up and Running with Rust Course</strong>: <a href="https://training.talkpython.fm/courses/up-and-running-with-rust" target="_blank" >talkpython.fm</a><br/>
+<br/>
+<strong>Foundry120</strong>: <a href="https://www.foundry120.com/?featured_on=talkpython" target="_blank" >www.foundry120.com</a><br/>
+<strong>Designing Data Intensive Applications</strong>: <a href="https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/?featured_on=talkpython" target="_blank" >www.oreilly.com</a><br/>
+<strong>Microsoft Foundry</strong>: <a href="https://ai.azure.com/home?featured_on=talkpython" target="_blank" >ai.azure.com</a><br/>
+<strong>ChatIBD</strong>: <a href="https://www.chatibd.com/?featured_on=talkpython" target="_blank" >www.chatibd.com</a><br/>
+<strong>Blog</strong>: <a href="https://shaunchuah.github.io/?featured_on=talkpython" target="_blank" >shaunchuah.github.io</a><br/>
+<strong>@drshaunchuah</strong>: <a href="https://x.com/drshaunchuah?featured_on=talkpython" target="_blank" >x.com</a><br/>
+<strong>github.com/shaunchuah</strong>: <a href="http://github.com/shaunchuah?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<br/>
+<strong>Watch this episode on YouTube</strong>: <a href="https://www.youtube.com/watch?v=zwL1-VQMUo0" target="_blank" >youtube.com</a><br/>
+<strong>Episode #560 deep-dive</strong>: <a href="https://talkpython.fm/episodes/show/560/building-a-research-os-from-django-to-30-000-samples#takeaways-anchor" target="_blank" >talkpython.fm/560</a><br/>
+<strong>Episode transcripts</strong>: <a href="https://talkpython.fm/episodes/show/560/building-a-research-os-from-django-to-30-000-samples#transcript-section" target="_blank" >talkpython.fm</a><br/>
+<br/>
+<strong>Theme Song: Developer Rap</strong><br/>
+<strong>🥁 Served in a Flask 🎸</strong>: <a href="https://talkpython.fm/flasksong" target="_blank" >talkpython.fm/flasksong</a><br/>
+<br/>
+<strong>---==  Don't be a stranger  ==---</strong><br/>
+<strong>YouTube</strong>: <a href="https://talkpython.fm/youtube" target="_blank" ><i class="fa-brands fa-youtube"></i> youtube.com/@talkpython</a><br/>
+<br/>
+<strong>Bluesky</strong>: <a href="https://bsky.app/profile/talkpython.fm" target="_blank" >@talkpython.fm</a><br/>
+<strong>Mastodon</strong>: <a href="https://fosstodon.org/web/@talkpython" target="_blank" ><i class="fa-brands fa-mastodon"></i> @talkpython@fosstodon.org</a><br/>
+<strong>X.com</strong>: <a href="https://x.com/talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @talkpython</a><br/>
+<br/>
+<strong>Michael on Bluesky</strong>: <a href="https://bsky.app/profile/mkennedy.codes?featured_on=talkpython" target="_blank" >@mkennedy.codes</a><br/>
+<strong>Michael on Mastodon</strong>: <a href="https://fosstodon.org/web/@mkennedy" target="_blank" ><i class="fa-brands fa-mastodon"></i> @mkennedy@fosstodon.org</a><br/>
+<strong>Michael on X.com</strong>: <a href="https://x.com/mkennedy?featured_on=talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @mkennedy</a><br/></div>]]>
+            </description>
+            
+            <podcast:transcript
+                    url="https://talkpython.fm/episodes/show/560/building-a-research-os-from-django-to-30-000-samples.vtt" type="text/vtt"/>
+        </item>
+        <item>
+            <title>#559: 12 Things You Should (and Shouldn't) Do in AWS</title>
+            <link>https://talkpython.fm/episodes/show/559/12-things-you-should-and-shouldnt-do-in-aws</link>
+            <guid isPermaLink="false">56b7e80e-442f-4988-8299-f04aa9dd5398</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/talkpython.fm/episodes/download/559/12-things-you-should-and-shouldnt-do-in-aws.mp3"
+                    length="65353394"
+                    type="audio/mpeg"/>
+            <category>Technology</category>
+            <pubDate>Wed, 19 Aug 2026 18:57:47 +0000</pubDate>
+            <itunes:author>Michael Kennedy (@mkennedy)</itunes:author>
+            <itunes:title>12 Things You Should (and Shouldn't) Do in AWS</itunes:title>
+            <itunes:episode>559</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[Your site is down. It's 3am. Is it a bug, a bill, or a breach? You can't tell yet, and everyone is watching you find out. Matt Lea has spent fifteen years being the person companies call when an outage is costing them real money per hour, and his whole argument is that everything you'd want in that moment gets decided months earlier, on ordinary afternoons, when someone chose the convenient thing. We walk his top twelve dos and don'ts in AWS - infrastructure as code, IAM roles instead of access keys, private subnets, no wildcards, no public buckets - and I push on which of them actually matter if you're one person on a small VPS. Then we get to Cloud War Games, where Matt breaks things on purpose so your team's first real incident isn't their first incident. Let's get into it.]]></itunes:summary>
+            <itunes:duration>4071</itunes:duration>
+            <itunes:image href="https://cdn-podcast.talkpython.fm/static/img/talk-python-3000.jpg"/>
+            <itunes:keywords>python, pycharm, python3, python2, software, programming, web, web development, developer,
+                ide, podcast, software developer, training, course, online, online course, data science, nosql, mongodb,
+                cloud computing
+            </itunes:keywords>
+            <description>
+                <![CDATA[Your site is down. It's 3am. Is it a bug, a bill, or a breach? You can't tell yet, and everyone is watching you find out. Matt Lea has spent fifteen years being the person companies call when an outage is costing them real money per hour, and his whole argument is that everything you'd want in that moment gets decided months earlier, on ordinary afternoons, when someone chose the convenient thing. We walk his top twelve dos and don'ts in AWS - infrastructure as code, IAM roles instead of access keys, private subnets, no wildcards, no public buckets - and I push on which of them actually matter if you're one person on a small VPS. Then we get to Cloud War Games, where Matt breaks things on purpose so your team's first real incident isn't their first incident. Let's get into it.<br/>
+<br/>
+<strong>Episode sponsors</strong><br/>
+<br/>
+<a href='https://talkpython.fm/sentry'>Sentry Error Monitoring, Code talkpython26</a><br>
+<a href='https://talkpython.fm/course-certifications'>Talk Python Courses</a><br>
+<a href='https://talkpython.fm/training'>Talk Python Courses</a><br/>
+<br/>
+<h2 class="links-heading mb-4">Links from the show</h2>
+<div><strong>Guest</strong><br/>
+<strong>Matt Lea</strong>: <a href="https://www.linkedin.com/in/schematical/?featured_on=talkpython" target="_blank" >linkedin.com</a><br/>
+<br/>
+<strong>Talk Python Certificates</strong>: <a href="https://training.talkpython.fm/certificates" target="_blank" >training.talkpython.fm/certificates</a><br/>
+<br/>
+<strong>Schematical</strong>: <a href="https://schematical.com?featured_on=talkpython" target="_blank" >schematical.com</a><br/>
+<strong>CloudWarGames.com</strong>: <a href="https://cloudwargames.com?featured_on=talkpython" target="_blank" >cloudwargames.com</a><br/>
+<strong>Zero to Hero on AWS Security</strong>: <a href="https://www.oreilly.com/videos/zero-to-hero/0642572107789/?featured_on=talkpython" target="_blank" >www.oreilly.com</a><br/>
+<strong>Repo</strong>: <a href="https://github.com/schematical/sc-terraform/tree/main/_course?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>Custom Wheel Offset</strong>: <a href="https://customwheeloffset.com?featured_on=talkpython" target="_blank" >customwheeloffset.com</a><br/>
+<strong>2012 TechCrunch Disrupt Hackathon</strong>: <a href="http://techcrunch.com/2012/09/09/meet-the-disrupt-sf-2012-hackathon-winners-livebolt-takes-grand-prize-auctopus-and-heatdata-are-runners-up/?featured_on=talkpython" target="_blank" >techcrunch.com</a><br/>
+<strong>tech comics</strong>: <a href="https://schematical.com/comics?featured_on=talkpython" target="_blank" >schematical.com</a><br/>
+<strong>shhgit</strong>: <a href="https://github.com/eth0izzle/shhgit?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>Zero Trust in 200ms: Implementing Identity-Per-Transaction</strong>: <a href="https://us.pycon.org/2026/schedule/presentation/140/?featured_on=talkpython" target="_blank" >us.pycon.org</a><br/>
+<strong>Coolify</strong>: <a href="https://coolify.io/?featured_on=talkpython" target="_blank" >coolify.io</a><br/>
+<strong>returned to full GA Nov 2025</strong>: <a href="https://aws.amazon.com/blogs/devops/aws-codecommit-returns-to-general-availability?featured_on=talkpython" target="_blank" >aws.amazon.com</a><br/>
+<strong>Signed URLs/cookies</strong>: <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-overview.html?featured_on=talkpython" target="_blank" >docs.aws.amazon.com</a><br/>
+<strong>Cloudflare</strong>: <a href="https://www.cloudflare.com/?featured_on=talkpython" target="_blank" >www.cloudflare.com</a><br/>
+<strong>Bunny Shield</strong>: <a href="https://bunny.net/shield/?featured_on=talkpython" target="_blank" >bunny.net</a><br/>
+<strong>Cloud War Games One</strong>: <a href="https://www.youtube.com/watch?v=91z1pn7fEjM" target="_blank" >www.youtube.com</a><br/>
+<strong>Cloud War Games Two</strong>: <a href="https://www.youtube.com/watch?v=xHXjiTi4nCA" target="_blank" >www.youtube.com</a><br/>
+<strong>LinkedIn</strong>: <a href="https://linkedin.com/in/schematical?featured_on=talkpython" target="_blank" >linkedin.com</a><br/>
+<strong>YouTube</strong>: <a href="https://youtube.com/schematical" target="_blank" >youtube.com</a><br/>
+<strong>KnocKnoc</strong>: <a href="https://knocknoc.io?featured_on=talkpython" target="_blank" >knocknoc.io</a><br/>
+<br/>
+<strong>Watch this episode on YouTube</strong>: <a href="https://www.youtube.com/watch?v=NTedSITJyRo" target="_blank" >youtube.com</a><br/>
+<strong>Episode #559 deep-dive</strong>: <a href="https://talkpython.fm/episodes/show/559/12-things-you-should-and-shouldnt-do-in-aws#takeaways-anchor" target="_blank" >talkpython.fm/559</a><br/>
+<strong>Episode transcripts</strong>: <a href="https://talkpython.fm/episodes/show/559/12-things-you-should-and-shouldnt-do-in-aws#transcript-section" target="_blank" >talkpython.fm</a><br/>
+<br/>
+<strong>Theme Song: Developer Rap</strong><br/>
+<strong>🥁 Served in a Flask 🎸</strong>: <a href="https://talkpython.fm/flasksong" target="_blank" >talkpython.fm/flasksong</a><br/>
+<br/>
+<strong>---==  Don't be a stranger  ==---</strong><br/>
+<strong>YouTube</strong>: <a href="https://talkpython.fm/youtube" target="_blank" ><i class="fa-brands fa-youtube"></i> youtube.com/@talkpython</a><br/>
+<br/>
+<strong>Bluesky</strong>: <a href="https://bsky.app/profile/talkpython.fm" target="_blank" >@talkpython.fm</a><br/>
+<strong>Mastodon</strong>: <a href="https://fosstodon.org/web/@talkpython" target="_blank" ><i class="fa-brands fa-mastodon"></i> @talkpython@fosstodon.org</a><br/>
+<strong>X.com</strong>: <a href="https://x.com/talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @talkpython</a><br/>
+<br/>
+<strong>Michael on Bluesky</strong>: <a href="https://bsky.app/profile/mkennedy.codes?featured_on=talkpython" target="_blank" >@mkennedy.codes</a><br/>
+<strong>Michael on Mastodon</strong>: <a href="https://fosstodon.org/web/@mkennedy" target="_blank" ><i class="fa-brands fa-mastodon"></i> @mkennedy@fosstodon.org</a><br/>
+<strong>Michael on X.com</strong>: <a href="https://x.com/mkennedy?featured_on=talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @mkennedy</a><br/></div>]]>
+            </description>
+            
+            <podcast:transcript
+                    url="https://talkpython.fm/episodes/show/559/12-things-you-should-and-shouldnt-do-in-aws.vtt" type="text/vtt"/>
+        </item>
+        <item>
+            <title>#558: Hyper-Personal Software with Python</title>
+            <link>https://talkpython.fm/episodes/show/558/hyper-personal-software-with-python</link>
+            <guid isPermaLink="false">feee3df7-8579-4f93-b882-4ce893bbbc90</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/talkpython.fm/episodes/download/558/hyper-personal-software-with-python.mp3"
+                    length="59948455"
+                    type="audio/mpeg"/>
+            <category>Technology</category>
+            <pubDate>Mon, 10 Aug 2026 13:21:27 +0000</pubDate>
+            <itunes:author>Michael Kennedy (@mkennedy)</itunes:author>
+            <itunes:title>Hyper-Personal Software with Python</itunes:title>
+            <itunes:episode>558</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[Every company has one. The little internal tool that Jane built back in 2021, and then Jane left. Nobody understands it, nobody will touch it. There are two unwritten rules around it: don't change it, it's working. And if you break it, you bought it. That's dark-matter enterprise software. For every app you can actually see, there are ten of these sitting in the shadows, frozen. Michael Booth thinks that just changed. He read my article on hyper-personal software and ran with it, writing about hyper-team software: small teams inside big companies finally building the tools that were never going to get built. We cover where this works, where it quietly goes wrong, and the guardrails that keep it from turning into a mess. Let's get into it.]]></itunes:summary>
+            <itunes:duration>3733</itunes:duration>
+            <itunes:image href="https://cdn-podcast.talkpython.fm/static/img/talk-python-3000.jpg"/>
+            <itunes:keywords>python, pycharm, python3, python2, software, programming, web, web development, developer,
+                ide, podcast, software developer, training, course, online, online course, data science, nosql, mongodb,
+                cloud computing
+            </itunes:keywords>
+            <description>
+                <![CDATA[Every company has one. The little internal tool that Jane built back in 2021, and then Jane left. Nobody understands it, nobody will touch it. There are two unwritten rules around it: don't change it, it's working. And if you break it, you bought it. That's dark-matter enterprise software.<br/>
+<br/>
+For every app you can actually see, there are ten of these sitting in the shadows, frozen. Michael Booth thinks that just changed. He read my article on hyper-personal software and ran with it, writing about hyper-team software: small teams inside big companies finally building the tools that were never going to get built.<br/>
+<br/>
+We cover where this works, where it quietly goes wrong, and the guardrails that keep it from turning into a mess. Let's get into it.<br/>
+<br/>
+<strong>Episode sponsors</strong><br/>
+<br/>
+<a href='https://talkpython.fm/sentry'>Sentry Error Monitoring, Code talkpython26</a><br>
+<a href='https://talkpython.fm/devopsbook'>Python in Production</a><br>
+<a href='https://talkpython.fm/training'>Talk Python Courses</a><br/>
+<br/>
+<h2 class="links-heading mb-4">Links from the show</h2>
+<div><strong>Guest</strong><br/>
+<strong>Michael Booth</strong>: <a href="https://github.com/mjboothaus/?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<br/>
+<strong>Talk Python AI Integrations</strong>: <a href="https://talkpython.fm/blog/posts/announcing-talk-python-ai-integrations/" target="_blank" >talkpython.fm/blog</a><br/>
+<br/>
+<strong>From Hyper-Personal to Hyper-Team Software: Small Team-Built, AI-Assisted Tools Inside the Enterprise</strong>: <a href="https://www.databooth.com.au/posts/hyper-team-software/?featured_on=talkpython" target="_blank" >www.databooth.com.au</a><br/>
+<br/>
+<strong>What hyper-personal software looks like (MK's article)</strong>: <a href="https://mkennedy.codes/posts/what-hyper-personal-software-looks-like/?featured_on=talkpython" target="_blank" >mkennedy.codes</a><br/>
+<br/>
+<strong>Databooth Site</strong>: <a href="https://www.databooth.com.au?featured_on=talkpython" target="_blank" >www.databooth.com.au</a><br/>
+<br/>
+<strong>Wall Street just lost $285 billion because of 13 markdown files</strong>: <a href="https://martinalderson.com/posts/wall-street-lost-285-billion-because-of-13-markdown-files/?featured_on=talkpython" target="_blank" >martinalderson.com</a><br/>
+<strong>SaaSpocalypse is real but everyone is panicking about the wrong thing</strong>: <a href="https://www.reddit.com/r/SaaS/comments/1rtszfp/saaspocalypse_is_real_but_everyone_is_panicking/?featured_on=talkpython" target="_blank" >www.reddit.com</a><br/>
+<strong>Warp Terminal</strong>: <a href="https://www.warp.dev?featured_on=talkpython" target="_blank" >www.warp.dev</a><br/>
+<br/>
+<strong>Watch this episode on YouTube</strong>: <a href="https://www.youtube.com/watch?v=rWSRsEBiyiE" target="_blank" >youtube.com</a><br/>
+<strong>Episode #558 deep-dive</strong>: <a href="https://talkpython.fm/episodes/show/558/hyper-personal-software-with-python#takeaways-anchor" target="_blank" >talkpython.fm/558</a><br/>
+<strong>Episode transcripts</strong>: <a href="https://talkpython.fm/episodes/show/558/hyper-personal-software-with-python#transcript-section" target="_blank" >talkpython.fm</a><br/>
+<br/>
+<strong>Theme Song: Developer Rap</strong><br/>
+<strong>🥁 Served in a Flask 🎸</strong>: <a href="https://talkpython.fm/flasksong" target="_blank" >talkpython.fm/flasksong</a><br/>
+<br/>
+<strong>---==  Don't be a stranger  ==---</strong><br/>
+<strong>YouTube</strong>: <a href="https://talkpython.fm/youtube" target="_blank" ><i class="fa-brands fa-youtube"></i> youtube.com/@talkpython</a><br/>
+<br/>
+<strong>Bluesky</strong>: <a href="https://bsky.app/profile/talkpython.fm" target="_blank" >@talkpython.fm</a><br/>
+<strong>Mastodon</strong>: <a href="https://fosstodon.org/web/@talkpython" target="_blank" ><i class="fa-brands fa-mastodon"></i> @talkpython@fosstodon.org</a><br/>
+<strong>X.com</strong>: <a href="https://x.com/talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @talkpython</a><br/>
+<br/>
+<strong>Michael on Bluesky</strong>: <a href="https://bsky.app/profile/mkennedy.codes?featured_on=talkpython" target="_blank" >@mkennedy.codes</a><br/>
+<strong>Michael on Mastodon</strong>: <a href="https://fosstodon.org/web/@mkennedy" target="_blank" ><i class="fa-brands fa-mastodon"></i> @mkennedy@fosstodon.org</a><br/>
+<strong>Michael on X.com</strong>: <a href="https://x.com/mkennedy?featured_on=talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @mkennedy</a><br/></div>]]>
+            </description>
+            
+            <podcast:transcript
+                    url="https://talkpython.fm/episodes/show/558/hyper-personal-software-with-python.vtt" type="text/vtt"/>
+        </item>
+        <item>
+            <title>#557: Security of everything at PyCon 2026</title>
+            <link>https://talkpython.fm/episodes/show/557/security-of-everything-at-pycon-2026</link>
+            <guid isPermaLink="false">07175995-241e-467a-b7e7-9984404cee58</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/talkpython.fm/episodes/download/557/security-of-everything-at-pycon-2026.mp3"
+                    length="65502845"
+                    type="audio/mpeg"/>
+            <category>Technology</category>
+            <pubDate>Sun, 02 Aug 2026 15:37:33 +0000</pubDate>
+            <itunes:author>Michael Kennedy (@mkennedy)</itunes:author>
+            <itunes:title>Security of everything at PyCon 2026</itunes:title>
+            <itunes:episode>557</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[Security has always been the vegetables of software. Everyone agrees it matters, and somehow it never quite makes it onto the plate. At PyCon US this year, that changed. For the first time ever, security got its own dedicated, day-long track, one of just two at the whole conference, sitting right next to AI. And the room was packed to the back wall. On this episode, I'm joined by the three people at the center of it. Seth Larson, Security Developer in Residence at the Python Software Foundation and, very recently, a CPython core developer. Juanita Gomez, a PhD researcher at UC Santa Cruz in open source security, who co-chaired the track. And Mike Fiedler, PyPI's Safety and Security Engineer, one of the very few people paid full-time to keep the packages you install safe. We use the arc of the track's talks to take the temperature of Python security right now: supply chain attacks, dependency cooldowns, zero trust, SBOMs, and the push to bring Rust into CPython. And why not one of us thinks security is anywhere close to solved. Turns out that's the good news. It's why the room was full.]]></itunes:summary>
+            <itunes:duration>4080</itunes:duration>
+            <itunes:image href="https://cdn-podcast.talkpython.fm/static/img/talk-python-3000.jpg"/>
+            <itunes:keywords>python, pycharm, python3, python2, software, programming, web, web development, developer,
+                ide, podcast, software developer, training, course, online, online course, data science, nosql, mongodb,
+                cloud computing
+            </itunes:keywords>
+            <description>
+                <![CDATA[Security has always been the vegetables of software. Everyone agrees it matters, and somehow it never quite makes it onto the plate. At PyCon US this year, that changed. For the first time ever, security got its own dedicated, day-long track, one of just two at the whole conference, sitting right next to AI. And the room was packed to the back wall.<br/>
+<br/>
+On this episode, I'm joined by the three people at the center of it. Seth Larson, Security Developer in Residence at the Python Software Foundation and, very recently, a CPython core developer. Juanita Gomez, a PhD researcher at UC Santa Cruz in open source security, who co-chaired the track. And Mike Fiedler, PyPI's Safety and Security Engineer, one of the very few people paid full-time to keep the packages you install safe.<br/>
+<br/>
+We use the arc of the track's talks to take the temperature of Python security right now: supply chain attacks, dependency cooldowns, zero trust, SBOMs, and the push to bring Rust into CPython. And why not one of us thinks security is anywhere close to solved. Turns out that's the good news. It's why the room was full.<br/>
+<br/>
+<strong>Episode sponsors</strong><br/>
+<br/>
+<a href='https://talkpython.fm/sentry'>Sentry Error Monitoring, Code talkpython26</a><br>
+<a href='https://talkpython.fm/training'>Talk Python Courses</a><br/>
+<br/>
+<h2 class="links-heading mb-4">Links from the show</h2>
+<div><strong>Guests</strong><br/>
+<strong>Juanita Gomez</strong>: <a href="https://www.linkedin.com/in/juanitagomezr/?featured_on=talkpython" target="_blank" >linkedin.com</a><br/>
+<strong>Mike Fiedler</strong>: <a href="https://miketheman.dev?featured_on=talkpython" target="_blank" >miketheman.dev</a><br/>
+<strong>Seth Michael Larson</strong>: <a href="https://sethmlarson.dev?featured_on=talkpython" target="_blank" >sethmlarson.dev</a><br/>
+<br/>
+<strong>Trailblazing Python Security</strong>: <a href="https://us.pycon.org/2026/tracks/security/?featured_on=talkpython" target="_blank" >us.pycon.org</a><br/>
+<strong>Everything Security at PyCon US 2026 (PSF blog)</strong>: <a href="https://pyfound.blogspot.com/2026/06/everything-security-at-pycon-us-2026.html?featured_on=talkpython" target="_blank" >pyfound.blogspot.com</a><br/>
+<strong>Dependency Cooldowns</strong>: <a href="https://cooldowns.dev/?featured_on=talkpython" target="_blank" >cooldowns.dev</a><br/>
+<strong>Anatomy of a Phishing Campaign (Mike Fiedler) Recording</strong>: <a href="https://www.youtube.com/watch?v=uXW1qeUS6Yw" target="_blank" >www.youtube.com</a><br/>
+<strong>FedRAMP</strong>: <a href="https://www.gsa.gov/technology/government-it-initiatives/fedramp?featured_on=talkpython" target="_blank" >www.gsa.gov</a><br/>
+<strong>Zero Trust in 200ms: Implementing Identity-Per-Transaction with Python &amp; Serverless-Tristan McKinnon</strong>: <a href="https://www.youtube.com/watch?v=WOOlzsJx9cg" target="_blank" >www.youtube.com</a><br/>
+<strong>Rust for CPython project</strong>: <a href="https://blog.python.org/2026/04/rust-for-cpython-2026-04/?featured_on=talkpython" target="_blank" >blog.python.org</a><br/>
+<strong>pre-PEP</strong>: <a href="https://discuss.python.org/t/pre-pep-rust-for-cpython/104906?featured_on=talkpython" target="_blank" >discuss.python.org</a><br/>
+<strong>Rust for CPython: Making Python Safer and More Robust for Everyone - Emma Smith</strong>: <a href="https://www.youtube.com/watch?v=42kibVnUHYE" target="_blank" >www.youtube.com</a><br/>
+<strong>SBOMit</strong>: <a href="https://github.com/in-toto/sbomit?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>Asleep at the Wheel: Getting your SBOMs to pay attention... - Sanchit Sahay, Abhishek Reddypalle</strong>: <a href="https://www.youtube.com/watch?v=VYY3HnRtV6U" target="_blank" >www.youtube.com</a><br/>
+<strong>Volatility</strong>: <a href="https://volatilityfoundation.org/?featured_on=talkpython" target="_blank" >volatilityfoundation.org</a><br/>
+<strong>Post Incident Runtime SBOM Generation from Python Memory - Hala Ali</strong>: <a href="https://www.youtube.com/watch?v=mgY7zuDYrag" target="_blank" >www.youtube.com</a><br/>
+<strong>zizmor</strong>: <a href="https://docs.zizmor.sh/?featured_on=talkpython" target="_blank" >docs.zizmor.sh</a><br/>
+<strong>GitHub Actions security in Python packages (Andrew Nesbitt write-up)</strong>: <a href="https://nesbitt.io/2026/05/25/github-actions-security-in-python-packages.html?featured_on=talkpython" target="_blank" >nesbitt.io</a><br/>
+<strong>andrew/pycon: data &amp; analysis for the GitHub Actions security talk</strong>: <a href="https://github.com/andrew/pycon?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>GitHub Actions Security in Python Packages - Andrew Nesbitt</strong>: <a href="https://www.youtube.com/watch?v=vn3YIqdseWI" target="_blank" >www.youtube.com</a><br/>
+<strong>gh-profiler: examine a GitHub user's profile to gauge their contributions</strong>: <a href="https://github.com/ehmatthes/gh-profiler?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>PyCon US YouTube channel</strong>: <a href="https://www.youtube.com/@PyConUS" target="_blank" >www.youtube.com</a><br/>
+<strong>SBOMit: adding verification to SBOMs (OpenSSF)</strong>: <a href="https://openssf.org/blog/2023/12/13/introducing-sbomit-adding-verification-to-sboms/?featured_on=talkpython" target="_blank" >openssf.org</a><br/>
+<strong>Ecosystems</strong>: <a href="https://ecosyste.ms?featured_on=talkpython" target="_blank" >ecosyste.ms</a><br/>
+<br/>
+<strong>Watch this episode on YouTube</strong>: <a href="https://www.youtube.com/watch?v=ktEssFryRjY" target="_blank" >youtube.com</a><br/>
+<strong>Episode #557 deep-dive</strong>: <a href="https://talkpython.fm/episodes/show/557/security-of-everything-at-pycon-2026#takeaways-anchor" target="_blank" >talkpython.fm/557</a><br/>
+<strong>Episode transcripts</strong>: <a href="https://talkpython.fm/episodes/show/557/security-of-everything-at-pycon-2026#transcript-section" target="_blank" >talkpython.fm</a><br/>
+<br/>
+<strong>Theme Song: Developer Rap</strong><br/>
+<strong>🥁 Served in a Flask 🎸</strong>: <a href="https://talkpython.fm/flasksong" target="_blank" >talkpython.fm/flasksong</a><br/>
+<br/>
+<strong>---==  Don't be a stranger  ==---</strong><br/>
+<strong>YouTube</strong>: <a href="https://talkpython.fm/youtube" target="_blank" ><i class="fa-brands fa-youtube"></i> youtube.com/@talkpython</a><br/>
+<br/>
+<strong>Bluesky</strong>: <a href="https://bsky.app/profile/talkpython.fm" target="_blank" >@talkpython.fm</a><br/>
+<strong>Mastodon</strong>: <a href="https://fosstodon.org/web/@talkpython" target="_blank" ><i class="fa-brands fa-mastodon"></i> @talkpython@fosstodon.org</a><br/>
+<strong>X.com</strong>: <a href="https://x.com/talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @talkpython</a><br/>
+<br/>
+<strong>Michael on Bluesky</strong>: <a href="https://bsky.app/profile/mkennedy.codes?featured_on=talkpython" target="_blank" >@mkennedy.codes</a><br/>
+<strong>Michael on Mastodon</strong>: <a href="https://fosstodon.org/web/@mkennedy" target="_blank" ><i class="fa-brands fa-mastodon"></i> @mkennedy@fosstodon.org</a><br/>
+<strong>Michael on X.com</strong>: <a href="https://x.com/mkennedy?featured_on=talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @mkennedy</a><br/></div>]]>
+            </description>
+            
+            <podcast:transcript
+                    url="https://talkpython.fm/episodes/show/557/security-of-everything-at-pycon-2026.vtt" type="text/vtt"/>
+        </item>
+        <item>
+            <title>#556: Updates on Django's Async Story</title>
+            <link>https://talkpython.fm/episodes/show/556/updates-on-djangos-async-story</link>
+            <guid isPermaLink="false">8f34633d-ca82-4bf6-9787-deb8237824a0</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/talkpython.fm/episodes/download/556/updates-on-djangos-async-story.mp3"
+                    length="62553593"
+                    type="audio/mpeg"/>
+            <category>Technology</category>
+            <pubDate>Sun, 26 Jul 2026 16:49:09 +0000</pubDate>
+            <itunes:author>Michael Kennedy (@mkennedy)</itunes:author>
+            <itunes:title>Updates on Django's Async Story</itunes:title>
+            <itunes:episode>556</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[For years, "Django and async" came with an asterisk. The docs themselves warned you off it. Scary performance notes, a story that felt half-finished. Well, that story just got rewritten, literally, and the person who rewrote it is here to tell you why the old framing was wrong. Carlton Gibson is a former Django Fellow, sat on the security team for eight years, and he's on the steering council. On this episode we get into the async topic doc rewrite, what actually remains versus what was just fear, the new Tasks framework in 6.0, DB-level cascades and fetch modes landing in 6.1, and why free-threading is the bet that's about to pay off big for Django. If you've been told Django's async story isn't ready, this is the episode that puts that myth to bed.]]></itunes:summary>
+            <itunes:duration>3896</itunes:duration>
+            <itunes:image href="https://cdn-podcast.talkpython.fm/static/img/talk-python-3000.jpg"/>
+            <itunes:keywords>python, pycharm, python3, python2, software, programming, web, web development, developer,
+                ide, podcast, software developer, training, course, online, online course, data science, nosql, mongodb,
+                cloud computing
+            </itunes:keywords>
+            <description>
+                <![CDATA[For years, "Django and async" came with an asterisk. The docs themselves warned you off it. Scary performance notes, a story that felt half-finished. Well, that story just got rewritten, literally, and the person who rewrote it is here to tell you why the old framing was wrong.<br/>
+<br/>
+Carlton Gibson is a former Django Fellow, sat on the security team for eight years, and he's on the steering council. On this episode we get into the async topic doc rewrite, what actually remains versus what was just fear, the new Tasks framework in 6.0, DB-level cascades and fetch modes landing in 6.1, and why free-threading is the bet that's about to pay off big for Django. If you've been told Django's async story isn't ready, this is the episode that puts that myth to bed.<br/>
+<br/>
+<strong>Episode sponsors</strong><br/>
+<br/>
+<a href='https://talkpython.fm/sentry'>Sentry Error Monitoring, Code talkpython26</a><br>
+<a href='https://talkpython.fm/devopsbook'>Python in Production</a><br>
+<a href='https://talkpython.fm/training'>Talk Python Courses</a><br/>
+<br/>
+<h2 class="links-heading mb-4">Links from the show</h2>
+<div><strong>DjangoCon Europe</strong>: <a href="https://djangocon.eu/?featured_on=talkpython" target="_blank" >djangocon.eu</a><br/>
+<strong>PyCon Italia</strong>: <a href="https://pycon.it/?featured_on=talkpython" target="_blank" >pycon.it</a><br/>
+<strong>Django on the Med</strong>: <a href="https://djangomed.eu/?featured_on=talkpython" target="_blank" >djangomed.eu</a><br/>
+<strong>Django Mantle</strong>: <a href="https://noumenal.es/mantle/?featured_on=talkpython" target="_blank" >noumenal.es</a><br/>
+<strong>PyPI</strong>: <a href="https://pypi.org/project/django-mantle/?featured_on=talkpython" target="_blank" >pypi.org</a><br/>
+<strong>release notes</strong>: <a href="https://docs.djangoproject.com/en/6.1/releases/6.1/?featured_on=talkpython" target="_blank" >docs.djangoproject.com</a><br/>
+<strong>on_delete</strong>: <a href="https://docs.djangoproject.com/en/6.1/ref/models/fields/#django.db.models.ForeignKey.on_delete" target="_blank" >docs.djangoproject.com</a><br/>
+<strong>Fetch modes</strong>: <a href="https://docs.djangoproject.com/en/6.1/topics/db/fetch-modes/?featured_on=talkpython" target="_blank" >docs.djangoproject.com</a><br/>
+<strong>HttpRequest.multipart_parser_class</strong>: <a href="https://docs.djangoproject.com/en/6.1/ref/request-response/?featured_on=talkpython" target="_blank" >docs.djangoproject.com</a><br/>
+<strong>async topic doc</strong>: <a href="https://docs.djangoproject.com/en/dev/topics/async/?featured_on=talkpython" target="_blank" >docs.djangoproject.com</a><br/>
+<strong>docs</strong>: <a href="https://docs.djangoproject.com/en/6.0/topics/tasks/?featured_on=talkpython" target="_blank" >docs.djangoproject.com</a><br/>
+<strong>DEP 14</strong>: <a href="https://github.com/django/deps/blob/main/final/0014-background-workers.rst?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>django-tasks</strong>: <a href="https://github.com/RealOrangeOne/django-tasks?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>django-tasks-local</strong>: <a href="https://github.com/lincolnloop/django-tasks-local?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>Celery</strong>: <a href="https://docs.celeryq.dev/?featured_on=talkpython" target="_blank" >docs.celeryq.dev</a><br/>
+<strong>PEP 703</strong>: <a href="https://peps.python.org/pep-0703/?featured_on=talkpython" target="_blank" >peps.python.org</a><br/>
+<strong>free-threading HOWTO</strong>: <a href="https://docs.python.org/3/howto/free-threading-python.html?featured_on=talkpython" target="_blank" >docs.python.org</a><br/>
+<strong>PEP 779</strong>: <a href="https://peps.python.org/pep-0779/?featured_on=talkpython" target="_blank" >peps.python.org</a><br/>
+<strong>ASGI</strong>: <a href="https://docs.djangoproject.com/en/6.1/howto/deployment/asgi/?featured_on=talkpython" target="_blank" >docs.djangoproject.com</a><br/>
+<strong>PGBouncer</strong>: <a href="https://www.pgbouncer.org/?featured_on=talkpython" target="_blank" >www.pgbouncer.org</a><br/>
+<strong>Channels</strong>: <a href="https://channels.readthedocs.io/?featured_on=talkpython" target="_blank" >channels.readthedocs.io</a><br/>
+<strong>sync_to_async / async_to_sync</strong>: <a href="https://docs.djangoproject.com/en/6.1/topics/async/#async-adapter-functions" target="_blank" >docs.djangoproject.com</a><br/>
+<strong>noumenal.es</strong>: <a href="https://noumenal.es/?featured_on=talkpython" target="_blank" >noumenal.es</a><br/>
+<strong>Django Chat</strong>: <a href="https://djangochat.com/?featured_on=talkpython" target="_blank" >djangochat.com</a><br/>
+<strong>@carlton@fosstodon.org</strong>: <a href="https://fosstodon.org/@carlton" target="_blank" >fosstodon.org</a><br/>
+<strong>Article: Cutting Python Web App Memory Over 31%</strong>: <a href="https://mkennedy.codes/posts/cutting-python-web-app-memory-over-31-percent/?featured_on=talkpython" target="_blank" >mkennedy.codes</a><br/>
+<br/>
+<strong>Watch this episode on YouTube</strong>: <a href="https://www.youtube.com/watch?v=J1WXYE1Wjzo" target="_blank" >youtube.com</a><br/>
+<strong>Episode #556 deep-dive</strong>: <a href="https://talkpython.fm/episodes/show/556/updates-on-djangos-async-story#takeaways-anchor" target="_blank" >talkpython.fm/556</a><br/>
+<strong>Episode transcripts</strong>: <a href="https://talkpython.fm/episodes/show/556/updates-on-djangos-async-story#transcript-section" target="_blank" >talkpython.fm</a><br/>
+<br/>
+<strong>Theme Song: Developer Rap</strong><br/>
+<strong>🥁 Served in a Flask 🎸</strong>: <a href="https://talkpython.fm/flasksong" target="_blank" >talkpython.fm/flasksong</a><br/>
+<br/>
+<strong>---==  Don't be a stranger  ==---</strong><br/>
+<strong>YouTube</strong>: <a href="https://talkpython.fm/youtube" target="_blank" ><i class="fa-brands fa-youtube"></i> youtube.com/@talkpython</a><br/>
+<br/>
+<strong>Bluesky</strong>: <a href="https://bsky.app/profile/talkpython.fm" target="_blank" >@talkpython.fm</a><br/>
+<strong>Mastodon</strong>: <a href="https://fosstodon.org/web/@talkpython" target="_blank" ><i class="fa-brands fa-mastodon"></i> @talkpython@fosstodon.org</a><br/>
+<strong>X.com</strong>: <a href="https://x.com/talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @talkpython</a><br/>
+<br/>
+<strong>Michael on Bluesky</strong>: <a href="https://bsky.app/profile/mkennedy.codes?featured_on=talkpython" target="_blank" >@mkennedy.codes</a><br/>
+<strong>Michael on Mastodon</strong>: <a href="https://fosstodon.org/web/@mkennedy" target="_blank" ><i class="fa-brands fa-mastodon"></i> @mkennedy@fosstodon.org</a><br/>
+<strong>Michael on X.com</strong>: <a href="https://x.com/mkennedy?featured_on=talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @mkennedy</a><br/></div>]]>
+            </description>
+            
+            <podcast:transcript
+                    url="https://talkpython.fm/episodes/show/556/updates-on-djangos-async-story.vtt" type="text/vtt"/>
+        </item>
+        <item>
+            <title>#555: Marimo Pair - A Canvas for Agent + Developers Collaboration</title>
+            <link>https://talkpython.fm/episodes/show/555/marimo-pair-a-canvas-for-agent-developers-collaboration</link>
+            <guid isPermaLink="false">cbc86335-3bdb-4b4f-b894-006ee4467d32</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/talkpython.fm/episodes/download/555/marimo-pair-a-canvas-for-agent-developers-collaboration.mp3"
+                    length="62604521"
+                    type="audio/mpeg"/>
+            <category>Technology</category>
+            <pubDate>Mon, 13 Jul 2026 17:07:43 +0000</pubDate>
+            <itunes:author>Michael Kennedy (@mkennedy)</itunes:author>
+            <itunes:title>Marimo Pair - A Canvas for Agent + Developers Collaboration</itunes:title>
+            <itunes:episode>555</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[Coding agents have gotten really good at one kind of work. You scope a feature, edit some files, run the tests, ship it. It all happens on disk. But that is not how data work feels. You load something, you look at it, you run a cell, you watch how it responds, and you decide the next move from whatever is sitting in memory. And until now, your agent couldn't see any of that. It only saw the files. Never the live state. This episode, that wall comes down. marimo pair drops a coding agent right inside a running notebook, with full access to every variable Python is holding in memory. The notebook becomes a shared canvas. You point, it runs the code. You tell it to zoom in on the Picasso paintings, and the chart just updates. No MCP tools to wire up, no schema to describe. Just Python, and an agent that can finally see what you see. Trevor Manz is back to walk us through it.]]></itunes:summary>
+            <itunes:duration>3899</itunes:duration>
+            <itunes:image href="https://cdn-podcast.talkpython.fm/static/img/talk-python-3000.jpg"/>
+            <itunes:keywords>python, pycharm, python3, python2, software, programming, web, web development, developer,
+                ide, podcast, software developer, training, course, online, online course, data science, nosql, mongodb,
+                cloud computing
+            </itunes:keywords>
+            <description>
+                <![CDATA[Coding agents have gotten really good at one kind of work. You scope a feature, edit some files, run the tests, ship it. It all happens on disk. But that is not how data work feels. You load something, you look at it, you run a cell, you watch how it responds, and you decide the next move from whatever is sitting in memory. And until now, your agent couldn't see any of that. It only saw the files. Never the live state.<br/>
+<br/>
+This episode, that wall comes down. marimo pair drops a coding agent right inside a running notebook, with full access to every variable Python is holding in memory. The notebook becomes a shared canvas. You point, it runs the code. You tell it to zoom in on the Picasso paintings, and the chart just updates. No MCP tools to wire up, no schema to describe. Just Python, and an agent that can finally see what you see. Trevor Manz is back to walk us through it.<br/>
+<br/>
+<strong>Episode sponsors</strong><br/>
+<br/>
+<a href='https://talkpython.fm/sentry'>Sentry Error Monitoring, Code talkpython26</a><br>
+<a href='https://talkpython.fm/training'>Talk Python Courses</a><br/>
+<br/>
+<h2 class="links-heading mb-4">Links from the show</h2>
+<div><strong>marimo pair</strong>: <a href="https://marimo.io/pair?featured_on=talkpython" target="_blank" >marimo.io/pair</a><br/>
+<br/>
+<strong>Course transcripts announcement</strong>: <a href="https://talkpython.fm/blog/posts/announcing-german-subtitles-on-courses/" target="_blank" >talkpython.fm/blog</a><br/>
+<br/>
+<strong>anywidget: Jupyter Widgets made easy</strong>: <a href="https://talkpython.fm/episodes/show/530/anywidget-jupyter-widgets-made-easy" target="_blank" >talkpython.fm</a><br/>
+<strong>marimo</strong>: <a href="https://marimo.io/?featured_on=talkpython" target="_blank" >marimo.io</a><br/>
+<strong>blog</strong>: <a href="https://marimo.io/blog/marimo-pair?featured_on=talkpython" target="_blank" >marimo.io</a><br/>
+<strong>GitHub</strong>: <a href="https://github.com/marimo-team/marimo-pair?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>given this</strong>: <a href="https://martinalderson.com/posts/wall-street-lost-285-billion-because-of-13-markdown-files/?featured_on=talkpython" target="_blank" >martinalderson.com</a><br/>
+<strong>llms.txt</strong>: <a href="https://talkpython.fm/llms.txt" target="_blank" >talkpython.fm</a><br/>
+<strong>mcp</strong>: <a href="https://talkpython.fm/ai-integration" target="_blank" >talkpython.fm</a><br/>
+<strong>cli</strong>: <a href="https://talkpython.fm/blog/posts/talk-python-now-has-a-cli/" target="_blank" >talkpython.fm</a><br/>
+<strong>open issues</strong>: <a href="https://github.com/marimo-team/marimo-pair/issues?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>Discord</strong>: <a href="https://marimo.io/discord?featured_on=talkpython" target="_blank" >marimo.io</a><br/>
+<strong>Marimo Pair</strong>: <a href="https://marimo.io/pair?featured_on=talkpython" target="_blank" >marimo.io</a><br/>
+<strong>OpenCode</strong>: <a href="https://opencode.ai?featured_on=talkpython" target="_blank" >opencode.ai</a><br/>
+<strong>AI Tooling for Software Engineers in 2026</strong>: <a href="https://newsletter.pragmaticengineer.com/p/ai-tooling-2026?featured_on=talkpython" target="_blank" >newsletter.pragmaticengineer.com</a><br/>
+<br/>
+<strong>Watch this episode on YouTube</strong>: <a href="https://www.youtube.com/watch?v=6LAQnnW-gTY" target="_blank" >youtube.com</a><br/>
+<strong>Episode #555 deep-dive</strong>: <a href="https://talkpython.fm/episodes/show/555/marimo-pair-a-canvas-for-agent-developers-collaboration#takeaways-anchor" target="_blank" >talkpython.fm/555</a><br/>
+<strong>Episode transcripts</strong>: <a href="https://talkpython.fm/episodes/show/555/marimo-pair-a-canvas-for-agent-developers-collaboration#transcript-section" target="_blank" >talkpython.fm</a><br/>
+<br/>
+<strong>Theme Song: Developer Rap</strong><br/>
+<strong>🥁 Served in a Flask 🎸</strong>: <a href="https://talkpython.fm/flasksong" target="_blank" >talkpython.fm/flasksong</a><br/>
+<br/>
+<strong>---==  Don't be a stranger  ==---</strong><br/>
+<strong>YouTube</strong>: <a href="https://talkpython.fm/youtube" target="_blank" ><i class="fa-brands fa-youtube"></i> youtube.com/@talkpython</a><br/>
+<br/>
+<strong>Bluesky</strong>: <a href="https://bsky.app/profile/talkpython.fm" target="_blank" >@talkpython.fm</a><br/>
+<strong>Mastodon</strong>: <a href="https://fosstodon.org/web/@talkpython" target="_blank" ><i class="fa-brands fa-mastodon"></i> @talkpython@fosstodon.org</a><br/>
+<strong>X.com</strong>: <a href="https://x.com/talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @talkpython</a><br/>
+<br/>
+<strong>Michael on Bluesky</strong>: <a href="https://bsky.app/profile/mkennedy.codes?featured_on=talkpython" target="_blank" >@mkennedy.codes</a><br/>
+<strong>Michael on Mastodon</strong>: <a href="https://fosstodon.org/web/@mkennedy" target="_blank" ><i class="fa-brands fa-mastodon"></i> @mkennedy@fosstodon.org</a><br/>
+<strong>Michael on X.com</strong>: <a href="https://x.com/mkennedy?featured_on=talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @mkennedy</a><br/></div>]]>
+            </description>
+            
+            <podcast:transcript
+                    url="https://talkpython.fm/episodes/show/555/marimo-pair-a-canvas-for-agent-developers-collaboration.vtt" type="text/vtt"/>
+        </item>
+        <item>
+            <title>#554: Trustworthy AI in Healthcare and Longevity</title>
+            <link>https://talkpython.fm/episodes/show/554/trustworthy-ai-in-healthcare-and-longevity</link>
+            <guid isPermaLink="false">126623d8-741e-4b14-bdca-a75ec70774f9</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/talkpython.fm/episodes/download/554/trustworthy-ai-in-healthcare-and-longevity.mp3"
+                    length="58462737"
+                    type="audio/mpeg"/>
+            <category>Technology</category>
+            <pubDate>Fri, 10 Jul 2026 05:10:31 +0000</pubDate>
+            <itunes:author>Michael Kennedy (@mkennedy)</itunes:author>
+            <itunes:title>Trustworthy AI in Healthcare and Longevity</itunes:title>
+            <itunes:episode>554</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[You ask an AI a question and it answers with total confidence. Most of the time, a confidently wrong answer is just an annoyance. But what if the question is medical, and there's a real patient on the other end? In that world, a hallucination isn't a bug, it's a patient-safety event. Sumit Gundawar is a London-based software engineer who builds the clinical platform for a UK longevity and aesthetic-medicine clinic, and his whole argument is that in high-stakes AI, the model is the easy part. Earning trust is the real engineering. We dig into grounding, refusal logic, human-in-the-loop design, and the messy frontier of longevity and biohacking, plus a live demo of an assistant that refuses to answer when it can't back up the claim. Let's get into it.]]></itunes:summary>
+            <itunes:duration>3640</itunes:duration>
+            <itunes:image href="https://cdn-podcast.talkpython.fm/static/img/talk-python-3000.jpg"/>
+            <itunes:keywords>python, pycharm, python3, python2, software, programming, web, web development, developer,
+                ide, podcast, software developer, training, course, online, online course, data science, nosql, mongodb,
+                cloud computing
+            </itunes:keywords>
+            <description>
+                <![CDATA[You ask an AI a question and it answers with total confidence. Most of the time, a confidently wrong answer is just an annoyance. But what if the question is medical, and there's a real patient on the other end? In that world, a hallucination isn't a bug, it's a patient-safety event. Sumit Gundawar is a London-based software engineer who builds the clinical platform for a UK longevity and aesthetic-medicine clinic, and his whole argument is that in high-stakes AI, the model is the easy part. Earning trust is the real engineering. We dig into grounding, refusal logic, human-in-the-loop design, and the messy frontier of longevity and biohacking, plus a live demo of an assistant that refuses to answer when it can't back up the claim. Let's get into it.<br/>
+<br/>
+<strong>Episode sponsors</strong><br/>
+<br/>
+<a href='https://talkpython.fm/sixfeetup'>Six Feet Up</a><br>
+<a href='https://talkpython.fm/training'>Talk Python Courses</a><br/>
+<br/>
+<h2 class="links-heading mb-4">Links from the show</h2>
+<div><strong>Guest</strong><br/>
+<strong>Sumit Gundawar</strong>: <a href="https://www.linkedin.com/in/sumit-gundawar-759470129/?featured_on=talkpython" target="_blank" >linkedin.com</a><br/>
+<br/>
+<strong>Course transcripts announcement</strong>: <a href="https://talkpython.fm/blog/posts/announcing-german-subtitles-on-courses/" target="_blank" >talkpython.fm/blog</a><br/>
+<br/>
+<strong>Sumit Gundawar - JAX London Speaker</strong>: <a href="https://jaxlondon.com/speaker/sumit-gundawar/?featured_on=talkpython" target="_blank" >jaxlondon.com</a><br/>
+<strong>Anthropic</strong>: <a href="https://anthropic.com/?featured_on=talkpython" target="_blank" >anthropic.com</a><br/>
+<strong>OpenAI Platform</strong>: <a href="https://platform.openai.com/?featured_on=talkpython" target="_blank" >platform.openai.com</a><br/>
+<strong>Anthropic</strong>: <a href="https://anthropic.com/?featured_on=talkpython" target="_blank" >anthropic.com</a><br/>
+<strong>LangChain</strong>: <a href="https://langchain.com/?featured_on=talkpython" target="_blank" >langchain.com</a><br/>
+<strong>OWASP</strong>: <a href="https://owasp.org/?featured_on=talkpython" target="_blank" >owasp.org</a><br/>
+<strong>Pydantic</strong>: <a href="https://pydantic.dev/?featured_on=talkpython" target="_blank" >pydantic.dev</a><br/>
+<strong>EU AI Act - Regulatory Framework</strong>: <a href="https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai?featured_on=talkpython" target="_blank" >digital-strategy.ec.europa.eu</a><br/>
+<strong>HIPAA - HHS</strong>: <a href="https://www.hhs.gov/hipaa?featured_on=talkpython" target="_blank" >www.hhs.gov</a><br/>
+<strong>NHS</strong>: <a href="https://www.nhs.uk/?featured_on=talkpython" target="_blank" >www.nhs.uk</a><br/>
+<strong>Llama</strong>: <a href="https://llama.com/?featured_on=talkpython" target="_blank" >llama.com</a><br/>
+<strong>Qwen - QwenLM on GitHub</strong>: <a href="https://github.com/QwenLM?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>OpenAI Platform</strong>: <a href="https://platform.openai.com/?featured_on=talkpython" target="_blank" >platform.openai.com</a><br/>
+<strong>Hugging Face</strong>: <a href="https://huggingface.co/?featured_on=talkpython" target="_blank" >huggingface.co</a><br/>
+<strong>Llama</strong>: <a href="https://llama.com/?featured_on=talkpython" target="_blank" >llama.com</a><br/>
+<strong>Granola</strong>: <a href="https://www.granola.ai/?featured_on=talkpython" target="_blank" >www.granola.ai</a><br/>
+<strong>HIPAA - HHS</strong>: <a href="https://www.hhs.gov/hipaa?featured_on=talkpython" target="_blank" >www.hhs.gov</a><br/>
+<strong>CodeRabbit</strong>: <a href="https://www.coderabbit.ai/?featured_on=talkpython" target="_blank" >www.coderabbit.ai</a><br/>
+<strong>Cursor Origin</strong>: <a href="https://cursor.com/origin?featured_on=talkpython" target="_blank" >cursor.com</a><br/>
+<strong>GitHub Status</strong>: <a href="https://www.githubstatus.com/?featured_on=talkpython" target="_blank" >www.githubstatus.com</a><br/>
+<strong>Midjourney Medical</strong>: <a href="https://www.midjourney.com/medical?featured_on=talkpython" target="_blank" >www.midjourney.com</a><br/>
+<strong>Neko Health</strong>: <a href="https://www.nekohealth.com/?featured_on=talkpython" target="_blank" >www.nekohealth.com</a><br/>
+<strong>CERN</strong>: <a href="https://home.cern/?featured_on=talkpython" target="_blank" >home.cern</a><br/>
+<strong>ATLAS Experiment</strong>: <a href="https://atlas.cern/?featured_on=talkpython" target="_blank" >atlas.cern</a><br/>
+<br/>
+<strong>Watch this episode on YouTube</strong>: <a href="https://www.youtube.com/watch?v=pp2v9paEoq4" target="_blank" >youtube.com</a><br/>
+<strong>Episode #554 deep-dive</strong>: <a href="https://talkpython.fm/episodes/show/554/trustworthy-ai-in-healthcare-and-longevity#takeaways-anchor" target="_blank" >talkpython.fm/554</a><br/>
+<strong>Episode transcripts</strong>: <a href="https://talkpython.fm/episodes/show/554/trustworthy-ai-in-healthcare-and-longevity#transcript-section" target="_blank" >talkpython.fm</a><br/>
+<br/>
+<strong>Theme Song: Developer Rap</strong><br/>
+<strong>🥁 Served in a Flask 🎸</strong>: <a href="https://talkpython.fm/flasksong" target="_blank" >talkpython.fm/flasksong</a><br/>
+<br/>
+<strong>---==  Don't be a stranger  ==---</strong><br/>
+<strong>YouTube</strong>: <a href="https://talkpython.fm/youtube" target="_blank" ><i class="fa-brands fa-youtube"></i> youtube.com/@talkpython</a><br/>
+<br/>
+<strong>Bluesky</strong>: <a href="https://bsky.app/profile/talkpython.fm" target="_blank" >@talkpython.fm</a><br/>
+<strong>Mastodon</strong>: <a href="https://fosstodon.org/web/@talkpython" target="_blank" ><i class="fa-brands fa-mastodon"></i> @talkpython@fosstodon.org</a><br/>
+<strong>X.com</strong>: <a href="https://x.com/talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @talkpython</a><br/>
+<br/>
+<strong>Michael on Bluesky</strong>: <a href="https://bsky.app/profile/mkennedy.codes?featured_on=talkpython" target="_blank" >@mkennedy.codes</a><br/>
+<strong>Michael on Mastodon</strong>: <a href="https://fosstodon.org/web/@mkennedy" target="_blank" ><i class="fa-brands fa-mastodon"></i> @mkennedy@fosstodon.org</a><br/>
+<strong>Michael on X.com</strong>: <a href="https://x.com/mkennedy?featured_on=talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @mkennedy</a><br/></div>]]>
+            </description>
+            
+            <podcast:transcript
+                    url="https://talkpython.fm/episodes/show/554/trustworthy-ai-in-healthcare-and-longevity.vtt" type="text/vtt"/>
+        </item>
+        <item>
+            <title>#553: All of our tools</title>
+            <link>https://talkpython.fm/episodes/show/553/all-of-our-tools</link>
+            <guid isPermaLink="false">ff8c3054-f26a-428b-8b3b-bbac799c9e89</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/talkpython.fm/episodes/download/553/all-of-our-tools.mp3"
+                    length="53253313"
+                    type="audio/mpeg"/>
+            <category>Technology</category>
+            <pubDate>Fri, 26 Jun 2026 22:32:43 +0000</pubDate>
+            <itunes:author>Michael Kennedy (@mkennedy)</itunes:author>
+            <itunes:title>All of our tools</itunes:title>
+            <itunes:episode>553</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[This episode is a fun crossover from our Python news and tips podcast, Python Bytes. We have had some big changes over there. Brian Okken has moved on and Calvin Hendryx-Parker has joined the show as the new co-host. To kick off this new era, we decided to do a longer and more personal episode called "All Our Tools". The idea is both of us talk about some of our most useful day-to-day developer and business owner tools that we think you all would find useful. It was so well received, that I'm bringing it to you all as a crossover episode. Enjoy and we hope you find something new and awesome to help you with your software and data science day to day.]]></itunes:summary>
+            <itunes:duration>3315</itunes:duration>
+            <itunes:image href="https://cdn-podcast.talkpython.fm/static/img/talk-python-3000.jpg"/>
+            <itunes:keywords>python, pycharm, python3, python2, software, programming, web, web development, developer,
+                ide, podcast, software developer, training, course, online, online course, data science, nosql, mongodb,
+                cloud computing
+            </itunes:keywords>
+            <description>
+                <![CDATA[This episode is a fun crossover from our Python news and tips podcast, Python Bytes. We have had some big changes over there. Brian Okken has moved on and Calvin Hendryx-Parker has joined the show as the new co-host. To kick off this new era, we decided to do a longer and more personal episode called "All Our Tools". The idea is both of us talk about some of our most useful day-to-day developer and business owner tools that we think you all would find useful. It was so well received, that I'm bringing it to you all as a crossover episode. Enjoy and we hope you find something new and awesome to help you with your software and data science day to day.<br/>
+<br/>
+<strong>Episode sponsors</strong><br/>
+<br/>
+<a href='https://talkpython.fm/sentry'>Sentry Error Monitoring, Code talkpython26</a><br>
+<a href='https://talkpython.fm/devopsbook'>Python in Production</a><br>
+<a href='https://talkpython.fm/training'>Talk Python Courses</a><br/>
+<br/>
+<h2 class="links-heading mb-4">Links from the show</h2>
+<div><strong>Guest</strong><br/>
+<strong>Calvin Hendryx-Parker</strong>: <a href="https://www.linkedin.com/in/calvinhp?featured_on=talkpython" target="_blank" >linkedin.com</a><br/>
+<br/>
+<strong>@calvinhp@sixfeetup.social</strong>: <a href="https://sixfeetup.social/@calvin?featured_on=talkpython" target="_blank" >sixfeetup.social</a><br/>
+<strong>@calvinhp.com</strong>: <a href="https://bsky.app/profile/calvinhp.com?featured_on=talkpython" target="_blank" >bsky.app</a><br/>
+<strong>calvinhp.com</strong>: <a href="https://calvinhp.com?featured_on=talkpython" target="_blank" >calvinhp.com</a><br/>
+<br/>
+<strong>Original airing on Python Bytes</strong>: <a href="https://pythonbytes.fm/episodes/show/484/all-our-tools?featured_on=talkpython" target="_blank" >pythonbytes.fm</a><br/>
+<br/>
+<strong>pi</strong>: <a href="https://pi.dev/?featured_on=talkpython" target="_blank" >pi.dev</a><br/>
+<strong>superpowers</strong>: <a href="https://github.com/obra/superpowers/tree/main?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>Warp.dev</strong>: <a href="http://Warp.dev?featured_on=talkpython" target="_blank" >Warp.dev</a><br/>
+<strong>OhMyZSH</strong>: <a href="https://ohmyz.sh/?featured_on=talkpython" target="_blank" >ohmyz.sh</a><br/>
+<strong>Commandbookapp.com</strong>: <a href="http://Commandbookapp.com?featured_on=talkpython" target="_blank" >Commandbookapp.com</a><br/>
+<strong>Blink</strong>: <a href="https://blink.sh/?featured_on=talkpython" target="_blank" >blink.sh</a><br/>
+<strong>kitty</strong>: <a href="https://sw.kovidgoyal.net/kitty/?featured_on=talkpython" target="_blank" >sw.kovidgoyal.net</a><br/>
+<strong>mosh</strong>: <a href="https://mosh.org/?featured_on=talkpython" target="_blank" >mosh.org</a><br/>
+<strong>tmux</strong>: <a href="https://github.com/tmux/tmux?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>Claude code</strong>: <a href="https://www.anthropic.com/product/claude-code?featured_on=talkpython" target="_blank" >www.anthropic.com</a><br/>
+<strong>Claude.md</strong>: <a href="http://Claude.md?featured_on=talkpython" target="_blank" >Claude.md</a><br/>
+<strong>MacWhisper</strong>: <a href="https://goodsnooze.gumroad.com/l/macwhisper?featured_on=talkpython" target="_blank" >goodsnooze.gumroad.com</a><br/>
+<strong>Handy</strong>: <a href="https://handy.computer?featured_on=talkpython" target="_blank" >handy.computer</a><br/>
+<strong>Tailscale</strong>: <a href="https://tailscale.com/?featured_on=talkpython" target="_blank" >tailscale.com</a><br/>
+<strong>Talk Python episode with Alex</strong>: <a href="https://talkpython.fm/episodes/show/546/self-hosting-apps-for-python-people" target="_blank" >talkpython.fm</a><br/>
+<strong>Telescopo</strong>: <a href="https://www.telescopo.app?featured_on=talkpython" target="_blank" >www.telescopo.app</a><br/>
+<strong>Typora markdown</strong>: <a href="https://typora.io/?featured_on=talkpython" target="_blank" >typora.io</a><br/>
+<strong>formal documentation for many of my open source packages</strong>: <a href="https://mkennedy.codes/docs/?featured_on=talkpython" target="_blank" >mkennedy.codes</a><br/>
+<strong>Great Docs</strong>: <a href="https://posit-dev.github.io/great-docs/?featured_on=talkpython" target="_blank" >posit-dev.github.io</a><br/>
+<strong>Statement on the US government directive to suspend access to Fable 5 and Mythos 5</strong>: <a href="https://www.anthropic.com/news/fable-mythos-access?featured_on=talkpython" target="_blank" >www.anthropic.com</a><br/>
+<strong>No second date</strong>: <a href="https://x.com/pr0grammerhum0r/status/2063078450311598430?s=12&amp;featured_on=talkpython" target="_blank" >x.com</a><br/>
+<br/>
+<strong>Watch this episode on YouTube</strong>: <a href="https://www.youtube.com/watch?v=wgKF3yvpxPU" target="_blank" >youtube.com</a><br/>
+<strong>Episode #553 deep-dive</strong>: <a href="https://talkpython.fm/episodes/show/553/all-of-our-tools#takeaways-anchor" target="_blank" >talkpython.fm/553</a><br/>
+<strong>Episode transcripts</strong>: <a href="https://talkpython.fm/episodes/show/553/all-of-our-tools#transcript-section" target="_blank" >talkpython.fm</a><br/>
+<br/>
+<strong>Theme Song: Developer Rap</strong><br/>
+<strong>🥁 Served in a Flask 🎸</strong>: <a href="https://talkpython.fm/flasksong" target="_blank" >talkpython.fm/flasksong</a><br/>
+<br/>
+<strong>---==  Don't be a stranger  ==---</strong><br/>
+<strong>YouTube</strong>: <a href="https://talkpython.fm/youtube" target="_blank" ><i class="fa-brands fa-youtube"></i> youtube.com/@talkpython</a><br/>
+<br/>
+<strong>Bluesky</strong>: <a href="https://bsky.app/profile/talkpython.fm" target="_blank" >@talkpython.fm</a><br/>
+<strong>Mastodon</strong>: <a href="https://fosstodon.org/web/@talkpython" target="_blank" ><i class="fa-brands fa-mastodon"></i> @talkpython@fosstodon.org</a><br/>
+<strong>X.com</strong>: <a href="https://x.com/talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @talkpython</a><br/>
+<br/>
+<strong>Michael on Bluesky</strong>: <a href="https://bsky.app/profile/mkennedy.codes?featured_on=talkpython" target="_blank" >@mkennedy.codes</a><br/>
+<strong>Michael on Mastodon</strong>: <a href="https://fosstodon.org/web/@mkennedy" target="_blank" ><i class="fa-brands fa-mastodon"></i> @mkennedy@fosstodon.org</a><br/>
+<strong>Michael on X.com</strong>: <a href="https://x.com/mkennedy?featured_on=talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @mkennedy</a><br/></div>]]>
+            </description>
+            
+            <podcast:transcript
+                    url="https://talkpython.fm/episodes/show/553/all-of-our-tools.vtt" type="text/vtt"/>
+        </item>
+        <item>
+            <title>#552: Astral joins OpenAI</title>
+            <link>https://talkpython.fm/episodes/show/552/astral-joins-openai</link>
+            <guid isPermaLink="false">595ea528-1b91-4dc0-b052-959e065dd696</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/talkpython.fm/episodes/download/552/astral-joins-openai.mp3"
+                    length="62838292"
+                    type="audio/mpeg"/>
+            <category>Technology</category>
+            <pubDate>Wed, 17 Jun 2026 15:20:03 +0000</pubDate>
+            <itunes:author>Michael Kennedy (@mkennedy)</itunes:author>
+            <itunes:title>Astral joins OpenAI</itunes:title>
+            <itunes:episode>552</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[OpenAI just acquired Astral, the company behind uv, Ruff, and ty. And if your first thought was "wait, is uv toast?", you are not alone. But here's the twist Charlie Marsh shared with me: he thinks they may ship more open source at OpenAI than they ever did at Astral. On this episode, we get into the acquisition, the mixed feelings, the future of your favorite Python tools, and what it's like to build right at the center of the AI universe.]]></itunes:summary>
+            <itunes:duration>3908</itunes:duration>
+            <itunes:image href="https://cdn-podcast.talkpython.fm/static/img/talk-python-3000.jpg"/>
+            <itunes:keywords>python, pycharm, python3, python2, software, programming, web, web development, developer,
+                ide, podcast, software developer, training, course, online, online course, data science, nosql, mongodb,
+                cloud computing
+            </itunes:keywords>
+            <description>
+                <![CDATA[OpenAI just acquired Astral, the company behind uv, Ruff, and ty. And if your first thought was "wait, is uv toast?", you are not alone. But here's the twist Charlie Marsh shared with me: he thinks they may ship more open source at OpenAI than they ever did at Astral. On this episode, we get into the acquisition, the mixed feelings, the future of your favorite Python tools, and what it's like to build right at the center of the AI universe.<br/>
+<br/>
+<strong>Episode sponsors</strong><br/>
+<br/>
+<a href='https://talkpython.fm/sentry'>Sentry Error Monitoring, Code talkpython26</a><br>
+<a href='https://talkpython.fm/training'>Talk Python Courses</a><br/>
+<br/>
+<h2 class="links-heading mb-4">Links from the show</h2>
+<div><strong>Guest</strong><br/>
+<strong>Charlie Marsh</strong>: <a href="https://github.com/charliermarsh?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<br/>
+<strong>The announcement</strong>: <a href="https://astral.sh/blog/openai?featured_on=talkpython" target="_blank" >astral.sh</a><br/>
+<strong>OpenAI</strong>: <a href="https://openai.com/?featured_on=talkpython" target="_blank" >openai.com</a><br/>
+<strong>uv</strong>: <a href="https://github.com/astral-sh/uv?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>ty</strong>: <a href="https://github.com/astral-sh/ty?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>Ruff</strong>: <a href="https://github.com/astral-sh/ruff?featured_on=talkpython" target="_blank" >github.com</a><br/>
+<strong>pyx</strong>: <a href="https://astral.sh/pyx?featured_on=talkpython" target="_blank" >astral.sh</a><br/>
+<strong>Codex team</strong>: <a href="https://openai.com/codex/?featured_on=talkpython" target="_blank" >openai.com</a><br/>
+<strong>Anthropic did something similar by acquiring Bun</strong>: <a href="https://www.anthropic.com/news/anthropic-acquires-bun-as-claude-code-reaches-usd1b-milestone?featured_on=talkpython" target="_blank" >www.anthropic.com</a><br/>
+<strong>Daily Stars Explorer</strong>: <a href="https://emanuelef.github.io/daily-stars-explorer/#/astral-sh/uv" target="_blank" >emanuelef.github.io</a><br/>
+<br/>
+<strong>Agentic AI Programming for Python</strong>: <a href="https://training.talkpython.fm/courses/agentic-ai-programming-for-python" target="_blank" >training.talkpython.fm</a><br/>
+<strong>Python Web Security: OWASP Top 10 with Agentic AI</strong>: <a href="https://training.talkpython.fm/courses/agentic-ai-python-security" target="_blank" >training.talkpython.fm</a><br/>
+<br/>
+<strong>Episode #552 deep-dive</strong>: <a href="https://talkpython.fm/episodes/show/552/astral-joins-openai#takeaways-anchor" target="_blank" >talkpython.fm/552</a><br/>
+<strong>Episode transcripts</strong>: <a href="https://talkpython.fm/episodes/show/552/astral-joins-openai#transcript-section" target="_blank" >talkpython.fm</a><br/>
+<br/>
+<strong>Theme Song: Developer Rap</strong><br/>
+<strong>🥁 Served in a Flask 🎸</strong>: <a href="https://talkpython.fm/flasksong" target="_blank" >talkpython.fm/flasksong</a><br/>
+<br/>
+<strong>---==  Don't be a stranger  ==---</strong><br/>
+<strong>YouTube</strong>: <a href="https://talkpython.fm/youtube" target="_blank" ><i class="fa-brands fa-youtube"></i> youtube.com/@talkpython</a><br/>
+<br/>
+<strong>Bluesky</strong>: <a href="https://bsky.app/profile/talkpython.fm" target="_blank" >@talkpython.fm</a><br/>
+<strong>Mastodon</strong>: <a href="https://fosstodon.org/web/@talkpython" target="_blank" ><i class="fa-brands fa-mastodon"></i> @talkpython@fosstodon.org</a><br/>
+<strong>X.com</strong>: <a href="https://x.com/talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @talkpython</a><br/>
+<br/>
+<strong>Michael on Bluesky</strong>: <a href="https://bsky.app/profile/mkennedy.codes?featured_on=talkpython" target="_blank" >@mkennedy.codes</a><br/>
+<strong>Michael on Mastodon</strong>: <a href="https://fosstodon.org/web/@mkennedy" target="_blank" ><i class="fa-brands fa-mastodon"></i> @mkennedy@fosstodon.org</a><br/>
+<strong>Michael on X.com</strong>: <a href="https://x.com/mkennedy?featured_on=talkpython" target="_blank" ><i class="fa-brands fa-twitter"></i> @mkennedy</a><br/></div>]]>
+            </description>
+            
+            <podcast:transcript
+                    url="https://talkpython.fm/episodes/show/552/astral-joins-openai.vtt" type="text/vtt"/>
+        </item>
+</channel>
+</rss>

@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Scripts</title>
+<link>javascript:alert(1)</link>
+<item><title>Post <script>alert(1)</script></title><guid>1</guid>
+<link>javascript:alert(2)</link>
+<content:encoded><![CDATA[<p onclick="steal()">Text</p><script>document.title='pwned'</script><style>body{display:none}</style><svg onload="x()"><script>y()</script></svg><a href=" JaVaScRiPt:alert(3)">j</a><a href="data:text/html,hi">d</a><a href="mailto:a@b.c">m</a><img src="data:image/png;base64,AAAA"><img src="javascript:x"><form action="https://evil.example"><input name="p"></form><object data="x.swf"></object><!-- comment --><iframe src="https://evil.example/frame"></iframe><video><source src="https://cdn.example/v.mp4"></video><table><tr><td style="color:red">cell</td></tr></table>]]></content:encoded>
+</item></channel></rss>
