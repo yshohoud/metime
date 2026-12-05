@@ -263,3 +263,10 @@ Low findings from the code review of PR #14 (2026-12-03); the medium-or-higher o
 
 - `AppLauncher.open`'s iPad floating-bar branch (`app.buttons[area]`) taps once with no retry. Give it
   the same wait-then-retap if iPad CI shows the tab bar dropping a tap there.
+
+## iPad audit timeouts (review lows)
+
+- Audit retries after a timeout are recorded only in the result bundle, which CI uploads only on
+  failure, so a rise in iPad timeouts goes unseen on green runs. Upload the iPad bundle always, or
+  count the retries in a step.
+- The iOS job has no `timeout-minutes`, so a stuck simulator runs to GitHub's 6-hour default.
