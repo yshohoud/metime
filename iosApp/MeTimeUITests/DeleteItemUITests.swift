@@ -18,9 +18,9 @@ final class DeleteItemUITests: XCTestCase {
 
     @MainActor
     func testTheContextMenuDeletesAndUndoBringsItBack() throws {
-        // The audit takes longer than the capsule's 6 s on CI (over a minute on iPad, with a retry
-        // after a timeout), so keep it up for this test.
-        let app = launched(undoSeconds: 300)
+        // The audit takes longer than the capsule's 6 s on CI (over a minute on iPad, and up to three
+        // attempts after timeouts), so keep it up for this test.
+        let app = launched(undoSeconds: 600)
         let newest = card(0, in: app)
         newest.press(forDuration: 1.2)
         let delete = app.buttons["menu_delete"].exists ? app.buttons["menu_delete"] : app.buttons["Delete"]
@@ -30,7 +30,7 @@ final class DeleteItemUITests: XCTestCase {
 
         let capsule = AppLauncher.element("undo_capsule", in: app)
         XCTAssertTrue(capsule.waitForExistence(timeout: 5))
-        try AppLauncher.auditAllowingOneTimeout {
+        try AppLauncher.auditRetryingTimeouts {
             try app.performAccessibilityAudit { issue in
                 // Cards scrolled under the glass bars are overlaid by design (iOS 26).
                 if AppLauncher.isUnderBars(issue.element, in: app) { return true }
@@ -51,6 +51,7 @@ final class DeleteItemUITests: XCTestCase {
                 return true
             }
         }
+        XCTAssertTrue(capsule.exists, "the capsule was still up for the whole audit")
         AppLauncher.element("undo_delete", in: app).tap()
         XCTAssertTrue(card(0, in: app).waitForExistence(timeout: 5), "back")
         XCTAssertTrue(capsule.waitForNonExistence(timeout: 5))

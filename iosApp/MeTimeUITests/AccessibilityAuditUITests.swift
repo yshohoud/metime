@@ -19,7 +19,7 @@ final class AccessibilityAuditUITests: XCTestCase {
     private func audit(_ screen: String, in app: XCUIApplication, appearance: String) throws {
         // Let entrance motion finish: mid-fade text is (correctly) reported as low contrast.
         _ = XCTWaiter.wait(for: [XCTestExpectation(description: "entrance settles")], timeout: 1.5)
-        try AppLauncher.auditAllowingOneTimeout { try runAudit(screen, in: app, appearance: appearance) }
+        try AppLauncher.auditRetryingTimeouts { try runAudit(screen, in: app, appearance: appearance) }
     }
 
     @MainActor
