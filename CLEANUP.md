@@ -79,6 +79,7 @@ T131–T139.
 - [ ] Before release: replace the placeholder privacy policy and support links in `design/tokens.json` (example.com) with the real pages.
 - [ ] Before release: the published privacy policy must describe the Library's picture requests (each item's picture loaded from its own address, no identifiers; Constitution III v2.1, feature 002 T049).
 - [ ] iOS accessibility audit on Settings reports 1–3 contrast failures on unnamed `SwiftUI.AccessibilityNode`s (light and dark, at the top and the end of the list) that it can't attribute to an element. Every text colour on the screen is set to an AA-safe value (`readableSecondary`, `readableDestructive`, label-coloured headers), and named elements pass. `AccessibilityAuditUITests` skips element-less contrast issues on Settings only; find the nodes (for example by removing rows one at a time) and drop the skip.
+- [ ] iOS CI flakes seen on PR #17 (2026-12-04/05), none caused by its change: (1) on the iPad simulator `AccessibilityAuditUITests.testEveryAreaPassesTheAudit` times out twice in a row ("Timed out while running accessibility audit"; `auditAllowingOneTimeout` retries once), in 2 of 4 runs; (2) once on iPhone, `testTheViewersPassTheAudit` reported low contrast on the YouTube notice's heading in dark mode, passing in the other runs (probably audited mid-presentation; wait for the notice to settle or confirm the colour); (3) once, a UI test's app launch timed out on iPhone. Consider auditing fewer screens per test on iPad, or a longer audit timeout.
 
 Low findings from the Phase 10 review (T157):
 
