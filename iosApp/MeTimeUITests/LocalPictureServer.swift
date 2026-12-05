@@ -44,11 +44,26 @@ final class LocalPictureServer: @unchecked Sendable {
         let parameters = NWParameters.tcp
         parameters.requiredLocalEndpoint = NWEndpoint.hostPort(host: "127.0.0.1", port: .any)
         listener = try NWListener(using: parameters)
-        let ready = DispatchSemaphore(value: 0)
-        listener.stateUpdateHandler = { state in if case .ready = state { ready.signal() } }
+        let settled = DispatchSemaphore(value: 0)
+        listener.stateUpdateHandler = { state in
+            switch state {
+            case .ready, .failed, .cancelled: settled.signal()
+            default: break
+            }
+        }
         listener.newConnectionHandler = { [weak self] connection in self?.serve(connection) }
         listener.start(queue: queue)
-        _ = ready.wait(timeout: .now() + 5)
+        // A slow CI simulator can take a while. Without a port the base address would be port 0,
+        // and every request would fail with "Could not connect to the server", far from the cause.
+        _ = settled.wait(timeout: .now() + 30)
+        guard case .ready = listener.state, listener.port != nil else {
+            listener.cancel()
+            throw StartError.notReady("\(listener.state)")
+        }
+    }
+
+    enum StartError: Error {
+        case notReady(String)
     }
 
     func stop() { listener.cancel() }
