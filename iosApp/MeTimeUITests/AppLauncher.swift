@@ -69,7 +69,16 @@ enum AppLauncher {
         // Whichever is on screen: the tab bar (iPhone), the sidebar, or the floating bar at the
         // top (iPad with the sidebar closed, where the hidden sidebar's rows still exist).
         if tab.exists && tab.isHittable {
+            // On a busy CI runner the iOS 26 tab bar sometimes drops a synthesized tap: its
+            // highlight slides to the tab and back, and the tab isn't selected. Tap again then.
+            // Always tap once: a tap on the selected tab returns it to its first screen.
             tab.tap()
+            for _ in 0..<2 {
+                if tab.wait(for: \.isSelected, toEqual: true, timeout: 2) { break }
+                XCTContext.runActivity(named: "The tab bar dropped a tap on \(area); tapping again") { _ in
+                    tab.tap()
+                }
+            }
         } else if sidebarRow.exists && sidebarRow.isHittable {
             sidebarRow.tap()
         } else {
