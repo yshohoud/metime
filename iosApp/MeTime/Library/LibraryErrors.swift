@@ -9,7 +9,7 @@ struct FeedErrorScreen: View {
         VStack(spacing: Tokens.Spacing.m) {
             Text(String(localized: "Your library couldn’t be loaded"))
                 .font(.title2.weight(.semibold))
-            Text(String(localized: "Your saved items are safe. Try again, and if it keeps happening, restart MeTime."))
+            Text(String(localized: "Your saved items are safe. Try again, and if it keeps happening, restart Me Time."))
                 .font(.body)
             Button(String(localized: "Try again"), action: retry)
                 .buttonStyle(.borderedProminent)

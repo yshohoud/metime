@@ -46,6 +46,7 @@ class OpenWebLinkTest {
     @Before
     fun setUp() {
         TestApp.freshInstall()
+        TestApp.openInMeTime()
         Intents.init()
         // Browser launches only: the test framework's own activities still start.
         Intents

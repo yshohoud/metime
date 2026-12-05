@@ -17,7 +17,7 @@ struct PrivacySection: View {
         Section {
             toggle(
                 title: String(localized: "Crash reports"),
-                summary: String(localized: "Send details when MeTime crashes, so it can be fixed."),
+                summary: String(localized: "Send details when Me Time crashes, so it can be fixed."),
                 identifier: "switch_crash_reports",
                 isOn: model.crashReports
             ) { turnOn in
@@ -57,7 +57,7 @@ struct PrivacySection: View {
             .accessibilityIdentifier("text_privacy_explanation")
             // Feature 004 (FR-026; YouTube Developer Policies III.A): always reachable.
             VStack(alignment: .leading, spacing: 6) {
-                Text(String(localized: "MeTime uses YouTube API Services to play YouTube videos."))
+                Text(String(localized: "Me Time uses YouTube API Services to play YouTube videos."))
                     .font(.footnote)
                     .foregroundStyle(.readableSecondary)
                 if let terms = URL(string: "https://www.youtube.com/t/terms") {

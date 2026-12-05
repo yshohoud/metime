@@ -36,10 +36,10 @@ turned off and by Erase all data.
 To publish with the privacy policy (Constitution III v2.1, feature 002 T049; CLAUDE.md release
 item in CLEANUP.md):
 
-> **Pictures in your Library.** To show a picture for something you saved, MeTime downloads it
+> **Pictures in your Library.** To show a picture for something you saved, Me Time downloads it
 > straight from the address that item gave for its picture (for example, a video's thumbnail from
 > the video site, which may send the request on to its own picture servers), only while that item is on or near your screen. The request carries no cookies,
-> no account or device identifier and nothing about the rest of your library, and MeTime receives
+> no account or device identifier and nothing about the rest of your library, and Me Time receives
 > none of it. The site you saved from can see that a device at your internet address asked for that
 > picture, as it would if you opened the link. Downloaded pictures are kept on your device (up to
 > about 100 MB), are counted in Settings → Storage, are deleted by Erase all data, and are never
@@ -49,13 +49,13 @@ item in CLEANUP.md):
 
 To publish with the privacy policy (Constitution III v2.2, feature 003 T102):
 
-> **Sharing to MeTime.** When you share a link to MeTime from another app, MeTime saves it on your
+> **Sharing to Me Time.** When you share a link to Me Time from another app, Me Time saves it on your
 > device, with any text you shared and, when your device says or the link shows it, the app you
-> shared from. To fill in the item's title, picture and length, MeTime then asks the item's own
+> shared from. To fill in the item's title, picture and length, Me Time then asks the item's own
 > site for them: the site's public page or its public embed or preview address (for example
 > YouTube's or TikTok's), and on iPhone and iPad also Apple's link-preview service. If your device
 > is offline, it asks later, when you're back online. These requests carry no cookies, no account or
-> device identifier and nothing about the rest of your library, and MeTime receives none of them;
+> device identifier and nothing about the rest of your library, and Me Time receives none of them;
 > the site can see that a device at your internet address asked about that item, as it would if you
 > opened the link. The picture is kept on your device with the item. Deleted items are hidden at
 > once; their viewing history is kept on your device for your statistics and is in your export
@@ -69,15 +69,20 @@ Terms of Service (YouTube Developer Policies III.A.1; release TODO in `docs/road
 
 > **Opening items.** Nothing is loaded from an item's site until you open it. When you open a
 > link, it shows in your device's own in-app browser (Safari on iPhone and iPad, your browser on
-> Android); that browser keeps its own cookies and sign-ins, which MeTime never sees.
+> Android); that browser keeps its own cookies and sign-ins, which Me Time never sees.
 >
-> **YouTube.** MeTime uses YouTube API Services to play YouTube videos in the app. By playing
+> **Opening in other apps.** When an item comes from an app you have installed (for example
+> YouTube, Facebook or Instagram), Me Time opens it in that app, where that app's own account,
+> terms and privacy policy apply. Me Time gives that app only the item's address. You can turn
+> this off in Settings ("Open items in their apps") to open items in Me Time instead.
+>
+> **YouTube.** Me Time uses YouTube API Services to play YouTube videos in the app. By playing
 > them you agree to the YouTube Terms of Service (https://www.youtube.com/t/terms); Google's
 > Privacy Policy (https://policies.google.com/privacy) applies to what YouTube's player
-> collects. When you play a video, MeTime loads YouTube's player from YouTube and tells it which
-> app is asking (MeTime's app ID), as YouTube requires; it never tells YouTube who you are. The
+> collects. When you play a video, Me Time loads YouTube's player from YouTube and tells it which
+> app is asking (Me Time's app ID), as YouTube requires; it never tells YouTube who you are. The
 > player is YouTube's: it may show ads and set YouTube's own cookies and storage on your device,
-> which Erase all data removes. MeTime keeps your place in each video and its length on your
+> which Erase all data removes. Me Time keeps your place in each video and its length on your
 > device to resume it; what YouTube's player reported is cleared 30 days after it last reported.
 >
 > **Facebook.** Facebook posts show through Facebook's public embed, without your Facebook

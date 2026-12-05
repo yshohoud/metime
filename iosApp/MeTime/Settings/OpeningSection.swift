@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Opening items (feature 004, FR-055): off by default, items open in MeTime; on, each opens in its
+/// Opening items (feature 004, FR-055): on by default, each item opens in its
 /// source app when that app is installed, and in MeTime otherwise.
 struct OpeningSection: View {
     let model: SettingsModel
@@ -16,7 +16,7 @@ struct OpeningSection: View {
                     Text(String(localized: "Open items in their apps"))
                     Text(String(localized: """
                     Open YouTube, Facebook, Spotify and other items in their own app when it's installed, \
-                    instead of in MeTime. MeTime can't keep your place or time spent in another app.
+                    instead of in Me Time. Me Time can't keep your place or time spent in another app.
                     """))
                     .font(.footnote)
                     .foregroundStyle(.readableSecondary)

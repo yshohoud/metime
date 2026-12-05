@@ -1,12 +1,12 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "Item was already in MeTime": {},
-    "MeTime can only save links for now. There's no link in what was shared.": {},
-    "MeTime can't save this link. It needs to be a web address (starting with https).": {},
-    "Not saved. MeTime couldn't write to its library. Try sharing again.": {},
+    "Item was already in Me Time": {},
+    "Me Time can only save links for now. There's no link in what was shared.": {},
+    "Me Time can't save this link. It needs to be a web address (starting with https).": {},
+    "Not saved. Me Time couldn't write to its library. Try sharing again.": {},
     "Not saved. Your device is out of storage. Free up some space and share again.": {},
-    "Saved to MeTime": {}
+    "Saved to Me Time": {}
   },
   "version": "1.0"
 }

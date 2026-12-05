@@ -42,6 +42,7 @@ class FacebookViewerTest {
     @Before
     fun setUp() {
         TestApp.freshInstall()
+        TestApp.openInMeTime()
         id = OpenTestItems.add("https://www.facebook.com/someone/posts/pfbid0abc", "facebook", ItemKind.Link, "A post")
         Intents.init()
         Intents

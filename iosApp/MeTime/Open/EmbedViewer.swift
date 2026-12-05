@@ -210,7 +210,7 @@ struct EmbedViewer: View {
                 switch fallback {
                 case .tryAgain: Button(String(localized: "Try again")) { Task { await tryAgain() } }
                 case .openInAppBrowser:
-                    Button(String(localized: "Open in MeTime's browser"), action: openInAppBrowser)
+                    Button(String(localized: "Open in Me Time's browser"), action: openInAppBrowser)
                         .accessibilityIdentifier("viewer_open_in_app_browser")
                 case .openInApp, .openInBrowser: EmptyView()
                 }
@@ -296,7 +296,7 @@ struct EmbedNoticeView: View {
         VStack(alignment: .leading, spacing: Tokens.Spacing.s) {
             Text(String(localized: "Videos play through \(notice.service)")).font(.title2.bold())
             Text(String(localized: """
-            MeTime plays these videos with \(notice.service)'s player, which loads from \(notice.service) and \
+            Me Time plays these videos with \(notice.service)'s player, which loads from \(notice.service) and \
             follows its terms. By continuing you agree to \(notice.service)'s Terms of Service.
             """))
             if let terms = URL(string: notice.termsUrl) {

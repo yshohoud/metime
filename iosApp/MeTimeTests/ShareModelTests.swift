@@ -86,8 +86,8 @@ struct ShareModelTests {
     @Test func everyMessageHasItsText() {
         let all: [ShareModel.Message] = [.saved, .alreadySaved, .noLink, .unsupportedLink, .outOfSpace, .storageError]
         #expect(Set(all.map(\.text)).count == all.count)
-        #expect(ShareModel.Message.saved.text == "Saved to MeTime")
-        #expect(ShareModel.Message.alreadySaved.text == "Item was already in MeTime")
+        #expect(ShareModel.Message.saved.text == "Saved to Me Time")
+        #expect(ShareModel.Message.alreadySaved.text == "Item was already in Me Time")
         #expect(!ShareModel.Message.saved.isProblem && ShareModel.Message.noLink.isProblem)
     }
 }

@@ -87,15 +87,15 @@ class OpenInSourceAppTest {
     }
 
     @Test
-    fun theSwitchIsOffByDefaultAndSaves() {
+    fun theSwitchIsOnByDefaultAndSaves() {
         launch()
-        assertFalse(TestApp.app.session.value.core.settings.current.value.openInSourceApp)
+        assertTrue(TestApp.app.session.value.core.settings.current.value.openInSourceApp)
         compose.onNodeWithTag("nav_settings").performClick()
         compose.waitUntil(
             TIMEOUT_MS,
         ) { compose.onAllNodes(hasTestTag("switch_open_in_source_app")).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("switch_open_in_source_app").performScrollTo().performClick()
-        compose.waitUntil(TIMEOUT_MS) { TestApp.app.session.value.core.settings.current.value.openInSourceApp }
+        compose.waitUntil(TIMEOUT_MS) { !TestApp.app.session.value.core.settings.current.value.openInSourceApp }
     }
 
     @Test
