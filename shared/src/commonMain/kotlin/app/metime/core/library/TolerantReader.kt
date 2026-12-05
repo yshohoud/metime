@@ -91,6 +91,22 @@ internal class TolerantReader(
         return TableResult(unreadable, 0, complete = true)
     }
 
+    /** Whether the file has [table] (false), or null when its schema can't be read. */
+    fun hasTable(table: String): Boolean? =
+        guarded {
+            driver
+                .executeQuery(
+                    null,
+                    "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = ?",
+                    { cursor ->
+                        app.cash.sqldelight.db.QueryResult
+                            .Value(if (cursor.next().value) cursor.getLong(0) else null)
+                    },
+                    1,
+                ) { bindString(0, table) }
+                .value
+        }?.let { it > 0 }
+
     /** The columns the file actually has, or null when the table is missing or unreadable. */
     private fun presentColumns(table: String): Set<String>? =
         guarded {

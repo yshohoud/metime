@@ -51,6 +51,9 @@ struct ShellView: View {
         .onChange(of: scenePhase) { _, phase in
             let isReturn = returns.phaseChanged(to: phase)
             if phase == .background { model.recordBackgrounded(area) }
+            // Feed checks never run in the background (contracts/feed-fetch.md, stage 1 review).
+            if phase == .background { model.feedRunner?.stop() }
+            if phase == .active { model.feedRunner?.start() }
             guard isReturn else { return }
             let onScreen = area
             Task {

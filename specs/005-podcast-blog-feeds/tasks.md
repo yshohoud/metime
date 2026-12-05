@@ -73,15 +73,15 @@ Story 6 brings them to Android. Until T106, `PlatformServices.supportsShows` is 
 
 ### Tests first – core
 
-- [ ] T024 [P] [US1] Write `ShowsAddTest`: `Shows.add` for a feed, a page announcing feeds (`ChooseFeed`, research R6 with `FeedDiscovery`), a page announcing none (`NOT_A_FEED`), `http` upgraded or `INSECURE` (R4), duplicate after redirect (`AlreadyThere`, FR-014), address with userinfo stripped and stored as credentials (R5), offline, storage failure; the show's identity key is set explicitly (also fix CLEANUP item "`ContentItem.identityKey` defaults to `url`": make it a required parameter and update callers)
-- [ ] T025 [P] [US1] Write `ListeningSessionTest` with a test clock: research R8 rules (opened once and not-new, progress every 10 s and on pause/stop, `in_progress` after 10 s, resume −5 s floor 0, finished on end or stop in the last 15 s / 2 % over 12.5 min with progress reset, measured `time_spent` with `is_estimated = 0` and ≥ 2 s, player duration replaces the feed's, one live session, events carry `episode_id` under the show's `item_id`), against data-model.md `feed_episode.state`, `feed_episode.progress_seconds`, `feed_episode.is_new`, `engagement_event.episode_id`
+- [X] T024 [P] [US1] Write `ShowsAddTest`: `Shows.add` for a feed, a page announcing feeds (`ChooseFeed`, research R6 with `FeedDiscovery`), a page announcing none (`NOT_A_FEED`), `http` upgraded or `INSECURE` (R4), duplicate after redirect (`AlreadyThere`, FR-014), address with userinfo stripped and stored as credentials (R5), offline, storage failure; the show's identity key is set explicitly (also fix CLEANUP item "`ContentItem.identityKey` defaults to `url`": make it a required parameter and update callers)
+- [X] T025 [P] [US1] Write `ListeningSessionTest` with a test clock: research R8 rules (opened once and not-new, progress every 10 s and on pause/stop, `in_progress` after 10 s, resume −5 s floor 0, finished on end or stop in the last 15 s / 2 % over 12.5 min with progress reset, measured `time_spent` with `is_estimated = 0` and ≥ 2 s, player duration replaces the feed's, one live session, events carry `episode_id` under the show's `item_id`), against data-model.md `feed_episode.state`, `feed_episode.progress_seconds`, `feed_episode.is_new`, `engagement_event.episode_id`
 - [ ] T026 [P] [US1] Write `ShowExportTest` in `shared/src/jvmTest/`: shows and episodes in the export per research R14 (incl. `feedAddressMayBePrivate` rules), no credentials, schema file updated, existing export tests unchanged
 
 ### Implementation – core
 
 - [ ] T027 [US1] Implement `shows/FeedDiscovery.kt` (`<link rel="alternate">` with feature 003's `Html` scanner) and `shows/Shows.kt` `add`, `show`, `episodes`, `markAllSeen`, `setEpisodeFinished`, `showNotes` (T024 passes)
-- [ ] T028 [US1] Implement `listen/ListeningSession.kt` and `listen/Listening.kt` (`play` → `PlayPlan`, `nowPlaying`) (T025 passes)
-- [ ] T029 [US1] Add `OpenResult.Show(itemId)` in `open/OpenModel.kt`; `ItemOpener` returns it for `ItemKind.Show` (extend `SourceProfilesTest`/`ItemOpenerTest`)
+- [X] T028 [US1] Implement `listen/ListeningSession.kt` and `listen/Listening.kt` (`play` → `PlayPlan`, `nowPlaying`) (T025 passes)
+- [X] T029 [US1] Add `OpenResult.Show(itemId)` in `open/OpenModel.kt`; `ItemOpener` returns it for `ItemKind.Show` (extend `SourceProfilesTest`/`ItemOpenerTest`)
 - [ ] T030 [US1] Add shows and episodes to `export/` and `docs/export-format.md` (minor format version) (T026 passes)
 
 ### Implementation – iOS

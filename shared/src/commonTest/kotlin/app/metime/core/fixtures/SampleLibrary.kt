@@ -132,6 +132,7 @@ object SampleLibrary {
             kind = kind.kind,
             source = source,
             url = if (local) null else "https://example.com/sample/$n",
+            identityKey = if (local) null else "https://example.com/sample/$n",
             localRef = if (local) "sample-folder/clip-$n.mp4" else null,
             title = titles[n % titles.size],
             thumbnailUrl = if (n % 3 == 2) "metime-sample://${pictureNames[n % pictureNames.size]}" else null,

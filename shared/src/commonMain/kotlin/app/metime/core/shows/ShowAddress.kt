@@ -46,6 +46,17 @@ internal object ShowAddress {
         return Parsed.Ok(secure, credentials?.takeIf { it.username.isNotEmpty() })
     }
 
+    private fun isHex(c: Char) = c in '0'..'9' || c in 'a'..'f' || c in 'A'..'F'
+
+    /** The byte of the `%XX` at [i], or null when it isn't two hex digits (`%+1` isn't). */
+    private fun escapeAt(
+        text: String,
+        i: Int,
+    ): Int? {
+        if (i + 2 > text.lastIndex || !isHex(text[i + 1]) || !isHex(text[i + 2])) return null
+        return text.substring(i + 1, i + ESCAPE_LENGTH).toInt(HEX)
+    }
+
     /** Percent-decoding of a user or password in an address. */
     private fun decode(text: String): String {
         if ('%' !in text) return text
@@ -53,14 +64,7 @@ internal object ShowAddress {
         var i = 0
         while (i < text.length) {
             val c = text[i]
-            val hex =
-                if (c == '%' &&
-                    i + 2 <= text.lastIndex
-                ) {
-                    text.substring(i + 1, i + ESCAPE_LENGTH).toIntOrNull(HEX)
-                } else {
-                    null
-                }
+            val hex = if (c == '%') escapeAt(text, i) else null
             if (hex != null) {
                 bytes += hex.toByte()
                 i += ESCAPE_LENGTH

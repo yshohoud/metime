@@ -119,6 +119,7 @@ class ExportSchemaContractTest {
                     kind = ItemKind.LocalMedia,
                     source = "local_folder",
                     url = null,
+                    identityKey = null,
                     localRef = "content://com.android.externalstorage/tree/primary%3AMovies/secret-holiday.mp4",
                     title = "Holiday",
                     // T149: a local thumbnail reference must not leave either.

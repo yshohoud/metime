@@ -50,6 +50,7 @@ class SourceProfilesTest {
             kind = recognition.kind,
             source = recognition.source,
             url = url,
+            identityKey = url,
             localRef = null,
             title = "Title",
             thumbnailUrl = null,

@@ -55,6 +55,7 @@ Index: `feed_show_due (last_checked_at)` for "Library shown" checks.
 | `title` | TEXT NOT NULL | 1–500 chars, plain text (fallback: the date, then "Untitled") |
 | `summary` | TEXT | plain text, ≤ 300 chars, for rows |
 | `content` | TEXT | sanitised HTML (R10), ≤ 512 KB |
+| `content_hash` | TEXT | SHA-256 of `content` (hex); a refresh finds edits without reading the content (R7) |
 | `content_is_full` | INTEGER 0/1 | 1 when from `content:encoded` / `atom:content` (R10 summary banner) |
 | `published_at` | INTEGER | null when the feed has no usable date |
 | `feed_order` | INTEGER NOT NULL | position in the latest feed (0 = first); orders undated episodes |

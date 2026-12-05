@@ -121,7 +121,13 @@ internal class FeedTree private constructor() {
 
     companion object {
         // A single-pass scanner: one branch per construct, each character looked at once.
-        @Suppress("CyclomaticComplexMethod", "NestedBlockDepth", "LoopWithTooManyJumpStatements")
+        @Suppress(
+            "CyclomaticComplexMethod",
+            "LongMethod",
+            "NestedBlockDepth",
+            "LoopWithTooManyJumpStatements",
+            "ReturnCount",
+        )
         fun build(text: String): Node? {
             val tree = FeedTree()
             val stack = ArrayList<Node>()
@@ -166,6 +172,12 @@ internal class FeedTree private constructor() {
                         }
                         EventType.TEXT, EventType.CDSECT, EventType.ENTITY_REF, EventType.IGNORABLE_WHITESPACE ->
                             if (skipDepth < 0) stack.lastOrNull()?.addText(reader.text)
+                        // FeedText.prepare removes every DOCTYPE; one that reaches the reader got past it
+                        // (stage 1 review). Its entities are recorded but none expanded yet: stop here.
+                        EventType.DOCDECL -> {
+                            coreLog.w { "Feed XML kept a DOCTYPE; not read" }
+                            return null
+                        }
                         else -> Unit
                     }
                 }
@@ -174,6 +186,9 @@ internal class FeedTree private constructor() {
                 if (!keepPartial(tree, e)) return null
             } catch (e: IllegalStateException) {
                 // xmlutil reports a document that ends mid-element ("Unexpected EOF") this way.
+                if (!keepPartial(tree, e)) return null
+            } catch (e: IllegalArgumentException) {
+                // xmlutil's "Unknown entity": prepare leaves none, but a hostile document isn't trusted.
                 if (!keepPartial(tree, e)) return null
             }
             val root = tree.root ?: return null

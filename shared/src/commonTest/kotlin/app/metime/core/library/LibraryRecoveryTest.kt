@@ -170,6 +170,52 @@ class LibraryRecoveryTest {
             assertEquals(1, report.skipped.engagementEvents, "orphan event is skipped")
         }
 
+    /** Stage 1 review: shows keep their feed details, episodes their played state, events their episode. */
+    @Test
+    fun showsAndTheirEpisodesSurviveARepair() =
+        runTest {
+            val shows =
+                app.metime.core.shows
+                    .ShowsTestSupport(platform)
+            cores += shows.core
+            shows.start().runFetcher(backgroundScope)
+            val feed = "https://slow.example.com/feed.xml"
+            shows.serve(feed, "cases/rss-podcast.xml")
+            val showId = assertIs<app.metime.core.shows.AddResult.Added>(shows.core.shows.add(feed)).itemId
+            val episodes =
+                shows.core.shows
+                    .episodes(showId)
+                    .episodes
+            val played = episodes.first { it.isPlayable }
+            shows.core.shows.setEpisodeFinished(played.id, finished = true)
+            shows.core.shutdown()
+
+            val target = core(TestPlatformServices())
+            assertIs<StartupState.Ready>(target.start())
+            val report = LibraryRepairer(platform.services).repair(platform.locations.libraryDb, target.connection) { }
+
+            val db = target.connection.database
+            assertEquals(1, report.recovered.shows)
+            assertEquals(episodes.size, report.recovered.episodes)
+            assertEquals(0, report.skipped.shows + report.skipped.episodes)
+            val show = db.feedShowQueries.selectById(showId).executeAsOne()
+            assertEquals(feed, show.feed_url)
+            assertEquals(episodes.size.toLong(), show.episode_count)
+            assertEquals(
+                "finished",
+                db.feedEpisodeQueries
+                    .selectById(played.id)
+                    .executeAsOne()
+                    .state,
+            )
+            val event =
+                db.engagementEventQueries
+                    .listByItem(showId)
+                    .executeAsList()
+                    .single()
+            assertEquals(played.id, event.episode_id)
+        }
+
     @Test
     fun progressIsReportedWhileRepairing() =
         runTest {

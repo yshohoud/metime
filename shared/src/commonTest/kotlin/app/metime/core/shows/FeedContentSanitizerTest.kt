@@ -2,6 +2,7 @@ package app.metime.core.shows
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
@@ -131,5 +132,17 @@ class FeedContentSanitizerTest {
                 FeedContentSanitizer.plainText(nested)
             }
         assertTrue(time < 2.seconds, "took $time")
+    }
+
+    /** Stage 1 review: a title that names a tag keeps its words; `<script/>` still drops its body. */
+    @Test
+    fun textNamingATagKeepsItsWords() {
+        assertEquals(
+            "Building accessible components",
+            FeedContentSanitizer.plainText("Building accessible <button> components"),
+        )
+        assertEquals("Why blocks rendering", FeedContentSanitizer.plainText("Why <script> blocks rendering"))
+        assertEquals("a b", FeedContentSanitizer.plainText("a <script>x()</script> b"))
+        assertFalse("alert" in FeedContentSanitizer.sanitize("<p>a</p><script/>alert(1)</script><p>b</p>", null))
     }
 }

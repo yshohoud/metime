@@ -88,6 +88,7 @@ class OpenCoordinator(
                     is OpenResult.NotOpenable -> message.value = OpenMessage.NotOpenable(result.reason)
                     is OpenResult.Failed -> message.value = OpenMessage.Failed(result.reason)
                     OpenResult.NotFound -> Unit // Deleted meanwhile; the card is already gone.
+                    is OpenResult.Show -> Unit // Shows come to Android with feature 005's US6 (supportsShows is off).
                 }
             } finally {
                 opening = false

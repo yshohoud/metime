@@ -31,6 +31,22 @@ class FeedParserSecurityTest {
         assertTrue(time < 2.seconds, "took $time")
     }
 
+    /** Stage 1 review: a `<![CDATA[` or `<!--` inside a processing instruction must not hide a DOCTYPE. */
+    @Test
+    fun aDoctypeHiddenBehindAProcessingInstructionIsNeverExpanded() {
+        for (name in listOf("billion-laughs-pi-cdata.xml", "billion-laughs-pi-comment.xml")) {
+            var result: FeedParser.Result? = null
+            val time =
+                measureTime {
+                    result =
+                        FeedParser.read(testResource("feeds/hostile/$name"), "https://x.example/f", null)
+                }
+            assertTrue(time.inWholeSeconds < 2, "$name took $time")
+            val title = (result as? FeedParser.Result.Feed)?.feed?.title
+            assertTrue(title == null || "lol" !in title, "$name expanded: ${title?.take(20)}")
+        }
+    }
+
     @Test
     fun scriptsAndBadLinksAreRemoved() {
         val feed = feed(testResource("feeds/hostile/script-content.xml"))

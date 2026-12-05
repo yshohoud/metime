@@ -146,8 +146,10 @@ internal object FeedContentSanitizer {
                 i++
                 continue
             }
-            if (tag.name in dropped && !tag.closing && !tag.selfClosing) {
-                i = closeOf(html, tag.end, tag.name)
+            if (tag.name in dropped && !tag.closing && !selfClosed(tag)) {
+                // Text that names a tag ("Why <script> blocks rendering") keeps its words when nothing
+                // closes it: only the tag goes (stage 1 review).
+                i = closeOrNull(html, tag.end, tag.name) ?: tag.end
                 continue
             }
             if (tag.name in blocks) out.append(' ')
@@ -185,11 +187,26 @@ internal object FeedContentSanitizer {
         html: String,
         from: Int,
         name: String,
-    ): Int {
+    ): Int = closeOrNull(html, from, name) ?: html.length
+
+    /**
+     * Whether [tag] ends itself. HTML ignores the slash in `<script/>` and `<style/>`: their content
+     * still follows and is dropped with them (stage 1 review). SVG and MathML honour it.
+     */
+    private fun selfClosed(tag: Tag): Boolean = tag.selfClosing && tag.name !in rawText
+
+    private val rawText = setOf("script", "style", "template", "object", "form")
+
+    /** The index after `</name>` from [from], or null when it never closes. */
+    private fun closeOrNull(
+        html: String,
+        from: Int,
+        name: String,
+    ): Int? {
         var i = from
         while (true) {
             val at = html.indexOf("</", i)
-            if (at < 0) return html.length
+            if (at < 0) return null
             if (html.regionMatches(at + 2, name, 0, name.length, ignoreCase = true)) {
                 val end = html.indexOf('>', at)
                 return if (end < 0) html.length else end + 1
@@ -290,7 +307,7 @@ internal object FeedContentSanitizer {
                             close(tag.name)
                             tag.end
                         }
-                        tag.name in dropped -> if (tag.selfClosing) tag.end else closeOf(html, tag.end, tag.name)
+                        tag.name in dropped -> if (selfClosed(tag)) tag.end else closeOf(html, tag.end, tag.name)
                         tag.name in media -> {
                             val after = if (tag.selfClosing) tag.end else closeOf(html, tag.end, tag.name)
                             mediaLink(tag, html.substring(tag.end, maxOf(tag.end, after)))

@@ -1,7 +1,12 @@
 package app.metime.core.shows
 
 import app.cash.sqldelight.coroutines.asFlow
+import app.metime.core.capture.CaptureFailure
+import app.metime.core.feed.ChangeResult
+import app.metime.core.feed.storageWrite
 import app.metime.core.library.LibraryConnection
+import app.metime.core.library.model.EventType
+import app.metime.core.library.model.ItemState
 import app.metime.core.logging.coreLog
 import app.metime.core.platform.CredentialStoreUnavailable
 import app.metime.core.platform.PlatformServices
@@ -60,13 +65,18 @@ class Shows internal constructor(
             }
         val read = withContext(Dispatchers.Default) { FeedParser.read(body.bytes, body.finalUrl, body.contentType) }
         return when (read) {
-            is FeedParser.Result.Feed -> save(FeedUrls.https(body.finalUrl) ?: url, read.feed, body, credentials)
+            is FeedParser.Result.Feed -> {
+                val feedUrl = FeedUrls.https(body.finalUrl) ?: url
+                save(feedUrl, read.feed, body, sameHost(credentials, url, feedUrl))
+            }
             is FeedParser.Result.Page ->
                 when {
                     read.feeds.isEmpty() -> AddResult.Failed(AddFailure.NOT_A_FEED)
                     // One announced feed: followed straight away (research R6).
-                    read.feeds.size == 1 && followPage ->
-                        addFeed(read.feeds.single().url, credentials, followPage = false)
+                    read.feeds.size == 1 && followPage -> {
+                        val feedUrl = read.feeds.single().url
+                        addFeed(feedUrl, sameHost(credentials, url, feedUrl), followPage = false)
+                    }
                     else -> AddResult.ChooseFeed(read.feeds)
                 }
             FeedParser.Result.TooLarge -> AddResult.Failed(AddFailure.TOO_LARGE)
@@ -120,7 +130,10 @@ class Shows internal constructor(
         withContext(dispatcher) {
             val repository = repository() ?: return@withContext AddResult.Failed(AddFailure.STORAGE)
             val meta = ShowsRepository.FetchMeta(body.etag, body.lastModified, movedTo = null)
-            val created = repository.create(feedUrl, feed, meta, hasCredentials = credentials != null, now = now())
+            val created =
+                storageWrite(isCorruption, { null }) {
+                    repository.create(feedUrl, feed, meta, hasCredentials = credentials != null, now = now())
+                } ?: return@withContext AddResult.Failed(AddFailure.STORAGE)
             when (created) {
                 is ShowsRepository.CreateResult.AlreadyThere -> AddResult.AlreadyThere(created.itemId)
                 is ShowsRepository.CreateResult.Created -> {
@@ -130,6 +143,59 @@ class Shows internal constructor(
                 }
             }
         }
+
+    /** "Mark all as seen" on the card and the show's screen (FR-004). */
+    @Throws(Exception::class)
+    suspend fun markAllSeen(itemId: String): ChangeResult =
+        change { connection ->
+            val db = connection.database
+            when {
+                db.feedShowQueries.selectById(itemId).executeAsOneOrNull() == null -> ChangeResult.NotFound
+                db.feedEpisodeQueries.countNewForShow(itemId).executeAsOne() == 0L -> ChangeResult.Unchanged
+                else -> {
+                    db.feedEpisodeQueries.markAllSeen(itemId)
+                    ShowsRepository(connection).recount(itemId)
+                    ChangeResult.Changed
+                }
+            }
+        }
+
+    /**
+     * "Mark as finished" and "Mark as not finished" on an episode (FR-032). Either way its place is
+     * reset and it's no longer new; finishing records a `finished` event.
+     */
+    @Throws(Exception::class)
+    suspend fun setEpisodeFinished(
+        episodeId: String,
+        finished: Boolean,
+    ): ChangeResult =
+        change { connection ->
+            val db = connection.database
+            val episode = db.feedEpisodeQueries.selectById(episodeId).executeAsOneOrNull()
+            val isFinished = episode?.state == ItemState.Finished.raw
+            when {
+                episode == null -> ChangeResult.NotFound
+                isFinished == finished -> ChangeResult.Unchanged
+                else -> {
+                    val at = now()
+                    val state = if (finished) ItemState.Finished else ItemState.Unplayed
+                    db.feedEpisodeQueries.setPlayback(state.raw, 0, at, episodeId)
+                    if (finished) connection.episodeEvent(episode.show_id, episodeId, EventType.Finished, at)
+                    ShowsRepository(connection).recount(episode.show_id)
+                    ChangeResult.Changed
+                }
+            }
+        }
+
+    private suspend fun change(block: (LibraryConnection) -> ChangeResult): ChangeResult =
+        withContext(dispatcher) {
+            val connection = connection() ?: return@withContext ChangeResult.Failed(CaptureFailure.STORAGE_ERROR)
+            storageWrite<ChangeResult>(isCorruption, { ChangeResult.Failed(it) }) {
+                connection.database.transactionWithResult { block(connection) }
+            }
+        }
+
+    private val isCorruption: (Throwable) -> Boolean = platform.databaseDrivers::isCorruption
 
     private fun keepCredentials(
         repository: ShowsRepository,
@@ -185,4 +251,18 @@ class Shows internal constructor(
     companion object {
         const val EPISODE_PAGE = 100
     }
+}
+
+/**
+ * Credentials go only to the host they were given for (research R5): never to a redirect's or a
+ * page's other host.
+ */
+private fun sameHost(
+    credentials: Credentials?,
+    givenFor: String,
+    sentTo: String,
+): Credentials? {
+    if (credentials == null || FeedUrls.host(givenFor) == FeedUrls.host(sentTo)) return credentials
+    coreLog.i { "Credentials not kept: the feed is on another host" }
+    return null
 }

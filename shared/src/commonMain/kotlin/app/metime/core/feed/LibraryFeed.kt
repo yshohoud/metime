@@ -158,6 +158,7 @@ class LibraryFeed internal constructor(
                 source = source,
                 url = null,
                 localRef = null,
+                identityKey = null,
                 title = title,
                 thumbnailUrl = thumbnailUrl,
                 durationSeconds = durationSeconds,

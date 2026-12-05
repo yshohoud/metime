@@ -71,7 +71,7 @@ object FixtureGenerator {
         val removed = "5e0e0000-0000-4000-8000-000000000002"
         listOf(
             "UPDATE content_item SET kind = 'show', source = 'rss', url = 'https://example.com/feed.xml', " +
-                "identity_key = 'example.com/feed.xml' WHERE id = '$show'",
+                "identity_key = 'show:https://example.com/feed.xml' WHERE id = '$show'",
             "INSERT INTO feed_show (item_id, show_type, feed_url, author, description, web_url, artwork_url, etag, " +
                 "last_modified, last_checked_at, last_success_at, last_outcome, needs_sign_in, has_credentials, " +
                 "episode_count, new_count, first_filled, older_not_kept, created_at, updated_at) VALUES ('$show', " +

@@ -88,7 +88,9 @@ internal object FeedText {
      * - the DOCTYPE, with any internal subset, is removed: no DTD, no entity declarations, so no
      *   external entities and no "billion laughs" (Constitution X);
      * - HTML named entities (`&nbsp;`, `&rsquo;`) become numeric references; unknown names and bare
-     *   `&` become `&amp;`, as browsers read them. CDATA sections and comments are left as they are.
+     *   `&` become `&amp;`, as browsers read them. CDATA sections, comments and processing
+     *   instructions are left as they are, each read to its own end as the XML reader reads it (a
+     *   `<![CDATA[` inside `<?…?>` must not hide a DOCTYPE from this pass: stage 1 review).
      * Single pass: its branches are the grammar.
      */
     @Suppress("CyclomaticComplexMethod", "NestedBlockDepth")
@@ -99,6 +101,11 @@ internal object FeedText {
         while (i < n) {
             val c = text[i]
             when {
+                c == '<' && text.startsWith("<?", i) -> {
+                    val end = text.indexOf("?>", i + 2).let { if (it < 0) n else it + 2 }
+                    out.append(text, i, end)
+                    i = end
+                }
                 c == '<' && text.startsWith("<![CDATA[", i) -> {
                     val end = text.indexOf("]]>", i + 9).let { if (it < 0) n else it + 3 }
                     out.append(text, i, end)

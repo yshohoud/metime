@@ -21,7 +21,7 @@ data class ContentItem(
     /** When the user deleted it; null while it's live (feature 003). */
     val deletedAt: Long? = null,
     /** What makes two links the same item (feature 003, research.md R4); null only without a URL. */
-    val identityKey: String? = url,
+    val identityKey: String?,
     /** Text that came with the share besides the link. Never leaves the device. */
     val sharedText: String? = null,
     /** The app it was shared from, when known (feature 003, research.md R8). */

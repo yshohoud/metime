@@ -22,6 +22,8 @@ struct LibraryCard: View {
     var onOpen: (() -> Void)?
     /// Feature 004: Mark as finished (true) or not finished (false) from the menu (FR-040).
     var onMarkFinished: ((Bool) -> Void)?
+    /// Feature 005: "Mark all as seen" on a show's card (FR-004).
+    var onMarkAllSeen: (() -> Void)?
 
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -45,6 +47,7 @@ struct LibraryCard: View {
             ?? ThemePalettes(colors.forKind(kind: item.kind))
         let palette = both.resolved(for: scheme)
         VStack(alignment: .leading, spacing: 0) {
+            if item.show != nil { ShowStack(palette: both.light) }
             CardPicture(
                 item: item,
                 palette: palette,
@@ -72,8 +75,13 @@ struct LibraryCard: View {
                         // whole title (narrow iPad columns otherwise cut it short).
                         .lineLimit(typeSize >= .xxLarge ? nil : 3)
                         .multilineTextAlignment(.leading)
-                    Text(String(localized: "\(CardText.kind(item.kind)) · \(CardText.saved(saved))"))
-                        .font(.footnote)
+                    if let show = item.show {
+                        Text(String(localized: "\(CardText.showKind(show)) · \(CardText.showCount(show))"))
+                            .font(.footnote)
+                    } else {
+                        Text(String(localized: "\(CardText.kind(item.kind)) · \(CardText.saved(saved))"))
+                            .font(.footnote)
+                    }
                 }
                 Spacer(minLength: 0)
                 if item.hasNotes {
@@ -99,7 +107,13 @@ struct LibraryCard: View {
         .accessibilityLabel(CardText.label(item, saved: saved))
         .accessibilityIdentifier("feed_item_\(item.id)")
         .modifier(CardTap(isUnavailable: isUnavailable, explain: onUnavailable, open: onOpen))
-        .modifier(CardMenu(state: item.state, onMarkFinished: onMarkFinished, onDelete: onDelete))
+        .modifier(CardMenu(
+            state: item.state,
+            // A show isn't finished as a whole: its episodes are (FR-004).
+            onMarkFinished: item.show == nil ? onMarkFinished : nil,
+            onMarkAllSeen: (item.show?.newCount ?? 0) > 0 ? onMarkAllSeen : nil,
+            onDelete: onDelete
+        ))
         #if DEBUG
         .overlay(alignment: .topLeading) { PictureShownMarker(id: item.id, shown: shown) }
         #endif
@@ -197,13 +211,39 @@ private struct CardPicture: View {
             }
         }
         .overlay(alignment: .topLeading) {
-            if isUnavailable { Badge(text: String(localized: "Unavailable")).padding(Tokens.Spacing.xs) }
+            if isUnavailable {
+                Badge(text: String(localized: "Unavailable")).padding(Tokens.Spacing.xs)
+            } else if let show = item.show, show.newCount > 0 {
+                Badge(text: String(localized: "\(Int(show.newCount)) new")).padding(Tokens.Spacing.xs)
+            } else if item.show?.needsSignIn == true {
+                Badge(text: String(localized: "Sign in")).padding(Tokens.Spacing.xs)
+            }
         }
         .overlay(alignment: .bottom) {
             if case .partial(let partial) = onEnum(of: item.progress), let fraction = partial.fraction?.doubleValue {
                 ProgressBar(fraction: fraction, colour: palette.primary)
             }
         }
+    }
+}
+
+/// Two thin layers above a show's picture, as a stack of episodes (research R12): the card reads as a
+/// collection at a glance. Decorative: the label says "Podcast" or "Blog".
+private struct ShowStack: View {
+    let palette: ThemePalette
+
+    var body: some View {
+        VStack(spacing: 2) {
+            palette.primary.opacity(0.45)
+                .frame(height: 4)
+                .padding(.horizontal, Tokens.Spacing.l)
+            palette.primary.opacity(0.7)
+                .frame(height: 4)
+                .padding(.horizontal, Tokens.Spacing.s)
+        }
+        .padding(.top, 2)
+        .padding(.bottom, 2)
+        .accessibilityHidden(true)
     }
 }
 

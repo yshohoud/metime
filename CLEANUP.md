@@ -143,7 +143,7 @@ Low findings from the Phase 10 review (T157):
 
 - [ ] Debug builds now have their own bundle id and App Group (`com.shohoud.metime.debug`, feature 003): a debug install made before this change keeps its library in the old `group.com.shohoud.metime` container. Developers who need it can move `metime/` across once by hand; no user data is affected (no store or TestFlight release yet).
 - [ ] The release check (`scripts/check-release-ios.sh`) scans only `MeTime.app/MeTime`; add `PlugIns/MeTimeShare.appex/MeTimeShare` once the extension links the core (feature 003 T056), and give the extension its own `PrivacyInfo.xcprivacy` (the core uses the disk-space API).
-- [ ] `ContentItem.identityKey` defaults to `url`, so `item.copy(url = …)` leaves the key stale; make it required or derive it only in capture.
+- [x] `ContentItem.identityKey` defaults to `url`, so `item.copy(url = …)` leaves the key stale; make it required or derive it only in capture.
 - [ ] `content_item_local_ref_unique` still covers deleted items: re-adding a deleted local file will collide once local folders arrive (the URL index had the same problem, fixed by `content_item_identity_live`).
 - [ ] `DataSafetyTest` / `FollowUpSafetyTest` damage the last pages; assert the integrity check really fails before startup, in case those pages are free after a table rebuild.
 - [x] `MigrationFixturesTest` and `FixtureFilesTest` open committed fixtures read-write in WAL mode (pre-existing); copy them first so a crash can't leave `-wal`/`-shm` files in `resources/`. (Fixed in feature 005 T006: both tests read copies.)
@@ -270,3 +270,13 @@ Low findings from the code review of PR #14 (2026-12-03); the medium-or-higher o
   failure, so a rise in iPad timeouts goes unseen on green runs. Upload the iPad bundle always, or
   count the retries in a step.
 - The iOS job has no `timeout-minutes`, so a stuck simulator runs to GitHub's 6-hour default.
+
+## Feature 005 stage 1 review (lows not fixed in stage 1)
+
+- [ ] Contract F2 caps an HTML page at 2 MB, but an add probe always asks for up to 20 MB (`FeedChecks.probeFetch`). Let the fetcher stop at 2 MB once `Content-Type` is `text/html`, or carry a page cap in `FeedFetch`.
+- [ ] `FeedFetcher` splits `WWW-Authenticate` on newlines, but `HTTPURLResponse` joins repeated headers with `", "` and Digest challenges contain commas. Parse challenges properly with the sign-in work (US2, `AuthChallenge`).
+- [ ] Declared encodings other than UTF-8, UTF-16, Latin-1 and windows-1252 (windows-1251, Shift_JIS, …) fall back to UTF-8 and give mojibake (`FeedText.decode`).
+- [ ] `FeedChecks.applyFeed` reports `GONE` for a show deleted in the app while it was being checked; the UI may word that as "feed gone". Give it its own outcome or drop the answer silently.
+- [ ] Until sign-in lands (US2), credentials typed with an address are never sent, so a private feed answers `SIGN_IN_FAILED`; the message should say sign-in isn't supported yet.
+- [ ] Contract feed-fetch.md names an "invariant 23 (new)" that `docs/REVIEW_INVARIANTS.md` doesn't have yet (Phase 8 docs).
+- [ ] Salvage export (`SalvageSource`) leaves shows and episodes out, as the regular export did before T030.

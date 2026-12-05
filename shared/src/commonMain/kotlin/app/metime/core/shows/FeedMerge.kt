@@ -1,5 +1,7 @@
 package app.metime.core.shows
 
+import okio.ByteString.Companion.encodeUtf8
+
 /**
  * How a read feed changes a show's stored episodes (research R7). Pure: the repository reads
  * what it needs, calls [plan], and applies the result in one transaction.
@@ -26,7 +28,8 @@ object FeedMerge {
         val state: String,
         val progressSeconds: Long,
         val inFeed: Boolean,
-        val contentLength: Long?,
+        /** [contentHash] of the stored content, so a merge never reads the content itself. */
+        val contentHash: String?,
         val hasEvents: Boolean,
     ) {
         /** Played, part-played, finished or with history: never deleted by a refresh (FR-061). */
@@ -123,7 +126,7 @@ object FeedMerge {
     ): ParsedItem =
         if (old.isUsed && old.durationSeconds != null) item.copy(durationSeconds = old.durationSeconds) else item
 
-    /** Whether the feed changed what's stored; content by its length, so a merge never reads it. */
+    /** Whether the feed changed what's stored; content by its hash, so a merge never reads it. */
     private fun changed(
         old: StoredEpisode,
         item: ParsedItem,
@@ -138,5 +141,8 @@ object FeedMerge {
             old.mediaMime != item.mediaMime ||
             old.webUrl != item.webUrl ||
             old.artworkUrl != item.artworkUrl ||
-            old.contentLength != item.content?.length?.toLong()
+            old.contentHash != contentHash(item.content)
+
+    /** A short fingerprint of an episode's content (data-model.md feed_episode.content_hash). */
+    fun contentHash(content: String?): String? = content?.encodeUtf8()?.sha256()?.hex()
 }

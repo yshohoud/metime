@@ -8,6 +8,8 @@ CREATE TABLE feed_episode (
     title TEXT NOT NULL CHECK (length(title) BETWEEN 1 AND 500),
     summary TEXT,
     content TEXT,
+    -- FeedMerge.contentHash(content): edits are found without reading the content (stage 1 review).
+    content_hash TEXT,
     content_is_full INTEGER NOT NULL DEFAULT 0 CHECK (content_is_full IN (0, 1)),
     published_at INTEGER,
     feed_order INTEGER NOT NULL,
@@ -31,7 +33,7 @@ CREATE INDEX feed_episode_new ON feed_episode (show_id, is_new) WHERE is_new = 1
 
 insert:
 INSERT INTO feed_episode (
-    id, show_id, episode_key, title, summary, content, content_is_full, published_at, feed_order,
+    id, show_id, episode_key, title, summary, content, content_hash, content_is_full, published_at, feed_order,
     duration_seconds, media_url, media_type, media_mime, web_url, artwork_url, state,
     progress_seconds, is_new, in_feed, first_seen_at, updated_at
 ) VALUES ?;
@@ -40,7 +42,7 @@ INSERT INTO feed_episode (
 mergeRows:
 SELECT feed_episode.id, episode_key, title, summary, content_is_full, published_at, feed_order,
        duration_seconds, media_url, media_type, media_mime, web_url, artwork_url, state,
-       progress_seconds, in_feed, length(content) AS content_length,
+       progress_seconds, in_feed, content_hash,
        EXISTS (SELECT 1 FROM engagement_event WHERE engagement_event.episode_id = feed_episode.id) AS has_events
 FROM feed_episode WHERE show_id = ?;
 
@@ -48,7 +50,7 @@ contentOf:
 SELECT content FROM feed_episode WHERE id = ?;
 
 updateFromFeed:
-UPDATE feed_episode SET title = :title, summary = :summary, content = :content,
+UPDATE feed_episode SET title = :title, summary = :summary, content = :content, content_hash = :contentHash,
     content_is_full = :contentIsFull, published_at = :publishedAt, feed_order = :feedOrder,
     duration_seconds = :durationSeconds, media_url = :mediaUrl, media_type = :mediaType,
     media_mime = :mediaMime, web_url = :webUrl, artwork_url = :artworkUrl, in_feed = 1,

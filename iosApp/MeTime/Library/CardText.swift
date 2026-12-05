@@ -128,9 +128,41 @@ enum CardText {
         }
     }
 
+    /// "Podcast" or "Blog" for a show's card (feature 005, research R12).
+    static func showKind(_ show: ShowSummary) -> String {
+        switch show.type {
+        case .podcast: String(localized: "Podcast")
+        case .blog: String(localized: "Blog")
+        default: String(localized: "Show")
+        }
+    }
+
+    /// "12 episodes" or "12 posts".
+    static func showCount(_ show: ShowSummary) -> String {
+        let count = Int(show.episodeCount)
+        return show.type == .blog
+            ? String(localized: "\(count) posts")
+            : String(localized: "\(count) episodes")
+    }
+
+    /// "Podcast, <title>, 12 episodes, 3 new" (FR-004), then a sign-in or update problem.
+    static func showLabel(_ item: FeedItem, _ show: ShowSummary) -> String {
+        [
+            showKind(show),
+            item.title,
+            showCount(show),
+            show.newCount > 0 ? String(localized: "\(Int(show.newCount)) new") : nil,
+            show.needsSignIn ? String(localized: "Needs sign-in") : nil,
+            show.lastCheckFailed ? String(localized: "Couldn't update") : nil
+        ]
+        .compactMap { $0 }
+        .joined(separator: ", ")
+    }
+
     /// The card as one VoiceOver entry (FR-017): title, kind, source, length, progress, saved time,
     /// then "has notes" and "unavailable" when they apply.
     static func label(_ item: FeedItem, saved savedAgo: SavedAgo? = nil) -> String {
+        if let show = item.show { return showLabel(item, show) }
         let unavailable: Bool = if case .unavailable = onEnum(of: item.availability) { true } else { false }
         return [
             title(item),

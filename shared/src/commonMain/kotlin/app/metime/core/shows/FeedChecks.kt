@@ -9,6 +9,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -179,30 +180,41 @@ class FeedChecks internal constructor(
         fetch: FeedFetch,
         response: FeedResponse,
     ): FeedCheckOutcome {
+        // Not cancellable: a loop stopped mid-call must not leave the show in flight for good (stage 1 review).
         val probe =
-            lock.withLock {
-                if (inFlight[fetch.showId] != fetch.checkId) return FeedCheckOutcome(CheckOutcome.NOT_MODIFIED)
-                inFlight.remove(fetch.showId)
-                probes.remove(fetch.showId)
+            withContext(NonCancellable) {
+                lock.withLock {
+                    if (inFlight[fetch.showId] != fetch.checkId) return@withContext STALE
+                    inFlight.remove(fetch.showId)
+                    probes.remove(fetch.showId) ?: NOT_A_PROBE
+                }
             }
+        if (probe === STALE) return FeedCheckOutcome(CheckOutcome.NOT_MODIFIED)
         wake.trySend(Unit)
-        if (probe != null) {
+        if (probe is Queued.Probe) {
             probe.answer.complete(response)
             return FeedCheckOutcome(FeedAnswers.outcomeOf(response))
         }
-        val outcome =
-            try {
-                applyToShow(fetch, response)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: IllegalStateException) {
-                // A library closed mid-check: nothing was half-written (one transaction).
-                coreLog.w { "Feed check not applied: ${e::class.simpleName}" }
-                FeedCheckOutcome(CheckOutcome.NETWORK)
-            }
-        lock.withLock { statusOf(fetch.showId).value = CheckStatus.Done(outcome.outcome, now()) }
-        coreLog.i { "feed check: ${outcome.outcome.raw}, ${outcome.added} added" }
-        return outcome
+        var outcome: FeedCheckOutcome? = null
+        try {
+            outcome =
+                try {
+                    applyToShow(fetch, response)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: IllegalStateException) {
+                    // A library closed mid-check: nothing was half-written (one transaction).
+                    coreLog.w { "Feed check not applied: ${e::class.simpleName}" }
+                    FeedCheckOutcome(CheckOutcome.NETWORK)
+                }
+        } finally {
+            // Any other failure (or cancellation) propagates; the show doesn't stay "Checking" (stage 1 review).
+            val status = outcome?.let { CheckStatus.Done(it.outcome, now()) } ?: CheckStatus.Idle
+            withContext(NonCancellable) { lock.withLock { statusOf(fetch.showId).value = status } }
+        }
+        val result = requireNotNull(outcome) // Set, or the try above threw.
+        coreLog.i { "feed check: ${result.outcome.raw}, ${result.added} added" }
+        return result
     }
 
     private suspend fun applyToShow(
@@ -250,7 +262,8 @@ class FeedChecks internal constructor(
     ): FeedCheckOutcome {
         val repository = repository() ?: return FeedCheckOutcome(CheckOutcome.NETWORK)
         val info = repository.fetchInfo(itemId) ?: return FeedCheckOutcome(CheckOutcome.GONE)
-        val movedTo = FeedAnswers.movedTo(info.feedUrl, body, feed)
+        // A move another show blocks doesn't happen; then nothing about it applies (stage 1 review).
+        val movedTo = FeedAnswers.movedTo(info.feedUrl, body, feed)?.takeIf { repository.canMoveTo(itemId, it) }
         if (movedTo != null && info.hasCredentials && FeedUrls.host(movedTo) != FeedUrls.host(info.feedUrl)) {
             // Credentials never follow a feed to another host (research R7).
             forgetCredentials(itemId)
@@ -318,6 +331,10 @@ class FeedChecks internal constructor(
     }
 
     companion object {
+        /** Markers for [complete]: an answer nobody waits for any more, and one for a stored show. */
+        private val STALE = Any()
+        private val NOT_A_PROBE = Any()
+
         /** At most this many feed requests at once (research R11). */
         const val IN_FLIGHT_MAX = 4
 

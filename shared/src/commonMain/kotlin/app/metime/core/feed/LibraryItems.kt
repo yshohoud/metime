@@ -91,6 +91,8 @@ class LibraryItems internal constructor(
                         source = item.source,
                         url = item.url,
                         localRef = null,
+                        // Items added here (tests, previews) are matched by their address as given.
+                        identityKey = item.url,
                         title = item.title,
                         thumbnailUrl = item.thumbnailUrl,
                         durationSeconds = item.durationSeconds,
@@ -229,6 +231,8 @@ class LibraryItems internal constructor(
         val free = { key: String -> queries.liveIdByIdentity(key).executeAsOneOrNull() == null }
         val recognised = SourceRecognizer.recognize(LinkNormalizer.normalize(url)).identityKey
         val learned = item.identityKey?.takeIf { it != url && free(it) }
+        // A show keeps its "show:" key or gets one of its own: never a link's (stage 1 review).
+        if (item.kind == ItemKind.Show) return learned ?: "item:${item.id}"
         return learned ?: recognised.takeIf(free) ?: "item:${item.id}"
     }
 

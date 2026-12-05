@@ -7,7 +7,10 @@ import app.metime.core.library.model.EnrichmentStatus
 import app.metime.core.library.model.ItemKind
 import app.metime.core.library.model.ItemState
 import app.metime.core.library.model.Validation
+import app.metime.core.library.model.ValidationException
+import app.metime.core.library.model.toDomain
 import app.metime.core.library.model.toRow
+import app.metime.core.logging.coreLog
 import app.metime.db.Feed_episode
 import app.metime.db.Feed_show
 
@@ -154,10 +157,21 @@ internal class ShowsRepository(
         url: String,
         now: Long,
     ) {
-        // Another live show at the new address: this one keeps its own (both stay; never merged).
-        if (liveShowFor(url).let { it != null && it != itemId }) return
+        if (!canMoveTo(itemId, url)) return
+        val item =
+            db.contentItemQueries
+                .selectById(itemId)
+                .executeAsOne()
+                .toDomain()
+        // Invariant 4: the item as it would be, validated before it's written; an invalid address isn't taken.
+        val moved = validOrNull { Validation.validate(item.copy(url = url, identityKey = identityKey(url))) } ?: return
         db.feedShowQueries.setFeedUrl(feedUrl = url, updatedAt = now, itemId = itemId)
-        db.contentItemQueries.setShowAddress(url = url, identityKey = identityKey(url), updatedAt = now, id = itemId)
+        db.contentItemQueries.setShowAddress(
+            url = moved.url,
+            identityKey = moved.identityKey,
+            updatedAt = now,
+            id = itemId,
+        )
     }
 
     private fun merge(
@@ -186,7 +200,7 @@ internal class ShowsRepository(
                     state = it.state,
                     progressSeconds = it.progress_seconds,
                     inFeed = it.in_feed == 1L,
-                    contentLength = it.content_length,
+                    contentHash = it.content_hash,
                     hasEvents = it.has_events,
                 )
             }
@@ -235,6 +249,7 @@ internal class ShowsRepository(
                 title = item.title,
                 summary = item.summary,
                 content = item.content,
+                contentHash = FeedMerge.contentHash(item.content),
                 contentIsFull = if (item.contentIsFull) 1 else 0,
                 publishedAt = item.publishedAt,
                 feedOrder = update.feedOrder,
@@ -263,7 +278,16 @@ internal class ShowsRepository(
         val title = feed.title ?: item.title
         val artwork = feed.artworkUrl ?: item.thumbnail_url
         if (title != item.title || artwork != item.thumbnail_url) {
-            db.contentItemQueries.setShowDetails(title = title, thumbnailUrl = artwork, updatedAt = now, id = itemId)
+            // Invariant 4: validated as the whole item; an invalid title or picture keeps the old ones.
+            val changed =
+                validOrNull { Validation.validate(item.toDomain().copy(title = title, thumbnailUrl = artwork)) }
+                    ?: return
+            db.contentItemQueries.setShowDetails(
+                title = changed.title,
+                thumbnailUrl = changed.thumbnailUrl,
+                updatedAt = now,
+                id = itemId,
+            )
         }
     }
 
@@ -387,6 +411,7 @@ private fun episodeRow(
         title = item.title,
         summary = item.summary,
         content = item.content,
+        content_hash = FeedMerge.contentHash(item.content),
         content_is_full = if (item.contentIsFull) 1 else 0,
         published_at = item.publishedAt,
         feed_order = insert.feedOrder,
@@ -404,3 +429,18 @@ private fun episodeRow(
         updated_at = now,
     )
 }
+
+/** Runs [block]; a value that fails validation (invariant 4) is logged by field and not used. */
+private inline fun <T> validOrNull(block: () -> T): T? =
+    try {
+        block()
+    } catch (e: ValidationException) {
+        coreLog.w { "A show's details weren't changed: ${e.field} fails validation" }
+        null
+    }
+
+/** Another live show at [url] keeps its own address: both stay, never merged (FR-063). */
+internal fun ShowsRepository.canMoveTo(
+    itemId: String,
+    url: String,
+): Boolean = liveShowFor(url).let { it == null || it == itemId }

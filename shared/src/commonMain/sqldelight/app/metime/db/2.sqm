@@ -35,6 +35,8 @@ CREATE TABLE feed_episode (
     title TEXT NOT NULL CHECK (length(title) BETWEEN 1 AND 500),
     summary TEXT,
     content TEXT,
+    -- FeedMerge.contentHash(content): edits are found without reading the content (stage 1 review).
+    content_hash TEXT,
     content_is_full INTEGER NOT NULL DEFAULT 0 CHECK (content_is_full IN (0, 1)),
     published_at INTEGER,
     feed_order INTEGER NOT NULL,

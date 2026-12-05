@@ -11,7 +11,9 @@ final class FeedFetcher: NSObject, URLSessionDataDelegate, @unchecked Sendable {
     private let allowLocal: Bool
     private let lock = NSLock()
     private var tasks: [Int: Transfer] = [:]
-    private lazy var session: URLSession = {
+    /// Made once, under `lock`: a `lazy var` isn't safe when several loops fetch at once (stage 1 review).
+    private var session: URLSession { lock.withLock { lazySession } }
+    private lazy var lazySession: URLSession = {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.httpCookieStorage = nil
         configuration.httpShouldSetCookies = false

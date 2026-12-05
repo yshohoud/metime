@@ -54,7 +54,7 @@ class FeedMergeTest {
         state = state,
         progressSeconds = progress,
         inFeed = inFeed,
-        contentLength = item.content?.length?.toLong(),
+        contentHash = FeedMerge.contentHash(item.content),
         hasEvents = events,
     )
 
@@ -127,6 +127,19 @@ class FeedMergeTest {
             plan.updates
                 .single()
                 .item.durationSeconds,
+        )
+    }
+
+    /** Stage 1 review: a correction that keeps the length ("teh" to "the") is still an edit. */
+    @Test
+    fun contentEditedToTheSameLengthCountsAsAChange() {
+        val a = item("a", 100, content = "<p>teh post</p>")
+        val plan = merge(listOf(item("a", 100, content = "<p>the post</p>")), stored = listOf(stored(a, 0)))
+        assertEquals(
+            "<p>the post</p>",
+            plan.updates
+                .single()
+                .item.content,
         )
     }
 

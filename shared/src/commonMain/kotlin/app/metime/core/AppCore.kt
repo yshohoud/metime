@@ -17,6 +17,7 @@ import app.metime.core.library.DefaultLibrarySchema
 import app.metime.core.library.LibraryConnection
 import app.metime.core.library.LibraryOpener
 import app.metime.core.library.LibrarySchema
+import app.metime.core.listen.Listening
 import app.metime.core.logging.coreLog
 import app.metime.core.lookup.DetailsLookupService
 import app.metime.core.navigation.NavigationStateStore
@@ -128,6 +129,9 @@ class AppCore(
 
     /** Podcasts and blogs followed through their feeds (feature 005). Usable once the library is open. */
     val shows: Shows = Shows(platform, libraryDispatcher, { library }, feedChecks)
+
+    /** Playing episodes in MeTime's own player (feature 005, research R8). */
+    val listening: Listening = Listening(platform, libraryDispatcher, { library })
 
     /** Whether this app offers podcasts and blogs yet (feature 005, research R15). */
     val supportsShows: Boolean get() = platform.supportsShows
@@ -416,6 +420,7 @@ class AppCore(
     override fun close() {
         // Sessions a viewer still holds must not write to a closed connection (batch 1 review).
         itemOpener?.closeAll()
+        listening.abandon()
         library?.close()
         library = null
         settingsRepository = null

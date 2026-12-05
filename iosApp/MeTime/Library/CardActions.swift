@@ -34,6 +34,7 @@ struct CardTap: ViewModifier {
 struct CardMenu: ViewModifier {
     let state: ItemState
     let onMarkFinished: ((Bool) -> Void)?
+    var onMarkAllSeen: (() -> Void)?
     let onDelete: (() -> Void)?
 
     /// true: offer "Mark as finished"; false: "Mark as not finished"; nil: neither.
@@ -46,7 +47,7 @@ struct CardMenu: ViewModifier {
         }
     }
 
-    private var hasMenu: Bool { markFinished != nil || onDelete != nil }
+    private var hasMenu: Bool { markFinished != nil || onMarkAllSeen != nil || onDelete != nil }
 
     func body(content: Content) -> some View {
         if hasMenu {
@@ -60,6 +61,12 @@ struct CardMenu: ViewModifier {
                         }
                         .accessibilityIdentifier(finish ? "menu_mark_finished" : "menu_mark_not_finished")
                     }
+                    if let onMarkAllSeen {
+                        Button(action: onMarkAllSeen) {
+                            Label(String(localized: "Mark all as seen"), systemImage: "eye")
+                        }
+                        .accessibilityIdentifier("menu_mark_all_seen")
+                    }
                     if let onDelete {
                         Button(role: .destructive, action: onDelete) {
                             Label(String(localized: "Delete"), systemImage: "trash")
@@ -67,7 +74,12 @@ struct CardMenu: ViewModifier {
                         .accessibilityIdentifier("menu_delete")
                     }
                 }
-                .modifier(MenuActions(markFinished: markFinished, onMarkFinished: onMarkFinished, onDelete: onDelete))
+                .modifier(MenuActions(
+                    markFinished: markFinished,
+                    onMarkFinished: onMarkFinished,
+                    onMarkAllSeen: onMarkAllSeen,
+                    onDelete: onDelete
+                ))
         } else {
             content
         }
@@ -78,11 +90,15 @@ struct CardMenu: ViewModifier {
 private struct MenuActions: ViewModifier {
     let markFinished: Bool?
     let onMarkFinished: ((Bool) -> Void)?
+    let onMarkAllSeen: (() -> Void)?
     let onDelete: (() -> Void)?
 
     func body(content: Content) -> some View {
         content
             .accessibilityActions {
+                if let onMarkAllSeen {
+                    Button(String(localized: "Mark all as seen"), action: onMarkAllSeen)
+                }
                 if let finish = markFinished, let onMarkFinished {
                     Button(finish ? String(localized: "Mark as finished") : String(localized: "Mark as not finished")) {
                         onMarkFinished(finish)
