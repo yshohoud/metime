@@ -11,6 +11,8 @@ struct AddShowSheet: View {
     let onShow: (String) -> Void
     @State private var address = ""
     @State private var adding = false
+    /// The add in progress; closing the sheet cancels it (US1 review).
+    @State private var task: Task<Void, Never>?
     @State private var found: [FoundFeed] = []
     @State private var message: String?
     @FocusState private var focused: Bool
@@ -69,6 +71,7 @@ struct AddShowSheet: View {
                 }
             }
             .onAppear { focused = true }
+            .onDisappear { task?.cancel() }
         }
     }
 
@@ -76,16 +79,20 @@ struct AddShowSheet: View {
         guard !adding else { return }
         adding = true
         message = nil
-        Task {
+        task = Task {
             defer { adding = false }
             let result: AddResult
             do {
                 result = try await app.core.shows.add(address: text, credentials: nil)
+            } catch is CancellationError {
+                return
             } catch {
                 AppModel.log.error("Adding a show failed: \(String(describing: type(of: error)), privacy: .public)")
                 message = String(localized: "Couldn't add it. Try again.")
                 return
             }
+            // Cancelled meanwhile: whatever was saved stays in the Library, but nothing opens.
+            guard !Task.isCancelled else { return }
             switch onEnum(of: result) {
             case .added(let added): finish(added.itemId)
             case .alreadyThere(let there): finish(there.itemId)

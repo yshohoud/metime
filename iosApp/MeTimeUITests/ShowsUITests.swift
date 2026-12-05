@@ -64,6 +64,24 @@ final class ShowsUITests: XCTestCase {
         XCTAssertTrue(card.label.contains("3 episodes"), card.label)
     }
 
+    /// FR-042 (US1 review): the full player's Stop ends playing; the mini player goes.
+    @MainActor
+    func testStoppingFromTheFullPlayer() throws {
+        let base = try XCTUnwrap(server).base
+        let app = AppLauncher.launch(freshInstall: true, keepSidebar: false)
+        add("\(base)/podcast.xml", in: app)
+        let two = episode("Episode 2", in: app)
+        XCTAssertTrue(two.waitForExistence(timeout: 15))
+        two.tap()
+        let open = AppLauncher.element("mini_player_open", in: app)
+        XCTAssertTrue(open.waitForExistence(timeout: 15))
+        open.tap()
+        let stop = AppLauncher.element("player_stop", in: app)
+        XCTAssertTrue(stop.waitForExistence(timeout: 5))
+        stop.tap()
+        XCTAssertTrue(open.waitForNonExistence(timeout: 5), "the mini player goes")
+    }
+
     @MainActor
     func testAPageAnnouncingOneFeedIsFollowed() throws {
         let base = try XCTUnwrap(server).base

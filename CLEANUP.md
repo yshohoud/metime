@@ -271,6 +271,15 @@ Low findings from the code review of PR #14 (2026-12-03); the medium-or-higher o
   count the retries in a step.
 - The iOS job has no `timeout-minutes`, so a stuck simulator runs to GitHub's 6-hour default.
 
+## Feature 005 US1 review (lows not fixed in the stage)
+
+- [ ] iOS full player scrubber: check VoiceOver's adjust gesture calls `onEditingChanged`; if not, add an `accessibilityAdjustableAction` that seeks directly (FullPlayerSheet).
+- [ ] iOS pull to refresh on a show's screen can end at once: the status flow first replays the last `Done` before `refresh` sets Checking (ShowView `waitForCheck`).
+- [ ] iOS on iPad with two windows, one going to the background stops feed checks for the other (ShellView scene phase is per window).
+- [ ] iOS ShowView `reload` and `loadMore` can overlap and duplicate rows or leave a stale `nextOffset`.
+- [ ] Core: the test feed hook (`FeedUrls.testAddresses`) is process-wide, not per core; it's limited to loopback hosts and never set in release.
+- [ ] Core: Digest answers compare the host only, not the port, with the stored credentials' host.
+
 ## Feature 005 stage 1 review (lows not fixed in stage 1)
 
 - [ ] Contract F2 caps an HTML page at 2 MB, but an add probe always asks for up to 20 MB (`FeedChecks.probeFetch`). Let the fetcher stop at 2 MB once `Content-Type` is `text/html`, or carry a page cap in `FeedFetch`.

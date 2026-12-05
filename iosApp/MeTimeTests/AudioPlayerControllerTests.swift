@@ -18,12 +18,21 @@ struct AudioPlayerControllerTests {
     final class RecordedFacts: EpisodeFacts {
         private(set) var facts: [Fact] = []
 
-        func started(atSeconds: Int64) { facts.append(.started) }
+        private(set) var startedAt: [Int64] = []
+        private(set) var stoppedAt: Int64?
+
+        func started(atSeconds: Int64) {
+            facts.append(.started)
+            startedAt.append(atSeconds)
+        }
         func position(seconds: Int64, durationSeconds: KotlinLong?) { facts.append(.position) }
         func paused(atSeconds: Int64) { facts.append(.paused) }
         func ended() { facts.append(.ended) }
         func failed(kind: PlaybackFailure) { facts.append(.failed(kind)) }
-        func stopped(atSeconds: Int64) { facts.append(.stopped) }
+        func stopped(atSeconds: Int64) {
+            facts.append(.stopped)
+            stoppedAt = atSeconds
+        }
         func markFinished() { facts.append(.finished) }
 
         func count(_ fact: Fact) -> Int { facts.filter { $0 == fact }.count }
@@ -116,6 +125,56 @@ struct AudioPlayerControllerTests {
         controller.player.pause()
         #expect(try await eventually { facts.count(.paused) == 1 })
         center.post(
+            name: AVAudioSession.interruptionNotification, object: nil,
+            userInfo: [
+                AVAudioSessionInterruptionTypeKey: AVAudioSession.InterruptionType.ended.rawValue,
+                AVAudioSessionInterruptionOptionKey: AVAudioSession.InterruptionOptions.shouldResume.rawValue
+            ]
+        )
+        #expect(try await eventually { facts.count(.started) == 2 }, "\(facts.facts)")
+        controller.stop()
+    }
+
+    /// US1 review: playing resumes from the saved place, and a stop before it's reached keeps it.
+    @Test
+    func playingResumesFromTheSavedPlace() async throws {
+        let facts = RecordedFacts()
+        controller.load(try Self.silence(seconds: 30), facts: facts, startAt: 12)
+        #expect(try await eventually { facts.count(.started) == 1 }, "\(facts.facts)")
+        #expect(facts.startedAt.first ?? 0 >= 12)
+        controller.stop()
+        #expect(facts.stoppedAt ?? 0 >= 12)
+    }
+
+    @Test
+    func aStopBeforeTheSavedPlaceIsReachedKeepsIt() async throws {
+        let facts = RecordedFacts()
+        controller.load(try Self.silence(seconds: 30), facts: facts, startAt: 12)
+        controller.stop()
+        #expect(facts.stoppedAt == 12)
+    }
+
+    /// US1 review: a failure mid-episode is reported and offline is recognised through wrapping.
+    @Test
+    func offlineIsRecognisedWhenWrapped() {
+        let underlying = NSError(domain: NSURLErrorDomain, code: NSURLErrorNotConnectedToInternet)
+        let wrapped = NSError(domain: AVFoundationErrorDomain, code: -11_800, userInfo: [NSUnderlyingErrorKey: underlying])
+        #expect(AudioPlayerController.isOffline(wrapped))
+        #expect(!AudioPlayerController.isOffline(NSError(domain: AVFoundationErrorDomain, code: -11_800)))
+        #expect(!AudioPlayerController.isOffline(NSError(domain: "Other", code: NSURLErrorNotConnectedToInternet)))
+    }
+
+    @Test
+    func aPauseByTheSystemDuringACallStillResumes() async throws {
+        let facts = try await playing(seconds: 20)
+        // The system's pause arrives before the interruption's start (the order isn't guaranteed).
+        controller.player.pause()
+        #expect(try await eventually { facts.count(.paused) == 1 })
+        NotificationCenter.default.post(
+            name: AVAudioSession.interruptionNotification, object: nil,
+            userInfo: [AVAudioSessionInterruptionTypeKey: AVAudioSession.InterruptionType.began.rawValue]
+        )
+        NotificationCenter.default.post(
             name: AVAudioSession.interruptionNotification, object: nil,
             userInfo: [
                 AVAudioSessionInterruptionTypeKey: AVAudioSession.InterruptionType.ended.rawValue,

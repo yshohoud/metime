@@ -141,6 +141,11 @@ struct ShowView: View {
     }
 
     private func setFinished(_ episode: Episode, _ finished: Bool) async {
+        // The playing episode is finished through the player, so its session doesn't write over it (US1 review).
+        if finished, app.player.isLoaded(episodeId: episode.id) {
+            app.player.markFinished()
+            return
+        }
         do {
             let result = try await app.core.shows.setEpisodeFinished(episodeId: episode.id, finished: finished)
             if result is ChangeResultFailed { message = String(localized: "Couldn't change the episode. Try again.") }

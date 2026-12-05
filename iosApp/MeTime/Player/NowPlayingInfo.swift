@@ -11,39 +11,32 @@ final class NowPlayingInfo {
 
     func attach(to player: AudioPlayerController) {
         let commands = MPRemoteCommandCenter.shared()
-        commands.playCommand.addTarget { [weak player] _ in
-            MainActor.assumeIsolated { player?.isPlaying == false ? player?.togglePlay() : () }
-            return .success
+        /// Runs [action] when an episode is loaded; otherwise there's nothing to act on (US1 review).
+        typealias Action = @MainActor (AudioPlayerController, MPRemoteCommandEvent) -> MPRemoteCommandHandlerStatus
+        func handle(_ command: MPRemoteCommand, _ action: @escaping Action) {
+            command.addTarget { [weak player] event in
+                MainActor.assumeIsolated {
+                    guard let player, player.isLoaded else { return .noActionableNowPlayingItem }
+                    return action(player, event)
+                }
+            }
         }
-        commands.pauseCommand.addTarget { [weak player] _ in
-            MainActor.assumeIsolated { player?.isPlaying == true ? player?.togglePlay() : () }
-            return .success
-        }
-        commands.togglePlayPauseCommand.addTarget { [weak player] _ in
-            MainActor.assumeIsolated { player?.togglePlay() }
-            return .success
-        }
+        handle(commands.playCommand) { player, _ in player.resume(); return .success }
+        handle(commands.pauseCommand) { player, _ in player.pause(); return .success }
+        handle(commands.togglePlayPauseCommand) { player, _ in player.togglePlay(); return .success }
         commands.skipBackwardCommand.preferredIntervals = [15]
-        commands.skipBackwardCommand.addTarget { [weak player] _ in
-            MainActor.assumeIsolated { player?.skip(by: -15) }
-            return .success
-        }
+        handle(commands.skipBackwardCommand) { player, _ in player.skip(by: -15); return .success }
         commands.skipForwardCommand.preferredIntervals = [30]
-        commands.skipForwardCommand.addTarget { [weak player] _ in
-            MainActor.assumeIsolated { player?.skip(by: 30) }
-            return .success
-        }
-        commands.changePlaybackPositionCommand.addTarget { [weak player] event in
+        handle(commands.skipForwardCommand) { player, _ in player.skip(by: 30); return .success }
+        handle(commands.changePlaybackPositionCommand) { player, event in
             guard let event = event as? MPChangePlaybackPositionCommandEvent else { return .commandFailed }
-            let seconds = event.positionTime
-            MainActor.assumeIsolated { player?.seek(to: seconds) }
+            player.seek(to: event.positionTime)
             return .success
         }
         commands.changePlaybackRateCommand.supportedPlaybackRates = AudioPlayerController.rates.map { NSNumber(value: $0) }
-        commands.changePlaybackRateCommand.addTarget { [weak player] event in
+        handle(commands.changePlaybackRateCommand) { player, event in
             guard let event = event as? MPChangePlaybackRateCommandEvent else { return .commandFailed }
-            let rate = event.playbackRate
-            MainActor.assumeIsolated { player?.setRate(rate) }
+            player.setRate(event.playbackRate)
             return .success
         }
         // Track changes and likes aren't offered: one episode at a time, no queue yet.

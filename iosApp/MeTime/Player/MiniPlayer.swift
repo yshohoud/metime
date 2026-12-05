@@ -12,12 +12,22 @@ struct MiniPlayer: View {
     var body: some View {
         if let stream = player.current {
             HStack(spacing: Tokens.Spacing.s) {
-                PlayerArtwork(address: stream.artworkUrl, size: 36)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(stream.title).font(.subheadline.weight(.semibold)).lineLimit(1)
-                    Text(stream.showTitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                // A button, so VoiceOver can reach the full player (US1 review).
+                Button(action: onExpand) {
+                    HStack(spacing: Tokens.Spacing.s) {
+                        PlayerArtwork(address: stream.artworkUrl, size: 36)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(stream.title).font(.subheadline.weight(.semibold)).lineLimit(1)
+                            Text(stream.showTitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .contentShape(Rectangle())
                 }
-                Spacer(minLength: 0)
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(stream.title), \(stream.showTitle)")
+                .accessibilityHint(String(localized: "Opens the player"))
+                .accessibilityIdentifier("mini_player_open")
                 Button(action: player.togglePlay) {
                     Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
                         .font(.title3)
@@ -31,10 +41,8 @@ struct MiniPlayer: View {
                 .accessibilityLabel(String(localized: "Forward 30 seconds"))
             }
             .padding(.horizontal, Tokens.Spacing.s)
-            .contentShape(Rectangle())
-            .onTapGesture(perform: onExpand)
             .accessibilityElement(children: .contain)
-            .accessibilityAction(named: Text(String(localized: "Open player")), onExpand)
+            .accessibilityAction(named: Text(String(localized: "Stop"))) { player.stop() }
             .accessibilityIdentifier("mini_player")
         }
     }

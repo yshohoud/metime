@@ -64,7 +64,8 @@ struct LibraryView: View {
                             onMarkFinished: { [opener] item, finished in
                                 Task { await opener?.markFinished(item, finished) }
                             },
-                            onMarkAllSeen: { [opener] item in Task { await opener?.markAllSeen(item) } }
+                            onMarkAllSeen: { [opener] item in Task { await opener?.markAllSeen(item) } },
+                            checkShows: { [app] ids in app.core.feedChecks.libraryShowing(visibleItemIds: ids) }
                         )
                         ForEach(model.items, id: \.id) { @Sendable item in
                             FeedCell(item: item, context: cell)
@@ -182,6 +183,8 @@ private struct FeedCell: View {
         let onOpen: @MainActor (FeedItem) -> Void
         let onMarkFinished: @MainActor (FeedItem, Bool) -> Void
         let onMarkAllSeen: @MainActor (FeedItem) -> Void
+        /// Shows on or near the screen: the core checks the stale ones (research R11).
+        let checkShows: @MainActor (Set<String>) -> Void
     }
 
     nonisolated(unsafe) let item: FeedItem
@@ -206,6 +209,12 @@ private struct FeedCell: View {
             onMarkAllSeen: { context.onMarkAllSeen(item) }
         )
         .task { await context.model.loadMore(after: item) }
+        .onAppear {
+            guard item.show != nil else { return }
+            context.model.visibleShows.insert(item.id)
+            context.checkShows([item.id])
+        }
+        .onDisappear { context.model.visibleShows.remove(item.id) }
     }
 }
 
@@ -217,12 +226,15 @@ private struct LibraryShows: ViewModifier {
     let opener: OpenCoordinator?
     @State private var addingShow = false
 
-    private var showIds: [String] { model.items.filter { $0.show != nil }.map(\.id) }
+    @Environment(\.scenePhase) private var scenePhase
 
     func body(content: Content) -> some View {
         content
-            .onChange(of: showIds, initial: true) { _, shows in
-                if !shows.isEmpty { app.core.feedChecks.libraryShowing(visibleItemIds: Set(shows)) }
+            // Back in the foreground: the shows on screen may have gone stale (FR-060).
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active, !model.visibleShows.isEmpty {
+                    app.core.feedChecks.libraryShowing(visibleItemIds: model.visibleShows)
+                }
             }
             .navigationDestination(item: Binding(get: { opener?.openedShow }, set: { opener?.openedShow = $0 })) { itemId in
                 ShowView(itemId: itemId)

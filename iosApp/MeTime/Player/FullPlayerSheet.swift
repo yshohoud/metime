@@ -26,6 +26,15 @@ struct FullPlayerSheet: View {
                         HStack {
                             speed
                             Spacer()
+                            // FR-042: the user can stop; the place is kept.
+                            Button {
+                                player.stop()
+                                dismiss()
+                            } label: {
+                                Label(String(localized: "Stop"), systemImage: "stop.circle")
+                            }
+                            .accessibilityIdentifier("player_stop")
+                            Spacer()
                             Button {
                                 player.markFinished()
                                 dismiss()

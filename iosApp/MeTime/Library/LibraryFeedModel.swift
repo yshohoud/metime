@@ -10,6 +10,9 @@ import os
 @MainActor
 @Observable
 final class LibraryFeedModel {
+    /// Shows whose cards are on or near the screen (feature 005, research R11): checked when they
+    /// appear, and again when the app comes back to the foreground.
+    @ObservationIgnored var visibleShows = Set<String>()
     enum ReadError {
         /// Nothing could be read: the Library shows an error screen.
         case firstPage
