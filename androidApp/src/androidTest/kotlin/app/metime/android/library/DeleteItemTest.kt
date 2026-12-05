@@ -118,8 +118,17 @@ class DeleteItemTest {
         }
         compose.onNodeWithText(res.getString(R.string.undo)).performClick()
         compose.waitUntil(TIMEOUT_MS) { !deletedInLibrary(1) }
-        compose.onNodeWithTag("library_feed").performScrollToKey(id(1))
+        // The library has it back before the list redraws with it: wait until the list can reach it.
+        compose.waitUntil(TIMEOUT_MS) { canScrollTo(id(1)) }
     }
+
+    private fun canScrollTo(key: String): Boolean =
+        try {
+            compose.onNodeWithTag("library_feed").performScrollToKey(key)
+            true
+        } catch (_: IllegalArgumentException) {
+            false
+        }
 
     /** Batch 8 review: a queued second Undo gets its whole time once it appears. */
     @Test
