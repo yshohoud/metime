@@ -50,7 +50,7 @@ Roborazzi, instrumented tests, same fake server.
 **Project Type**: Mobile app (two native apps, shared Kotlin Multiplatform core)
 
 **Performance Goals**: show added in ≤ 5 s on a typical connection (US1.1); show's screen from the
-library in ≤ 1 s, 3,000 episodes scroll without jank (SC-003; paged list, counts denormalised); play
+library in ≤ 1 s, 1,000 episodes scroll without jank (SC-003; paged list, counts denormalised); play
 starts ≤ 3 s (US1.4); a 15 MB feed parsed and merged off the main thread in ≤ 2 s on a mid-range
 device; Library smoothness unchanged (one primary-key join per show row)
 
@@ -59,7 +59,7 @@ no checks in the background or while closed (R11); nothing in feed content runs 
 feed addresses, titles or credentials in logs; streaming only, no downloads
 
 **Scale/Scope**: 2 new tables, 1 new column; ~10 core classes; per app: add sheet, show screen,
-reader, player + mini player, card treatment, settings-free; up to 10,000 episodes per show
+reader, player + mini player, card treatment, settings-free; up to 1,000 episodes per show (plus older ones the user used)
 
 ## Constitution Check
 
@@ -224,7 +224,7 @@ new app folders `Shows/` and `Player/` on iOS (and `shows/`, `player/` on Androi
 2. **Self-hosted feeds on a home network** (private addresses such as `192.168.x.x`): blocked in
    release builds like every fetch today (003 rule). Allowing them for feeds the user typed would
    need a decision and the iOS local-network permission prompt.
-3. **Episode limit** of 10,000 per show (R7): enough for every feed seen; revisit if needed.
+Resolved: **episode limit** of 1,000 per show, plus older episodes the user used (owner, 2026-12-04; R7).
 
 ## Complexity Tracking
 

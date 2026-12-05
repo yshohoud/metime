@@ -59,7 +59,7 @@ the requests in contracts/feed-fetch.md for a library with one show.
 | 21 | Share a feed while offline | Saved at once; fills in when back online | US5.5 |
 | 22 | Open a blog's web page item whose page announces a feed | Card menu offers "Follow as a blog"; it adds the show | US5.3 |
 | 23 | VoiceOver, largest text, dark mode, iPad split view on every new screen and the player | Labels read sensibly; nothing clipped; contrast passes the accessibility audit | SC-010 |
-| 24 | A 3,000-episode fixture: open, fling to the bottom | No visible jank on a mid-range device | SC-003 |
+| 24 | A 1,500-episode fixture (one old episode played earlier): open, fling to the bottom | No visible jank; 1,000 newest plus the played old one; "Older episodes aren't kept" note at the end | SC-003, R7 |
 
 ## Done when
 

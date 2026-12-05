@@ -40,6 +40,7 @@ One row per show item.
 | `episode_count` | INTEGER ≥ 0 | maintained in the merge transaction |
 | `new_count` | INTEGER ≥ 0 | maintained by the merge and every state change |
 | `first_filled` | INTEGER 0/1 | the first successful read has happened (R7 first-fill rule) |
+| `older_not_kept` | INTEGER 0/1 | the feed has untouched episodes beyond the 1,000 kept (R7) |
 | `created_at`, `updated_at` | INTEGER | |
 
 Index: `feed_show_due (last_checked_at)` for "Library shown" checks.

@@ -15,7 +15,7 @@ way as any item.
 
 **Rationale**: The spec's rule "a show appears in the Library as one item, never one per episode"
 (FR-002) then holds by construction: no existing Library query can surface an episode by mistake. A
-show with 3,000 episodes adds one row to the Library's queries, not 3,000, so the 10,000-item
+show with 1,000 episodes adds one row to the Library's queries, not 1,000, so the 10,000-item
 performance budget is unaffected. Episode state and progress follow the same rules as items (core
 functions shared by both, R8).
 
@@ -167,8 +167,11 @@ requests to the user's site for little gain, and the user can paste the feed add
   saved address. If the new host differs and the show has credentials, the credentials are
   removed, the show is marked `needs_sign_in`, and nothing is sent to the new host until the user
   signs in.
-- **Caps**: at most 10,000 episodes kept per show (the newest by date; untouched ones are dropped
-  first, used ones never); content per episode capped at 512 KB after sanitising (R10).
+- **Caps** (owner's decision, 2026-12-04): at most 1,000 episodes kept per show: the newest 1,000
+  by date (feed order for undated ones), plus every older episode the user has used, which is never
+  dropped. Untouched episodes past the limit aren't inserted, or are deleted when newer ones push
+  them out; the show records `older_not_kept = 1` so its screen can say so. Content per episode
+  capped at 512 KB after sanitising (R10).
 - **Counts** (`episode_count`, `new_count`) are kept on `feed_show` in the same transaction so the
   Library card needs no join over episodes.
 

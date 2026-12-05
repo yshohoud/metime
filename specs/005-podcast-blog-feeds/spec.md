@@ -257,8 +257,11 @@ the same feeds give the same shows, episodes, states and results as on iOS.
   redirects to it) opens the existing show instead of adding a second one, and says so.
 - **A single episode already saved**: a separately saved episode of the same podcast stays a
   separate Library item; this feature doesn't merge them.
-- **Huge feeds**: shows with thousands of episodes list them all, stay responsive while scrolling,
-  and add within the same time target (details may fill in progressively).
+- **Huge feeds**: a show keeps at most 1,000 episodes: the newest 1,000 by date, plus any older
+  episode the user has started, finished or otherwise used (those are never dropped). Older
+  untouched episodes beyond the limit aren't listed; the show's screen says so at the end of the
+  list, with "Open in browser" for the show's web page. Large feeds stay responsive while scrolling
+  and add within the same time target.
 - **Feeds without dates, artwork or lengths**: episodes without dates keep the feed's order;
   missing artwork uses the show's, then the kind's placeholder; a missing length appears once
   playback reports it.
@@ -440,7 +443,7 @@ the same feeds give the same shows, episodes, states and results as on iOS.
 - **SC-002**: 95% of a test set of at least 50 real public feeds (popular podcasts and blogs, RSS
   and Atom) are added successfully with the right type, title, artwork and episode list.
 - **SC-003**: The show's screen shows its known episodes within 1 second of tapping the show,
-  online or offline; a show with 3,000 episodes scrolls with no visible jank on a mid-range device.
+  online or offline; a show with 1,000 episodes scrolls with no visible jank on a mid-range device.
 - **SC-004**: Playback resumes within 5 seconds of where the user left it in 100% of tests,
   including after the app was closed by the system.
 - **SC-005**: Audio keeps playing for a full one-hour episode with the screen locked, and the lock
