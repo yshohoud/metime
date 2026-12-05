@@ -208,16 +208,21 @@ enum AppLauncher {
     /// True when the CI workflow runs the tests (it sets `TEST_RUNNER_METIME_CI`).
     static var isCI: Bool { ProcessInfo.processInfo.environment["METIME_CI"] == "1" }
 
-    /// Runs an accessibility audit, trying once more if XCTest runs out of time. A slow CI
-    /// simulator can time out, which isn't a finding; any other error, or a second timeout, fails.
-    /// The closure should only run the audit: one of the matched errors is XCTest's generic timeout.
+    /// Runs an accessibility audit, trying up to twice more if XCTest runs out of time. A slow CI
+    /// simulator can time out, which isn't a finding (CI's iPad has timed out twice in a row); any
+    /// other error, or a third timeout, fails. The closure should only run the audit: one of the
+    /// matched errors is XCTest's generic timeout.
     @MainActor
-    static func auditAllowingOneTimeout(_ audit: () throws -> Void) throws {
-        do {
-            try audit()
-        } catch let error as NSError where isAuditTimeout(error) {
-            try audit()
+    static func auditRetryingTimeouts(_ audit: () throws -> Void) throws {
+        for _ in 0..<2 {
+            do {
+                try audit()
+                return
+            } catch let error as NSError where isAuditTimeout(error) {
+                XCTContext.runActivity(named: "The accessibility audit timed out; running it again") { _ in }
+            }
         }
+        try audit()
     }
 
     /// XCTest reports an audit that ran out of time in two ways.
