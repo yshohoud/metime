@@ -25,6 +25,8 @@ struct LibraryCard: View {
     /// Feature 005: "Mark all as seen" on a show's card (FR-004).
     var onMarkAllSeen: (() -> Void)?
     var onSignIn: (() -> Void)?
+    /// Feature 005: "Follow blog or podcast" on a web link whose page announces a feed (scenario 5.3).
+    var onFollow: (() -> Void)?
 
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -115,6 +117,7 @@ struct LibraryCard: View {
             onMarkAllSeen: (item.show?.newCount ?? 0) > 0 ? onMarkAllSeen : nil,
             onSignIn: item.show?.needsSignIn == true ? onSignIn : nil,
             signInFailed: item.show?.hasCredentials == true,
+            onFollow: item.followableFeed != nil ? onFollow : nil,
             onDelete: onDelete
         ))
         #if DEBUG

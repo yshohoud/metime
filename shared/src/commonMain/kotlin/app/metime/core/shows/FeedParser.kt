@@ -218,7 +218,7 @@ object FeedParser {
             mediaKind = mediaUrl?.let { mediaKind(it, mime) },
             mediaMime = mime,
             webUrl = FeedUrls.web(webUrl, base),
-            artworkUrl = FeedUrls.secure(artworkUrl, base),
+            artworkUrl = FeedUrls.picture(artworkUrl, base),
         )
     }
 
@@ -250,7 +250,7 @@ object FeedParser {
                     ?.let { FeedContentSanitizer.sanitize(it, base, FeedContentSanitizer.DESCRIPTION_MAX) }
                     ?.takeIf { it.isNotEmpty() },
             webUrl = FeedUrls.web(webUrl, base),
-            artworkUrl = FeedUrls.secure(artworkUrl, base),
+            artworkUrl = FeedUrls.picture(artworkUrl, base),
             newFeedUrl = newFeedUrl?.let { FeedUrls.resolve(it, base) }?.let(FeedUrls::https),
             items = kept,
         )

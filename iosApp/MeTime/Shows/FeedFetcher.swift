@@ -69,7 +69,8 @@ final class FeedFetcher: NSObject, URLSessionDataDelegate, @unchecked Sendable {
         var request = URLRequest(url: url)
         request.httpShouldHandleCookies = false
         request.cachePolicy = .reloadIgnoringLocalCacheData
-        request.timeoutInterval = 30
+        // contracts/feed-fetch.md: 30 s for a feed, 10 s for Apple's lookup (F3).
+        request.timeoutInterval = fetch.purpose == .appleLookup ? 10 : 30
         request.setValue("MeTime/\(version)", forHTTPHeaderField: "User-Agent")
         request.setValue(fetch.accept, forHTTPHeaderField: "Accept")
         request.setValue(Self.acceptLanguage, forHTTPHeaderField: "Accept-Language")

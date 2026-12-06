@@ -25,7 +25,9 @@ enum Pictures {
         // Debug builds count these requests too, for the no-network tests (SC-005, SC-008).
         session.protocolClasses = BuildOverrides.recordingProtocols + (session.protocolClasses ?? [])
         var configuration = ImagePipeline.Configuration()
-        configuration.dataLoader = BuildOverrides.pictureLoader(wrapping: SizeLimitedLoader(DataLoader(configuration: session)))
+        let loader = DataLoader(configuration: session)
+        loader.delegate = PublicRedirectsOnly()
+        configuration.dataLoader = BuildOverrides.pictureLoader(wrapping: SizeLimitedLoader(loader))
         // Resuming would send the server's ETag back (If-Range): an identifier (FR-018).
         configuration.isResumableDataEnabled = false
         do {
@@ -58,6 +60,21 @@ enum Pictures {
         var request = ImageRequest(url: url)
         request.thumbnail = ImageRequest.ThumbnailOptions(maxPixelSize: maxDecodedPixels)
         return request
+    }
+}
+
+/// Redirects only to https on a public host: never the user's own network (private, loopback,
+/// link-local, `.local`; CLEANUP feature 002). Debug builds also reach the tests' local server.
+final class PublicRedirectsOnly: NSObject, URLSessionTaskDelegate {
+    func urlSession(
+        _ session: URLSession,
+        task: URLSessionTask,
+        willPerformHTTPRedirection response: HTTPURLResponse,
+        newRequest request: URLRequest,
+        completionHandler: @escaping @Sendable (URLRequest?) -> Void
+    ) {
+        let allowed = request.url.map { LookupHTTP.isAllowed($0, allowLocal: BuildOverrides.lookupAllowsLocalAddresses) } ?? false
+        completionHandler(allowed ? request : nil)
     }
 }
 

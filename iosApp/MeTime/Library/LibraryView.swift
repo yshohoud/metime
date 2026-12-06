@@ -66,6 +66,9 @@ struct LibraryView: View {
                             },
                             onMarkAllSeen: { [opener] item in Task { await opener?.markAllSeen(item) } },
                             onSignIn: { [opener] item in opener?.openShow(item.id, signIn: true) },
+                            onFollow: { [opener] item in
+                                opener?.followFeed = item.followableFeed.map(FollowFeed.init(address:))
+                            },
                             checkShows: { [app] ids in app.core.feedChecks.libraryShowing(visibleItemIds: ids) }
                         )
                         ForEach(model.items, id: \.id) { @Sendable item in
@@ -185,6 +188,7 @@ private struct FeedCell: View {
         let onMarkFinished: @MainActor (FeedItem, Bool) -> Void
         let onMarkAllSeen: @MainActor (FeedItem) -> Void
         let onSignIn: @MainActor (FeedItem) -> Void
+        let onFollow: @MainActor (FeedItem) -> Void
         /// Shows on or near the screen: the core checks the stale ones (research R11).
         let checkShows: @MainActor (Set<String>) -> Void
     }
@@ -209,7 +213,8 @@ private struct FeedCell: View {
             onOpen: { context.onOpen(item) },
             onMarkFinished: { context.onMarkFinished(item, $0) },
             onMarkAllSeen: { context.onMarkAllSeen(item) },
-            onSignIn: { context.onSignIn(item) }
+            onSignIn: { context.onSignIn(item) },
+            onFollow: { context.onFollow(item) }
         )
         .task { await context.model.loadMore(after: item) }
         .onAppear {
@@ -252,6 +257,9 @@ private struct LibraryShows: ViewModifier {
             }
             .sheet(isPresented: $addingShow) {
                 AddShowSheet { [opener] itemId in opener?.openedShow = itemId }
+            }
+            .sheet(item: Binding(get: { opener?.followFeed }, set: { opener?.followFeed = $0 })) { follow in
+                AddShowSheet(onShow: { [opener] itemId in opener?.openedShow = itemId }, initialAddress: follow.address)
             }
     }
 }

@@ -39,6 +39,9 @@ struct CardMenu: ViewModifier {
     var onSignIn: (() -> Void)?
     /// The stored sign-in was turned down: "Update sign-in…" (FR-022).
     var signInFailed = false
+    /// A web link whose page announces a feed: "Follow blog or podcast" (feature 005 scenario 5.3;
+    /// which it is isn't known until the feed is read).
+    var onFollow: (() -> Void)?
     let onDelete: (() -> Void)?
 
     private var signInLabel: String {
@@ -55,7 +58,9 @@ struct CardMenu: ViewModifier {
         }
     }
 
-    private var hasMenu: Bool { markFinished != nil || onMarkAllSeen != nil || onSignIn != nil || onDelete != nil }
+    private var hasMenu: Bool {
+        markFinished != nil || onMarkAllSeen != nil || onSignIn != nil || onFollow != nil || onDelete != nil
+    }
 
     func body(content: Content) -> some View {
         if hasMenu {
@@ -81,6 +86,12 @@ struct CardMenu: ViewModifier {
                         }
                         .accessibilityIdentifier("menu_sign_in")
                     }
+                    if let onFollow {
+                        Button(action: onFollow) {
+                            Label(String(localized: "Follow blog or podcast"), systemImage: "dot.radiowaves.up.forward")
+                        }
+                        .accessibilityIdentifier("menu_follow")
+                    }
                     if let onDelete {
                         Button(role: .destructive, action: onDelete) {
                             Label(String(localized: "Delete"), systemImage: "trash")
@@ -94,6 +105,7 @@ struct CardMenu: ViewModifier {
                     onMarkAllSeen: onMarkAllSeen,
                     onSignIn: onSignIn,
                     signInLabel: signInLabel,
+                    onFollow: onFollow,
                     onDelete: onDelete
                 ))
         } else {
@@ -109,6 +121,7 @@ private struct MenuActions: ViewModifier {
     let onMarkAllSeen: (() -> Void)?
     let onSignIn: (() -> Void)?
     let signInLabel: String
+    let onFollow: (() -> Void)?
     let onDelete: (() -> Void)?
 
     func body(content: Content) -> some View {
@@ -119,6 +132,9 @@ private struct MenuActions: ViewModifier {
                 }
                 if let onSignIn {
                     Button(signInLabel, action: onSignIn)
+                }
+                if let onFollow {
+                    Button(String(localized: "Follow blog or podcast"), action: onFollow)
                 }
                 if let finish = markFinished, let onMarkFinished {
                     Button(finish ? String(localized: "Mark as finished") : String(localized: "Mark as not finished")) {

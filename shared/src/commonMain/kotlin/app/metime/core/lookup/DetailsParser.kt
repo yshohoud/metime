@@ -6,6 +6,7 @@ import app.metime.core.capture.SourceRecognizer
 import app.metime.core.feed.TestPictureAddresses
 import app.metime.core.library.model.ItemKind
 import app.metime.core.library.model.Validation
+import app.metime.core.shows.FeedDiscovery
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -39,8 +40,8 @@ object DetailsParser {
                 step == LookupStep.SOURCE_DETAILS && source == "x" -> xPost(text)
                 step == LookupStep.SOURCE_DETAILS && source == "instagram" -> instagramEmbed(text)
                 step == LookupStep.SOURCE_DETAILS -> metaEmbed(text)
-                source == "tiktok" -> TikTokPage.details(text, page(text))
-                else -> page(text)
+                source == "tiktok" -> TikTokPage.details(text, page(text, body.finalUrl))
+                else -> page(text, body.finalUrl)
             } ?: return null
         val resolved =
             if (step ==
@@ -59,7 +60,11 @@ object DetailsParser {
     }
 
     private fun ItemDetails.isUsable() =
-        title != null || pictureUrl != null || wordCount != null || durationSeconds != null || author != null
+        title != null ||
+            pictureUrl != null ||
+            wordCount != null ||
+            durationSeconds != null ||
+            author != null
 
     private fun oEmbed(text: String): ItemDetails? {
         val obj = parseObject(text) ?: return null
@@ -161,7 +166,10 @@ object DetailsParser {
     /** Where Facebook keeps profile photos: never an item's picture. */
     private const val PROFILE_PHOTO = "/t39.30808-1/"
 
-    private fun page(html: String): ItemDetails {
+    private fun page(
+        html: String,
+        pageUrl: String,
+    ): ItemDetails {
         val metas = Html.metas(html)
         val ld = Html.jsonLd(html).mapNotNull(JsonLd::parse).flatMap(JsonLd::objects)
         val ldTypes = ld.flatMap(JsonLd::types)
@@ -180,6 +188,7 @@ object DetailsParser {
             kind = ItemKind.Article.takeIf { isArticle },
             author = Html.meta(metas, "author", "article:author"),
             siteName = Html.meta(metas, "og:site_name"),
+            followableFeed = FeedDiscovery.feeds(html, pageUrl).firstOrNull()?.url,
         )
     }
 

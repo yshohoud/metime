@@ -93,6 +93,23 @@ Declarations: opening content goes straight from the device to the site the user
 isn't collection by MeTime; YouTube's player is a third-party service the user plays content
 through, listed in the privacy policy as above.
 
+## Privacy policy text: Podcasts and blogs (feature 005)
+
+To publish with the privacy policy (Constitution III, feature 005 research R13):
+
+> **Podcasts and blogs.** When you follow a podcast or blog, Me Time reads its feed from the
+> address you gave, straight from your device: when you open the show, when you pull to refresh,
+> and when the Library shows it and it hasn't been checked for four hours, only while Me Time is
+> open. It loads the show's picture, episode pictures on screen, an episode's file when you play
+> it, and the pictures in a post when you open it. If you share an Apple Podcasts link, Me Time asks
+> Apple's public podcast directory for that show's feed address, sending only the show's number.
+> If a feed needs a username and password, they're kept in your device's secure storage, on this
+> device only (not in backups, exports or iCloud), and are sent only to that feed's own site when
+> it asks for them. None of these requests carries cookies or an account or device identifier, and
+> Me Time receives none of them; each site can see that a device at your internet address asked,
+> as it would if you visited it. What you follow, play and read stays in your library on your
+> device; Erase all data removes it and every stored sign-in.
+
 ## Apple App Privacy labels
 
 - **Data used to track you**: none.
@@ -133,6 +150,12 @@ Privacy manifest (`PrivacyInfo.xcprivacy`):
   functionality: Library pictures and, since feature 003, details lookups for shared items (no
   identifiers; not collection). Nothing new is collected or shared, so the Data safety answers
   don't change. Share-to-save itself sends nothing anywhere: the share is saved on the device.
+- Feature 005 (podcasts and blogs) adds requests of the same kind: feeds, show and episode
+  artwork, episode files, post pictures and Apple's public podcast lookup, each straight to the
+  site, with no identifiers; feed sign-ins stay in the device's secure storage. Nothing is
+  collected or shared by MeTime, so the App Privacy and Data safety answers don't change, and the
+  privacy manifest needs no new reason (the Keychain and media playback aren't required-reason
+  APIs).
 
 ## Before release
 

@@ -81,6 +81,8 @@ data class ItemDetails(
     val siteName: String? = null,
     /** The identity key of where the link really leads, for duplicates (research.md R5). */
     val resolvedIdentityKey: String? = null,
+    /** The feed the page announces, for "Follow as a blog" (feature 005 scenario 5.3). */
+    val followableFeed: String? = null,
 )
 
 /** The outcome of one lookup attempt. */

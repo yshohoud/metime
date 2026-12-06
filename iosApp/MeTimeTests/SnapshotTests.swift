@@ -163,7 +163,7 @@ private struct ShowCardsPreview: View {
             savedAt: ShowsPreview.now, savedAgo: SavedAgoJustNow.shared, hasNotes: false,
             availability: FeedAvailabilityAvailable.shared,
             cursor: FeedCursor(savedAt: ShowsPreview.now, id: "show-\(number)"), keptPicturePath: nil,
-            state: ItemStateUnplayed.shared, byline: nil, show: summary
+            state: ItemStateUnplayed.shared, byline: nil, show: summary, followableFeed: nil
         )
     }
 
@@ -227,7 +227,8 @@ private struct LibraryCardsPreview: View {
             keptPicturePath: nil,
             state: ItemStateUnplayed.shared,
             byline: nil,
-            show: nil
+            show: nil,
+            followableFeed: nil
         )
     }
 

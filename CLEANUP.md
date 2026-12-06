@@ -105,7 +105,7 @@ Low findings from the Phase 10 review (T157):
 - [ ] `LibraryFeed.changes` never completes when the library closes (erase, restart): collectors must re-read `core.libraryFeed` after each start (contract says so). Consider completing the flow on close.
 - [ ] `CardColors.known` checks the disk on every miss (no negative memo) and a memory hit doesn't refresh recency; leftover `.tmp` files after a crash are only removed by Erase.
 - [ ] `scripts/convert-illustrations.py` never removes outputs for renamed or deleted icons.
-- [ ] Once capture exists, reject private, link-local and `.local` picture hosts in release (LAN requests; iOS Local Network prompt).
+- [x] Once capture exists, reject private, link-local and `.local` picture hosts in release (LAN requests; iOS Local Network prompt). (Fixed in feature 005 T074: the core hands out only public picture addresses, feed artwork included, and both loaders refuse every hop to anything else.)
 - [ ] iOS audit (intermittent, local and CI since 2026-11-29): "Settings (end)" fails contrast on the Erase row's explanation ("Delete your library and settings from this device."), light and dark. Fails the same on the commit before feature 002's UI (checked 2026-11-29); CI passed. Same colours as the Export row, which passes, and it passes on some runs: likely the row still coasting under a bar's soft edge. The logged frames (CI, 2026-12-03) showed the row partly above the screen, under the status bar above the navigation bar; `isUnderBars` now covers that strip. Close after a few green CI runs.
 
 ### Feature 002 batch 2 review (lows)
@@ -131,7 +131,7 @@ Low findings from the Phase 10 review (T157):
 - [ ] Android reloads on every return to STARTED, including configuration changes (rotation, window resize); skip it when nothing changed while stopped (a dirty flag).
 - [ ] `CardColors.learn` takes its erase generation when called, not when the picture arrived: a picture finishing just before erase can still write one palette file. Pass a token taken at load time.
 - [ ] Android animates five colours per card (`animateColorAsState` ×5); one 0→1 animation with `lerp`, or animating only when the source changes, would be cheaper while scrolling (T038).
-- [ ] Picture requests follow https redirects to other hosts (both platforms); the policy text now says so. Consider refusing cross-host redirects.
+- [x] Picture requests follow https redirects to other hosts (both platforms); the policy text now says so. Consider refusing cross-host redirects. (Feature 005 T074: redirects stay allowed to other public https hosts, since picture CDNs depend on them, but never to http or the user's own network.)
 - [ ] `LibraryAccessibilityTest` runs the Android checks in light mode only (iOS runs light and dark).
 - [x] The "playable" rule (available video, episode or media file) is written in both apps' `CardText` with no test; move it into the shared core or add a table test on each platform. (Fixed in feature 005 T022: `FeedItem.playable` in the core, with a table test.)
 - [ ] The Library accessibility audit is skipped on iPad (the simulator's audit misreads the three-column lazy grid: off-screen frames, white-on-black badges failing contrast (likely the badge false positive below), titles flagged clipped). Check the iPad Library by hand with Accessibility Inspector and VoiceOver on a real iPad, and re-enable it when the audit is reliable.
@@ -303,6 +303,14 @@ Low findings from the code review of PR #14 (2026-12-03); the medium-or-higher o
 - `SignInSheet` and `ShowView.removeSignIn` use a bare `catch` (logs the type and shows a message, as the rest of the file).
 - AirPlay: a private video's address is fetched by the receiver without credentials (401). Turn off external playback while signed in, or document it.
 - "Change sign-in…" doesn't fill in the username.
+
+## Feature 005 US5 review (lows not fixed in the stage)
+
+- The card's VoiceOver actions and its long-press menu list the same items in different orders (older than US5).
+- "Follow blog or podcast" is still offered after the show is followed; a second tap opens the show (`alreadyThere`). Offer "Open show" instead.
+- `FeedItem.followableFeed` isn't gated on `supportsShows`: gate it when Android gets the menu (US6).
+- Export of a show still waiting for Apple's lookup writes the Apple page as `feedUrl` with type `pending`; export `pendingLookup`, or leave `feedUrl` empty while it waits.
+- A share whose Apple id was already resolved is saved as a new pending show first and merged on its first check; recording the Apple id on the show would make it "Already saved" at once.
 
 ## Feature 005 US4 review (lows not fixed in the stage)
 

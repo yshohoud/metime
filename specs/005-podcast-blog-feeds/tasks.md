@@ -183,16 +183,16 @@ Story 6 brings them to Android. Until T106, `PlatformServices.supportsShows` is 
 
 ### Tests first
 
-- [ ] T064 [P] [US5] Extend `SourceRecognizerTest`: feed addresses → kind `show`, source `rss`; `podcasts.apple.com/<cc>/podcast/<slug>/id<digits>` → `show` with `pending_lookup` (data-model.md `feed_show.pending_lookup`); with `?i=` stays a podcast episode; with `supportsShows = false` feeds stay links (R15); add the share shapes to `ShareFixtures`
-- [ ] T065 [P] [US5] Write `CaptureShowTest`: capturing a show creates `content_item` + pending `feed_show` in the existing transaction within the 0.7 s budget, no network before saving (Constitution II); the first refresh resolves Apple's lookup (F3) then the feed; offline waits; a sign-in request is remembered for the first opening (scenario 5.4)
-- [ ] T066 [P] [US5] Extend `DetailsParserTest`: a page's announced feed is recorded in the item's metadata for "Follow as a blog"
+- [X] T064 [P] [US5] Extend `SourceRecognizerTest`: feed addresses → kind `show`, source `rss`; `podcasts.apple.com/<cc>/podcast/<slug>/id<digits>` → `show` with `pending_lookup` (data-model.md `feed_show.pending_lookup`); with `?i=` stays a podcast episode; with `supportsShows = false` feeds stay links (R15); add the share shapes to `ShareFixtures`
+- [X] T065 [P] [US5] Write `CaptureShowTest`: capturing a show creates `content_item` + pending `feed_show` in the existing transaction within the 0.7 s budget, no network before saving (Constitution II); the first refresh resolves Apple's lookup (F3) then the feed; offline waits; a sign-in request is remembered for the first opening (scenario 5.4)
+- [X] T066 [P] [US5] Extend `DetailsParserTest`: a page's announced feed is recorded in the item's metadata for "Follow as a blog"
 
 ### Implementation
 
-- [ ] T067 [US5] `capture/SourceRecognizer.kt` and `capture/CaptureService.kt` show forms (T064, T065 pass); `ShowRefresher` handles `pending_lookup` with F3
-- [ ] T068 [US5] `lookup/DetailsParser.kt` records the announced feed (T066 passes); `FeedItem` exposes `followableFeed`
-- [ ] T069 [US5] iOS: "Follow as a blog"/"Follow as a podcast" in the card menu calls `Shows.add`; the share extension's confirmation unchanged ("Saved to Me Time")
-- [ ] T070 [US5] Extend `ShareFromSafariUITests`: share a feed address and an Apple Podcasts show link (fake lookup host in debug); each becomes a show (quickstart 20); share offline and fill later (quickstart 21)
+- [X] T067 [US5] `capture/SourceRecognizer.kt` and `capture/CaptureService.kt` show forms (T064, T065 pass); `ShowRefresher` handles `pending_lookup` with F3
+- [X] T068 [US5] `lookup/DetailsParser.kt` records the announced feed (T066 passes); `FeedItem` exposes `followableFeed`
+- [X] T069 [US5] iOS: "Follow blog or podcast" in the card menu (one label: the kind is known only once the feed is read) opens the add sheet, which calls `Shows.add`; the share extension's confirmation unchanged ("Saved to Me Time")
+- [X] T070 [US5] UI tests (`ShowsShareUITests`, through the debug share hook; Safari can't open an Apple Podcasts link in a test): share a feed address and an Apple Podcasts show link (fake lookup host in debug); each becomes a show (quickstart 20); share offline and fill later (quickstart 21)
 
 **Checkpoint**: iOS feature complete (User Stories 1–5).
 
@@ -200,10 +200,10 @@ Story 6 brings them to Android. Until T106, `PlatformServices.supportsShows` is 
 
 ## Phase 8: iOS validation and merge point
 
-- [ ] T071 Update `docs/REVIEW_INVARIANTS.md`: new invariant 23 (feed requests and credentials, contracts/feed-fetch.md, research R5) and invariant 7 (shows' requests)
-- [ ] T072 [P] Update `docs/architecture.md`: shows, refresher, listening session, CredentialStore; how-to "Read a new feed field" and "Support a new media type"
-- [ ] T073 [P] Update `docs/store-privacy.md` with the "Podcasts and blogs" policy paragraph and declarations (research R13); privacy manifest unchanged unless an API needs a reason
-- [ ] T074 Fix CLEANUP items touched by artwork fetching: picture requests following redirects to other hosts, and rejecting private/link-local/`.local` picture hosts in release, in both apps' picture loaders and the kept-picture download (also covers show and episode artwork)
+- [X] T071 Update `docs/REVIEW_INVARIANTS.md`: new invariant 23 (feed requests and credentials, contracts/feed-fetch.md, research R5) and invariant 7 (shows' requests)
+- [X] T072 [P] Update `docs/architecture.md`: shows, refresher, listening session, CredentialStore; how-to "Read a new feed field" and "Support a new media type"
+- [X] T073 [P] Update `docs/store-privacy.md` with the "Podcasts and blogs" policy paragraph and declarations (research R13); privacy manifest unchanged unless an API needs a reason
+- [X] T074 Fix CLEANUP items touched by artwork fetching: picture requests following redirects to other hosts, and rejecting private/link-local/`.local` picture hosts in release, in both apps' picture loaders and the kept-picture download (also covers show and episode artwork)
 - [ ] T075 Run quickstart scenarios 1–24 on an iPhone and an iPad; run the 50-feed set on a device and record the success rate (SC-002) and how many feeds are http-only (plan Open Decision 1)
 - [ ] T076 Code review with the code-reviewer agent (data-loss focus on migration and merge, security focus on parser, sanitiser, reader and credentials); fix every medium or higher finding; merge with `supportsShows` on for iOS only
 

@@ -30,6 +30,7 @@ import app.metime.core.platform.PlatformServices
 import app.metime.core.platform.isSqliteBusy
 import app.metime.core.platform.isStorageFailure
 import app.metime.core.settings.SettingsRepository
+import app.metime.core.shows.AppleLookup
 import app.metime.core.shows.FeedChecks
 import app.metime.core.shows.FeedUrls
 import app.metime.core.shows.Shows
@@ -125,6 +126,13 @@ class AppCore(
         get() = FeedUrls.testAddresses
         set(value) {
             FeedUrls.testAddresses = value
+        }
+
+    /** Feature 005: a local stand-in for Apple's podcast lookup (UI tests); debug builds and tests only. */
+    var testAppleLookup: String?
+        get() = AppleLookup.testBase
+        set(value) {
+            AppleLookup.testBase = value
         }
 
     /**

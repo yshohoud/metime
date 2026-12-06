@@ -9,6 +9,8 @@ struct AddShowSheet: View {
     @Environment(\.dismiss) private var dismiss
     /// The show added, or already there: the Library opens it.
     let onShow: (String) -> Void
+    /// "Follow blog or podcast" on a web link: its page's feed, read as the sheet opens (scenario 5.3).
+    var initialAddress: String?
     @State private var address = ""
     @State private var adding = false
     /// The add in progress; closing the sheet cancels it (US1 review).
@@ -97,7 +99,14 @@ struct AddShowSheet: View {
                         .accessibilityIdentifier("add_show_confirm")
                 }
             }
-            .onAppear { focused = true }
+            .onAppear {
+                if let initialAddress, address.isEmpty {
+                    address = initialAddress
+                    add(initialAddress)
+                } else {
+                    focused = true
+                }
+            }
             .onDisappear { task?.cancel() }
         }
     }

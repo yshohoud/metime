@@ -40,6 +40,8 @@ data class FeedItem(
     val byline: Byline? = null,
     /** For a podcast or blog followed through its feed (feature 005, research R12); null otherwise. */
     val show: ShowSummary? = null,
+    /** A web link whose page announces a feed: the card offers "Follow as a blog" (feature 005 scenario 5.3). */
+    val followableFeed: String? = null,
 ) {
     /**
      * Whether the card gets a play button: a video, an episode or a media file that's available

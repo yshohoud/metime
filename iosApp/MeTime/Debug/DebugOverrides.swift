@@ -18,6 +18,7 @@ enum DebugOverrides {
         static let pictureTestLibrary = "metime-picture-test-library"
         static let simulateFeedError = "metime-simulate-feed-error"
         static let shareLink = "metime-share-link"
+        static let appleLookup = "metime-apple-lookup"
         static let setAsideShare = "metime-set-aside-share"
         static let undoSeconds = "metime-undo-seconds"
         static let fakeInstalledApps = "metime-fake-installed-apps"
@@ -227,7 +228,8 @@ enum DebugOverrides {
             progress: simulated == "repairing" ? (1_200, 4_000) : nil,
             needsSpace: simulated == "needs-space" ? 120 * 1_024 * 1_024 : nil,
             testPictures: DebugTestPictures(),
-            testFeedAddresses: DebugTestFeeds()
+            testFeedAddresses: DebugTestFeeds(),
+            testAppleLookup: defaults.string(forKey: Key.appleLookup)
         )
     }
 

@@ -227,4 +227,12 @@ class FeedParserTest {
             FeedParser.read(ByteArray(FeedParser.MAX_BYTES.toInt() + 1), "https://a.example/"),
         )
     }
+
+    /** T074: a feed's pictures never point at the user's own network. */
+    @Test
+    fun picturesOnPrivateHostsAreDropped() {
+        assertEquals("https://cdn.example.com/a.jpg", FeedUrls.picture("http://cdn.example.com/a.jpg", null))
+        listOf("https://192.168.0.2/a.jpg", "https://nas.local/a.jpg", "http://127.0.0.1/a.jpg", "https://[::1]/a.jpg")
+            .forEach { assertNull(FeedUrls.picture(it, null), it) }
+    }
 }

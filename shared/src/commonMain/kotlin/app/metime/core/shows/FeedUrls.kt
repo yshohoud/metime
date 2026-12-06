@@ -20,7 +20,7 @@ internal object FeedUrls {
     private val loopback = setOf("127.0.0.1", "localhost", "::1", "[::1]", "10.0.2.2")
 
     /** A loopback address the test hook allows, with no user in it (US1 review): never anything else. */
-    private fun isTestAddress(url: String): Boolean {
+    fun isTestAddress(url: String): Boolean {
         val hook = testAddresses ?: return false
         val parts = LinkNormalizer.parse(url) ?: return false
         return parts.userInfo == null && parts.host.lowercase() in loopback && hook.allows(url)
@@ -101,4 +101,16 @@ internal object FeedUrls {
         raw: String?,
         base: String?,
     ): String? = raw?.let { resolve(it, base) }?.let(::https)
+
+    /**
+     * A picture address from a feed: as [secure], and only on a public host (no private, loopback,
+     * link-local or `.local` address outside the test hook; invariant 20, CLEANUP feature 002).
+     */
+    fun picture(
+        raw: String?,
+        base: String?,
+    ): String? =
+        secure(raw, base)?.takeIf { address ->
+            isTestAddress(address) || LinkNormalizer.parse(address)?.host?.let(LinkNormalizer::isPublicHost) == true
+        }
 }

@@ -14,11 +14,14 @@ struct SessionOverrides {
     var testPictures: (any TestPictureAddresses)?
     /// Debug builds: feed and episode addresses kept as given, for the UI tests' feed server. Nil in release.
     var testFeedAddresses: (any TestFeedAddresses)?
+    /// Debug builds: the UI tests' stand-in for Apple's podcast lookup. Nil in release.
+    var testAppleLookup: String?
 
     /// Hands the core the addresses it keeps as given (nil in release), before it starts.
     func applyTestAddresses(to core: AppCore) {
         core.testPictures = testPictures
         core.testFeedAddresses = testFeedAddresses
+        core.testAppleLookup = testAppleLookup
     }
 }
 

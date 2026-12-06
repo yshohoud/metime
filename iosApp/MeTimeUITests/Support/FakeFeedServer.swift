@@ -12,6 +12,8 @@ import Network
 /// - `/atom.xml`: "Fake Notes", an Atom blog: a full post with a script canary and a link to
 ///   `/plain/`, and a summary-only post (US3);
 /// - `/rss-blog.xml`: "Fake Letters", an RSS blog with `content:encoded` (US3);
+/// - `/feed.xml`: the same podcast at an address shared as a feed (US5);
+/// - `/lookup?id=<n>&…`: a stand-in for Apple's podcast lookup naming `/feed.xml` (US5);
 /// - `/audio/<n>.wav`: one minute of silence, with byte ranges (AVPlayer streams by range);
 /// anything else: 404. Records every request's path and headers.
 final class FakeFeedServer: @unchecked Sendable {
@@ -29,6 +31,7 @@ final class FakeFeedServer: @unchecked Sendable {
     private var currentEpisodes = [1, 2, 3]
     private var currentMove: String?
     private var currentDelay: TimeInterval = 0
+    private var currentUnavailable = false
     static let username = "ana"
     static let nonce = "dcd98b7102dd2f0e8b11d0f600bfb0c093"
 
@@ -48,6 +51,12 @@ final class FakeFeedServer: @unchecked Sendable {
     var delay: TimeInterval {
         get { lock.withLock { currentDelay } }
         set { lock.withLock { currentDelay = newValue } }
+    }
+
+    /// Set: every connection is closed unanswered, as when the site can't be reached (US5).
+    var unavailable: Bool {
+        get { lock.withLock { currentUnavailable } }
+        set { lock.withLock { currentUnavailable = newValue } }
     }
 
     /// The same server under another host name: credentials must never reach it.
@@ -103,6 +112,7 @@ final class FakeFeedServer: @unchecked Sendable {
                 headers[String(line[..<colon]).lowercased()] = line[line.index(after: colon)...].trimmingCharacters(in: .whitespaces)
             }
             self.lock.withLock { self.recorded.append(Request(path: path, headers: headers)) }
+            if self.unavailable { return connection.cancel() }
             let wait = self.delay
             guard wait > 0 else { return self.respond(to: path, headers: headers, on: connection) }
             self.queue.asyncAfter(deadline: .now() + wait) { self.respond(to: path, headers: headers, on: connection) }
@@ -118,45 +128,22 @@ final class FakeFeedServer: @unchecked Sendable {
             send(refusal.status, Data(), refusal.header)
             return
         }
+        if let document = document(at: path) {
+            return send("200 OK", Data(document.body.utf8), "Content-Type: \(document.type)\r\n")
+        }
         switch path {
-        case "/podcast.xml":
+        case "/podcast.xml", "/feed.xml":
             let answer = podcastAnswer(ifNoneMatch: headers["if-none-match"])
             send(answer.status, answer.body, answer.header)
         case "/private.xml":
             send("200 OK", Data(podcast(title: "Members' Mornings", audio: "private-audio").utf8), "Content-Type: application/rss+xml\r\n")
         case "/digest.xml":
             send("200 OK", Data(podcast(title: "Digest Mornings", audio: "digest-audio").utf8), "Content-Type: application/rss+xml\r\n")
-        case "/atom.xml":
-            send("200 OK", Data(atomBlog.utf8), "Content-Type: application/atom+xml; charset=utf-8\r\n")
-        case "/rss-blog.xml":
-            send("200 OK", Data(rssBlog.utf8), "Content-Type: application/rss+xml; charset=utf-8\r\n")
-        case "/blog/":
-            let page = "<html><head><link rel=\"alternate\" type=\"application/rss+xml\" href=\"/podcast.xml\"></head></html>"
-            send("200 OK", Data(page.utf8), "Content-Type: text/html; charset=utf-8\r\n")
-        case "/plain/":
-            send("200 OK", Data("<html><body><p>Hello</p></body></html>".utf8), "Content-Type: text/html\r\n")
         case let audio where audio.hasPrefix("/audio/") || audio.hasPrefix("/private-audio/") || audio.hasPrefix("/digest-audio/"):
             sendRange(of: wav, type: "audio/wav", range: headers["range"], send: send)
         default:
             send("404 Not Found", Data(), "")
         }
-    }
-
-    /// A `Range: bytes=a-b` request gets 206 with that part; none gets the whole file.
-    private func sendRange(of body: Data, type: String, range: String?, send: (String, Data, String) -> Void) {
-        let common = "Content-Type: \(type)\r\nAccept-Ranges: bytes\r\n"
-        guard let range, range.hasPrefix("bytes=") else {
-            send("200 OK", body, common)
-            return
-        }
-        let bounds = range.dropFirst("bytes=".count).split(separator: "-", omittingEmptySubsequences: false)
-        let start = Int(bounds.first ?? "") ?? 0
-        let end = min(Int(bounds.dropFirst().first ?? "") ?? (body.count - 1), body.count - 1)
-        guard start <= end else {
-            send("416 Range Not Satisfiable", Data(), "Content-Range: bytes */\(body.count)\r\n")
-            return
-        }
-        send("206 Partial Content", body.subdata(in: start..<(end + 1)), common + "Content-Range: bytes \(start)-\(end)/\(body.count)\r\n")
     }
 
     /// The canary: if any script ran, the reader would show this text.
@@ -276,9 +263,46 @@ final class FakeFeedServer: @unchecked Sendable {
         </channel></rss>
         """
     }
+}
+
+extension FakeFeedServer {
+    /// Fixed documents: the blogs, the pages and the lookup stand-in.
+    private func document(at path: String) -> (body: String, type: String)? {
+        if path.hasPrefix("/lookup?") {
+            let answer = #"{"resultCount":1,"results":[{"collectionName":"Fake Mornings","feedUrl":"\#(base)/feed.xml"}]}"#
+            return (answer, "application/json")
+        }
+        switch path {
+        case "/atom.xml": return (atomBlog, "application/atom+xml; charset=utf-8")
+        case "/rss-blog.xml": return (rssBlog, "application/rss+xml; charset=utf-8")
+        case "/blog/":
+            let head = "<title>Morning notes</title><link rel=\"alternate\" type=\"application/rss+xml\" href=\"/podcast.xml\">"
+            return ("<html><head>\(head)</head></html>",
+                    "text/html; charset=utf-8")
+        case "/plain/": return ("<html><body><p>Hello</p></body></html>", "text/html")
+        default: return nil
+        }
+    }
+
+    /// A `Range: bytes=a-b` request gets 206 with that part; none gets the whole file.
+    fileprivate func sendRange(of body: Data, type: String, range: String?, send: (String, Data, String) -> Void) {
+        let common = "Content-Type: \(type)\r\nAccept-Ranges: bytes\r\n"
+        guard let range, range.hasPrefix("bytes=") else {
+            send("200 OK", body, common)
+            return
+        }
+        let bounds = range.dropFirst("bytes=".count).split(separator: "-", omittingEmptySubsequences: false)
+        let start = Int(bounds.first ?? "") ?? 0
+        let end = min(Int(bounds.dropFirst().first ?? "") ?? (body.count - 1), body.count - 1)
+        guard start <= end else {
+            send("416 Range Not Satisfiable", Data(), "Content-Range: bytes */\(body.count)\r\n")
+            return
+        }
+        send("206 Partial Content", body.subdata(in: start..<(end + 1)), common + "Content-Range: bytes \(start)-\(end)/\(body.count)\r\n")
+    }
 
     /// 8 kHz, 8-bit mono PCM silence in a WAV file.
-    private static func silence(seconds: Int) -> Data {
+    fileprivate static func silence(seconds: Int) -> Data {
         let rate = 8_000
         let samples = rate * seconds
         var data = Data("RIFF".utf8)

@@ -1,6 +1,8 @@
 package app.metime.android.library
 
 import android.content.Context
+import app.metime.android.BuildVariantHooks
+import app.metime.core.capture.LinkNormalizer
 import coil3.ComponentRegistry
 import coil3.ImageLoader
 import coil3.disk.DiskCache
@@ -49,16 +51,21 @@ object Pictures {
     const val MAX_RESPONSE_BYTES = 5L * 1024 * 1024
     private const val MEMORY_SHARE = 0.15
 
+    /** The tests' local server (debug builds only), as the lookups allow it. */
+    private val LOCAL_HOSTS = setOf("localhost", "127.0.0.1", "10.0.2.2")
+
     fun loader(
         context: Context,
         imageCacheDir: Path,
         extraComponents: ComponentRegistry.Builder.() -> Unit = {},
+        allowLocalAddresses: Boolean = BuildVariantHooks.LOOKUP_ALLOWS_LOCAL_ADDRESSES,
     ): PictureLoader {
         val client =
             OkHttpClient
                 .Builder()
                 // OkHttp keeps no cookies unless given a cookie jar, and adds no referrer.
                 .addInterceptor(PrivacyHeaders)
+                .addNetworkInterceptor(PublicHostsOnly(allowLocalAddresses))
                 .addNetworkInterceptor(SizeLimit)
                 .build()
         val imageLoader =
@@ -94,6 +101,24 @@ object Pictures {
                     .header("Accept-Encoding", "identity")
                     .build()
             return chain.proceed(request)
+        }
+    }
+
+    /**
+     * Every hop, redirects included, is https to a public host: never the user's own network
+     * (private, loopback, link-local, `.local`; CLEANUP feature 002). Debug builds also reach the
+     * tests' local server.
+     */
+    private class PublicHostsOnly(
+        private val allowLocal: Boolean,
+    ) : Interceptor {
+        override fun intercept(chain: Interceptor.Chain): okhttp3.Response {
+            val url = chain.request().url
+            val local = allowLocal && url.host in LOCAL_HOSTS
+            if (!local && !(url.isHttps && LinkNormalizer.isPublicHost(url.host))) {
+                throw IOException("Picture address not allowed")
+            }
+            return chain.proceed(chain.request())
         }
     }
 

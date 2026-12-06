@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		048ED02E64B566F3C6F63BFA /* ShowsShareUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1613FA501AB1472BF88B191C /* ShowsShareUITests.swift */; };
 		06635A30A04A1A1681339AB4 /* ShowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF69977FE28F1627E1027BC8 /* ShowView.swift */; };
 		0A274E62117F880F4CD171FB /* MiniPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2E85541C7248249FE496604 /* MiniPlayer.swift */; };
 		0A67AA8326A12D348CBA6F4C /* OpenCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 783569374A5D2FB88D41FB0D /* OpenCoordinator.swift */; };
@@ -204,6 +205,7 @@
 		106BEE602B703B02AFE37C66 /* SystemLinkPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemLinkPreview.swift; sourceTree = "<group>"; };
 		11F75C596BF1CB6E7E36BF2A /* AppLauncher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLauncher.swift; sourceTree = "<group>"; };
 		13C0FE9E32B4ADE3CBDA0F0F /* MeTimeShare.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MeTimeShare.entitlements; sourceTree = "<group>"; };
+		1613FA501AB1472BF88B191C /* ShowsShareUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowsShareUITests.swift; sourceTree = "<group>"; };
 		1786487DB25610BB2F17DBC8 /* CardActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardActions.swift; sourceTree = "<group>"; };
 		194DD5FEDEA944492EBCA6A3 /* ShowsReaderUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowsReaderUITests.swift; sourceTree = "<group>"; };
 		197BB9959BD17DB349FB1514 /* FeedFetcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedFetcher.swift; sourceTree = "<group>"; };
@@ -383,6 +385,7 @@
 				8002832BF75033B629337DF1 /* ShareFromSafariUITests.swift */,
 				9346B4B95DDEC226FD38BB7C /* ShellNavigationUITests.swift */,
 				194DD5FEDEA944492EBCA6A3 /* ShowsReaderUITests.swift */,
+				1613FA501AB1472BF88B191C /* ShowsShareUITests.swift */,
 				A213151C6C9531A1CBFF7F28 /* ShowsSignInUITests.swift */,
 				B562C5915DFF89124B06FF45 /* ShowsUITests.swift */,
 				95D5209CB040CF3E38784D7F /* ShowsUpdatesUITests.swift */,
@@ -1010,6 +1013,7 @@
 				681F4066A88722C658E686AF /* ShareFromSafariUITests.swift in Sources */,
 				15766369D084D143005BEFD6 /* ShellNavigationUITests.swift in Sources */,
 				1747AB2ABA6C01F874EE3989 /* ShowsReaderUITests.swift in Sources */,
+				048ED02E64B566F3C6F63BFA /* ShowsShareUITests.swift in Sources */,
 				F43777A93BD4FDA1997E72D7 /* ShowsSignInUITests.swift in Sources */,
 				18D4C758BDE907D2B4879086 /* ShowsUITests.swift in Sources */,
 				BCD63AC3148D8DADA61A75EF /* ShowsUpdatesUITests.swift in Sources */,

@@ -1,5 +1,6 @@
 package app.metime.core.feed
 
+import app.metime.core.capture.LinkNormalizer
 import app.metime.core.capture.ShareParser
 import app.metime.core.library.model.Availability
 import app.metime.core.library.model.ContentItem
@@ -58,6 +59,12 @@ internal class FeedItemMapper(
             state = item.state,
             byline = byline(item),
             show = show.takeIf { item.kind == ItemKind.Show },
+            // A saved page (scenario 5.3), not a video or an episode whose page happens to have a feed.
+            followableFeed =
+                Metadata.followableFeed(item.metadata).takeIf {
+                    item.kind == ItemKind.Link ||
+                        item.kind == ItemKind.Article
+                },
         )
     }
 
@@ -132,9 +139,12 @@ internal class FeedItemMapper(
         if (testPictures?.allows(address) == true) return address
         val match = webPattern.matchEntire(address) ?: return null
         val (_, authority, rest) = match.destructured
-        val host = authority.substringBefore(':').lowercase()
+        // A bracketed IPv6 literal keeps its colons: "[fe80::1]:8443" is host "[fe80::1]".
+        val host =
+            if (authority.startsWith("[")) authority.substringBefore(']') + "]" else authority.substringBefore(':')
         // A user name or password in the address would identify the user to the host (FR-018).
-        val usable = host.isNotEmpty() && '@' !in authority
+        // A private, loopback, link-local or `.local` host would reach the user's own network (CLEANUP).
+        val usable = host.isNotEmpty() && '@' !in authority && LinkNormalizer.isPublicHost(host.lowercase())
         return when {
             !usable -> null
             // An explicit http port would point https at the wrong port.

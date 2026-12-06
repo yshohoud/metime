@@ -139,4 +139,27 @@ object ShareFixtures {
                 "https://example.com/articles/slow-mornings",
             ),
         )
+
+    /** Feature 005 T064: shares that become shows where shows are supported (iOS). */
+    val shows: List<Fixture> =
+        listOf(
+            Fixture(
+                "Feed address from Safari",
+                SharePayload(url = "https://www.blog.example/feed/"),
+                "rss",
+                ItemKind.Show,
+                "show:https://blog.example/feed",
+            ),
+            Fixture(
+                "Apple Podcasts show, iOS",
+                SharePayload(
+                    text =
+                        "Slow Mornings on Apple Podcasts " +
+                            "https://podcasts.apple.com/us/podcast/slow-mornings/id1234567890",
+                ),
+                "rss",
+                ItemKind.Show,
+                "applepodcasts:show:1234567890",
+            ),
+        )
 }

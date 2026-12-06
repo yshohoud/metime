@@ -1,6 +1,7 @@
 package app.metime.core.shows
 
 import app.metime.core.capture.LinkNormalizer
+import app.metime.core.capture.SharedText
 import app.metime.core.library.LibraryConnection
 import app.metime.core.library.model.ContentItem
 import app.metime.core.library.model.EnrichmentStatus
@@ -18,6 +19,7 @@ import app.metime.db.Feed_show
  * Shows and their episodes in the library (data-model.md feed_show, feed_episode). Callers run
  * it on the library thread; every write that touches more than one row is one transaction (T017).
  */
+@Suppress("TooManyFunctions") // One repository for the show tables, as the contract describes them.
 internal class ShowsRepository(
     private val connection: LibraryConnection,
 ) {
@@ -95,34 +97,97 @@ internal class ShowsRepository(
                     ),
                 )
             db.contentItemQueries.insert(item.toRow())
-            db.feedShowQueries.insert(
-                Feed_show(
-                    item_id = item.id,
-                    show_type = ShowType.PENDING.raw,
-                    feed_url = address,
-                    pending_lookup = null,
-                    author = null,
-                    description = null,
-                    web_url = null,
-                    artwork_url = null,
-                    etag = null,
-                    last_modified = null,
-                    last_checked_at = null,
-                    last_success_at = null,
-                    last_outcome = null,
-                    needs_sign_in = 0,
-                    has_credentials = if (hasCredentials) 1 else 0,
-                    episode_count = 0,
-                    new_count = 0,
-                    first_filled = 0,
-                    older_not_kept = 0,
-                    created_at = now,
-                    updated_at = now,
-                ),
-            )
+            db.feedShowQueries.insert(emptyShow(item.id, address, null, hasCredentials, now))
             val added = merge(item.id, feed, meta.copy(movedTo = null), now)
             CreateResult.Created(item.id, added)
         }
+
+    /**
+     * The `feed_show` row of a show saved from the share sheet before anything is read (spec US5,
+     * Constitution II): pending, with Apple's lookup still to do when [pendingLookup] is set.
+     * Runs inside the capture's transaction.
+     */
+    fun insertPending(
+        itemId: String,
+        feedUrl: String,
+        pendingLookup: String?,
+        now: Long,
+    ) {
+        db.feedShowQueries.insert(emptyShow(itemId, feedUrl, pendingLookup, hasCredentials = false, now = now))
+    }
+
+    /**
+     * Apple's lookup named [feedUrl] (research R6, F3): the show takes that address. When another
+     * live show already is that feed, this one was a repeat: it's removed and that show moves up,
+     * as a repeat share would (FR-014). Null when the show is gone.
+     */
+    fun resolveLookup(
+        itemId: String,
+        feedUrl: String,
+        now: Long,
+    ): LookupResolution? =
+        db.transactionWithResult {
+            val item =
+                db.contentItemQueries
+                    .selectById(itemId)
+                    .executeAsOneOrNull()
+                    ?.toDomain()
+                    ?.takeIf { it.deletedAt == null } ?: return@transactionWithResult null
+            liveShowFor(feedUrl)?.takeIf { it != itemId }?.let { other ->
+                mergeRepeat(itemId, other, now)
+                return@transactionWithResult LookupResolution.AlreadyThere(other)
+            }
+            // Invariant 4: validated as it will be stored; an unusable address is no feed.
+            val moved =
+                validOrNull { Validation.validate(item.copy(url = feedUrl, identityKey = identityKey(feedUrl))) }
+                    ?: return@transactionWithResult LookupResolution.NoFeed
+            db.feedShowQueries.setFeedUrl(feedUrl = feedUrl, updatedAt = now, itemId = itemId)
+            db.feedShowQueries.setPendingLookup(pendingLookup = null, updatedAt = now, itemId = itemId)
+            db.contentItemQueries.setShowAddress(
+                url = moved.url,
+                identityKey = moved.identityKey,
+                updatedAt = now,
+                id = itemId,
+            )
+            LookupResolution.Resolved
+        }
+
+    /**
+     * A shared show that turned out to be [keptId] (FR-014): what was shared with it, its history,
+     * notes and playlist places move to [keptId], which moves up, and the repeat goes, as a repeat
+     * share would (invariant 6). The repeat has no episodes yet (it was never read).
+     */
+    fun mergeRepeat(
+        repeatId: String,
+        keptId: String,
+        now: Long,
+    ) = db.transaction {
+        val repeat = db.contentItemQueries.selectById(repeatId).executeAsOne()
+        val kept = db.contentItemQueries.selectById(keptId).executeAsOne()
+        val sharedText = SharedText.merge(kept.shared_text, repeat.shared_text)
+        Validation.validateSharedText(sharedText)
+        db.engagementEventQueries.moveToItem(toItem = keptId, fromItem = repeatId)
+        db.noteQueries.moveToItem(toItem = keptId, fromItem = repeatId)
+        db.playlistQueries.moveEntriesToItem(toItem = keptId, fromItem = repeatId)
+        db.contentItemQueries.bumpSaved(
+            savedAt = maxOf(kept.saved_at, repeat.saved_at),
+            sharedText = sharedText,
+            updatedAt = now,
+            id = keptId,
+        )
+        // Its feed_show row goes with it (cascade).
+        db.contentItemQueries.deleteById(repeatId)
+    }
+
+    sealed interface LookupResolution {
+        data object Resolved : LookupResolution
+
+        data object NoFeed : LookupResolution
+
+        data class AlreadyThere(
+            val itemId: String,
+        ) : LookupResolution
+    }
 
     sealed interface CreateResult {
         data class Created(
@@ -173,6 +238,36 @@ internal class ShowsRepository(
             id = itemId,
         )
     }
+
+    private fun emptyShow(
+        itemId: String,
+        feedUrl: String,
+        pendingLookup: String?,
+        hasCredentials: Boolean,
+        now: Long,
+    ) = Feed_show(
+        item_id = itemId,
+        show_type = ShowType.PENDING.raw,
+        feed_url = feedUrl,
+        pending_lookup = pendingLookup,
+        author = null,
+        description = null,
+        web_url = null,
+        artwork_url = null,
+        etag = null,
+        last_modified = null,
+        last_checked_at = null,
+        last_success_at = null,
+        last_outcome = null,
+        needs_sign_in = 0,
+        has_credentials = if (hasCredentials) 1 else 0,
+        episode_count = 0,
+        new_count = 0,
+        first_filled = 0,
+        older_not_kept = 0,
+        created_at = now,
+        updated_at = now,
+    )
 
     private fun merge(
         itemId: String,

@@ -150,6 +150,7 @@ class FeedChecks internal constructor(
     }
 
     /** The request for a stored show, or null when it's gone or waiting for a sign-in. */
+    @Suppress("ReturnCount") // One early return per reason a show isn't fetched, each with its status.
     private suspend fun showFetch(
         itemId: String,
         checkId: Long,
@@ -164,16 +165,69 @@ class FeedChecks internal constructor(
             statusOf(itemId).value = CheckStatus.Done(CheckOutcome.SIGN_IN_FAILED, now())
             return null
         }
-        return FeedFetch(
-            showId = itemId,
-            url = info.feedUrl,
-            purpose = FetchPurpose.FEED,
-            maxBytes = FeedParser.MAX_BYTES,
-            accept = ACCEPT_FEED,
+        // An Apple Podcasts show link asks Apple for its feed first (research R6, F3).
+        info.pendingLookup?.let { pending ->
+            // A lookup this version doesn't know (a newer one's) waits: the link isn't a feed (invariant 5).
+            val lookup =
+                AppleLookup.url(pending) ?: run {
+                    statusOf(itemId).value = CheckStatus.Idle
+                    return null
+                }
+            return FeedFetch(
+                itemId,
+                lookup,
+                FetchPurpose.APPLE_LOOKUP,
+                AppleLookup.MAX_BYTES,
+                AppleLookup.ACCEPT,
+                checkId = checkId,
+            )
+        }
+        return feedFetch(itemId, info.feedUrl, checkId).copy(
             ifNoneMatch = info.etag.takeIf { info.firstFilled },
             ifModifiedSince = info.lastModified.takeIf { info.firstFilled },
-            checkId = checkId,
         )
+    }
+
+    private fun feedFetch(
+        itemId: String,
+        url: String,
+        checkId: Long,
+    ) = FeedFetch(
+        showId = itemId,
+        url = url,
+        purpose = FetchPurpose.FEED,
+        maxBytes = FeedParser.MAX_BYTES,
+        accept = ACCEPT_FEED,
+        checkId = checkId,
+    )
+
+    /**
+     * Apple's answer: the show takes the feed it names and the same check reads it next; no feed
+     * named is "not a feed" and the link waits for the next check (research R6).
+     */
+    private suspend fun applyLookup(
+        fetch: FeedFetch,
+        response: FeedResponse,
+    ): FeedCheckOutcome {
+        val outcome = FeedAnswers.outcomeOf(response)
+        if (response !is FeedResponse.Body || outcome != CheckOutcome.OK) {
+            // Apple's lookup never takes a sign-in: a 401 there is the service's problem, not the show's.
+            val failure = if (outcome == CheckOutcome.SIGN_IN_FAILED) CheckOutcome.SERVER_ERROR else outcome
+            return if (response is FeedResponse.Offline) FeedCheckOutcome(failure) else recorded(fetch.showId, failure)
+        }
+        val feedUrl =
+            withContext(Dispatchers.Default) { AppleLookup.feedUrl(response.bytes) }
+                ?: return recorded(fetch.showId, CheckOutcome.NOT_A_FEED)
+        val resolution =
+            withContext(dispatcher) { repository()?.resolveLookup(fetch.showId, feedUrl, now()) }
+        return when (resolution) {
+            null -> FeedCheckOutcome(CheckOutcome.GONE)
+            ShowsRepository.LookupResolution.NoFeed -> recorded(fetch.showId, CheckOutcome.NOT_A_FEED)
+            // Already followed: this repeat is gone and that show moved up; nothing more to read.
+            is ShowsRepository.LookupResolution.AlreadyThere -> FeedCheckOutcome(CheckOutcome.OK)
+            ShowsRepository.LookupResolution.Resolved ->
+                FeedCheckOutcome(CheckOutcome.OK, next = feedFetch(fetch.showId, feedUrl, fetch.checkId))
+        }
     }
 
     /** Applies the fetcher's answer: parses and merges in one transaction (research R7). */
@@ -235,6 +289,7 @@ class FeedChecks internal constructor(
         fetch: FeedFetch,
         response: FeedResponse,
     ): FeedCheckOutcome {
+        if (fetch.purpose == FetchPurpose.APPLE_LOOKUP) return applyLookup(fetch, response)
         val outcome = FeedAnswers.outcomeOf(response)
         if (outcome == CheckOutcome.SIGN_IN_FAILED && response is FeedResponse.Body) {
             signInRetry(fetch, response)?.let { return FeedCheckOutcome(outcome, next = it) }
@@ -279,8 +334,20 @@ class FeedChecks internal constructor(
     ): FeedCheckOutcome {
         val repository = repository() ?: return FeedCheckOutcome(CheckOutcome.NETWORK)
         val info = repository.fetchInfo(itemId) ?: return FeedCheckOutcome(CheckOutcome.GONE)
+        // A shared show's first read takes the address it ended at, whatever the redirect: a show
+        // is its feed after redirects (FR-014, US5 review).
+        val moved =
+            FeedAnswers.movedTo(info.feedUrl, body, feed)
+                ?: FeedUrls.https(body.finalUrl)?.takeIf { !info.firstFilled && it != info.feedUrl }
+        if (moved != null && !info.firstFilled) {
+            // Already followed at that address: this share is a repeat of it.
+            repository.liveShowFor(moved)?.takeIf { it != itemId }?.let { other ->
+                repository.mergeRepeat(itemId, other, now())
+                return FeedCheckOutcome(CheckOutcome.OK)
+            }
+        }
         // A move another show blocks doesn't happen; then nothing about it applies (stage 1 review).
-        val movedTo = FeedAnswers.movedTo(info.feedUrl, body, feed)?.takeIf { repository.canMoveTo(itemId, it) }
+        val movedTo = moved?.takeIf { repository.canMoveTo(itemId, it) }
         if (movedTo != null && info.hasCredentials && FeedUrls.origin(movedTo) != FeedUrls.origin(info.feedUrl)) {
             // Credentials never follow a feed to another host, or another port of it (research R7, US4 review).
             forgetCredentials(itemId)

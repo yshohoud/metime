@@ -31,6 +31,8 @@ final class OpenCoordinator {
     private static var displayed: Set<String> = []
     /// A show's screen to push (feature 005): its card opens the show, not a viewer.
     var openedShow: String?
+    /// A web link's announced feed to follow (feature 005 scenario 5.3): the add sheet opens with it.
+    var followFeed: FollowFeed?
     /// The show opened from its card's "Sign in…": its screen opens with the sign-in sheet.
     @ObservationIgnored private var signInFor: String?
 
@@ -244,4 +246,10 @@ final class OpenCoordinator {
         case .unavailable: String(localized: "This item is unavailable")
         }
     }
+}
+
+/// A feed to follow from a saved page, as a sheet item.
+struct FollowFeed: Identifiable, Equatable {
+    let address: String
+    var id: String { address }
 }

@@ -117,6 +117,49 @@ class SourceRecognizerTest {
         }
     }
 
+    /** Feature 005 T064 (research R6, R15): with shows supported, feeds and Apple show links are shows. */
+    @Test
+    fun showsWhereShowsAreSupported() {
+        fun shows(url: String) = SourceRecognizer.recognize(LinkNormalizer.normalize(url), supportsShows = true)
+        listOf(
+            "https://blog.example/feed",
+            "https://blog.example/index.rss",
+            "https://blog.example/a.atom",
+            "https://blog.example/feed/podcast.xml",
+        ).forEach {
+            val key = "show:" + LinkNormalizer.identity(LinkNormalizer.normalize(it))
+            assertEquals(Recognition("rss", ItemKind.Show, key), shows(it), it)
+        }
+        assertEquals(
+            Recognition("rss", ItemKind.Show, "applepodcasts:show:123456"),
+            shows("https://podcasts.apple.com/us/podcast/some-show/id123456"),
+        )
+        assertEquals(
+            Recognition("rss", ItemKind.Show, "applepodcasts:show:123456"),
+            shows("https://podcasts.apple.com/gb/podcast/id123456?uo=4"),
+        )
+        assertEquals("123456", SourceRecognizer.appleShowId("applepodcasts:show:123456"))
+        // An episode link stays an episode; other Apple pages stay links.
+        assertEquals(
+            ItemKind.PodcastEpisode,
+            shows("https://podcasts.apple.com/us/podcast/some-show/id123456?i=1000654321").kind,
+        )
+        assertEquals(ItemKind.Link, shows("https://podcasts.apple.com/us/browse").kind)
+        assertEquals(ItemKind.Link, shows("https://podcasts.apple.com/us/podcast/some-show/idabc").kind)
+        // Without shows (Android until US6), feeds stay links.
+        assertEquals(
+            ItemKind.Link,
+            SourceRecognizer.recognize(LinkNormalizer.normalize("https://blog.example/feed")).kind,
+        )
+        assertEquals(
+            ItemKind.Link,
+            SourceRecognizer
+                .recognize(
+                    LinkNormalizer.normalize("https://podcasts.apple.com/us/podcast/x/id123456"),
+                ).kind,
+        )
+    }
+
     @Test
     fun rssAndTheWeb() {
         listOf(
