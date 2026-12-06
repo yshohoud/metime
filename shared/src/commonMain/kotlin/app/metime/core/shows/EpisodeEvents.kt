@@ -13,6 +13,7 @@ internal fun LibraryConnection.episodeEvent(
     type: EventType,
     at: Long,
     seconds: Long? = null,
+    estimated: Boolean = false,
 ) {
     val event =
         EngagementEvent(
@@ -21,8 +22,8 @@ internal fun LibraryConnection.episodeEvent(
             type = type,
             occurredAt = at,
             durationSeconds = seconds,
-            // MeTime's own player measures listening (research R8); nothing here is estimated.
-            isEstimated = false,
+            // MeTime's own player measures listening (research R8); time in the reader is estimated.
+            isEstimated = estimated,
             createdAt = at,
             episodeId = episodeId,
         )

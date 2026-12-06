@@ -10,6 +10,7 @@ import app.metime.core.library.model.ItemState
 import app.metime.core.logging.coreLog
 import app.metime.core.platform.CredentialStoreUnavailable
 import app.metime.core.platform.PlatformServices
+import app.metime.db.Feed_episode
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -275,6 +276,89 @@ class Shows internal constructor(
                 }
             }
         }
+
+    /** A post's or episode's text for the reader (research R10), or null without any. */
+    @Throws(Exception::class)
+    suspend fun page(episodeId: String): EpisodePage? =
+        withContext(dispatcher) {
+            val episode =
+                connection()
+                    ?.database
+                    ?.feedEpisodeQueries
+                    ?.selectById(episodeId)
+                    ?.executeAsOneOrNull()
+            episode?.takeIf { !it.content.isNullOrBlank() }?.let(::pageOf)
+        }
+
+    /** A show's description in the reader, as its notes (T027). */
+    @Throws(Exception::class)
+    suspend fun showNotes(itemId: String): EpisodePage? =
+        withContext(dispatcher) {
+            val db = connection()?.database ?: return@withContext null
+            val show = db.feedShowQueries.selectById(itemId).executeAsOneOrNull() ?: return@withContext null
+            val title =
+                db.contentItemQueries
+                    .selectById(itemId)
+                    .executeAsOneOrNull()
+                    ?.title
+                    .orEmpty()
+            show.description?.takeIf { it.isNotBlank() }?.let {
+                EpisodePage(
+                    title,
+                    ReaderTemplate.document(title, it),
+                    isFull = true,
+                    webUrl =
+                        show.web_url?.let {
+                            FeedUrls.https(it)
+                                ?: it
+                        },
+                )
+            }
+        }
+
+    /**
+     * How a post or a file-less episode opens (FR-050): a blog's post in the reader (else its web
+     * page); a podcast episode without a playable file at its web page (else its text in the reader).
+     */
+    @Throws(Exception::class)
+    suspend fun openEpisode(episodeId: String): EpisodeOpenResult =
+        withContext(dispatcher) {
+            val db = connection()?.database ?: return@withContext EpisodeOpenResult.NotFound
+            val episode =
+                db.feedEpisodeQueries.selectById(episodeId).executeAsOneOrNull()
+                    ?: return@withContext EpisodeOpenResult.NotFound
+            val type =
+                db.feedShowQueries
+                    .selectById(
+                        episode.show_id,
+                    ).executeAsOneOrNull()
+                    ?.show_type
+                    ?.let(ShowType::from)
+            val playable = MediaKind.from(episode.media_type).let { it == MediaKind.AUDIO || it == MediaKind.VIDEO }
+            val web = episode.web_url?.let(FeedUrls::https)
+            val hasText = !episode.content.isNullOrBlank()
+            when {
+                type != ShowType.BLOG && playable -> EpisodeOpenResult.NotOpenable
+                type == ShowType.BLOG && hasText -> reader(episode)
+                web != null -> EpisodeOpenResult.Browser(web)
+                hasText -> reader(episode)
+                else -> EpisodeOpenResult.NotOpenable
+            }
+        }
+
+    private fun reader(episode: Feed_episode): EpisodeOpenResult.Reader =
+        EpisodeOpenResult.Reader(
+            pageOf(episode),
+            ReadingSession(dispatcher, connection, isCorruption, ::now, episode.id, episode.show_id),
+        )
+
+    private fun pageOf(episode: Feed_episode): EpisodePage =
+        EpisodePage(
+            title = episode.title,
+            html = ReaderTemplate.document(episode.title, episode.content.orEmpty()),
+            isFull = episode.content_is_full == 1L,
+            webUrl = episode.web_url?.let { FeedUrls.https(it) ?: it },
+        )
 
     private suspend fun change(block: (LibraryConnection) -> ChangeResult): ChangeResult =
         withContext(dispatcher) {

@@ -79,7 +79,7 @@ Story 6 brings them to Android. Until T106, `PlatformServices.supportsShows` is 
 
 ### Implementation – core
 
-- [ ] T027 [US1] Implement `shows/FeedDiscovery.kt` (`<link rel="alternate">` with feature 003's `Html` scanner) and `shows/Shows.kt` `add`, `show`, `episodes`, `markAllSeen`, `setEpisodeFinished`, `showNotes` (T024 passes)
+- [X] T027 [US1] Implement `shows/FeedDiscovery.kt` (`<link rel="alternate">` with feature 003's `Html` scanner) and `shows/Shows.kt` `add`, `show`, `episodes`, `markAllSeen`, `setEpisodeFinished`, `showNotes` (T024 passes)
 - [X] T028 [US1] Implement `listen/ListeningSession.kt` and `listen/Listening.kt` (`play` → `PlayPlan`, `nowPlaying`) (T025 passes)
 - [X] T029 [US1] Add `OpenResult.Show(itemId)` in `open/OpenModel.kt`; `ItemOpener` returns it for `ItemKind.Show` (extend `SourceProfilesTest`/`ItemOpenerTest`)
 - [X] T030 [US1] Add shows and episodes to `export/` and `docs/export-format.md` (minor format version) (T026 passes)
@@ -138,16 +138,16 @@ Story 6 brings them to Android. Until T106, `PlatformServices.supportsShows` is 
 
 ### Tests first
 
-- [ ] T051 [P] [US3] Write `ShowsPageTest`: `Shows.page` returns sanitised HTML and `isFull` (data-model.md `feed_episode.content_is_full`); `openEpisode` for a post → reader plan with a `ViewingSession` (feature 004's 10 s rule, estimated time), for a file-less podcast episode with a web page → in-app browser, with neither → `NotOpenable`; blog type decided per contracts/feed-format.md
-- [ ] T052 [P] [US3] Write `ReaderTemplateTest`: the core's reader HTML wrapper adds the CSP, `no-referrer`, system font and colour variables, escapes nothing twice (research R10)
+- [X] T051 [P] [US3] Write `ShowsPageTest`: `Shows.page` returns sanitised HTML and `isFull` (data-model.md `feed_episode.content_is_full`); `openEpisode` for a post → reader plan with a `ViewingSession` (feature 004's 10 s rule, estimated time), for a file-less podcast episode with a web page → in-app browser, with neither → `NotOpenable`; blog type decided per contracts/feed-format.md
+- [X] T052 [P] [US3] Write `ReaderTemplateTest`: the core's reader HTML wrapper adds the CSP, `no-referrer`, system font and colour variables, escapes nothing twice (research R10)
 
 ### Implementation
 
-- [ ] T053 [US3] Implement `Shows.page`, `Shows.openEpisode` and `ReaderTemplate` in `shows/`; `ViewingSession` accepts an episode (records `episode_id`) (T051, T052 pass)
-- [ ] T054 [US3] `iosApp/MeTime/Shows/ReaderView.swift`: `WKWebView` with JavaScript off, non-persistent data store, no file access, loads the core's HTML with `loadHTMLString(_:baseURL: nil)`, navigation delegate sends taps to feature 004's in-app browser, Dynamic Type via the template's size, summary banner with "Open in browser" (scenario 3.3), offline alt text; reports shown/hidden to the session
-- [ ] T055 [US3] Blog variants of the card and show screen ("Blog", "posts", reader on tap); show notes for podcasts use `ReaderView`
-- [ ] T056 [US3] UI tests: Atom and RSS blogs added and read; summary banner; a fixture post with a script tag runs nothing (a canary `document.title` change is absent); links open the in-app browser (quickstart 14–15)
-- [ ] T057 [P] [US3] Snapshot the reader (light, dark, AX5) in `SnapshotTests.swift`
+- [X] T053 [US3] Implement `Shows.page`, `Shows.openEpisode` and `ReaderTemplate` in `shows/`; `ViewingSession` accepts an episode (records `episode_id`) (T051, T052 pass)
+- [X] T054 [US3] `iosApp/MeTime/Shows/ReaderView.swift`: `WKWebView` with JavaScript off, non-persistent data store, no file access, loads the core's HTML with `loadHTMLString(_:baseURL: nil)`, navigation delegate sends taps to feature 004's in-app browser, Dynamic Type via the template's size, summary banner with "Open in browser" (scenario 3.3), offline alt text; reports shown/hidden to the session
+- [X] T055 [US3] Blog variants of the card and show screen ("Blog", "posts", reader on tap); show notes for podcasts use `ReaderView`
+- [X] T056 [US3] UI tests: Atom and RSS blogs added and read; summary banner; a fixture post with a script tag runs nothing (a canary `document.title` change is absent); links open the in-app browser (quickstart 14–15)
+- [X] T057 [P] [US3] Snapshot the reader (light, dark, AX5) in `SnapshotTests.swift`
 
 **Checkpoint**: blogs work on iOS.
 

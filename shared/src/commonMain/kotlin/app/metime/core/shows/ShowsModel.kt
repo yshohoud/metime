@@ -125,7 +125,32 @@ data class EpisodePage(
     /** False when the feed gave only a summary: the reader offers the full post on the web. */
     val isFull: Boolean,
     val webUrl: String?,
-)
+) {
+    override fun toString(): String = "EpisodePage(isFull=$isFull)"
+}
+
+/** How a post or a file-less episode opens (FR-050). A playable episode is played instead. */
+sealed interface EpisodeOpenResult {
+    /** MeTime's reader, from the feed's text; [session] records the reading. */
+    data class Reader(
+        val page: EpisodePage,
+        val session: ReadingSession,
+    ) : EpisodeOpenResult {
+        override fun toString(): String = "Reader"
+    }
+
+    /** The episode's own web page, in the in-app browser (feature 004). */
+    data class Browser(
+        val url: String,
+    ) : EpisodeOpenResult {
+        override fun toString(): String = "Browser"
+    }
+
+    /** Nothing to show: a podcast's playable episode (played instead), or one with neither text nor page. */
+    data object NotOpenable : EpisodeOpenResult
+
+    data object NotFound : EpisodeOpenResult
+}
 
 /** A page of episodes in display order (FR-030). */
 data class EpisodePageOfList(

@@ -303,3 +303,15 @@ Low findings from the code review of PR #14 (2026-12-03); the medium-or-higher o
 - `SignInSheet` and `ShowView.removeSignIn` use a bare `catch` (logs the type and shows a message, as the rest of the file).
 - AirPlay: a private video's address is fetched by the receiver without credentials (401). Turn off external playback while signed in, or document it.
 - "Change sign-in…" doesn't fill in the username.
+
+## Feature 005 US3 review (lows not fixed in the stage)
+
+- spec FR-050 says a file-less episode with a web page opens in the reader; the edge case, T051 and the code open the page in the in-app browser. Reword FR-050.
+- A blog (typed so by its newest 20 items) whose older post has an audio file: the post opens in the reader and its file can't be played.
+- `ReadingSession` mirrors feature 004's rules instead of extending `ViewingSession` (research R8, contracts/shows-api.md say otherwise; update them). It isn't abandoned by `AppCore.close()`; it relies on the episode lookup.
+- Reading time is recorded at close only (as feature 004): lost if iOS ends the app in the background.
+- The script canary UI test exercises the sanitiser; a unit test should load script into `ReaderWebView` directly and check it never runs.
+- The reader uses `Date.now`, not the core's clock (debug clock overrides don't move it).
+- The summary banner is cramped at accessibility text sizes; use `ViewThatFits`.
+- `InAppBrowserPresenter` drops feature 004's share-sheet actions ("Open in <app>").
+- ReaderTemplate colours are hand-picked, not generated from tokens; Android needs its own text size rule (US6).

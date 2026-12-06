@@ -8,6 +8,9 @@ import Network
 /// - `/plain/`: a page announcing no feed;
 /// - `/private.xml` and `/private-audio/<n>.wav`: Basic sign-in (US2), user "ana", password [password];
 /// - `/digest.xml` and `/digest-audio/<n>.wav`: the same with Digest (MD5, qop=auth);
+/// - `/atom.xml`: "Fake Notes", an Atom blog: a full post with a script canary and a link to
+///   `/plain/`, and a summary-only post (US3);
+/// - `/rss-blog.xml`: "Fake Letters", an RSS blog with `content:encoded` (US3);
 /// - `/audio/<n>.wav`: one minute of silence, with byte ranges (AVPlayer streams by range);
 /// anything else: 404. Records every request's path and headers.
 final class FakeFeedServer: @unchecked Sendable {
@@ -98,6 +101,10 @@ final class FakeFeedServer: @unchecked Sendable {
             send("200 OK", Data(podcast(title: "Members' Mornings", audio: "private-audio").utf8), "Content-Type: application/rss+xml\r\n")
         case "/digest.xml":
             send("200 OK", Data(podcast(title: "Digest Mornings", audio: "digest-audio").utf8), "Content-Type: application/rss+xml\r\n")
+        case "/atom.xml":
+            send("200 OK", Data(atomBlog.utf8), "Content-Type: application/atom+xml; charset=utf-8\r\n")
+        case "/rss-blog.xml":
+            send("200 OK", Data(rssBlog.utf8), "Content-Type: application/rss+xml; charset=utf-8\r\n")
         case "/blog/":
             let page = "<html><head><link rel=\"alternate\" type=\"application/rss+xml\" href=\"/podcast.xml\"></head></html>"
             send("200 OK", Data(page.utf8), "Content-Type: text/html; charset=utf-8\r\n")
@@ -125,6 +132,46 @@ final class FakeFeedServer: @unchecked Sendable {
             return
         }
         send("206 Partial Content", body.subdata(in: start..<(end + 1)), common + "Content-Range: bytes \(start)-\(end)/\(body.count)\r\n")
+    }
+
+    /// The canary: if any script ran, the reader would show this text.
+    static let canary = "SCRIPT RAN"
+
+    private var atomBlog: String {
+        let full = """
+        <p>Full text of the <em>first</em> post.</p>\
+        <script>document.body.innerHTML = '<p>\(Self.canary)</p>'</script>\
+        <p onclick="document.body.innerHTML='\(Self.canary)'">A paragraph with a handler.</p>\
+        <p><a href="\(base)/plain/">A link out</a></p>
+        """
+        return """
+        <?xml version="1.0" encoding="utf-8"?>
+        <feed xmlns="http://www.w3.org/2005/Atom"><title>Fake Notes</title>
+        <link rel="self" href="\(base)/atom.xml"/><link href="\(base)/"/><id>urn:fake:notes</id>
+        <updated>2025-12-02T10:00:00Z</updated><author><name>MeTime tests</name></author>
+        <entry><title>Full post</title><id>urn:fake:notes:2</id><link href="\(base)/posts/2"/>
+        <updated>2025-12-02T10:00:00Z</updated><content type="html">\(Self.xmlEscaped(full))</content></entry>
+        <entry><title>Summary post</title><id>urn:fake:notes:1</id><link href="\(base)/posts/1"/>
+        <updated>2025-12-01T10:00:00Z</updated><summary>Only the start of the second post.</summary></entry>
+        </feed>
+        """
+    }
+
+    private var rssBlog: String {
+        """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel>
+        <title>Fake Letters</title><link>\(base)/</link><description>An RSS blog for the UI tests.</description>
+        <item><title>A letter</title><link>\(base)/letters/1</link><guid>urn:fake:letters:1</guid>
+        <pubDate>Tue, 02 Dec 2025 10:00:00 GMT</pubDate><description>The letter's summary.</description>
+        <content:encoded><![CDATA[<p>The whole letter, in <strong>RSS</strong>.</p>]]></content:encoded></item>
+        </channel></rss>
+        """
+    }
+
+    private static func xmlEscaped(_ text: String) -> String {
+        text.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;")
+            .replacingOccurrences(of: ">", with: "&gt;")
     }
 
     /// Which sign-in a path asks for, if any.

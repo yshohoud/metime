@@ -19,6 +19,11 @@ struct ShowView: View {
     /// The sign-in sheet (scenarios 2.3–2.5).
     @State private var signingIn = false
     @State private var confirmsRemove = false
+    /// A post, or an episode's notes, in the reader (US3).
+    @State private var reading: ReaderTarget?
+    /// The reader being shown: its session closes when the sheet goes (US3 review).
+    @State private var readingNow: ReaderTarget?
+    @State private var opening = false
     /// Opened from the card's "Sign in…": the sheet comes up once the show is read (US2 review).
     private let opensSignIn: Bool
 
@@ -49,8 +54,10 @@ struct ShowView: View {
                         EpisodeRow(
                             episode: episode,
                             isBlog: show.type == .blog,
-                            onPlay: { play(episode) },
-                            onFinished: { finished in Task { await setFinished(episode, finished) } }
+                            onPlay: { play(episode, isBlog: show.type == .blog) },
+                            onFinished: { finished in Task { await setFinished(episode, finished) } },
+                            onNotes: episode.isPlayable && show.type != .blog && episode.hasContent
+                                ? { Task { await showNotes(episode) } } : nil
                         )
                         .task { if episode.id == episodes.last?.id { await loadMore() } }
                     }
@@ -106,6 +113,10 @@ struct ShowView: View {
             Button(String(localized: "Remove sign-in"), role: .destructive) { Task { await removeSignIn() } }
         } message: {
             Text(String(localized: "MeTime forgets the username and password, and stops updating this show."))
+        }
+        .sheet(item: $reading, onDismiss: closeReading) { target in
+            ReaderView(page: target.page, session: target.session)
+                .onAppear { readingNow = target }
         }
         .sheet(isPresented: $signingIn) {
             if let show { SignInSheet(itemId: show.itemId, host: show.feedHost) }
@@ -182,14 +193,57 @@ struct ShowView: View {
         }
     }
 
-    private func play(_ episode: Episode) {
-        if episode.isPlayable {
+    private func play(_ episode: Episode, isBlog: Bool) {
+        if episode.isPlayable, !isBlog {
             Task { await app.player.play(episodeId: episode.id, core: app.core) }
-        } else if let web = episode.webUrl, let url = URL(string: web) {
-            // Posts and file-less episodes open in the browser until the reader comes (US3).
-            UIApplication.shared.open(url)
         } else {
-            message = AudioPlayerController.text(.noFile)
+            Task { await open(episode) }
+        }
+    }
+
+    /// A post in the reader, or a file-less episode at its page (FR-050).
+    private func open(_ episode: Episode) async {
+        // A second tap while the first opens does nothing (feature 004's "opening twice" case).
+        guard !opening, reading == nil else { return }
+        opening = true
+        defer { opening = false }
+        do {
+            switch onEnum(of: try await app.core.shows.openEpisode(episodeId: episode.id)) {
+            case .reader(let reader): reading = ReaderTarget(page: reader.page, session: reader.session)
+            case .browser(let browser):
+                if let url = URL(string: browser.url) { InAppBrowserPresenter.present(url) }
+            case .notOpenable: message = AudioPlayerController.text(.noFile)
+            case .notFound: await reload()
+            }
+        } catch {
+            AppModel.log.error("Opening an episode failed: \(String(describing: type(of: error)), privacy: .public)")
+            message = String(localized: "Couldn't open this. Try again.")
+        }
+    }
+
+    /// The reader sheet went (Done, a swipe): its reading ends.
+    private func closeReading() {
+        guard let session = readingNow?.session else { return }
+        readingNow = nil
+        let closedAt = Int64(Date.now.timeIntervalSince1970 * 1_000)
+        Task {
+            do {
+                try await session.close(at: closedAt)
+            } catch {
+                AppModel.log.error("Reading couldn't be closed: \(String(describing: type(of: error)), privacy: .public)")
+            }
+        }
+    }
+
+    /// A podcast episode's notes, in the reader without recording reading (T055).
+    private func showNotes(_ episode: Episode) async {
+        do {
+            if let page = try await app.core.shows.page(episodeId: episode.id) {
+                reading = ReaderTarget(page: page, session: nil)
+            }
+        } catch {
+            AppModel.log.error("Reading notes failed: \(String(describing: type(of: error)), privacy: .public)")
+            message = String(localized: "Couldn't open this. Try again.")
         }
     }
 
@@ -207,6 +261,13 @@ struct ShowView: View {
             message = String(localized: "Couldn't change the episode. Try again.")
         }
     }
+}
+
+/// What the reader shows: a page, and the reading it records (none for notes).
+struct ReaderTarget: Identifiable {
+    let page: EpisodePage
+    let session: ReadingSession?
+    let id = UUID()
 }
 
 /// "Sign-in failed" or "needs a sign-in", with the way to fix it (scenario 2.4, FR-022).

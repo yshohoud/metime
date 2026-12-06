@@ -68,6 +68,17 @@ struct SnapshotTests {
             )
             return AnyView(FullPlayerSheet(player: player).environment(AppModel()))
         }),
+        // Feature 005 T057: the reader's frame and summary banner (the web view draws after the
+        // snapshot is taken, so the post's text isn't in the image).
+        ("reader-summary", {
+            let page = EpisodePage(
+                title: "Notes on a slower morning",
+                html: ReaderTemplate.shared.document(title: "Notes on a slower morning", body: "<p>The start of the post.</p>"),
+                isFull: false,
+                webUrl: "https://example.com/posts/1"
+            )
+            return AnyView(ReaderView(page: page, session: nil))
+        }),
         // Feature 003 T096: the Undo capsule after a delete, over the Library.
         ("undo-capsule", {
             AnyView(LibraryEmptyState().safeAreaInset(edge: .bottom) {

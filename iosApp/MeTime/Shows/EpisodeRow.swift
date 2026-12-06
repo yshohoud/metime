@@ -2,12 +2,15 @@
 import SwiftUI
 
 /// One episode or post in a show's list (feature 005 T033, FR-030): title, date, length, a "new"
-/// dot and how far it was played. A tap plays it; its menu marks it finished or opens it on the web.
+/// dot and how far it was played. A tap plays it, or opens a post in the reader; its menu marks it
+/// finished, shows an episode's notes, or opens it on the web.
 struct EpisodeRow: View {
     let episode: Episode
     let isBlog: Bool
     let onPlay: () -> Void
     let onFinished: (Bool) -> Void
+    /// A playable episode's notes in the reader (T055); nil without any.
+    var onNotes: (() -> Void)?
 
     private var isFinished: Bool { episode.state is ItemStateFinished }
 
@@ -42,10 +45,17 @@ struct EpisodeRow: View {
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { onPlay() }
         .accessibilityAction(named: Text(finishLabel)) { onFinished(!isFinished) }
+        .accessibilityActions {
+            if let onNotes { Button(String(localized: "Show notes"), action: onNotes) }
+        }
         .accessibilityIdentifier("episode_\(episode.id)")
         .contextMenu {
             Button { onFinished(!isFinished) } label: {
                 Label(finishLabel, systemImage: isFinished ? "circle" : "checkmark.circle")
+            }
+            if let onNotes {
+                Button(action: onNotes) { Label(String(localized: "Show notes"), systemImage: "doc.text") }
+                    .accessibilityIdentifier("episode_notes")
             }
             if let web = episode.webUrl, let url = URL(string: web) {
                 Button { UIApplication.shared.open(url) } label: {
