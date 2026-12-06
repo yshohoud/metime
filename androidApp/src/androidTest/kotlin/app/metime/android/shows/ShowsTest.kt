@@ -11,6 +11,7 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
@@ -87,7 +88,7 @@ class ShowsTest {
             compose.onNodeWithTag("sign_in_username").performTextInput(signIn.first)
             compose.onNodeWithTag("sign_in_password").performTextInput(signIn.second)
         }
-        compose.onNodeWithTag("add_show_confirm").performClick()
+        compose.onNodeWithTag("add_show_confirm").performScrollTo().performClick()
     }
 
     @Test
@@ -117,7 +118,7 @@ class ShowsTest {
         compose.awaitTag("add_show_message")
         compose.onNodeWithTag("sign_in_username").performTextInput(FakeFeedServer.USERNAME)
         compose.onNodeWithTag("sign_in_password").performTextInput("right")
-        compose.onNodeWithTag("add_show_confirm").performClick()
+        compose.onNodeWithTag("add_show_confirm").performScrollTo().performClick()
         compose.awaitEpisode("Episode 3")
         compose.onNode(episode("Episode 3")).performClick()
         compose.awaitTag("mini_player")
@@ -200,7 +201,7 @@ class ShowsTest {
         compose.awaitTag("add_show_message")
         compose.onNodeWithTag("add_show_address").performTextClearance()
         compose.onNodeWithTag("add_show_address").performTextInput(feeds.url("/two/"))
-        compose.onNodeWithTag("add_show_confirm").performClick()
+        compose.onNodeWithTag("add_show_confirm").performScrollTo().performClick()
         compose.awaitNode(hasText("Notes"))
         compose.onNode(hasText("Notes")).performClick()
         compose.awaitEpisode("Full post")
