@@ -55,6 +55,7 @@ targets:
       path: MeTime/Info.plist
       properties:
         CFBundleDisplayName: Me Time
+        CFBundleIconName: AppIcon
         UILaunchScreen:
           UIColorName: LaunchBackground
         UIApplicationSceneManifest:

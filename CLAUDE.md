@@ -31,6 +31,7 @@ Architecture and how-tos (adding a setting, a migration, anything that sends dat
 ./gradlew :benchmark:connectedBenchmarkAndroidTest  # Android startup benchmark (real device for real numbers)
 ./gradlew generateTokens                  # after editing design/tokens.json
 python3 scripts/convert-illustrations.py  # after editing design/illustrations/*.svg
+swift scripts/render-app-icon.swift       # after editing design/app-icon.svg (iOS app icon)
 (cd iosApp && xcodegen)                   # regenerate the Xcode project after editing project.yml
 xcodebuild -project iosApp/MeTime.xcodeproj -scheme MeTime \
   -destination 'platform=iOS Simulator,name=iPhone 17' test

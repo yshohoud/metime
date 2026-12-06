@@ -51,7 +51,7 @@ tasks T109–T130 in `specs/001-app-core-settings/tasks.md`.
 - [x] `DebugMenuUITests` locale-dependent. (Fixed: UI tests pin en_US.)
 - [x] iOS `recordBackgrounded` refresh untested. (Fixed: fallback test.)
 - [x] `DebugOverrides` should be `@MainActor`. (Fixed.)
-- [ ] Low-storage banner cramped at accessibility sizes; first-launch alert check too early; no app icon image or dark launch color yet.
+- [ ] Low-storage banner cramped at accessibility sizes; first-launch alert check too early; no dark launch color yet. (The iOS app icon is a placeholder from `design/app-icon.svg`; Android still uses the default launcher icon.)
 
 **Build and CI**
 - [ ] CI never builds release variants (T105 open); two iOS call sites skip `BuildOverrides`; clock-offset API ships in iosMain (inert).
