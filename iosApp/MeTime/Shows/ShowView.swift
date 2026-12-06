@@ -187,9 +187,19 @@ struct ShowView: View {
 
     /// Pull to refresh ends when the check does (or after 30 s, the request's own limit).
     private func waitForCheck() async {
-        let deadline = Date.now.addingTimeInterval(30)
-        for await next in app.core.feedChecks.status(itemId: itemId) {
-            if next is CheckStatusDone || Date.now > deadline { return }
+        let statuses = app.core.feedChecks.status(itemId: itemId)
+        await withTaskGroup(of: Void.self) { group in
+            group.addTask {
+                // The flow still holds the opening's result at first: wait for this check to start (US4 review).
+                var started = false
+                for await next in statuses {
+                    if next is CheckStatusChecking { started = true }
+                    if started, next is CheckStatusDone { return }
+                }
+            }
+            group.addTask { try? await Task.sleep(for: .seconds(30)) }
+            await group.next()
+            group.cancelAll()
         }
     }
 
@@ -316,6 +326,12 @@ private struct ShowHeader: View {
                     if let author = show.author { Text(author).font(.subheadline).foregroundStyle(.secondary) }
                     Text(statusText).font(.caption).foregroundStyle(.secondary)
                         .accessibilityIdentifier("show_status")
+                        .onChange(of: statusText) { _, text in
+                            // VoiceOver hears how a refresh ended (US4 review).
+                            if status is CheckStatusDone, !text.isEmpty {
+                                AccessibilityNotification.Announcement(text).post()
+                            }
+                        }
                 }
             }
             if let text = show.descriptionText, !text.isEmpty {
@@ -330,14 +346,31 @@ private struct ShowHeader: View {
         .padding(.vertical, Tokens.Spacing.s)
     }
 
-    private var statusText: String {
+    var statusText: String {
         if status is CheckStatusChecking { return String(localized: "Updating…") }
         if show.needsSignIn { return String(localized: "Needs sign-in") }
-        if let outcome = show.lastOutcome, outcome != .ok, outcome != .notModified {
-            return String(localized: "Couldn't update")
+        // This session's check first: an offline one isn't recorded, but it still failed (scenario 4.5).
+        let outcome = (status as? CheckStatusDone)?.outcome ?? show.lastOutcome
+        let failure = outcome.flatMap(Self.reason).map { String(localized: "Couldn't update: \($0)") }
+        let updated = show.lastSuccessAt.map {
+            let date = Date(timeIntervalSince1970: TimeInterval($0.int64Value) / 1_000)
+            return String(localized: "Updated \(date.formatted(.relative(presentation: .named)))")
         }
-        guard let success = show.lastSuccessAt?.int64Value else { return "" }
-        let date = Date(timeIntervalSince1970: TimeInterval(success) / 1_000)
-        return String(localized: "Updated \(date.formatted(.relative(presentation: .named)))")
+        // Both when it failed: whether the last check failed and when it last worked (FR-031).
+        return [failure, updated].compactMap { $0 }.joined(separator: " · ")
+    }
+
+    /// Why the last check failed, in a few words (FR-062); nil when it didn't.
+    static func reason(_ outcome: CheckOutcome) -> String? {
+        switch outcome {
+        case .ok, .notModified: nil
+        case .signInFailed: String(localized: "the sign-in wasn't accepted")
+        case .notAFeed: String(localized: "the address no longer has a feed")
+        case .gone: String(localized: "the feed is gone")
+        case .serverError: String(localized: "the site had a problem")
+        case .network: String(localized: "couldn't reach the site")
+        case .tooLarge: String(localized: "the feed is too large")
+        case .insecure: String(localized: "the feed isn't secure")
+        }
     }
 }

@@ -117,6 +117,7 @@
 		B7EB5E4D339DBE8E93B15C03 /* AudioPlayerController+System.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96E3D285CC67EAE446D49ACF /* AudioPlayerController+System.swift */; };
 		BA5CE111683E7DC4BA52206C /* LibraryEmptyState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6587C49EA2AED0DF4651C888 /* LibraryEmptyState.swift */; };
 		BA6922C098DAA2B179DC5EBD /* SettingsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6105597BAE5CDFD76943F890 /* SettingsUITests.swift */; };
+		BCD63AC3148D8DADA61A75EF /* ShowsUpdatesUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95D5209CB040CF3E38784D7F /* ShowsUpdatesUITests.swift */; };
 		C11F18DD024FABA3B2B7249C /* BackgroundSuspensionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1484C5ACE4E175BE0A0119D /* BackgroundSuspensionTests.swift */; };
 		C2975632B73E90D3491B4DDC /* ExtensionLookup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59E4DE270E137B5B2A41BBB3 /* ExtensionLookup.swift */; };
 		C3514C861E3E10873863EE95 /* AudioPlayerControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8F5CBCA7C89ACB135599AB8 /* AudioPlayerControllerTests.swift */; };
@@ -265,6 +266,7 @@
 		927ACF4D072A31D204ED3AAD /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		9346B4B95DDEC226FD38BB7C /* ShellNavigationUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellNavigationUITests.swift; sourceTree = "<group>"; };
 		94851127D59480A469FD312D /* ReturnTrackerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReturnTrackerTests.swift; sourceTree = "<group>"; };
+		95D5209CB040CF3E38784D7F /* ShowsUpdatesUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowsUpdatesUITests.swift; sourceTree = "<group>"; };
 		96E3D285CC67EAE446D49ACF /* AudioPlayerController+System.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AudioPlayerController+System.swift"; sourceTree = "<group>"; };
 		9AEB82DF66C6D832A392195A /* LocalPictureServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalPictureServer.swift; sourceTree = "<group>"; };
 		9DA5A3A5FD603CD146E6A34A /* LibraryCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryCard.swift; sourceTree = "<group>"; };
@@ -383,6 +385,7 @@
 				194DD5FEDEA944492EBCA6A3 /* ShowsReaderUITests.swift */,
 				A213151C6C9531A1CBFF7F28 /* ShowsSignInUITests.swift */,
 				B562C5915DFF89124B06FF45 /* ShowsUITests.swift */,
+				95D5209CB040CF3E38784D7F /* ShowsUpdatesUITests.swift */,
 				03A875029DB0E6477B2D82C5 /* StartupMessagesUITests.swift */,
 				011BA0C762FC3F3B87C8BEBE /* YourDataUITests.swift */,
 				4C946CBE5C5C5E5E940CB6BF /* YouTubeViewerUITests.swift */,
@@ -1009,6 +1012,7 @@
 				1747AB2ABA6C01F874EE3989 /* ShowsReaderUITests.swift in Sources */,
 				F43777A93BD4FDA1997E72D7 /* ShowsSignInUITests.swift in Sources */,
 				18D4C758BDE907D2B4879086 /* ShowsUITests.swift in Sources */,
+				BCD63AC3148D8DADA61A75EF /* ShowsUpdatesUITests.swift in Sources */,
 				29D93C5FEEE3182C60C938EE /* StartupMessagesUITests.swift in Sources */,
 				DAF6800755BC2074F393DDD2 /* YouTubeViewerUITests.swift in Sources */,
 				55F66B63D36ABEEBD82ED002 /* YourDataUITests.swift in Sources */,

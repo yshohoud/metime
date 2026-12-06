@@ -281,8 +281,8 @@ class FeedChecks internal constructor(
         val info = repository.fetchInfo(itemId) ?: return FeedCheckOutcome(CheckOutcome.GONE)
         // A move another show blocks doesn't happen; then nothing about it applies (stage 1 review).
         val movedTo = FeedAnswers.movedTo(info.feedUrl, body, feed)?.takeIf { repository.canMoveTo(itemId, it) }
-        if (movedTo != null && info.hasCredentials && FeedUrls.host(movedTo) != FeedUrls.host(info.feedUrl)) {
-            // Credentials never follow a feed to another host (research R7).
+        if (movedTo != null && info.hasCredentials && FeedUrls.origin(movedTo) != FeedUrls.origin(info.feedUrl)) {
+            // Credentials never follow a feed to another host, or another port of it (research R7, US4 review).
             forgetCredentials(itemId)
             repository.setSignIn(itemId, needsSignIn = true, hasCredentials = false, now = now())
         }

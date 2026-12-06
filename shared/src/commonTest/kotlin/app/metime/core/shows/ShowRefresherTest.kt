@@ -176,6 +176,172 @@ class ShowRefresherTest {
             assertEquals(id, (t.core.shows.add(moved) as AddResult.AlreadyThere).itemId, "found at its new address")
         }
 
+    // ---- T058: when shows are checked (research R11, FR-060) ----
+
+    @Test
+    fun openingAShowAlwaysChecksItOncePerOpening() =
+        runTest {
+            t.start().runFetcher(backgroundScope)
+            val id = added()
+            t.responses[feed] = { body(feed, ByteArray(0), status = 304) }
+            t.core.feedChecks.showOpened(id)
+            t.nextOutcome()
+            assertEquals(2, t.requests.size, "checked although it was checked a moment ago")
+            t.core.feedChecks.showOpened(id)
+            t.nextOutcome()
+            assertEquals(3, t.requests.size, "each opening checks")
+        }
+
+    @Test
+    fun theLibraryChecksAShowAtMostOncePerFourHours() =
+        runTest {
+            t.start().runFetcher(backgroundScope)
+            val id = added()
+            t.responses[feed] = { body(feed, ByteArray(0), status = 304) }
+            t.platform.clock.advance((FeedChecks.STALE_MILLIS + 1).milliseconds)
+            t.core.feedChecks.libraryShowing(setOf(id))
+            t.nextOutcome()
+            repeat(3) { t.core.feedChecks.libraryShowing(setOf(id)) }
+            pause(300)
+            assertEquals(2, t.requests.size, "scrolling past again doesn't check again")
+            // The limit itself (US4 review): 4 h less a moment is still fresh, a moment past it isn't.
+            assertEquals(4L * 60 * 60 * 1_000, FeedChecks.STALE_MILLIS)
+            t.platform.clock.advance((FeedChecks.STALE_MILLIS - 1).milliseconds)
+            t.core.feedChecks.libraryShowing(setOf(id))
+            pause(300)
+            assertEquals(2, t.requests.size, "checked 4 h ago less a moment: left alone")
+            t.platform.clock.advance(2.milliseconds)
+            t.core.feedChecks.libraryShowing(setOf(id))
+            t.nextOutcome()
+            assertEquals(3, t.requests.size, "a moment past 4 h: checked")
+            t.core.feedChecks.libraryShowing(setOf("not-a-show"))
+            pause(200)
+            assertEquals(3, t.requests.size)
+        }
+
+    @Test
+    fun theStatusGoesFromCheckingToDone() =
+        runTest {
+            t.start()
+            val loop = t.runFetcher(backgroundScope)
+            val id = added()
+            loop.cancel()
+            // The loop is driven by hand, so each status can be seen (no conflation, US4 review).
+            t.core.feedChecks.refresh(id)
+            val fetch = real { t.core.feedChecks.next()!! }
+            assertIs<CheckStatus.Checking>(
+                t.core.feedChecks
+                    .status(id)
+                    .first(),
+            )
+            t.core.feedChecks.complete(fetch, body(feed, ByteArray(0), status = 304))
+            val done =
+                assertIs<CheckStatus.Done>(
+                    t.core.feedChecks
+                        .status(id)
+                        .first(),
+                )
+            assertEquals(CheckOutcome.NOT_MODIFIED, done.outcome)
+        }
+
+    @Test
+    fun nothingIsCheckedOnceTheCoreIsClosed() =
+        runTest {
+            t.start().runFetcher(backgroundScope)
+            val id = added()
+            t.core.close()
+            t.core.feedChecks.showOpened(id)
+            t.core.feedChecks.refresh(id)
+            t.core.feedChecks.libraryShowing(setOf(id))
+            pause(300)
+            assertEquals(1, t.requests.size)
+            assertTrue(
+                t.core.feedChecks
+                    .status(id)
+                    .first() !is CheckStatus.Checking,
+                "not left checking",
+            )
+            // A positive control (US4 review): opened again, the same loop checks, and nothing asked
+            // while closed comes back.
+            t.start()
+            t.core.feedChecks.refresh(id)
+            t.nextOutcome()
+            pause(300)
+            assertEquals(2, t.requests.size)
+        }
+
+    // ---- T059: moved feeds (data-model.md feed_show.feed_url) ----
+
+    @Test
+    fun aNewFeedUrlInTheFeedMovesTheShow() =
+        runTest {
+            t.start().runFetcher(backgroundScope)
+            val id = added()
+            val moved = "https://feeds.example.com/slow.xml"
+            val text =
+                app.metime.core.fakes
+                    .testResource("feeds/cases/rss-podcast.xml")
+                    .decodeToString()
+                    .replaceFirst("<channel>", "<channel><itunes:new-feed-url>$moved</itunes:new-feed-url>")
+            t.responses[feed] = { body(feed, text.encodeToByteArray()) }
+            assertEquals(CheckOutcome.OK, check(id).outcome)
+            assertEquals(moved, row(id).feed_url)
+            assertEquals(id, (t.core.shows.add(moved) as AddResult.AlreadyThere).itemId, "found at its new address")
+        }
+
+    @Test
+    fun aMoveOnTheSameHostKeepsTheSignIn() =
+        runTest {
+            t.start().runFetcher(backgroundScope)
+            val id = added()
+            t.platform.credentials.entries[id] = StoredCredentials("slow.example.com", Credentials("u", "p"))
+            t.core.connection.database.feedShowQueries
+                .setSignIn(0, 1, 0, id)
+            val moved = "https://slow.example.com/podcast/feed.xml"
+            t.responses[feed] = {
+                body(
+                    feed,
+                    app.metime.core.fakes
+                        .testResource("feeds/cases/rss-podcast.xml"),
+                    finalUrl = moved,
+                    permanentRedirect = true,
+                )
+            }
+            assertEquals(CheckOutcome.OK, check(id).outcome)
+            assertEquals(moved, row(id).feed_url)
+            assertTrue(id in t.platform.credentials.entries)
+            assertEquals(0L, row(id).needs_sign_in)
+        }
+
+    @Test
+    fun aMoveToAnotherPortOfTheHostDropsTheSignIn() =
+        runTest {
+            t.start().runFetcher(backgroundScope)
+            val id = added()
+            t.platform.credentials.entries[id] = StoredCredentials("slow.example.com", Credentials("u", "p"))
+            t.core.connection.database.feedShowQueries
+                .setSignIn(0, 1, 0, id)
+            val moved = "https://slow.example.com:8443/feed.xml"
+            t.responses[feed] = {
+                body(
+                    feed,
+                    app.metime.core.fakes
+                        .testResource("feeds/cases/rss-podcast.xml"),
+                    finalUrl = moved,
+                    permanentRedirect = true,
+                )
+            }
+            assertEquals(CheckOutcome.OK, check(id).outcome)
+            assertEquals(moved, row(id).feed_url)
+            assertTrue(id !in t.platform.credentials.entries, "another port is another site (US4 review)")
+            assertEquals(1L, row(id).needs_sign_in)
+        }
+
+    private fun row(id: String) =
+        t.core.connection.database.feedShowQueries
+            .selectById(id)
+            .executeAsOne()
+
     @Test
     fun aDeletedShowIsNeverFetched() =
         runTest {

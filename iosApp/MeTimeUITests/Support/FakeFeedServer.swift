@@ -3,7 +3,8 @@ import Foundation
 import Network
 
 /// A feed server on 127.0.0.1 for the shows UI tests (feature 005 T004). Serves:
-/// - `/podcast.xml`: "Fake Mornings", three audio episodes (newest first: 3, 2, 1);
+/// - `/podcast.xml`: "Fake Mornings", audio episodes [episodes] (newest first; 1, 2, 3 at first),
+///   with an ETag: 304 while they don't change;
 /// - `/blog/`: a page announcing `/podcast.xml` once (followed straight away, research R6);
 /// - `/plain/`: a page announcing no feed;
 /// - `/private.xml` and `/private-audio/<n>.wav`: Basic sign-in (US2), user "ana", password [password];
@@ -25,8 +26,32 @@ final class FakeFeedServer: @unchecked Sendable {
     private var recorded: [Request] = []
     private let wav = FakeFeedServer.silence(seconds: 60)
     private var currentPassword = "right"
+    private var currentEpisodes = [1, 2, 3]
+    private var currentMove: String?
+    private var currentDelay: TimeInterval = 0
     static let username = "ana"
     static let nonce = "dcd98b7102dd2f0e8b11d0f600bfb0c093"
+
+    /// The episode numbers the podcasts list (US4: a test adds and removes some).
+    var episodes: [Int] {
+        get { lock.withLock { currentEpisodes } }
+        set { lock.withLock { currentEpisodes = newValue } }
+    }
+
+    /// Set: a signed-in `/private.xml` answers 301 to this address (US4).
+    var privateMovedTo: String? {
+        get { lock.withLock { currentMove } }
+        set { lock.withLock { currentMove = newValue } }
+    }
+
+    /// Seconds every answer waits before it's sent (T004's slow switch: a check a test can watch).
+    var delay: TimeInterval {
+        get { lock.withLock { currentDelay } }
+        set { lock.withLock { currentDelay = newValue } }
+    }
+
+    /// The same server under another host name: credentials must never reach it.
+    var otherHostBase: String { "http://localhost:\(listener.port?.rawValue ?? 0)" }
 
     /// The password the private paths accept; a test changes it to make a sign-in fail.
     var password: String {
@@ -78,7 +103,9 @@ final class FakeFeedServer: @unchecked Sendable {
                 headers[String(line[..<colon]).lowercased()] = line[line.index(after: colon)...].trimmingCharacters(in: .whitespaces)
             }
             self.lock.withLock { self.recorded.append(Request(path: path, headers: headers)) }
-            self.respond(to: path, headers: headers, on: connection)
+            let wait = self.delay
+            guard wait > 0 else { return self.respond(to: path, headers: headers, on: connection) }
+            self.queue.asyncAfter(deadline: .now() + wait) { self.respond(to: path, headers: headers, on: connection) }
         }
     }
 
@@ -87,16 +114,14 @@ final class FakeFeedServer: @unchecked Sendable {
             let head = "HTTP/1.1 \(status)\r\nContent-Length: \(body.count)\r\nConnection: close\r\n" + extra + "\r\n"
             connection.send(content: Data(head.utf8) + body, completion: .contentProcessed { _ in connection.cancel() })
         }
-        if let scheme = Self.protection(of: path), !authorized(headers["authorization"], scheme: scheme, path: path) {
-            let challenge = scheme == "Basic"
-                ? "Basic realm=\"Members\""
-                : "Digest realm=\"Members\", qop=\"auth\", nonce=\"\(Self.nonce)\", algorithm=MD5"
-            send("401 Unauthorized", Data(), "WWW-Authenticate: \(challenge)\r\n")
+        if let refusal = refusal(of: path, headers: headers) {
+            send(refusal.status, Data(), refusal.header)
             return
         }
         switch path {
         case "/podcast.xml":
-            send("200 OK", Data(podcast().utf8), "Content-Type: application/rss+xml; charset=utf-8\r\n")
+            let answer = podcastAnswer(ifNoneMatch: headers["if-none-match"])
+            send(answer.status, answer.body, answer.header)
         case "/private.xml":
             send("200 OK", Data(podcast(title: "Members' Mornings", audio: "private-audio").utf8), "Content-Type: application/rss+xml\r\n")
         case "/digest.xml":
@@ -174,6 +199,37 @@ final class FakeFeedServer: @unchecked Sendable {
             .replacingOccurrences(of: ">", with: "&gt;")
     }
 
+    /// An ETag from the episode list: unchanged, the podcast answers 304 (T004, research R7).
+    private struct Answer {
+        let status: String
+        let body: Data
+        let header: String
+    }
+
+    private func podcastAnswer(ifNoneMatch: String?) -> Answer {
+        let tag = "\"eps-\(episodes.sorted().map(String.init).joined(separator: "-"))\""
+        if ifNoneMatch == tag { return Answer(status: "304 Not Modified", body: Data(), header: "ETag: \(tag)\r\n") }
+        return Answer(
+            status: "200 OK",
+            body: Data(podcast().utf8),
+            header: "Content-Type: application/rss+xml; charset=utf-8\r\nETag: \(tag)\r\n"
+        )
+    }
+
+    /// A move or a sign-in challenge, answered before the content (US2, US4).
+    private func refusal(of path: String, headers: [String: String]) -> (status: String, header: String)? {
+        guard let scheme = Self.protection(of: path) else { return nil }
+        if authorized(headers["authorization"], scheme: scheme, path: path) {
+            // Moved only once signed in: the redirect is the one that carried credentials (US4 review).
+            guard path == "/private.xml", let moved = privateMovedTo else { return nil }
+            return ("301 Moved Permanently", "Location: \(moved)\r\n")
+        }
+        let challenge = scheme == "Basic"
+            ? "Basic realm=\"Members\""
+            : "Digest realm=\"Members\", qop=\"auth\", nonce=\"\(Self.nonce)\", algorithm=MD5"
+        return ("401 Unauthorized", "WWW-Authenticate: \(challenge)\r\n")
+    }
+
     /// Which sign-in a path asks for, if any.
     static func protection(of path: String) -> String? {
         if path == "/private.xml" || path.hasPrefix("/private-audio/") { return "Basic" }
@@ -200,10 +256,12 @@ final class FakeFeedServer: @unchecked Sendable {
     }
 
     private func podcast(title: String = "Fake Mornings", audio: String = "audio") -> String {
-        let items = (1...3).reversed().map { number in
+        let days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+        // Episode numbers run 1–31 (a day in December).
+        let items = episodes.filter { (1...31).contains($0) }.sorted(by: >).map { number in
             """
             <item><guid>fake-\(number)</guid><title>Episode \(number)</title>
-            <pubDate>\(["", "Mon, 01 Dec 2025", "Tue, 02 Dec 2025", "Wed, 03 Dec 2025"][number]) 06:00:00 GMT</pubDate>
+            <pubDate>\(days[(number - 1) % 7]), \(String(format: "%02d", number)) Dec 2025 06:00:00 GMT</pubDate>
             <itunes:duration>60</itunes:duration>
             <description>Notes for episode \(number).</description>
             <enclosure url="\(base)/\(audio)/\(number).wav" type="audio/wav" length="\(wav.count)"/></item>

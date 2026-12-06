@@ -161,15 +161,15 @@ Story 6 brings them to Android. Until T106, `PlatformServices.supportsShows` is 
 
 ### Tests first
 
-- [ ] T058 [P] [US4] Write `ShowRefresherTimingTest` (test clock): `showOpened` and `refresh` always plan a check (once per opening), `libraryShowing(visible)` only for visible/near shows older than 4 h, at most once per 4 h each, never offline, never while closed, no timers (research R11, FR-060); `status` flow states for the screen
-- [ ] T059 [P] [US4] Write `MovedFeedTest`: 301/308 and `itunes:new-feed-url` update `feed_url` and the identity key; same host keeps credentials; other host drops them and needs sign-in (data-model.md `feed_show.feed_url`)
+- [X] T058 [P] [US4] Write the timing tests (in `ShowRefresherTest`, test clock): `showOpened` and `refresh` always plan a check (once per opening), `libraryShowing(visible)` only for visible/near shows older than 4 h, at most once per 4 h each, never offline, never while closed, no timers (research R11, FR-060); `status` flow states for the screen
+- [X] T059 [P] [US4] Write the moved-feed tests (in `ShowRefresherTest`): 301/308 and `itunes:new-feed-url` update `feed_url` and the identity key; same host keeps credentials; other host drops them and needs sign-in (data-model.md `feed_show.feed_url`)
 
 ### Implementation
 
-- [ ] T060 [US4] Implement the timing rules and moved-feed handling in `ShowRefresher` (T058, T059 pass)
-- [ ] T061 [US4] iOS: `ShowView` calls `showOpened` on appear, `.refreshable` calls `refresh`, shows "Updated <time>" / "Couldn't update: <reason>" (FR-031, FR-062); `LibraryView` reports visible-or-near show ids (the same window as picture loading) to `libraryShowing`
-- [ ] T062 [US4] iOS: card "new" count updates live from the feed flow without moving the card or the scroll position (scenario 4.2)
-- [ ] T063 [US4] UI tests with the fake server: new episode appears at the top marked new; removed untouched episode disappears, played one stays as "No longer in the feed"; 301 to another host asks to sign in again and the fake server logs no credentials there (quickstart 16, 18, 19)
+- [X] T060 [US4] Implement the timing rules and moved-feed handling in `ShowRefresher` (T058, T059 pass)
+- [X] T061 [US4] iOS: `ShowView` calls `showOpened` on appear, `.refreshable` calls `refresh`, shows "Updated <time>" / "Couldn't update: <reason>" (FR-031, FR-062); `LibraryView` reports visible-or-near show ids (the same window as picture loading) to `libraryShowing`
+- [X] T062 [US4] iOS: card "new" count updates live from the feed flow without moving the card or the scroll position (scenario 4.2)
+- [X] T063 [US4] UI tests with the fake server: new episode appears at the top marked new; removed untouched episode disappears, played one stays as "No longer in the feed"; 301 to another host asks to sign in again and the fake server logs no credentials there (quickstart 16, 18, 19)
 
 **Checkpoint**: shows stay current on iOS within the constitution's network rules.
 

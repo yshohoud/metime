@@ -304,6 +304,11 @@ Low findings from the code review of PR #14 (2026-12-03); the medium-or-higher o
 - AirPlay: a private video's address is fetched by the receiver without credentials (401). Turn off external playback while signed in, or document it.
 - "Change sign-in…" doesn't fill in the username.
 
+## Feature 005 US4 review (lows not fixed in the stage)
+
+- Credentials are scoped by host only in `StoredCredentials`, `AuthChallenge.answer` and `FeedFetcher.sameHost`, while adding a show and a feed's move compare origins (host and port). Store and compare an origin everywhere.
+- "Offline makes no request" lives in the iOS `FeedCheckRunner` and has no unit test there.
+
 ## Feature 005 US3 review (lows not fixed in the stage)
 
 - spec FR-050 says a file-less episode with a web page opens in the reader; the edge case, T051 and the code open the page in the in-app browser. Reword FR-050.

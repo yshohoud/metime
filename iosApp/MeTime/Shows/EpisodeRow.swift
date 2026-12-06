@@ -78,6 +78,10 @@ struct EpisodeRow: View {
         if let length = episode.durationSeconds?.int64Value, length > 0 {
             parts.append(Self.minutes(length))
         }
+        if !episode.inFeed {
+            // Kept because it was used; the feed dropped it (FR-061).
+            parts.append(String(localized: "No longer in the feed"))
+        }
         if isFinished {
             parts.append(String(localized: "Finished"))
         } else if episode.progressSeconds > 0, let length = episode.durationSeconds?.int64Value, length > episode.progressSeconds {
