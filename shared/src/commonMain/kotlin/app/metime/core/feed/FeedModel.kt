@@ -2,6 +2,7 @@ package app.metime.core.feed
 
 import app.metime.core.library.model.ItemKind
 import app.metime.core.library.model.ItemState
+import app.metime.core.shows.ShowSummary
 
 /**
  * Display-ready library items for the Library feed (data-model.md, Display model). Nothing here is
@@ -37,7 +38,20 @@ data class FeedItem(
      * the card shows "Reel by <name>" instead of the address. Null when there's a real title.
      */
     val byline: Byline? = null,
-)
+    /** For a podcast or blog followed through its feed (feature 005, research R12); null otherwise. */
+    val show: ShowSummary? = null,
+    /** A web link whose page announces a feed: the card offers "Follow as a blog" (feature 005 scenario 5.3). */
+    val followableFeed: String? = null,
+) {
+    /**
+     * Whether the card gets a play button: a video, an episode or a media file that's available
+     * (feature 002/004; one rule for both apps, CLEANUP). A show opens its screen instead.
+     */
+    val playable: Boolean
+        get() =
+            availability is FeedAvailability.Available &&
+                (kind == ItemKind.Video || kind == ItemKind.PodcastEpisode || kind == ItemKind.LocalMedia)
+}
 
 /** "<kind> by <name>" for a card with no real title; the apps word it in the user's language. */
 data class Byline(

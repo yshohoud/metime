@@ -53,8 +53,11 @@ data class TableCounts(
     val playlistEntries: Int = 0,
     val engagementEvents: Int = 0,
     val settings: Int = 0,
+    /** Feature 005: shows' feed details and their episodes. */
+    val shows: Int = 0,
+    val episodes: Int = 0,
 ) {
-    val total: Int get() = items + notes + playlists + playlistEntries + engagementEvents + settings
+    val total: Int get() = items + notes + playlists + playlistEntries + engagementEvents + settings + shows + episodes
 }
 
 /** Non-null only while a repair runs. */

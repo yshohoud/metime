@@ -1,0 +1,1350 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:sy="http://purl.org/rss/1.0/modules/syndication/">
+<channel>
+<title>The GitHub Blog</title>
+<atom:link href="https://blog.github.com/feed/" rel="self" type="application/rss+xml" />
+<link>https://blog.github.com/</link>
+<description>Updates, ideas, and inspiration from GitHub to help developers build and design software.</description>
+<lastBuildDate>Wed, 02 Dec 2026 18:30:34 +0000</lastBuildDate>
+<language>en-US</language>
+<sy:updatePeriod>hourly</sy:updatePeriod>
+<sy:updateFrequency>1</sy:updateFrequency>
+<item>
+<title>How do you build securely when AI is writing more of the code?</title>
+<link>https://blog.github.com/security/application-security/how-do-you-build-securely-when-ai-is-writing-more-of-the-code/</link>
+<dc:creator><![CDATA[Pierre Tempel]]></dc:creator>
+<pubDate>Wed, 02 Dec 2026 18:30:34 +0000</pubDate>
+<category><![CDATA[Security]]></category>
+<category><![CDATA[Application security]]></category>
+<category><![CDATA[application security]]></category>
+<guid isPermaLink="false">https://github.blog/how-do-you-build-securely-when-ai-is-writing-more-of-the-code</guid>
+<description><![CDATA[<p>AI writes more code, faster, but security still needs your judgment. See how GitHub combines static and AI-powered security analysis, right where you work.</p>
+<p>The post <a href="https://blog.github.com/security/application-security/how-do-you-build-securely-when-ai-is-writing-more-of-the-code/">How do you build securely when AI is writing more of the code?</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></description>
+<content:encoded><![CDATA[<p>Your agent has finished making a change. The tests pass, and the code looks plausible, but you don't have the time to closely review every line. How do you know what you're shipping is secure?</p>
+<p>AI agents are accelerating software development, but they can also unintentionally introduce vulnerable code, expose secrets, or suggest nonexistent dependencies. As AI-generated code scales across repositories and languages, security becomes increasingly critical. From January to October 2026, GitHub detected over 200 million vulnerabilities, based on internal data. This represents a 100% increase year over year, underscoring the growing need to secure code at scale.</p>
+<p>Keeping your application secure means checking code as you build, reviewing changes before they merge, and looking for risks across the wider project. That's why GitHub combines <a href="https://github.blog/changelog/2025-10-28-copilot-coding-agent-now-automatically-validates-code-security-and-quality/?utm_source=agentic-security-blog-security-check-changelog&#x26;utm_medium=blog&#x26;utm_campaign=post-universe-2026">built-in security checks</a> with different kinds of analysis and gives you ways to investigate findings and apply fixes where you're already coding.</p>
+<p>Let's follow a change from the agent session to the pull request and the wider codebase. Along the way, you'll see how to build security into your own development workflow on GitHub. These aren't one-time checks or growing backlogs of findings. Instead, it's an ongoing process of finding vulnerabilities followed by evaluating and applying suggested fixes, without switching between disconnected tools.</p>
+<h2 id="the-agent-says-its-done-what-did-it-miss" tabindex="-1"><span id="h-the-agent-says-it-s-done-what-did-it-miss"></span><a class="heading-link" href="https://blog.github.com/security/application-security/how-do-you-build-securely-when-ai-is-writing-more-of-the-code/#the-agent-says-its-done-what-did-it-miss">The agent says it's done. What did it miss?<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>Just because an agent says it's finished the work doesn't mean it's safe. Your change can pass every test and still carry a security risk.</p>
+<p>Consider an example where your agent updates a PHP search endpoint and builds the database query by inserting the search text directly into the SQL. Ordinary searches still work, so you'd only catch the problem by reading the code closely and asking why the agent built the query that way. But that search text could change the SQL itself and give attackers a way to access your data.</p>
+<p>Reading every line to find a problem like this is slow, and these kinds of errors are easy to miss. A <a href="https://github.blog/changelog/2026-07-14-security-reviews-now-available-in-the-github-copilot-app/?utm_source=agentic-security-blog-local-security-review-changelog&#x26;utm_medium=blog&#x26;utm_campaign=post-universe-2026">local security review</a> can do that first pass for you. Before you open a pull request, run <code>/security-review</code> in the Copilot app, Copilot CLI, or Copilot Chat in VS Code on your active changes.</p>
+<p>The review returns prioritized findings and remediation suggestions. It's focused on your local changes, not a full repository audit, and the review itself doesn't edit your code. You can ask Copilot to explain a finding or try a fix in your working copy.</p>
+<p>For your PHP endpoint, the review could flag SQL injection. As a fix, it might suggest a parameterized query, which keeps the SQL instructions separate from the user's search value. You can then apply the fix and test that ordinary searches still work and crafted input can no longer alter the query.</p>
+<h2 id="your-pull-request-is-open-what-could-still-slip-through" tabindex="-1"><span id="h-your-pull-request-is-open-what-could-still-slip-through"></span><a class="heading-link" href="https://blog.github.com/security/application-security/how-do-you-build-securely-when-ai-is-writing-more-of-the-code/#your-pull-request-is-open-what-could-still-slip-through">Your pull request is open. What could still slip through?<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>While a local review is valuable, the pull request is the next checkpoint, and it has its own weak spot: reviewers can suggest and commit changes of their own, and any one of them could introduce a new risk. Your team still needs a check that runs on every pull request before code gets merged.</p>
+<p>CodeQL is the foundation of GitHub Code Security's pull request checks. Complementary AI-powered scanning builds on that base, extending coverage to additional languages and vulnerability patterns.</p>
+<p>These two kinds of analysis work in different ways:</p>
+<ul>
+<li>CodeQL builds a database representing the code, then runs queries over that representation to identify potential problems. Its default query suite is designed for high precision and few false positives.</li>
+<li><a href="https://docs.github.com/en/enterprise-cloud@latest/code-security/concepts/code-scanning/ai-powered-security-detections?utm_source=agentic-security-blog-ai-scan-docs&#x26;utm_medium=blog&#x26;utm_campaign=post-universe-2026">AI Scanning</a> uses agents to explore the repository and reason about how the code works. Rather than relying only on predefined queries, it can investigate unfamiliar attack patterns and vulnerabilities in business logic, including in additional languages outside CodeQL's coverage.</li>
+</ul>
+<p>In our example, PHP is one of those additional languages outside of CodeQL's coverage. AI Scanning checks the endpoint on the pull request and any findings come with suggested fixes for you or your reviewers to evaluate.</p>
+<h2 id="what-about-the-code-you-didnt-touch" tabindex="-1"><span id="h-what-about-the-code-you-didn-t-touch"></span><a class="heading-link" href="https://blog.github.com/security/application-security/how-do-you-build-securely-when-ai-is-writing-more-of-the-code/#what-about-the-code-you-didnt-touch">What about the code you didn't touch?<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>Pull request checks examine code that's new or changing, but they don't scan what's already there. Older code can go unchecked for months or years, and even code that appeared to be safe when it shipped may not hold up as attackers find new techniques.</p>
+<p>In our example, an older part of the application builds database queries too, and nobody has changed it in months. It may carry the same kind of risk as the endpoint you just fixed, and no pull request will ever bring it up for review.</p>
+<p>To look at code like that, if you have write access to a repository, you can run <a href="https://docs.github.com/en/enterprise-cloud@latest/code-security/concepts/code-scanning/ai-scan-for-repositories?utm_source=agentic-security-blog-standard-ai-scan-docs&#x26;utm_medium=blog&#x26;utm_campaign=post-universe-2026">Standard AI Scan</a> on its default branch.</p>
+<p>The scan uses a proprietary harness with multiple models when available. Rather than reading every file in full, its agent searches the project and selects files and functions to examine within a time budget. It can examine languages CodeQL supports as well as those outside its coverage.</p>
+<p>When the scan finishes, findings from the repository AI Scan appear alongside CodeQL alerts in the code scanning backlog. When CodeQL alerts already cover the same issue, AI Scan suppresses the duplicate findings.</p>
+<p>From there, you can assign these alerts, link issues, include them in <a href="https://docs.github.com/en/code-security/concepts/security-at-scale/about-security-campaigns?utm_source=agentic-security-blog-security-campaign-docs&#x26;utm_medium=blog&#x26;utm_campaign=post-universe-2026">security campaigns</a>, and use supported autofix workflows.</p>
+<p>If you're working in the Copilot app, the <a href="https://docs.github.com/en/copilot/how-tos/github-copilot-app/view-and-fix-security-alerts?utm_source=agentic-security-blog-gh-security-extension-docs&#x26;utm_medium=blog&#x26;utm_campaign=post-universe-2026">GitHub security extension</a> brings all code scanning alerts into a security canvas. You can find alerts, ask Copilot to explain them, and work on fixes without leaving the app. The same canvas supports the local security review we used earlier, so you can check new changes and act on existing alerts in one place.</p>
+<p><img src="https://blog.github.com/media/blog/how-do-you-build-securely-when-ai-is-writing-more-of-the-code/image-1.png" alt="The security canvas in the GitHub Copilot app showing local security review and code scanning findings"></p>
+<h2 id="your-critical-project-warrants-another-look" tabindex="-1"><span id="h-your-critical-project-warrants-another-look"></span><a class="heading-link" href="https://blog.github.com/security/application-security/how-do-you-build-securely-when-ai-is-writing-more-of-the-code/#your-critical-project-warrants-another-look">Your critical project warrants another look<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>For most work, the checks you've seen so far are enough. But regular scanning is built to work within practical limits, such as time and scope. In some situations, such as a major release or an audit, you can't afford to leave any stone unturned.</p>
+<p>Suppose the example application is approaching a critical release. You've checked the endpoint and scanned the wider codebase, but the stakes of this release call for the most thorough investigation possible before shipping.</p>
+<p>Deep Scan, which is powered by Microsoft's <a href="https://github.blog/open-source/maintainers/maintainers-dont-need-more-ai-bug-reports-they-need-fixes/?utm_source=agentic-security-blog-mdash-blog&#x26;utm_medium=blog&#x26;utm_campaign=post-universe-2026">Codename MDASH</a> and currently in private preview, is intended for higher-attention situations such as release testing and audits. Like Standard AI Scan, you run it on a repository with a click.</p>
+<p>CodeQL, Standard AI Scan, and Deep Scan alerts all share the same backlog and come with fix suggestions. Agentic autofix works across all three, as well as partner tools, helping you turn findings into fixes within a shared workflow.</p>
+<h2 id="build-with-security-in-the-loop" tabindex="-1"><span id="h-build-with-security-in-the-loop"></span><a class="heading-link" href="https://blog.github.com/security/application-security/how-do-you-build-securely-when-ai-is-writing-more-of-the-code/#build-with-security-in-the-loop">Build with security in the loop<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>Whether you're writing code yourself or working with an agent, these security checks help you evaluate what you're building from your first local change through to the codebase you maintain. You can use focused, local reviews while you build, complementary CodeQL and AI-powered analysis on pull requests, and broader, hybrid scans to look beyond what's recently changed, all within the same GitHub workflow.</p>
+<p>No single green check certifies the whole codebase, but together, these approaches give you more chances to find issues and provide a clearer path from a finding to a fix you have reviewed.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table aria-labelledby="build-with-security-in-the-loop"><thead><tr><th scope="col">Feature</th><th scope="col">When to use it</th></tr></thead><tbody><tr><td>Local security review (<code>/security-review</code>)</td><td>Review your active changes for vulnerabilities before opening a pull request.</td></tr><tr><td>CodeQL and AI Scanning</td><td>Check pull requests for vulnerabilities in new or changed code before merging.</td></tr><tr><td>Standard AI Scan</td><td>Scan your repository's default branch for risks in code that hasn't changed recently.</td></tr><tr><td>Deep Scan</td><td>Run a more thorough scan for higher-attention situations, such as release testing or an audit.</td></tr></tbody></table>
+<h2 id="put-security-into-your-next-change" tabindex="-1"><span id="h-put-security-into-your-next-change"></span><a class="heading-link" href="https://blog.github.com/security/application-security/how-do-you-build-securely-when-ai-is-writing-more-of-the-code/#put-security-into-your-next-change">Put security into your next change<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>Next time you work with an agent, <a href="https://docs.github.com/en/copilot/how-tos/github-copilot-app/agent-sessions?utm_source=agentic-security-blog-security-review-app-docs&#x26;utm_medium=blog&#x26;utm_campaign=post-universe-2026#using-security-review-in-app-sessions">run <code>/security-review</code></a> in the Copilot app, Copilot CLI, or Copilot Chat in VS Code to check your changes for vulnerabilities before opening a pull request.</p>
+<p>The post <a href="https://blog.github.com/security/application-security/how-do-you-build-securely-when-ai-is-writing-more-of-the-code/">How do you build securely when AI is writing more of the code?</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></content:encoded>
+</item>
+<item>
+<title>More agents, fewer blind spots: Inside GitHub Copilot code review</title>
+<link>https://blog.github.com/ai-and-ml/github-copilot/more-agents-fewer-blind-spots-inside-github-copilot-code-review/</link>
+<dc:creator><![CDATA[Alejandro Carderera de Diego]]></dc:creator>
+<dc:creator><![CDATA[Timothée Defoin]]></dc:creator>
+<pubDate>Mon, 30 Nov 2026 17:30:00 +0000</pubDate>
+<category><![CDATA[AI & ML]]></category>
+<category><![CDATA[GitHub Copilot]]></category>
+<category><![CDATA[GitHub Copilot code review]]></category>
+<guid isPermaLink="false">https://github.blog/more-agents-fewer-blind-spots-inside-github-copilot-code-review</guid>
+<description><![CDATA[<p>How Copilot code review combines independent AI reviewers to find more bugs with less noise.</p>
+<p>The post <a href="https://blog.github.com/ai-and-ml/github-copilot/more-agents-fewer-blind-spots-inside-github-copilot-code-review/">More agents, fewer blind spots: Inside GitHub Copilot code review</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></description>
+<content:encoded><![CDATA[<p>Agents are writing more of our code every day, and every pull request still needs a review before it merges. Human reviewers can’t read every line of that growing volume, so teams are using AI to help.</p>
+<p>An AI reviewer has to clear a hard bar, though. If it misses real bugs, nobody trusts its silence. If it buries those bugs in false alarms, nobody reads its comments.</p>
+<p>Getting both right means finding actionable bugs, keeping false positives low, and holding latency and cost in check. At a fixed price, we’ve found that several smaller, independent reviewers using complementary models often outperform a single reviewer powered by a stronger model. We used that idea to rebuild Copilot code review’s Lite and Balanced tiers and to launch a new Max tier for your highest-stakes pull requests. This post explains why that works, how we turn many reviewers’ findings into one review, and how we used the idea to rebuild Copilot code review’s tiers.</p>
+<h2 id="why-does-this-work-a-simple-example" tabindex="-1"><span id="h-why-does-this-work-a-simple-example"></span><a class="heading-link" href="https://blog.github.com/ai-and-ml/github-copilot/more-agents-fewer-blind-spots-inside-github-copilot-code-review/#why-does-this-work-a-simple-example">Why does this work? A simple example<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>Consider a review agent with a fixed prompt, model, and set of tools. Suppose it has a 60% chance of flagging a particular bug in a pull request. It might catch that bug on one pass and miss it on the next.</p>
+<p>If we run that reviewer twice, independently and in parallel, the probability that at least one run finds the bug rises to 84%, while the cost doubles. With three independent runs, the probability rises to 94%, while the cost triples.</p>
+<p>More generally, if each reviewer has probability <em>p</em> of finding a particular bug, the probability that at least one of <em>n</em> independent reviewers finds it is 1 − (1 − <em>p</em>)^<em>n</em>. In our example, <em>p</em> = 0.6. The key is that only one reviewer needs to find the bug.</p>
+<p>Running several reviewers also has a cost in time. Review time can increase modestly because we have to wait for the slowest reviewer to finish.</p>
+<h2 id="same-model-and-mixed-model-reviews" tabindex="-1"><span id="h-same-model-and-mixed-model-reviews"></span><a class="heading-link" href="https://blog.github.com/ai-and-ml/github-copilot/more-agents-fewer-blind-spots-inside-github-copilot-code-review/#same-model-and-mixed-model-reviews">Same-model and mixed-model reviews<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>Repeatedly running the same reviewer only takes us so far. We start to see diminishing returns after the third run.</p>
+<p>Each model also has biases shaped by its training. Some bugs remain difficult for a given model to flag, no matter how many times it reviews a pull request. Models have particular strengths when reviewing code, and they also have specific blind spots.</p>
+<p>To illustrate this, we used <a href="https://review-bench.ai/">ReviewBench</a> to measure the percentage of critical bugs found using GPT-6.1 Sol (high reasoning), Claude Opus 5.5 (high reasoning), and combinations of the two. You can read more about ReviewBench in our <a href="https://github.blog/ai-and-ml/github-copilot/reviewbench-an-open-benchmark-for-ai-code-review/">earlier blog post</a>.</p>
+<p>In the chart below, the dashed line shows the highest percentage of critical bugs found at each price point by repeatedly running either GPT-6.1 Sol or Claude Opus 5.5. The solid line shows the highest percentage found by combining the two models.</p>
+<p><img src="https://blog.github.com/wp-content/uploads/2026/11/mixing-benefit-critical-budget.png" alt="Step chart titled “Critical recall vs. budget.” The x-axis shows average-cost budget per PR from $0 to $3; the y-axis shows critical grounded recall from 45% to 70%. Dashed blue “Same model” and solid green “Mixing allowed” lines rise from about 51% recall at low budgets. At $3 per PR, recall is about 61% for the same model and 66% when mixing is allowed, an estimated gain of 4.70 percentage points."></p>
+<p>The solid line is always at or above the dashed line, because a mix can include the single-model option. What matters is the gap between them, which shows the improvement available from mixing models. At $3 per pull request, combining these two models raises the share of critical bugs caught on ReviewBench by 4.9 percentage points, from 61.3% to 66.2%.</p>
+<p>Copilot code review can draw on models from different providers, so it isn’t limited to one model family’s strengths and blind spots. That flexibility lets us pick complementary reviewers that perform best at a given price point.</p>
+<h2 id="cohesive-reviews" tabindex="-1"><span id="h-cohesive-reviews"></span><a class="heading-link" href="https://blog.github.com/ai-and-ml/github-copilot/more-agents-fewer-blind-spots-inside-github-copilot-code-review/#cohesive-reviews">Cohesive reviews<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>When two independent reviewers examine the same code, they may find some of the same bugs, and each may find issues the other misses. To reduce noise and avoid reporting the same issue several times, we combine their findings into one cohesive review. That means deduplicating findings and removing false positives.</p>
+<p>Copilot code review uses two strategies to do this: voting and agentic aggregation.</p>
+<ul>
+<li><strong>Voting</strong> deduplicates the findings from all reviewers and counts how many reviewers flagged each one. Findings with fewer votes than a set threshold are suppressed, on the assumption that fewer votes signals lower confidence. Voting is fast and cost-effective, because deduplication takes only one-shot LLM calls.</li>
+<li><strong>Agentic aggregation</strong> uses an agent to reconcile the findings from all reviewers into one review. The agent can curate and refine findings, resolve disagreements, and double-check that each finding is accurate. In exchange, the review takes longer and costs more.</li>
+</ul>
+<p>Let’s look at an example of a pull request that changes <code>src/catalog/service.py</code>, a Python file:</p>
+<pre><code>from catalog import cache, repository as repo
+
+CACHE_TTL_SECONDS = 60
+
+
+def get_product(product_id):
+    cached = cache.get(product_id)
+    if cached is not None:
+        return cached
+
+    product = repo.find(product_id)
+    if product is not None:
+        cache.put(
+            product_id,
+            product,
+            ttl_ms=CACHE_TTL_SECONDS,
+        )
+
+    return product
+
+
+def rename_product(product_id, name):
+    repo.rename(product_id, name)
+</code></pre>
+<p>Three independent reviewers examine the changes and produce these findings:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table aria-labelledby="cohesive-reviews"><thead><tr><th scope="col">Candidate finding</th><th scope="col">Reviewer A</th><th scope="col">Reviewer B</th><th scope="col">Reviewer C</th></tr></thead><tbody><tr><td>Cache expiration uses the wrong units</td><td>X</td><td>X</td><td>X</td></tr><tr><td>Renaming a product leaves stale cached data</td><td>X</td><td></td><td>X</td></tr><tr><td>Missing products crash the endpoint</td><td></td><td></td><td>X</td></tr></tbody></table>
+<p>The first two findings are true positives. The cache expects expiration times in milliseconds, and renaming a product updates the database but leaves its cached snapshot unchanged. A closer look at <code>src/api/products.py</code>, a file this pull request didn’t change, tells a different story about the third finding:</p>
+<pre><code>from catalog.service import get_product
+
+
+def product_endpoint(product_id):
+    product = get_product(product_id)
+
+    if product is None:
+        return 404, {"error": "Not found"}
+
+    return 200, {"name": product["name"]}
+</code></pre>
+<p>An existing guard already returns a 404 for a missing product, so the third finding is a false positive. Now consider what happens as we vary the voting threshold, which is the number of reviewers that must flag an issue before we show it:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th scope="col">Threshold</th><th scope="col"># of True Positives</th><th scope="col"># of False Positives</th><th scope="col">Precision</th><th scope="col">Recall</th></tr></thead><tbody><tr><td>1</td><td>2</td><td>1</td><td>67%</td><td>100%</td></tr><tr><td>2</td><td>2</td><td>0</td><td>100%</td><td>100%</td></tr><tr><td>3</td><td>1</td><td>0</td><td>100%</td><td>50%</td></tr></tbody></table>
+<p>With a threshold of one vote, we flag two real bugs and one false positive. Raising the threshold to two removes the false positive and leaves only real bugs, which raises precision. Raising it to three drops one of the real bugs, which lowers recall.</p>
+<p>Voting gives us a cheap, fast, and simple way to curate findings. The challenge is choosing the right threshold, which can vary between pull requests. Agentic aggregation lets a more capable model check each finding, remove false positives, and filter out low-severity nits. In this example, an aggregator that checked <code>src/api/products.py</code> could drop the false positive and keep both real bugs, at the cost of a longer, more expensive review.</p>
+<p>Voting rewards agreement and controls noise, which makes it useful when cost and latency are tight. Agentic aggregation costs more and, in our experiments, produced higher-quality findings.</p>
+<h2 id="new-review-tiers" tabindex="-1"><span id="h-new-review-tiers"></span><a class="heading-link" href="https://blog.github.com/ai-and-ml/github-copilot/more-agents-fewer-blind-spots-inside-github-copilot-code-review/#new-review-tiers">New review tiers<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>We used independent, complementary reviewers and aggregation to rebuild our existing Lite and Balanced tiers and to launch a new Max tier. At a high level, each tier reviews your pull request with these agents:</p>
+<ul>
+<li><strong>Lite:</strong> 4× GPT-5.6 Luna reviewers, combined with voting.</li>
+<li><strong>Balanced:</strong> 3× GPT-6.1 Sol reviewers, combined with agentic aggregation by GPT-6 Astra.</li>
+<li><strong>Max:</strong> 4× GPT-6.1 Sol, 2× Claude Opus 5.5, and 2× GPT-6 Astra reviewers, combined with agentic aggregation by GPT-6.1 Sol.</li>
+</ul>
+<p>To develop and iterate on the initial configurations for all three tiers, we used <a href="https://review-bench.ai/">ReviewBench</a>, a benchmark for code review agents built on representative GitHub pull requests and production-aligned metrics. We then ran several rounds of online experiments on internal and external traffic.</p>
+<h3 id="how-we-measure" tabindex="-1"><span id="h-how-we-measure"></span><a class="heading-link" href="https://blog.github.com/ai-and-ml/github-copilot/more-agents-fewer-blind-spots-inside-github-copilot-code-review/#how-we-measure">How we measure<span class="heading-link-symbol" aria-hidden="true"></span></a></h3>
+<ul>
+<li><strong>Online experiments:</strong> In total, 1.4 million pull requests, including external ones, were involved in the online experiments to design the lite and balanced tiers between September 16 and October 7. We used 30K internal reviews within GitHub and Microsoft between October 2 and 7 to design and test the Max tier.</li>
+<li><strong>Severity:</strong> Each finding is labeled critical, moderate, or low by a separate agent using a rubric. A critical comment is a concrete problem that should be fixed before merging; a moderate one is an issue that affects behavior but is unlikely to cause serious harm, while a low severity comment is one that describes a minor improvement that can safely be deferred.</li>
+<li><strong>Precision:</strong> The share of findings that are real issues.</li>
+<li><strong>Recall:</strong> The share of real issues that Copilot code review found. We estimate this at review time by looking at the comments and issues identified by other agents or humans and comparing them to those flagged by Copilot code review.</li>
+<li><strong>Addressed/Ignored/False positive:</strong> Just as we have a separate agent label severity, we also have an agent check whether a comment was addressed or ignored. An addressed comment is one which is fixed when the pull request merges, while an ignored one is one on which a user does not act upon. A false positive is a comment that a user has explicitly indicated is incorrect or invalid.</li>
+</ul>
+<p>Here’s how the final tier configurations performed online:</p>
+<p><img src="https://blog.github.com/wp-content/uploads/2026/11/712923590-35b634d4-ca9c-4792-9226-855673f88bb6.png" alt="Comparison table for Lite, Balanced, and Max. Online precision is 69%, 75%, and 73%; recall is 57%, 61%, and 67%; F1 is 62, 67, and 69. Findings per review are 1.24, 1.14, and 2.01, with 0.58, 0.41, and 0.75 high-severity findings. Median cost per review is $0.19, $1.18, and $7.90; median time is 4, 4, and 12 minutes."></p>
+<p><em>Note: The F1 score is the harmonic mean of precision and recall and is used in ReviewBench (in an offline setting) to rank review agents.</em></p>
+<h3 id="what-is-the-difference-in-coverage-and-quality" tabindex="-1"><span id="h-what-is-the-difference-in-coverage-and-quality"></span><a class="heading-link" href="https://blog.github.com/ai-and-ml/github-copilot/more-agents-fewer-blind-spots-inside-github-copilot-code-review/#what-is-the-difference-in-coverage-and-quality">What is the difference in coverage and quality?<span class="heading-link-symbol" aria-hidden="true"></span></a></h3>
+<p>First, let’s compare the average number of findings per review for each tier, broken down by severity:</p>
+<p><img src="https://blog.github.com/wp-content/uploads/2026/11/711862915-c91a9635-7609-4e1f-b806-d56874ec519d.png" alt="Stacked bars show average high-, medium-, and low-severity findings per review. Lite: 0.58 high, 0.47 medium, 0.18 low, total 1.24. Balanced: 0.41 high, 0.65 medium, 0.08 low, total 1.14. Max: 0.75 high, 1.09 medium, 0.17 low, total 2.01."></p>
+<p>Max provides the greatest coverage, especially of critical issues, which was our goal. Lite and Balanced produce a similar total number of findings per review, and Lite produces more critical and low-severity findings. Balanced finds fewer issues than Lite, but more of them are worth fixing.</p>
+<p>The chart below shows the percentage of critical and moderate findings that developers addressed, ignored, or that were classified as false positives, for each tier:</p>
+<p><img src="https://blog.github.com/wp-content/uploads/2026/11/711862909-4358055c-34f2-4af2-9d46-f1940fafa4b7.png" alt="Stacked bars compare addressed, ignored, and false-positive findings for Lite, Balanced, and Max reviews. For critical findings, addressed rates are 59.9%, 70.0%, and 76.3%; for moderate findings, 63.3%, 67.7%, and 74.4%."></p>
+<p>Together, these form three distinct tiers. Developers act on more findings as you move from Lite to Balanced to Max. That makes Lite better for frequent review while you’re iterating, and moving to Balanced and Max as you get closer to final.</p>
+<h3 id="how-much-do-the-tiers-cost" tabindex="-1"><span id="h-how-much-do-the-tiers-cost"></span><a class="heading-link" href="https://blog.github.com/ai-and-ml/github-copilot/more-agents-fewer-blind-spots-inside-github-copilot-code-review/#how-much-do-the-tiers-cost">How much do the tiers cost?<span class="heading-link-symbol" aria-hidden="true"></span></a></h3>
+<p>Each <a href="https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/code-review#estimated-consumption">tier</a> targets a specific price and quality range, with target costs rising roughly 6× from one tier to the next. Lite is designed for frequent reviews as you iterate. Max is designed for a thorough pass before you merge.</p>
+<p><img src="https://blog.github.com/wp-content/uploads/2026/11/711862905-1d231c24-62b9-4df2-8dcb-256d789ef704.png" alt="Three overlapping cost distributions on a logarithmic USD axis compare Lite, Balanced, and Max plans. Median costs are $0.19, $1.18, and $7.90; dashed lines mark average costs of $0.27, $1.50, and $9.27."></p>
+<p>Balanced sits between them, offering a middle ground between fast iteration and a final review.</p>
+<p>Max also asks more of you. It leaves about two findings per review, compared with about 1.1 to 1.2 for Lite and Balanced, so there’s more to read. It’s worth using it where a missed bug would typically cost more than the review.</p>
+<h3 id="how-long-does-each-tier-take" tabindex="-1"><span id="h-how-long-does-each-tier-take"></span><a class="heading-link" href="https://blog.github.com/ai-and-ml/github-copilot/more-agents-fewer-blind-spots-inside-github-copilot-code-review/#how-long-does-each-tier-take">How long does each tier take?<span class="heading-link-symbol" aria-hidden="true"></span></a></h3>
+<p>Review time matters too. Sometimes you need fast feedback while you build. Other times, correctness and thoroughness matter more than speed.</p>
+<p><img src="https://blog.github.com/wp-content/uploads/2026/11/711862928-94a08254-b6f8-4683-84b9-111273f692b6.png" alt="Overlaid duration distributions compare Lite, Balanced, and Max. Median times are 3.8, 3.9, and 12.4 minutes; the 90th-percentile times are 7.3, 7.8, and 20.0 minutes."></p>
+<p>Lite and Balanced typically finish in about four minutes. Max takes about 12 minutes at the median and can take 20 minutes at the 90th percentile, so it fits best as a final pass.</p>
+<h3 id="just-a-starting-point" tabindex="-1"><span id="h-just-a-starting-point"></span><a class="heading-link" href="https://blog.github.com/ai-and-ml/github-copilot/more-agents-fewer-blind-spots-inside-github-copilot-code-review/#just-a-starting-point">Just a starting point<span class="heading-link-symbol" aria-hidden="true"></span></a></h3>
+<p>This is a snapshot of where the tiers stand today. As new models become available and our approach improves, we’ll update each tier to deliver the best performance we can within its price range.</p>
+<h2 id="next-review-effort-that-fits-the-change" tabindex="-1"><span id="h-next-review-effort-that-fits-the-change"></span><a class="heading-link" href="https://blog.github.com/ai-and-ml/github-copilot/more-agents-fewer-blind-spots-inside-github-copilot-code-review/#next-review-effort-that-fits-the-change">Next: Review effort that fits the change<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>Every tier uses the same tools and review prompt. The tier sets how hard Copilot code review looks. Your repository’s context sets what it knows to look for, including your team’s conventions, the exceptions you allow, and the mistakes your reviewers keep catching.</p>
+<p>Different parts of a pull request may also need different levels of attention. Some may require a frontier model, while a smaller model may be sufficient for others. We’re working toward dynamic code review, dispatching reviewers from a roster of review personas to specific parts of a pull request and tailoring the review to its needs.</p>
+<p>The goal remains one useful review: more chances to catch important issues, without handing the work of sorting through findings back to you.</p>
+<div class="ghd-cta" data-container="cta">
+<p>Try the <a href="https://github.blog/changelog/2026-10-28-copilot-code-review-merge-with-confidence-with-max-and-approvals">Max tier</a> on your next high-stakes pull request.</p>
+</div>
+<h3 id="acknowledgments" tabindex="-1"><span id="h-acknowledgments"></span><a class="heading-link" href="https://blog.github.com/ai-and-ml/github-copilot/more-agents-fewer-blind-spots-inside-github-copilot-code-review/#acknowledgments">Acknowledgments<span class="heading-link-symbol" aria-hidden="true"></span></a></h3>
+<p>Thank you to the science, engineering, and product teams across GitHub and Microsoft who helped make these new tiers a reality!</p>
+<p>The post <a href="https://blog.github.com/ai-and-ml/github-copilot/more-agents-fewer-blind-spots-inside-github-copilot-code-review/">More agents, fewer blind spots: Inside GitHub Copilot code review</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></content:encoded>
+</item>
+<item>
+<title>Private vulnerability reporting is reshaping open source security on GitHub</title>
+<link>https://blog.github.com/security/vulnerability-research/private-vulnerability-reporting-is-reshaping-open-source-security-on-github/</link>
+<dc:creator><![CDATA[Jonathan Evans]]></dc:creator>
+<pubDate>Mon, 30 Nov 2026 16:00:00 +0000</pubDate>
+<category><![CDATA[Security]]></category>
+<category><![CDATA[Vulnerability research]]></category>
+<category><![CDATA[GitHub Security Lab]]></category>
+<category><![CDATA[open source security]]></category>
+<category><![CDATA[private vulnerability reporting]]></category>
+<category><![CDATA[repository security advisories]]></category>
+<category><![CDATA[security research]]></category>
+<category><![CDATA[supply chain security]]></category>
+<category><![CDATA[vulnerability disclosure]]></category>
+<guid isPermaLink="false">https://github.blog/private-vulnerability-reporting-is-reshaping-open-source-security-on-github</guid>
+<description><![CDATA[<p>More repositories are opening a private channel for vulnerability reports—and researchers are using it at record scale. Here’s what the data tells us about adoption, response times, advisory metadata, and the work ahead.</p>
+<p>The post <a href="https://blog.github.com/security/vulnerability-research/private-vulnerability-reporting-is-reshaping-open-source-security-on-github/">Private vulnerability reporting is reshaping open source security on GitHub</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></description>
+<content:encoded><![CDATA[<p>This year, security researchers submitted over 85,000 private vulnerability reports on GitHub, more than eight times the total for all of 2025. Maintainers completed more triage decisions than in any previous full year, but report volume grew even faster, increasing the number and share of reports waiting for triage.</p>
+<p>Private vulnerability reporting (PVR) supports this coordination, giving security researchers and maintainers a private place to disclose, discuss, and fix vulnerabilities in public repositories. GitHub introduced the feature in public beta in 2022 and made it <a href="https://github.blog/security/supply-chain-security/private-vulnerability-reporting-now-generally-available/">generally available in 2023</a>.</p>
+<p>Since then, PVR adoption has accelerated. More repositories have opened private reporting channels; more researchers are using them; and maintainers are accepting, closing, and remediating more reports.</p>
+<p>This growth is good for open source security. It also presents an operational challenge: helping maintainers evaluate a rapidly growing volume of reports without allowing important vulnerabilities to go unnoticed.</p>
+<p>This post examines aggregate PVR trends from the feature’s launch through August 2026, including adoption, report volume, triage, response times, remediation activity, credits, and advisory metadata. It does not analyze private report text or identify individual reporters.</p>
+<h2 id="key-findings" tabindex="-1"><span id="h-key-findings"></span><a class="heading-link" href="https://blog.github.com/security/vulnerability-research/private-vulnerability-reporting-is-reshaping-open-source-security-on-github/#key-findings">Key findings<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<ul>
+<li><strong>PVR adoption continues to accelerate.</strong> As of September 3, 2026, more than 1.90 million currently eligible public repositories have PVR enabled. From January through August 2026, 680,651 repositories enabled PVR—40.2% more than in all of 2025.</li>
+<li><strong>Report volume reached a new scale.</strong> Researchers submitted 85,520 reports from January through August 2026, 8.4 times the full-year 2025 total.</li>
+<li><strong>Maintainers scaled throughput, although triage share declined.</strong> Triage decisions (i.e, accepted and closed decisions) covered 59.9% of January through August 2026 intake, compared with an average of 73.4% across 2024 and 2025.</li>
+<li><strong>The backlog grew in both size and share.</strong> Reports waiting for triage rose from 6,256 (28.5%) at the end of 2025 to 40,440 (37.6%) at the end of August 2026.</li>
+<li><strong>Published advisories remain highly structured.</strong> Every published advisory originating from a PVR report submitted from January through August 2026 includes severity and affected-version metadata, and 78.1% include a Common Vulnerability Scoring System (CVSS) assessment—a 15.1 percentage point difference with other advisories.</li>
+</ul>
+<p><a href="https://securitylab.github.com/resources/open-source/private-vulnerability-reporting-open-source-security/">Read the full report ></a></p>
+<h2 id="pvr-adoption-is-accelerating" tabindex="-1"><span id="h-pvr-adoption-is-accelerating"></span><a class="heading-link" href="https://blog.github.com/security/vulnerability-research/private-vulnerability-reporting-is-reshaping-open-source-security-on-github/#pvr-adoption-is-accelerating">PVR adoption is accelerating<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>By the end of August 2026, 1,891,639 eligible public repositories active in the last six months across 308,834 owners had enabled PVR. That is 0.9% of the 200+ million eligible public repositories. The percentage is small because the eligible population includes the very long tail of public repositories.</p>
+<p>Adoption accelerated in 2025 and again from January through August 2026:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table aria-labelledby="pvr-adoption-is-accelerating"><thead><tr><th scope="col"><strong>Period</strong> </th><th scope="col"><strong>Newly enabled repositories</strong> </th><th scope="col"><strong>Owners enabling PVR for the first time</strong> </th></tr></thead><tbody><tr><td>October-December 2022 </td><td>9,655 </td><td>6,576 </td></tr><tr><td>2023 </td><td>369,410 </td><td>57,201 </td></tr><tr><td>2024 </td><td>354,163 </td><td>53,360 </td></tr><tr><td>2025 </td><td>485,436 </td><td>70,348 </td></tr><tr><td>January through August 2026 </td><td>680,651 </td><td>121,349 </td></tr></tbody></table>
+<p><img src="https://blog.github.com/wp-content/uploads/2026/11/pvr-adoption-over-time.png" alt="Chart showing PVR adoption by repositories rising from 369,410 in 2023 to a projected 1,020,977 in 2026, with owners rising from 57,201 to 182,024."></p>
+<p><em>Annual PVR enablement among currently eligible public repositories and the first enablement by each repository owner. The 2026 values are projected based on January through August 2026 numbers.</em></p>
+<p>August 2026 alone added 95,391 eligible repositories and 24,568 owners enabling PVR for the first time.</p>
+<p>Enablement rises with repository star count. More than one in three repositories with at least 10,000 stars have enabled PVR.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th scope="col"><strong>Current stars</strong> </th><th scope="col"><strong>Eligible repositories</strong> </th><th scope="col"><strong>PVR enabled</strong> </th><th scope="col"><strong>Enablement rate</strong> </th></tr></thead><tbody><tr><td>0-9 </td><td>209,033,688 </td><td>1,685,251 </td><td>0.8% </td></tr><tr><td>10-99 </td><td>1,515,059 </td><td>130,299 </td><td>8.6% </td></tr><tr><td>100-999 </td><td>402,991 </td><td>52,315 </td><td>13.0% </td></tr><tr><td>1,000-9,999 </td><td>90,537 </td><td>19,198 </td><td>21.2% </td></tr><tr><td>10,000+ </td><td>12,444 </td><td>4,576 </td><td>36.8% </td></tr></tbody></table>
+<p><img src="https://blog.github.com/wp-content/uploads/2026/11/pvr-enablement-by-stars.png" alt="Bar chart showing PVR enablement rising with repository star count, from 0.8% for 0–9 stars to 36.8% for 10,000-plus stars."></p>
+<p><em>Current PVR enablement among public, non-archived repositories, grouped by current star count.</em></p>
+<p>Enablement is broader than observed use, as expected. Most repositories will not receive a vulnerability report soon after enabling the feature. For repositories that enabled PVR in January 2026, 0.55% received a report within 180 days. Enabling PVR creates a secure reporting channel; it does not imply that a vulnerability will be found.</p>
+<h2 id="report-volume-grew-more-than-eightfold" tabindex="-1"><span id="h-report-volume-grew-more-than-eightfold"></span><a class="heading-link" href="https://blog.github.com/security/vulnerability-research/private-vulnerability-reporting-is-reshaping-open-source-security-on-github/#report-volume-grew-more-than-eightfold">Report volume grew more than eightfold<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>PVR report volume grew steadily after launch, then shifted to a new scale in 2026 through August.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table aria-labelledby="report-volume-grew-more-than-eightfold"><thead><tr><th scope="col"><strong>Submission Period</strong> </th><th scope="col"><strong>Reports</strong> </th><th scope="col"><strong>Reports currently marked accepted</strong> </th><th scope="col"><strong>Published advisories</strong> </th></tr></thead><tbody><tr><td>September-December 2022 </td><td>257 </td><td>86 </td><td>31 </td></tr><tr><td>2023 </td><td>4,140 </td><td>1,378 </td><td>792 </td></tr><tr><td>2024 </td><td>7,382 </td><td>1,987 </td><td>1,262 </td></tr><tr><td>2025 </td><td>10,147 </td><td>3,347 </td><td>2,471 </td></tr><tr><td>January through August 2026 </td><td>85,520 </td><td>21,067 </td><td>13,495 </td></tr></tbody></table>
+<p><img src="https://blog.github.com/wp-content/uploads/2026/11/pvr-monthly-report-volume.png" alt="Quarterly chart showing private vulnerability reports increasing from 410 in October 2023 to 14,641 in July 2026."></p>
+<p><em>The chart shows January, April, July, and October values at three-month intervals from October 2023 through July 2026.</em></p>
+<p>Researchers submitted 85,520 reports from January through August 2026. That is 8.4 times the full-year 2025 total. Reports currently marked accepted are already 6.3 times the 2025 total, and published advisories are 5.5 times the 2025 total.</p>
+<p>August alone had 18,071 reports from 3,850 reporter accounts across 4,763 repositories. In the current snapshot, 3,260 August reports had been accepted and 1,493 had been published.</p>
+<p>Participation is broadening, but activity is also concentrated. In August, 69.1% of active reporters were making their first appearance in the PVR data. At the same time, the top 1% of reporters submitted 29.8% of reports, and the top 10% submitted 63.3%. These aggregate measures help explain how PVR can attract new participants while also supporting researchers who report vulnerabilities across many projects.</p>
+<h2 id="maintainers-scaled-triage-with-the-surge" tabindex="-1"><span id="h-maintainers-scaled-triage-with-the-surge"></span><a class="heading-link" href="https://blog.github.com/security/vulnerability-research/private-vulnerability-reporting-is-reshaping-open-source-security-on-github/#maintainers-scaled-triage-with-the-surge">Maintainers scaled triage with the surge<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>Maintainers made more triage decisions from January through August 2026 than in any previous full year. They accepted 21,323 reports and closed 29,934 without acceptance. For comparison, maintainers accepted 3,046 reports and closed 4,347 without acceptance in all of 2025.</p>
+<p>Triage decisions covered 73.8% of intake in 2024 and 72.9% in 2025. From January through August 2026, decisions covered 59.9% of intake.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table aria-labelledby="maintainers-scaled-triage-with-the-surge"><thead><tr><th scope="col"><strong>Period</strong> </th><th scope="col"><strong>New reports</strong> </th><th scope="col"><strong>Triage decisions</strong> </th><th scope="col"><strong>Triage decisions as a share of intake</strong> </th><th scope="col"><strong>First action within 30 days</strong> </th></tr></thead><tbody><tr><td>2024 </td><td>7,382 </td><td>5,451 </td><td>73.8% </td><td>59.5% </td></tr><tr><td>2025 </td><td>10,147 </td><td>7,393 </td><td>72.9% </td><td>57.3% </td></tr><tr><td>January through August 2026 </td><td>85,520 </td><td>51,257 </td><td>59.9% </td><td>52.3% </td></tr></tbody></table>
+<p>Decisions often occur days or weeks after submission, so a rapid increase in intake can temporarily lower the same-period ratio even if maintainer performance is unchanged.</p>
+<p>The table’s final column compares reports after the same 30-day period and includes only reports that have had a full 30 days to receive an action. The 2024-2025 average is 58.4%, compared with 52.3% for eligible reports submitted from January through August 2026. That 6.1-point difference is meaningfully smaller than the 13.5-point difference between intake and decisions during each period.</p>
+<p><img src="https://blog.github.com/wp-content/uploads/2026/11/pvr-intake-versus-triage.png" alt="Quarterly line chart comparing new private vulnerability reports with triage decisions from October 2023 through July 2026."></p>
+<p><em>The chart shows January, April, July, and October values at three-month intervals from October 2023 through July 2026.</em></p>
+<p>Maintainers scaled triage decisions dramatically in raw terms, <strong>completing more than six times as many decisions</strong> from January through August 2026 as in all of 2025. The same-period triage share fell by about 13.5 percentage points, but comparing reports after the same 30-day period suggests that intake timing and the limited time available for recent reports explain a meaningful portion of that difference.</p>
+<h2 id="record-maintainer-effort-is-meeting-an-even-larger-surge" tabindex="-1"><span id="h-record-maintainer-effort-is-meeting-an-even-larger-surge"></span><a class="heading-link" href="https://blog.github.com/security/vulnerability-research/private-vulnerability-reporting-is-reshaping-open-source-security-on-github/#record-maintainer-effort-is-meeting-an-even-larger-surge">Record maintainer effort is meeting an even larger surge<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>At the end of 2025, 6,256 reports were waiting for triage. By the end of August 2026, that number had grown to 40,440.</p>
+<p>The percentage matters as much as the raw count. If the backlog had grown only because the entire PVR population grew, its share could have remained stable. Instead, reports waiting for triage increased from 28.5% to 37.6% of all reports, an increase of 9.1 percentage points.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table aria-labelledby="record-maintainer-effort-is-meeting-an-even-larger-surge"><thead><tr><th scope="col"><strong>Snapshot</strong> </th><th scope="col"><strong>Waiting for triage</strong> </th><th scope="col"><strong>Accepted</strong> </th><th scope="col"><strong>Closed without acceptance</strong> </th></tr></thead><tbody><tr><td>2022 year end </td><td>129 (50.2%) </td><td>64 (24.9%) </td><td>64 (24.9%) </td></tr><tr><td>2023 year end </td><td>1,370 (31.2%) </td><td>1,326 (30.2%) </td><td>1,698 (38.6%) </td></tr><tr><td>2024 year end </td><td>3,375 (28.6%) </td><td>3,227 (27.4%) </td><td>5,172 (43.9%) </td></tr><tr><td>2025 year end </td><td>6,256 (28.5%) </td><td>6,273 (28.6%) </td><td>9,390 (42.8%) </td></tr><tr><td>2026 through August </td><td>40,440 (37.6%) </td><td>27,596 (25.7%) </td><td>38,740 (36.1%) </td></tr></tbody></table>
+<p><img src="https://blog.github.com/wp-content/uploads/2026/11/pvr-backlog-count-and-share.png" alt="Bar chart showing the PVR triage backlog growing from 129 in 2022 to 40,440 through August 2026."></p>
+<p><em>Reports waiting for triage at each calendar year end. The 2026 value is January through August 2026.</em></p>
+<p>For this analysis, <strong>accepted</strong> means a maintainer accepted the report, regardless of whether it remains open, is later closed, or is published. <strong>Closed without acceptance</strong> means the report was closed before a maintainer accepted it. A small edge case (670 reports, or 0.6% of all reports by the end of August) was published without a recorded acceptance event and is not shown in the summary table.</p>
+<p>The age of the backlog adds important context. Its median age fell from 270 days in December 2025 to 72 days in August 2026 because the surge added many new reports. But the older backlog did not disappear: The number of reports waiting more than 180 days increased from 3,832 to 5,959.</p>
+<p>This is why counts and percentages belong together. The share of reports older than 180 days fell from 61.3% to 14.7%, even as the number increased by more than 2,100. At the end of August, 29,613 waiting reports were more than 30 days old and 16,165 were more than 90 days old.</p>
+<p>After receiving a private report, maintainers can <a href="https://docs.github.com/code-security/tutorials/fix-reported-vulnerabilities/collaborate-in-a-fork">start a temporary private fork</a> to collaborate on a patch without exposing the vulnerability before the fix is ready. GitHub links that workspace to the repository security advisory.</p>
+<p>Through August 2026, temporary private forks had been used for 12,401 PVR reports. Usage increased substantially after 2023:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th scope="col"><strong>Report creation period</strong> </th><th scope="col"><strong>Reports using a temporary private fork</strong> </th><th scope="col"><strong>Share of all reports</strong> </th><th scope="col"><strong>Share of reports ever accepted</strong> </th></tr></thead><tbody><tr><td>2023 </td><td>234 </td><td>5.7% </td><td>10.6% </td></tr><tr><td>2024 </td><td>1,336 </td><td>18.1% </td><td>39.2% </td></tr><tr><td>2025 </td><td>1,870 </td><td>18.4% </td><td>33.2% </td></tr><tr><td>2026 through August </td><td>8,960 </td><td>10.5% </td><td>26.7% </td></tr></tbody></table>
+<p>While the total number of reports using private forks has increased in 2026, the share of reports using them has fallen significantly. Many of the reports have yet to be fixed, so it is to be seen whether this is a real move away from private forks. </p>
+<p>Calendar-month activity shows the operational growth more directly. Maintainers started 1,815 temporary private forks in all of 2025 and 9,123 from January through August 2026. Monthly creations rose from 74 in October 2023 to 1,627 in July 2026; August reached 1,819. </p>
+<p><img src="https://blog.github.com/wp-content/uploads/2026/11/pvr-temporary-private-fork-activity.png" alt="Line chart of temporary private forks started each quarter, increasing from 74 in October 2023 to 1,627 in July 2026."></p>
+<p><em>The chart shows January, April, July, and October values at three-month intervals from October 2023 through July 2026.</em></p>
+<h2 id="published-advisories-have-high-metadata-completeness" tabindex="-1"><span id="h-published-advisories-have-high-metadata-completeness"></span><a class="heading-link" href="https://blog.github.com/security/vulnerability-research/private-vulnerability-reporting-is-reshaping-open-source-security-on-github/#published-advisories-have-high-metadata-completeness">Published advisories have high metadata completeness<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>Complete, structured reports help maintainers evaluate vulnerabilities and help published advisories reach affected users.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table aria-labelledby="published-advisories-have-high-metadata-completeness"><thead><tr><th scope="col"><strong>Field</strong> </th><th scope="col"><strong>2023</strong> </th><th scope="col"><strong>2024</strong> </th><th scope="col"><strong>2025</strong> </th><th scope="col"><strong>January through August 2026</strong> </th></tr></thead><tbody><tr><td>Severity (required) </td><td>100.0% </td><td>100.0% </td><td>100.0% </td><td>100.0% </td></tr><tr><td>CVSS assessment </td><td>69.8% </td><td>76.0% </td><td>77.6% </td><td>78.1% </td></tr><tr><td>Affected versions (required) </td><td>100.0% </td><td>100.0% </td><td>100.0% </td><td>100.0% </td></tr><tr><td>Patch or fixed version </td><td>88.0% </td><td>89.4% </td><td>89.0% </td><td>86.4% </td></tr><tr><td>Credit </td><td>99.4% </td><td>99.3% </td><td>99.4% </td><td>99.8% </td></tr><tr><td>CWE </td><td>39.1% </td><td>48.5% </td><td>44.6% </td><td>38.2% </td></tr></tbody></table>
+<p><img src="https://blog.github.com/wp-content/uploads/2026/11/pvr-data-completeness.png" alt="Chart comparing 2023, 2025, and January-August 2026 metadata completeness across severity, CVSS, affected versions, patches, credits, and CWE."></p>
+<p><em>The percentage of published PVR advisories with each metadata category, showing reports created in 2023, 2025, and January through August 2026. The table contains all four annual groups.</em></p>
+<p>The 100% values for severity and affected versions primarily reflect publication requirements rather than optional metadata adoption. GitHub requires <a href="https://docs.github.com/en/rest/security-advisories/repository-advisories#create-a-repository-security-advisory">severity information—either a severity or CVSS assessment</a> and <a href="https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/fix-reported-vulnerabilities/publish-repository-advisory">information about affected versions</a> before publication. A fixed version is recommended but not required, which helps explain why patch coverage remains below 90%.</p>
+<p>Credit coverage remains above 99%. CVSS coverage increased from 69.8% in 2023 to 78.1% for reports submitted from January through August 2026. CWE coverage peaked at 48.5% in 2024 and measured 38.2% for January through August 2026.</p>
+<p>These fields serve different purposes. A clear description and severity help with initial triage, while affected and fixed versions help maintainers publish an accurate advisory and help downstream tools determine who is affected.</p>
+<p>Separately, CVSS usage across all PVR reports also changed. CVSS version 4 represented 11.2% of reports in 2025 and 5.7% of reports submitted from January through August 2026. CVSS version 3 remains the most common at 58.5% of those January through August 2026 reports.</p>
+<p>Credit remains nearly universal among published PVR advisories, but roles other than reporter are less common. A credit attributes a contribution to a GitHub account and is separate from a maintainer accepting the vulnerability report. The credited account can accept the attribution; an accepted credit means the account has agreed to be named. Credit roles are not mutually exclusive.</p>
+<p>Among published advisories submitted from January through August 2026, 21.2% include at least one credit role other than Reporter. Remediation developer appears on 11.2%, Finder on 5.6%, and Tool on 0.6%. Tool credit identifies a tool used to discover or identify a vulnerability. It does not measure all research assisted by artificial intelligence (AI), so these values cannot show how often AI contributed to a report.</p>
+<h2 id="building-for-the-next-stage-of-pvr" tabindex="-1"><span id="h-building-for-the-next-stage-of-pvr"></span><a class="heading-link" href="https://blog.github.com/security/vulnerability-research/private-vulnerability-reporting-is-reshaping-open-source-security-on-github/#building-for-the-next-stage-of-pvr">Building for the next stage of PVR<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>PVR adoption and report volume show that the open source community wants a private, structured way to coordinate vulnerability disclosure. That is a meaningful security improvement.</p>
+<p>The data also shows the next challenge clearly. The community is submitting reports faster than maintainers can triage them, and the share waiting for triage is increasing. Improving notifications, report completeness, prioritization, and maintainer workflows will be essential as PVR continues to grow.</p>
+<p>The goal is not simply to process more reports. It is to help researchers reach the right maintainers, help maintainers make informed decisions sooner, and help users receive accurate security information when a vulnerability is published.</p>
+<h2 id="what-maintainers-and-researchers-can-do" tabindex="-1"><span id="h-what-maintainers-and-researchers-can-do"></span><a class="heading-link" href="https://blog.github.com/security/vulnerability-research/private-vulnerability-reporting-is-reshaping-open-source-security-on-github/#what-maintainers-and-researchers-can-do">What maintainers and researchers can do<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>PVR is doing what it was designed to do: giving researchers a clear, private way to reach maintainers. The next opportunity is to help the community manage that channel at a much larger scale.</p>
+<p><strong>Maintainers can:</strong></p>
+<ul>
+<li><a href="https://docs.github.com/en/code-security/security-advisories/working-with-repository-security-advisories/configuring-private-vulnerability-reporting-for-a-repository">Enable private vulnerability reporting</a> for public repositories. You can use the <a href="https://gh.io/gh-secure"><code>gh secure</code></a> extension to do it for you with one command!</li>
+<li><a href="https://docs.github.com/en/code-security/security-advisories/working-with-repository-security-advisories/configuring-private-vulnerability-reporting-for-a-repository#configuring-notifications-for-private-vulnerability-reporting">Configure notifications</a> so new reports do not go unnoticed.</li>
+<li>Add a <code>SECURITY.md</code> file that explains what is in scope and what information a useful report should contain.</li>
+<li>Acknowledge reports early, even when a complete investigation will take more time.</li>
+</ul>
+<p><strong>Security researchers can:</strong></p>
+<ul>
+<li>Include clear reproduction steps and explain the security impact.</li>
+<li>Identify the affected package and ecosystem.</li>
+<li>Include affected versions and a known fixed version or patch when possible.</li>
+<li>Avoid opening duplicate reports across repositories unless each repository contains an independently affected product.</li>
+<li>Coordinate with maintainers before requesting a CVE.</li>
+</ul>
+<div class="ghd-cta" data-container="cta">
+<p>For a detailed workflow, see <a href="https://github.blog/security/vulnerability-research/a-maintainers-guide-to-vulnerability-disclosure-github-tools-to-make-it-simple/">GitHub’s guide for maintainers receiving a vulnerability report</a>.</p>
+</div>
+<p>The post <a href="https://blog.github.com/security/vulnerability-research/private-vulnerability-reporting-is-reshaping-open-source-security-on-github/">Private vulnerability reporting is reshaping open source security on GitHub</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></content:encoded>
+</item>
+<item>
+<title>Art of play in the age of AI</title>
+<link>https://blog.github.com/news-insights/company-news/art-of-play-in-the-age-of-ai/</link>
+<dc:creator><![CDATA[Polly Davidson]]></dc:creator>
+<dc:creator><![CDATA[Cassidy Williams]]></dc:creator>
+<pubDate>Wed, 25 Nov 2026 16:00:00 +0000</pubDate>
+<category><![CDATA[News & insights]]></category>
+<category><![CDATA[Company news]]></category>
+<category><![CDATA[GitHub Shop]]></category>
+<guid isPermaLink="false">https://github.blog/art-of-play-in-the-age-of-ai</guid>
+<description><![CDATA[<p>Now that code ships faster than ever, you have more time to spend on projects just for the fun of it. Here’s what we can learn through that process as developers.</p>
+<p>The post <a href="https://blog.github.com/news-insights/company-news/art-of-play-in-the-age-of-ai/">Art of play in the age of AI</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></description>
+<content:encoded><![CDATA[<p>As kids, we spent hours tinkering and building and just messing with things. As an adult, I could watch my own young kiddos figure out how certain shapes and movement work all day. Through that play, we improved our problem-solving and language skills, and it’s probably not a stretch to say it was good for our early engineering skills.</p>
+<p>In this era of development now, we’re starting to get a taste of that again. We’re experimenting more, and taking in more changes, because it’s all new!</p>
+<p>For the last four years at GitHub Universe, we’ve had hackable conference badges. What started as a simple e-ink display for your name and job title morphed into a labor of love for <a href="http://github.com/martinwoodward">Martin Woodward</a>, VP of Developer Relations. This year, the badge evolved into a device with a color screen, rechargeable battery, accelerometer sensors, and touch-sensitive gaming controls.</p>
+<p>The tinkering we’ve seen with the badges has been amazing.</p>
+<blockquote class="ghd-pull-quote">
+<p>Hacking the GitHub Universe Badge with these 3 apps that I made!! #GitHubUniverse <a href="https://t.co/Qy5wYPqXf5">https://t.co/Qy5wYPqXf5</a></p>
+<cite>— Connie Xu (@conniecodes) <a href="https://x.com/conniecodes/status/2115301862861861220?ref_src=twsrc%5Etfw">October 28, 2026</a></cite>
+</blockquote>
+<blockquote class="ghd-pull-quote">
+<p>you can play octo drive on your @github universe badge! repo - <a href="https://t.co/DrYkhjvMVt">https://t.co/DrYkhjvMVt</a> <a href="https://t.co/S6jVwxPdEY">https://t.co/S6jVwxPdEY</a></p>
+<cite>— Rishab Kumar (@rishabincloud) <a href="https://x.com/rishabincloud/status/2115203346818838973?ref_src=twsrc%5Etfw">October 27, 2026</a></cite>
+</blockquote>
+<h2 id="coding-needs-room-for-play" tabindex="-1"><span id="h-coding-needs-room-for-play"></span><a class="heading-link" href="https://blog.github.com/news-insights/company-news/art-of-play-in-the-age-of-ai/#coding-needs-room-for-play">Coding needs room for play<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>According to the <a href="https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/">Octoverse</a> report, 40% of pull requests were started by agents by September. That’s a big jump from the 17% we saw in March, which was already a pretty high number.</p>
+<p>With that kind of pace of change, it’s easy to feel unsteady thinking about our coding skills that we’ve been honing as an industry for decades. At the same time, one might argue that the tools and changes in front of us offer more room for experimentation and creativity!</p>
+<p>AI can turn our ideas into working code faster than ever before. We can build things just because we’re curious to see if it’ll work, without the burden of figuring out every single step before getting started. The learning is moving to different parts of the building timeline.</p>
+<p>As Martin said in our GitHub Podcast episode, “Give yourself permission to play, call it learning,” but with the caveat that you should time-box it so that you don’t spend too much time perfecting it. Know when to stop, ship, and share.</p>
+<div class="youtube-embed" data-video-visual="" data-embed-url="https://www.youtube-nocookie.com/embed/FAjvVlHRfy8?autoplay=1&#x26;rel=0&#x26;playsinline=1" data-title="Universe week, hackable badges, and GitHub&#x27;s open source dilemma | S02E06 | The GitHub Podcast"><a href="https://www.youtube.com/watch?v=FAjvVlHRfy8" aria-label="Play video: Universe week, hackable badges, and GitHub&#x27;s open source dilemma | S02E06 | The GitHub Podcast" data-video-play=""><img src="https://i.ytimg.com/vi/FAjvVlHRfy8/hqdefault.jpg" alt="Universe week, hackable badges, and GitHub&#x27;s open source dilemma | S02E06 | The GitHub Podcast" loading="lazy" decoding="async"><span class="youtube-embed-badge" aria-hidden="true"><svg version="1.1" width="24" height="24" viewBox="0 0 24 24" class="octicon octicon-play" aria-hidden="true" data-component="Octicon"><path d="M9.5 15.584V8.416a.5.5 0 0 1 .77-.42l5.576 3.583a.5.5 0 0 1 0 .842l-5.576 3.584a.5.5 0 0 1-.77-.42Z"></path><path d="M1 12C1 5.925 5.925 1 12 1s11 4.925 11 11-4.925 11-11 11S1 18.075 1 12Zm11-9.5A9.5 9.5 0 0 0 2.5 12a9.5 9.5 0 0 0 9.5 9.5 9.5 9.5 0 0 0 9.5-9.5A9.5 9.5 0 0 0 12 2.5Z"></path></svg></span></a></div>
+<h2 id="you-dont-need-a-big-idea-to-start" tabindex="-1"><span id="h-you-don-t-need-a-big-idea-to-start"></span><a class="heading-link" href="https://blog.github.com/news-insights/company-news/art-of-play-in-the-age-of-ai/#you-dont-need-a-big-idea-to-start">You don’t need a big idea to start<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>What’s really exciting is how the scope of projects have changed. With AI tooling, we don’t have to build with everyone in mind every time (not that we necessarily did before, but it was definitely a default mindset for the industry). We can build things way more often for our exact use cases. It could “just work on my machine” and be feature-complete!</p>
+<p>At the GitHub Universe closing keynote, Martin wanted to teach himself machine learning, so he built himself a pedometer onto his conference badge. He used Copilot to collect movement data from the badge’s accelerometer, trained a simple machine-learning model in his browser, and deployed it to the badge. Then he walked around to test whether it could tell the difference between walking, standing still, and fidgeting.</p>
+<p>Imagine just a year or two ago wanting to dabble with machine learning. You totally could have! But for the average developer, that’s a daunting task. The barrier to entry for so many tougher concepts has gotten lower, and that means more people can experiment and have fun with any device they can think of, from a conference badge to a smart picture frame to a home TV.</p>
+<h2 id="ai-with-oversight" tabindex="-1"><span id="h-ai-with-oversight"></span><a class="heading-link" href="https://blog.github.com/news-insights/company-news/art-of-play-in-the-age-of-ai/#ai-with-oversight">AI with oversight<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>AI is top of mind all the time right now, but you are a part of the story, too.</p>
+<p>In order to scale with AI, we need human judgement. We can see the AI tells in writing (“that’s the real unlock!”), in imagery (the fonts, man), or in code (commenting code blocks that have never been commented before). We need to keep the feedback loop, to be able to inspect, debug, and test what the agent produced, and to make whatever we’re building our own.</p>
+<div class="youtube-embed" data-video-visual="" data-embed-url="https://www.youtube-nocookie.com/embed/Gh-hg7lwA0o?autoplay=1&#x26;rel=0&#x26;playsinline=1" data-title="GitHub Universe 2026 closing keynote: open source voices, demos, and the craft of coding"><a href="https://www.youtube.com/watch?v=Gh-hg7lwA0o" aria-label="Play video: GitHub Universe 2026 closing keynote: open source voices, demos, and the craft of coding" data-video-play=""><img src="https://i.ytimg.com/vi/Gh-hg7lwA0o/hqdefault.jpg" alt="GitHub Universe 2026 closing keynote: open source voices, demos, and the craft of coding" loading="lazy" decoding="async"><span class="youtube-embed-badge" aria-hidden="true"><svg version="1.1" width="24" height="24" viewBox="0 0 24 24" class="octicon octicon-play" aria-hidden="true" data-component="Octicon"><path d="M9.5 15.584V8.416a.5.5 0 0 1 .77-.42l5.576 3.583a.5.5 0 0 1 0 .842l-5.576 3.584a.5.5 0 0 1-.77-.42Z"></path><path d="M1 12C1 5.925 5.925 1 12 1s11 4.925 11 11-4.925 11-11 11S1 18.075 1 12Zm11-9.5A9.5 9.5 0 0 0 2.5 12a9.5 9.5 0 0 0 9.5 9.5 9.5 9.5 0 0 0 9.5-9.5A9.5 9.5 0 0 0 12 2.5Z"></path></svg></span></a></div>
+<h2 id="be-kind-keep-maintainers-in-mind" tabindex="-1"><span id="h-be-kind-keep-maintainers-in-mind"></span><a class="heading-link" href="https://blog.github.com/news-insights/company-news/art-of-play-in-the-age-of-ai/#be-kind-keep-maintainers-in-mind">Be kind, keep maintainers in mind<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>It’s really fun to share your experiments with the world, but contributing to existing open source projects take a bit more consideration than that. Both our podcast episode and the keynote addressed this. We’re seeing maintainers get absolutely hammered with AI-powered contributions to their repositories, which adds a <em>lot</em> to the maintenance burden.</p>
+<p>Efforts need to be made by all of us, <a href="https://github.blog/open-source/maintainers/maintainers-dont-need-more-ai-bug-reports-they-need-fixes/">like the one shared here</a>, to help ease burdens for maintainers.</p>
+<p>As Martin explained in the keynote, “Open source is the freedom to inspect, to remix, and to share without asking for permission. But it’s not the freedom to impose your will on others.”</p>
+<p>Forking a repository gives you room to explore your own ideas, and there’s a really fun, exciting power in that. But before you impose those ideas on others and send them to the main repository, make sure you:</p>
+<ul>
+<li>Read the contribution guidelines</li>
+<li>Check existing issues</li>
+<li>Understand what the project needs</li>
+</ul>
+<p>Respecting that work helps keep open source manageable (and even enjoyable) for the people looking after it.</p>
+<h2 id="now-its-your-turn" tabindex="-1"><span id="h-now-it-s-your-turn"></span><a class="heading-link" href="https://blog.github.com/news-insights/company-news/art-of-play-in-the-age-of-ai/#now-its-your-turn">Now it’s your turn<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>We answered the perennial question on our badge, “But can it run Doom?” Why yes, yes it does. <a href="https://badger.github.io/">Give it a go on our virtual badge</a>, and try tinkering on it yourself.</p>
+<p><a href="https://thegithubshop.com/products/github-universe-2026-hackable-badge">Then get your hands on your own badge</a>. We made some extra badges just for you. Order yours today, then tell us what you’ll be building. Plus, use code <code>FREESHIPBLOG26</code> for free standard shipping through December 1, 2026.</p>
+<div class="ghd-cta" data-container="cta">
+<p><a href="https://the-github-podcast.simplecast.com/">Subscribe to the GitHub Podcast ></a></p>
+</div>
+<p>The post <a href="https://blog.github.com/news-insights/company-news/art-of-play-in-the-age-of-ai/">Art of play in the age of AI</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></content:encoded>
+</item>
+<item>
+<title>How to choose the next safe step in application modernization</title>
+<link>https://blog.github.com/ai-and-ml/github-copilot/how-to-choose-the-next-safe-step-in-application-modernization/</link>
+<dc:creator><![CDATA[Sam Quakenbush]]></dc:creator>
+<pubDate>Wed, 25 Nov 2026 15:00:00 +0000</pubDate>
+<category><![CDATA[AI & ML]]></category>
+<category><![CDATA[GitHub Copilot]]></category>
+<category><![CDATA[application modernization]]></category>
+<guid isPermaLink="false">https://github.blog/how-to-choose-the-next-safe-step-in-application-modernization</guid>
+<description><![CDATA[<p>Learn how to assess a legacy application, choose a bounded modernization step, and reuse the method with a GitHub Copilot agent skill.</p>
+<p>The post <a href="https://blog.github.com/ai-and-ml/github-copilot/how-to-choose-the-next-safe-step-in-application-modernization/">How to choose the next safe step in application modernization</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></description>
+<content:encoded><![CDATA[<p>A request to modernize an application often starts with a technology question: Which framework should replace the old one? Before you choose, find out what still works. Then collect evidence that can act as a regression net for that behavior and show where modernization is necessary.</p>
+<p>I used an evidence-first method on four public applications, from a small Node.js game to a large Java enterprise resource planning (ERP) application. Each needed a different treatment, but the way I collected evidence, chose the next experiment, and decided on possible proof points was repeatable.</p>
+<p>This post walks through that process so you can apply it to one application of your own. It also shows how to encode the procedure in a <a href="https://docs.github.com/en/enterprise-cloud@latest/copilot/concepts/agents/about-agent-skills">GitHub Copilot agent skill</a> while keeping architectural judgment with the people responsible for the system.</p>
+<h2 id="build-evidence-before-choosing-a-target" tabindex="-1"><span id="h-build-evidence-before-choosing-a-target"></span><a class="heading-link" href="https://blog.github.com/ai-and-ml/github-copilot/how-to-choose-the-next-safe-step-in-application-modernization/#build-evidence-before-choosing-a-target">Build evidence before choosing a target<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>The label on an application rarely tells you enough. “Java microservices” doesn’t tell you which Java Development Kit (JDK) runs in production, where that version is pinned, whether the tests execute, or which interfaces other systems depend on. “Legacy monolith” doesn’t tell you whether the business core is broken or whether one retired platform dependency prevents the application from starting.</p>
+<p>Before you recommend a change, build a small evidence inventory:</p>
+<ul>
+<li>Manifests, lockfiles, entry points, and deployable components</li>
+<li>Verified commands for installing, building, testing, packaging, and running</li>
+<li>Runtime pins in containers, CI workflows, deployment files, and developer tooling</li>
+<li>External contracts such as APIs, database behavior, file formats, and user workflows</li>
+<li>End-of-life frameworks and dependencies, with evidence that the application still uses them</li>
+</ul>
+<p>Record uncertainty while you work. I use three simple labels: documented, inferred, and unverified. If two files disagree about the Java version, resolve the contradiction. If you can’t determine whether a CI check blocks merges, say so. Record the unknown rather than treating a guess as a finding.</p>
+<p>That inventory gives you something concrete to review with the people who own the application before you propose changes.</p>
+<h2 id="choose-the-least-disruptive-treatment-that-works" tabindex="-1"><span id="h-choose-the-least-disruptive-treatment-that-works"></span><a class="heading-link" href="https://blog.github.com/ai-and-ml/github-copilot/how-to-choose-the-next-safe-step-in-application-modernization/#choose-the-least-disruptive-treatment-that-works">Choose the least disruptive treatment that works<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>Once you understand the application, make the decision per component. A single system can contain code that should stay, dependencies that should be swapped, and one subsystem that genuinely needs a rewrite.</p>
+<p>First, check whether a capability is still needed. Remove it only after verifying that it is unused or superseded and confirming that decision with its owner. Removal is a separate decision, and it’s not necessarily the most disruptive one.</p>
+<p>For a capability you still need, start with the option that changes the least:</p>
+<ol>
+<li><strong>Keep it.</strong> Supported code that still fits the job doesn’t need a modernization story.</li>
+<li><strong>Upgrade it.</strong> Move to a supported major version and fix the breaking changes.</li>
+<li><strong>Swap it.</strong> Replace an abandoned dependency while preserving the existing design.</li>
+<li><strong>Wrap it.</strong> Stabilize a useful interface and replace the internals in increments.</li>
+<li><strong>Rewrite it.</strong> Use this when no responsible upgrade path exists or the architecture cannot meet the requirement.</li>
+</ol>
+<p>This is a decision order, not a universal ranking of effort or risk. Ask what evidence justifies choosing a more disruptive option. “The code is old” is not enough. A known vulnerability with no patched release for the pinned version, a dependency that fails on the required runtime, or a measured reliability target the current design cannot meet can justify escalation.</p>
+<h2 id="decide-what-proof-is-possible" tabindex="-1"><span id="h-decide-what-proof-is-possible"></span><a class="heading-link" href="https://blog.github.com/ai-and-ml/github-copilot/how-to-choose-the-next-safe-step-in-application-modernization/#decide-what-proof-is-possible">Decide what proof is possible<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>The next question is whether the component can run well enough to produce evidence, even if the legacy CI pipeline is not green.</p>
+<p>Run a time-boxed feasibility check. Try to install dependencies, build on an available toolchain, start the component, and execute at least one meaningful test. Stop when the time box expires. The result sends you down one of two paths.</p>
+<p><strong>Capture behavior, then upgrade.</strong> Use this path when the old application can still run at an acceptable cost. Record its externally visible behavior, fix the test harness where practical, and use those checks to verify the upgrade.</p>
+<p><strong>Build a small modern slice first.</strong> Use this path when the old component cannot run until you have already changed it. Move the thinnest useful workflow to supported technology, prove it, and expand from there. Requiring a complete legacy test suite in this situation is circular. Restoring the test suite is part of the modernization.</p>
+<p>I use the following safety levels, adapted from the <a href="https://github.com/github/awesome-copilot/blob/1899b18da3fa5183652f86165917d553cba1850a/skills/doc-and-modernize/SKILL.md#L350-L373"><code>doc-and-modernize</code> skill</a>, to describe the strongest regression protection available:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table aria-labelledby="decide-what-proof-is-possible"><thead><tr><th scope="col">Level</th><th scope="col">Strongest honest protection</th></tr></thead><tbody><tr><td>L0</td><td>No usable regression net; treat the old code and available documentation as the specification.</td></tr><tr><td>L1</td><td>Small reversible changes, old and new paths in parallel, smoke checks, and domain review.</td></tr><tr><td>L2</td><td>Captured inputs and outputs, snapshots, or other behavioral comparisons.</td></tr><tr><td>L3</td><td>Automated checks cover part of the system, with the remaining gaps named.</td></tr><tr><td>L4</td><td>An automated CI gate combines lint, unit, behavioral, and end-to-end checks for the agreed scope.</td></tr></tbody></table>
+<p>State what you can prove and what risk remains. Even an L4 gate cannot establish that every possible behavior is correct. APIs, database effects, files, rendered output, and business workflows often make durable comparison points because those behaviors can survive a framework or language change.</p>
+<h2 id="piggymetrics-capture-behavior-then-upgrade" tabindex="-1"><span id="h-piggymetrics-capture-behavior-then-upgrade"></span><a class="heading-link" href="https://blog.github.com/ai-and-ml/github-copilot/how-to-choose-the-next-safe-step-in-application-modernization/#piggymetrics-capture-behavior-then-upgrade">PiggyMetrics: capture behavior, then upgrade<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p><a href="https://github.com/samqbush/piggymetricsv2/tree/d1b37dbfff5e973bd09d08753f0b41585b7225d6">PiggyMetrics</a> was the clearest example of an application that looked worse than it was. The project used Java 8, Spring Boot 2.0.3, Spring Cloud Finchley, Zuul, Hystrix, and the old <code>spring-security-oauth2</code> library.</p>
+<p>It would have been easy to call the application unworkable and start drawing a new architecture. The feasibility check told a different story.</p>
+<p>The <a href="https://github.com/samqbush/piggymetricsv2/blob/d1b37dbfff5e973bd09d08753f0b41585b7225d6/ARCHITECTURE.md#L97-L129">recorded feasibility results</a> show these two probes against the legacy checkout with JDK 8:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table aria-labelledby="piggymetrics-capture-behavior-then-upgrade"><thead><tr><th scope="col">Command</th><th scope="col">Recorded result</th><th scope="col">What it established</th></tr></thead><tbody><tr><td><code>mvn -pl config -am compile</code></td><td>Exit code 0</td><td>The selected config module and required reactor dependencies compiled.</td></tr><tr><td><code>mvn -pl account-service -am test</code></td><td>14 tests ran: five passed and nine errored</td><td>Some service logic passed; embedded MongoDB initialization blocked the other tests.</td></tr></tbody></table>
+<p>These are historical results, not commands expected to reproduce those failures on the modernized checkout. The nine errors traced through <code>Failed to load ApplicationContext</code> to an embedded MongoDB download returning HTTP 403. The pinned binary also targeted i386, which would not run on the Apple Silicon host.</p>
+<p>The probes did <strong>not</strong> establish that the whole application ran or that its integration behavior was correct. They did give me a narrower next step: replace the test dependency and rerun the affected tests before changing the production stack.</p>
+<p>That result saved me from making a very tidy, very expensive mistake. I had already started thinking about which parts of the architecture I might replace. One broken test dependency did not justify redesigning the application, and five passing tests established behavior I could check for unintended changes during modernization.</p>
+<p>The <a href="https://github.com/samqbush/piggymetricsv2/blob/d1b37dbfff5e973bd09d08753f0b41585b7225d6/MODERNIZATION_PLAN.md#L29-L65">modernization plan</a> turned that evidence into a capture-then-upgrade sequence:</p>
+<ol>
+<li>Replace the embedded database dependency with Testcontainers and establish a green baseline on the existing stack.</li>
+<li>Put that baseline in GitHub Actions before changing the production runtime.</li>
+<li>Move from Java 8 to Java 21 and Spring Boot 3.3.</li>
+<li>Replace obsolete components behind their existing interfaces: Zuul with Spring Cloud Gateway, Hystrix with Resilience4j, and the retired OAuth stack with Spring Authorization Server and JSON Web Token (JWT) resource servers.</li>
+<li>Carry the baseline forward and add contract checks around the parts whose behavior changed.</li>
+</ol>
+<p>The first acceptance gate was a passing baseline on the old stack, not merely the successful installation of a replacement dependency. Running checks in CI and enforcing them as merge requirements were also separate steps in the plan.</p>
+<p>The <a href="https://github.com/samqbush/piggymetricsv2/blob/d1b37dbfff5e973bd09d08753f0b41585b7225d6/README.md#modernization-at-a-glance">result summary</a> records the Java and Spring upgrades while retaining the microservice decomposition that the application exists to demonstrate. Eureka and Cloud Config stayed; the two monitoring modules used by the retired Hystrix and Turbine stack were removed. The in-scope build went from nine modules to seven.</p>
+<p>Those versions describe the experiment, not a recommendation to select the same versions today. Choose targets against your current support requirements. The useful lesson is how the repository evidence narrowed the change.</p>
+<h2 id="the-method-changes-with-the-system" tabindex="-1"><span id="h-the-method-changes-with-the-system"></span><a class="heading-link" href="https://blog.github.com/ai-and-ml/github-copilot/how-to-choose-the-next-safe-step-in-application-modernization/#the-method-changes-with-the-system">The method changes with the system<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>The same process produced different answers on two smaller applications. Their pinned reports describe these choices:</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table aria-labelledby="the-method-changes-with-the-system"><thead><tr><th scope="col">Application</th><th scope="col">What stayed</th><th scope="col">What changed</th><th scope="col">Strategy</th></tr></thead><tbody><tr><td><a href="https://github.com/samqbush/browserquest-v2/blob/e535c16838f12f2d7d641f94f8cf4cd45b63dbd0/BEFORE_AFTER.md">BrowserQuest</a></td><td>Canvas renderer, pathfinding, world model, protocol, and game-loop model</td><td>Node 0.4.7 to Node 22, two obsolete WebSocket stacks to <code>ws</code>, plus tests and GitHub Actions</td><td>Upgrade and swap</td></tr><tr><td><a href="https://github.com/samqbush/doomv2/blob/523f0446768136f1be0af81f73264093997c8170/README.TXT">DOOM</a></td><td>Renderer, 35 Hz simulation model, and WAD game-data format</td><td>X11 video and OSS audio replaced with SDL2; platform code adapted for modern 64-bit systems</td><td>Preserve the core and replace the platform</td></tr></tbody></table>
+<p>The comparison needs one important qualification: <a href="https://github.com/samqbush/doomv2/blob/523f0446768136f1be0af81f73264093997c8170/README.TXT">DOOM’s checks</a> froze outputs from the modernized engine itself. They protected against later regressions; they did not independently prove parity with a period-correct legacy binary. Naming that limit is part of choosing an honest safety level.</p>
+<h3 id="scaling-the-method-without-pretending-the-product-is-finished" tabindex="-1"><span id="h-scaling-the-method-without-pretending-the-product-is-finished"></span><a class="heading-link" href="https://blog.github.com/ai-and-ml/github-copilot/how-to-choose-the-next-safe-step-in-application-modernization/#scaling-the-method-without-pretending-the-product-is-finished">Scaling the method without pretending the product is finished<span class="heading-link-symbol" aria-hidden="true"></span></a></h3>
+<p>I then applied the method to <a href="https://github.com/samqbush/adempiere2/blob/f6813cc5488725ccff865deda16d840e468cb975/docs/modernization/modernization-effort-report.md">ADempiere</a>, a large Java suite covering ERP, customer relationship management, manufacturing, supply chain, accounting, and point of sale.</p>
+<p>The scale changed the controls, but not the method. The work established a reproducible build, moved the runtime to JDK 21, preserved SOAP web-service contracts while replacing XFire with CXF and Jakarta, captured legacy web behavior, and introduced a modern web path for selected users. The first modern business partner write was compared with a result frozen from the legacy application.</p>
+<p>The <a href="https://github.com/samqbush/adempiere2/blob/f6813cc5488725ccff865deda16d840e468cb975/docs/modernization/modernization-effort-report.md#executive-summary">fixed measurement report</a> covers 30 merged modernization pull requests and 102,587.72 reconstructed Copilot credits through the first accepted portable demo. The credit total is not a dollar cost. More important, the report says exactly what the result was not: it was not a claim that every ADempiere screen or production deployment had been modernized.</p>
+<p>I stopped because the proof-of-concept question had been answered. The result demonstrated a build on the selected runtime, old and new paths running together, and a real business write checked against the legacy result. Completing the rest would have required a product funding decision, not another technical proof. Stopping at that boundary was part of the method.</p>
+<h2 id="turn-the-method-into-an-agent-skill" tabindex="-1"><span id="h-turn-the-method-into-an-agent-skill"></span><a class="heading-link" href="https://blog.github.com/ai-and-ml/github-copilot/how-to-choose-the-next-safe-step-in-application-modernization/#turn-the-method-into-an-agent-skill">Turn the method into an agent skill<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>After repeating this work, I didn’t want the evidence checklist and decision rules to live only in my notes. I encoded them in the public <a href="https://github.com/github/awesome-copilot/tree/main/skills/doc-and-modernize"><code>doc-and-modernize</code> agent skill</a>.</p>
+<p><a href="https://docs.github.com/en/enterprise-cloud@latest/copilot/concepts/agents/about-agent-skills">Agent skills</a> are folders of instructions, scripts, and resources that Copilot can load when a task is relevant. A project skill can live with one repository:</p>
+<pre><code>.github/skills/doc-and-modernize/
+├── SKILL.md
+├── references/
+└── scripts/
+</code></pre>
+<p>Only <code>SKILL.md</code> is required; the resource folders shown here are optional. The file needs YAML frontmatter with a <code>name</code> and a <code>description</code> explaining what the skill does and when to use it, followed by the instructions. The <a href="https://docs.github.com/en/enterprise-cloud@latest/copilot/how-tos/copilot-cli/customize-copilot/add-skills#creating-and-adding-a-skill">creation guide</a> includes the full format.</p>
+<p>Paraphrased from the <a href="https://github.com/github/awesome-copilot/blob/1899b18da3fa5183652f86165917d553cba1850a/skills/doc-and-modernize/SKILL.md#L330-L349">commit-pinned skill source</a>, its decision fork is:</p>
+<ul>
+<li>If the old component can run at an acceptable cost, capture its behavior before upgrading.</li>
+<li>If it cannot run without changes, build and verify a small modern slice first, then expand it.</li>
+</ul>
+<p>The full skill adds the feasibility check, testability milestone, safety levels, phase gates, and evidence requirements.</p>
+<p>The useful distinction is procedure versus policy. A shared skill can require repository evidence, bounded experiments, explicit safety levels, and runnable exit criteria. Your organization still needs to supply the parts only it knows:</p>
+<ul>
+<li>Approved runtimes, frameworks, and hosting services</li>
+<li>Application criticality and acceptable residual risk</li>
+<li>Security, compliance, and change-control requirements</li>
+<li>Which legacy or production results may be used as the expected answer</li>
+<li>Who can approve the architecture and declare a production change complete</li>
+</ul>
+<p>The skill should make those decisions visible. It shouldn’t make them for you.</p>
+<h2 id="start-with-one-bounded-application" tabindex="-1"><span id="h-start-with-one-bounded-application"></span><a class="heading-link" href="https://blog.github.com/ai-and-ml/github-copilot/how-to-choose-the-next-safe-step-in-application-modernization/#start-with-one-bounded-application">Start with one bounded application<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>Choose an application with an identified owner, known business value, and one workflow you can observe. Run the documentation workflow first. Review the architecture, commands, runtime surfaces, and unknowns with the people who own the system.</p>
+<p>Then approve one experiment, not a portfolio rewrite.</p>
+<p>Inspect the skill and its supporting files before adding it to a project. GitHub CLI’s <code>gh skill</code> commands are <a href="https://docs.github.com/en/enterprise-cloud@latest/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/add-skills#managing-skills-with-github-cli">in public preview</a>; check the current installation guidance when you’re ready to use them.</p>
+<div class="ghd-cta" data-container="cta">
+<p><a href="https://github.com/github/awesome-copilot/tree/main/skills/doc-and-modernize">Explore the doc-and-modernize agent skill ></a></p>
+</div>
+<p>The post <a href="https://blog.github.com/ai-and-ml/github-copilot/how-to-choose-the-next-safe-step-in-application-modernization/">How to choose the next safe step in application modernization</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></content:encoded>
+</item>
+<item>
+<title>These are the gifts developers will actually want</title>
+<link>https://blog.github.com/news-insights/company-news/these-are-the-gifts-developers-will-actually-want/</link>
+<dc:creator><![CDATA[Lavinia Sfetcu]]></dc:creator>
+<pubDate>Tue, 24 Nov 2026 16:00:00 +0000</pubDate>
+<category><![CDATA[News & insights]]></category>
+<category><![CDATA[Company news]]></category>
+<category><![CDATA[GitHub Shop]]></category>
+<guid isPermaLink="false">https://github.blog/these-are-the-gifts-developers-will-actually-want</guid>
+<description><![CDATA[<p>The developer you’re shopping for hasn’t shared their holiday wish list with you yet? Check out these gifts, plus our Black Friday discount all week long.</p>
+<p>The post <a href="https://blog.github.com/news-insights/company-news/these-are-the-gifts-developers-will-actually-want/">These are the gifts developers will actually want</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></description>
+<content:encoded><![CDATA[<p>Some people tell you exactly what they want for the holidays, but some people just don’t. The gifts, the decor, the food, for all of it, you have to guess at what they might like. You trawl thousands of gift guide lists titled “the definitive gift guide for 2026,” but none of the guides are quite right for that special person. That is, until this one came along.</p>
+<p>As long as that person in your life is a developer.</p>
+<p>We won’t say it’s the definitive guide for the developer in your life (or for yourself, we won’t judge), but we have brought together a few of our favorite pieces from the GitHub Shop for you to pick from.</p>
+<p><a href="https://thegithubshop.com/collections/holiday-gift-guides">Shop the gift guides</a></p>
+<p><img src="https://blog.github.com/wp-content/uploads/2026/11/Universe-4-4.jpg" alt="Photo of a hand building a GitHub-themed keyboard."></p>
+<h2 id="get-building" tabindex="-1"><span id="h-get-building"></span><a class="heading-link" href="https://blog.github.com/news-insights/company-news/these-are-the-gifts-developers-will-actually-want/#get-building">Get building<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>At GitHub Universe this year we brought our brand new <a href="https://thegithubshop.com/collections/busy-builders/products/github-x-omnitype-bauer-lite-keyboard-kit">GitHub x Omnitype Bauer Lite Keyboard Kit</a> to the Makerspace for our attendees to build. To say it was popular is an understatement. If you like building keyboards, you’ll want the details. Each GitHub-exclusive Bauer Lite kit arrives in a randomly selected color combination and includes a hot-swap PCB with RGB underglow, Omnitype Hawk linear switches, dye-sublimated PBT keycaps, and the essential hardware and tools for a hands-on custom build. And if you’re new to building keyboards then you can follow along with our step-by-step guide.</p>
+<div class="youtube-embed" data-video-visual="" data-embed-url="https://www.youtube-nocookie.com/embed/q3Jod8Xu8BY?autoplay=1&#x26;rel=0&#x26;playsinline=1" data-title="Inside the GitHub Universe keyboard kit: unboxing and assembly"><a href="https://www.youtube.com/watch?v=q3Jod8Xu8BY" aria-label="Play video: Inside the GitHub Universe keyboard kit: unboxing and assembly" data-video-play=""><img src="https://i.ytimg.com/vi/q3Jod8Xu8BY/hqdefault.jpg" alt="Inside the GitHub Universe keyboard kit: unboxing and assembly" loading="lazy" decoding="async"><span class="youtube-embed-badge" aria-hidden="true"><svg version="1.1" width="24" height="24" viewBox="0 0 24 24" class="octicon octicon-play" aria-hidden="true" data-component="Octicon"><path d="M9.5 15.584V8.416a.5.5 0 0 1 .77-.42l5.576 3.583a.5.5 0 0 1 0 .842l-5.576 3.584a.5.5 0 0 1-.77-.42Z"></path><path d="M1 12C1 5.925 5.925 1 12 1s11 4.925 11 11-4.925 11-11 11S1 18.075 1 12Zm11-9.5A9.5 9.5 0 0 0 2.5 12a9.5 9.5 0 0 0 9.5 9.5 9.5 9.5 0 0 0 9.5-9.5A9.5 9.5 0 0 0 12 2.5Z"></path></svg></span></a></div>
+<p>If you like building of a different variety, perhaps our new <a href="https://thegithubshop.com/collections/busy-builders/products/500-piece-jigsaw-puzzle">GitHub jigsaw puzzle</a> will be calling you. Grab yourself a hot beverage, settle in, and start building. Speaking of which…</p>
+<p><a href="https://thegithubshop.com/collections/busy-builders">Busy builders gift guide</a></p>
+<p><img src="https://blog.github.com/wp-content/uploads/2026/11/Universe-17.jpg" alt="A man wears a <dark mode> eye mask, GitHub t-shirt, and holds a GitHub blanket."></p>
+<h2 id="get-cozy" tabindex="-1"><span id="h-get-cozy"></span><a class="heading-link" href="https://blog.github.com/news-insights/company-news/these-are-the-gifts-developers-will-actually-want/#get-cozy">Get cozy<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>If the preference is to work on the sofa in ultimate comfort, then this is the gift guide for you. Drape a <a href="https://thegithubshop.com/collections/cozy-coders/products/woven-throw-blanket">cozy blanket</a> over you, put on some <a href="https://thegithubshop.com/collections/cozy-coders/products/fuzzy-patterned-crew-socks">warm socks</a>, and while your agent is busy at work you can slip on the <a href="https://thegithubshop.com/collections/cozy-coders/products/dark-mode-sleep-mask">sleep mask</a> and have a little mid-afternoon nap.</p>
+<p><a href="https://thegithubshop.com/collections/cozy-coders">Cozy coders gift guide</a></p>
+<p><img src="https://blog.github.com/wp-content/uploads/2026/11/Universe-2-5.jpg" alt="Photo of a Mona bobble head."></p>
+<h2 id="get-decorating" tabindex="-1"><span id="h-get-decorating"></span><a class="heading-link" href="https://blog.github.com/news-insights/company-news/these-are-the-gifts-developers-will-actually-want/#get-decorating">Get decorating<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>If the desk of you or your loved one is looking a bit dull, brighten it up with a <a href="https://thegithubshop.com/collections/desk-decorators/products/1540443-00-recycled-desk-mat">colorful desk mat</a>, selection of <a href="https://thegithubshop.com/collections/desk-decorators/products/1548074-00-ship-it-diner-mug">mugs</a> and <a href="https://thegithubshop.com/collections/desk-decorators/products/1547137-00-invertocat-disco-tumbler">tumblers</a>, and two buddies to help with all your coding decisions. The <a href="https://thegithubshop.com/collections/desk-decorators/products/github-copilot-amazeball">Copilot Amazeball</a> sits on your desk until you have a burning question. Should you ship on a Friday? Give the Amazeball a shake, turn it over, and get your answer. Your other tiny teammate, the <a href="https://thegithubshop.com/collections/desk-decorators/products/mona-octocat-bobblehead">Mona Octobobble</a>, will simply nod along to all your best ideas. Of which, we’re certain, there are many.</p>
+<p><a href="https://thegithubshop.com/collections/desk-decorators">Desk decorators gift guide</a></p>
+<p><img src="https://blog.github.com/wp-content/uploads/2026/11/Universe-20.jpg" alt="Photo of a person wearing an ASCII art t-shirt holding a GitHub skateboard."></p>
+<h2 id="get-traveling" tabindex="-1"><span id="h-get-traveling"></span><a class="heading-link" href="https://blog.github.com/news-insights/company-news/these-are-the-gifts-developers-will-actually-want/#get-traveling">Get traveling<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>If your January resolution is to become a digital nomad then there are gifts here for you, too, especially if you have all the ideas but no gear. From <a href="https://thegithubshop.com/collections/well-traveled-dev/products/tech-organizer">tech organizers</a> to <a href="https://thegithubshop.com/collections/well-traveled-dev/products/work-tote">work totes</a> to <a href="https://thegithubshop.com/collections/well-traveled-dev/products/1542211-00-github-skateboard-deck">awesome skateboards</a>, we’ll get you where you need to go in style.</p>
+<p><a href="https://thegithubshop.com/collections/well-traveled-dev">Well-traveled devs gift guide</a></p>
+<p><img src="https://blog.github.com/wp-content/uploads/2026/11/Universe-21.jpeg" alt="A woman wearing a black-and-white GitHub jacket."></p>
+<h2 id="super-fans-unite" tabindex="-1"><span id="h-super-fans-unite"></span><a class="heading-link" href="https://blog.github.com/news-insights/company-news/these-are-the-gifts-developers-will-actually-want/#super-fans-unite">Super fans unite<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>Super fans, check out some of our most popular items from the shop, like our <a href="https://thegithubshop.com/collections/github-superfans/products/invertocat-hoodie">classic invertocat hoodie</a>. Plus get your hands on the <a href="https://thegithubshop.com/collections/github-superfans/products/hoodie-can-coozie">matching version for your drink</a>.</p>
+<p>Cold outside? Then dress up your outfit with our <a href="https://thegithubshop.com/collections/github-superfans/products/gh-varsity-jacket">Mona Varsity jacket</a>. Too warm for that? Then you’ll love our <a href="https://thegithubshop.com/collections/github-superfans/products/mascot-cabana-top">Cabana shirt</a> and <a href="https://thegithubshop.com/collections/github-superfans/products/mascot-cabana-shorts">shorts</a> co-ord.</p>
+<p><a href="https://thegithubshop.com/collections/github-superfans">GitHub super fans gift guide</a></p>
+<p><img src="https://blog.github.com/wp-content/uploads/2026/11/Universe-2-6.jpg" alt="The Mona bestie bottle."></p>
+<h2 id="something-for-the-next-generation" tabindex="-1"><span id="h-something-for-the-next-generation"></span><a class="heading-link" href="https://blog.github.com/news-insights/company-news/these-are-the-gifts-developers-will-actually-want/#something-for-the-next-generation">Something for the next generation<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>Whether it’s for a brand-new baby or the tweenager just getting into coding, we have something for all ages. Start them off with the <a href="https://thegithubshop.com/collections/next-gen-devs/products/ascii-invertocat-onesie">Invertocat onesie</a> and move on into the matching <a href="https://thegithubshop.com/collections/next-gen-devs/products/mona-bestie-bottle">Mona bestie bottle</a> and <a href="https://thegithubshop.com/collections/next-gen-devs/products/gh-0008-plush-octocat">Mona plush</a>.</p>
+<p><a href="https://thegithubshop.com/collections/next-gen-devs">Next-gen devs gift guide</a></p>
+<p><img src="https://blog.github.com/wp-content/uploads/2026/11/Universe-19.jpg" alt="Photo of a plushie Mona."></p>
+<h2 id="shipping-fees-404-not-found" tabindex="-1"><span id="h-shipping-fees-404-not-found"></span><a class="heading-link" href="https://blog.github.com/news-insights/company-news/these-are-the-gifts-developers-will-actually-want/#shipping-fees-404-not-found">Shipping fees? 404 Not Found.<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>We have a special Black Friday deal for you: Use code FREESHIPBLOG26 for free standard shipping through December 1, 2026 and ensure your gifts arrive by December 22 by checking out our <a href="https://thegithubshop.com/pages/shopping-info">holiday shipping deadlines.</a> Happy shopping!</p>
+<p>The post <a href="https://blog.github.com/news-insights/company-news/these-are-the-gifts-developers-will-actually-want/">These are the gifts developers will actually want</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></content:encoded>
+</item>
+<item>
+<title>The best things in open source are built together</title>
+<link>https://blog.github.com/open-source/maintainers/the-best-things-in-open-source-are-built-together/</link>
+<dc:creator><![CDATA[Katie Liu]]></dc:creator>
+<pubDate>Thu, 19 Nov 2026 16:00:00 +0000</pubDate>
+<category><![CDATA[Open Source]]></category>
+<category><![CDATA[Maintainers]]></category>
+<category><![CDATA[accessibility]]></category>
+<category><![CDATA[Collaboration]]></category>
+<category><![CDATA[community]]></category>
+<category><![CDATA[open source]]></category>
+<category><![CDATA[open source community]]></category>
+<guid isPermaLink="false">https://github.blog/the-best-things-in-open-source-are-built-together</guid>
+<description><![CDATA[<p>Introducing Replica and the Open Source Accessibility Framework, new open source projects for collaboration and inclusion.</p>
+<p>The post <a href="https://blog.github.com/open-source/maintainers/the-best-things-in-open-source-are-built-together/">The best things in open source are built together</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></description>
+<content:encoded><![CDATA[<p>In 2026, public contributions on GitHub soared to <a href="https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/">2.5 billion</a>, more than double last year’s total of 1.12 billion. It goes to show how open source remains a powerful mechanism for developers to build, share, and grow communities.</p>
+<p>Open source is how I began my GitHub journey. I contributed to Processing Foundation by adding alt-text to images on the p5.js website. This was the first time I felt included in a software development space as someone with a background in traditional fine arts and design. It was the first time I made a fork, opened a pull request, and merged code on a repo that wasn’t mine.</p>
+<p>Working at GitHub, you hear stories like mine everywhere. Open source is foundational to us not only as a business but also for who we are as the people who build it! We recently launched two new open source projects to share with the community: <a href="https://github.com/github/replica">Replica</a>, an open-source design harness, and the <a href="https://github.com/open-source-accessibility/Open-Source-Accessibility-Framework">Open Source Accessibility Framework</a>.</p>
+<p>I attended John Maeda’s <a href="https://www.youtube.com/watch?v=dcLy_Tq8LO4">session</a> with Qianqian Ye, Director of Creative Technology at Processing Foundation, at GitHub Universe titled, “Sketching with code in the age of AI.” This session talked about the power of the open source community and reminded me how important it is to our developer ecosystem. Open source accelerates innovation. It is the reason AI tooling understands different coding languages so well, how developers hacked agent harnesses to be more efficient, and why new AI companies have formed.</p>
+<p>This moment resonated with me. Qianqian asked:</p>
+<p><em>“What do you think the role open-source community plays nowadays in the age of AI?”</em></p>
+<p>John replied:</p>
+<blockquote>
+<p>“I worked in the WordPress open source community, where I learned that PHP stands for people helping people. And so if anything, I’m just sort of optimistic that the open source world is the way of how we should do things in general, in society. And I’m really excited how, at GitHub, we care so deeply about open source.”</p>
+</blockquote>
+<h2 id="replica-a-new-open-source-design-harness" tabindex="-1"><span id="h-replica-a-new-open-source-design-harness"></span><a class="heading-link" href="https://blog.github.com/open-source/maintainers/the-best-things-in-open-source-are-built-together/#replica-a-new-open-source-design-harness">Replica, a new open-source design harness<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>In 2025, <a href="https://github.blog/open-source/maintainers/what-to-expect-for-open-source-in-2026/">60% of the top</a> growing open source projects were AI focused. At GitHub, it is no different. A few weeks ago, GitHub’s design team introduced <a href="https://github.com/github/replica">Replica</a>, which considers the role of designers in the era of AI and focuses on reinforcement learning. Replica started as an internal project, but it proved to be so useful that our design team shared the tool so developers and designers everywhere could also benefit.</p>
+<blockquote class="ghd-pull-quote">
+<p>GitHub Replica does a lot of reinforcement learning. It’s an open source design harness to enable you to do the kind of things you hope to do in prototyping playground</p>
+<cite>— John Maeda, CVP GitHub &#x26; CoreAI Design</cite>
+</blockquote>
+<p>With Replica, anyone can create AI-generated prototypes within their design system and refine them side-by-side with GitHub Copilot. You can also publish prototypes to a Replica Hub to collaborate with teammates, receive comments, and iterate.</p>
+<p>With reinforcement learning top of mind, the system learns what good looks like from each interaction and from the comments on the prototypes; it gets better over time. Because Replica is open source, you can hack it and adapt it to fit your teams’ products and workflows however you see fit.</p>
+<h2 id="a11y-framework-a-new-open-source-accessibility-framework" tabindex="-1"><span id="h-a11y-framework-a-new-open-source-accessibility-framework"></span><a class="heading-link" href="https://blog.github.com/open-source/maintainers/the-best-things-in-open-source-are-built-together/#a11y-framework-a-new-open-source-accessibility-framework">A11y Framework, a new open-source accessibility framework<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>Developers pushed code changes to GitHub <a href="https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/">17.9 billion times</a> in the last year, more than 2024 and 2025 combined. Commits across all repo types (public and private) climbed even faster to 34.3 billion, more than three times where they stood two years ago. Merged pull requests more than tripled to 1.3 billion over the same period, an average of 3.5 million a day. AI has helped us all build faster. With this volume, and more to be expected, we must keep accessibility top of mind so that the code that is being shipped is accessible to all.</p>
+<blockquote class="ghd-pull-quote">
+<p>As the home for all developers, we want every developer to feel welcome and to be able to contribute to the future of global software development using everything GitHub has to offer.</p>
+<cite>— Ed Summers, GitHub Head of Accessibility</cite>
+</blockquote>
+<p>The Open Source Accessibility Framework, created in collaboration with external contributors from the disability and accessibility communities, launched last month. It helps make accessibility an inherent part of how projects are created. It is an accountability model with four phases so developers can turn projects and accessibility goals into public, trackable progress. A core component of this is the new <code>ACCESSIBILITY.md</code> file, a file now visible on repository overview pages, giving a project one durable place to explain its accessibility goals, contributor expectations, supported environments, known limitations, and process for reporting barriers. <a href="https://github.blog/open-source/maintainers/accessibility-statements-now-have-a-home-on-github/">Read more about the <code>ACCESSIBILITY.md</code> file.</a></p>
+<h2 id="the-power-of-community" tabindex="-1"><span id="h-the-power-of-community"></span><a class="heading-link" href="https://blog.github.com/open-source/maintainers/the-best-things-in-open-source-are-built-together/#the-power-of-community">The power of community<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>Going back to John and Qianqian’s Universe talk, John asked:</p>
+<p><em>“How does an open source community keep something lasting that long? What’s the secret?”</em></p>
+<p>Qianqian replied:</p>
+<blockquote>
+<p>“I think the secret is one of the most obvious ones. Community.”</p>
+</blockquote>
+<p>The GitHub repo <a href="https://github.com/firstcontributions/first-contributions">firstcontributions/first-contributions</a> ranked fourth among the fastest-growing community projects in 2026 by contributors, helping developers take their first steps into open source. We hope you can join our open-source community: hack away at our new projects or start your own.</p>
+<p><em>Watch John Maeda and Qianqian Ye’s session 👇</em></p>
+<div class="youtube-embed" data-video-visual="" data-embed-url="https://www.youtube-nocookie.com/embed/dcLy_Tq8LO4?autoplay=1&#x26;rel=0&#x26;playsinline=1" data-title="Sketching with code in the age of AI"><a href="https://www.youtube.com/watch?v=dcLy_Tq8LO4" aria-label="Play video: Sketching with code in the age of AI" data-video-play=""><img src="https://i.ytimg.com/vi/dcLy_Tq8LO4/hqdefault.jpg" alt="Sketching with code in the age of AI" loading="lazy" decoding="async"><span class="youtube-embed-badge" aria-hidden="true"><svg version="1.1" width="24" height="24" viewBox="0 0 24 24" class="octicon octicon-play" aria-hidden="true" data-component="Octicon"><path d="M9.5 15.584V8.416a.5.5 0 0 1 .77-.42l5.576 3.583a.5.5 0 0 1 0 .842l-5.576 3.584a.5.5 0 0 1-.77-.42Z"></path><path d="M1 12C1 5.925 5.925 1 12 1s11 4.925 11 11-4.925 11-11 11S1 18.075 1 12Zm11-9.5A9.5 9.5 0 0 0 2.5 12a9.5 9.5 0 0 0 9.5 9.5 9.5 9.5 0 0 0 9.5-9.5A9.5 9.5 0 0 0 12 2.5Z"></path></svg></span></a></div>
+<p>The post <a href="https://blog.github.com/open-source/maintainers/the-best-things-in-open-source-are-built-together/">The best things in open source are built together</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></content:encoded>
+</item>
+<item>
+<title>Maintainers don’t need more AI bug reports. They need fixes.</title>
+<link>https://blog.github.com/open-source/maintainers/maintainers-dont-need-more-ai-bug-reports-they-need-fixes/</link>
+<dc:creator><![CDATA[Ashley Wolf]]></dc:creator>
+<dc:creator><![CDATA[Gregg Cochran]]></dc:creator>
+<pubDate>Tue, 17 Nov 2026 18:29:29 +0000</pubDate>
+<category><![CDATA[Open Source]]></category>
+<category><![CDATA[Maintainers]]></category>
+<category><![CDATA[AI security]]></category>
+<category><![CDATA[GitHub Security Lab]]></category>
+<category><![CDATA[maintainers]]></category>
+<category><![CDATA[open source]]></category>
+<category><![CDATA[Security]]></category>
+<guid isPermaLink="false">https://github.blog/maintainers-dont-need-more-ai-bug-reports-they-need-fixes</guid>
+<description><![CDATA[<p>In the Codename MDASH pilot, GitHub and Microsoft turned thousands of raw AI findings into 99 checked, private reports with suggested fixes for six widely used open source projects. Maintainers have already fixed more than half.</p>
+<p>The post <a href="https://blog.github.com/open-source/maintainers/maintainers-dont-need-more-ai-bug-reports-they-need-fixes/">Maintainers don’t need more AI bug reports. They need fixes.</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></description>
+<content:encoded><![CDATA[<p>AI has made finding potential vulnerabilities fast and cheap. Fixing them still takes human judgment, and in open source, that work falls to maintainers. Many are already flooded with AI-generated security findings, including duplicates and reports that aren’t vulnerabilities at all. Another raw scan doesn’t help them. Anyone pointing a new model at a project should ask its maintainers first and come with fixes, not just findings.</p>
+<p>Maintainers are under intense pressure from this flood of reports. As Christian Grobmeier, a maintainer of Log4j, has put it, the <a href="https://youtu.be/t74ClffSUW0?si=WYa9E6mKPSVhOW1O&#x26;t=1815">AI defending open source has to be better than the AI attacking it</a>.</p>
+<p>AI shouldn’t add to maintainers’ workload. So, with maintainers, GitHub and Microsoft ran a pilot together: could AI help maintainers ship fixes instead of handing them more findings?</p>
+<p>GitHub and Microsoft are using <a href="https://learn.microsoft.com/en-us/security-exposure-management/ai-code-security-overview">Codename MDASH</a>, Microsoft’s multi-model agentic scanning harness, to find and fix security vulnerabilities in widely used open source software, strengthening the foundation that much of the world’s code is built on.</p>
+<h2 id="the-process" tabindex="-1"><span id="h-the-process"></span><a class="heading-link" href="https://blog.github.com/open-source/maintainers/maintainers-dont-need-more-ai-bug-reports-they-need-fixes/#the-process">The process<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>Our pilot had two goals: send only findings that matter, and never send a maintainer an unverified finding. Here’s how it worked:</p>
+<ol>
+<li><strong>Find.</strong> <a href="https://www.microsoft.com/en-us/security/blog/2026/05/12/defense-at-ai-speed-microsofts-new-multi-model-agentic-security-system-tops-leading-industry-benchmark/">Codename MDASH</a>, an AI system from Microsoft Security, scanned each project using Microsoft’s <a href="https://microsoft.ai/models/mai-cyber-1-1-flash/">MAI Cyber model</a> and suggested fixes for what it found.</li>
+<li><strong>Filter.</strong> An <a href="https://github.blog/security/ai-supported-vulnerability-triage-with-the-github-security-lab-taskflow-agent/">AI triage agent from the GitHub Security Lab</a>, built on tailored Copilot skills, removed duplicates, checked validity, and focused on high-impact bugs, so maintainers never had to review raw scan results.</li>
+<li><strong>Verify.</strong> <a href="https://forge-blog.github.io/">Researchers from Microsoft FORGE Lab</a> checked every remaining finding by hand.</li>
+<li><strong>Report privately.</strong> Reports reached maintainers through GitHub private vulnerability reporting, with a proof of concept and a suggested fix.</li>
+<li><strong>Fix.</strong> Maintainers decided what to fix, how to fix it, and when.</li>
+</ol>
+<p>Reports and fixes stayed on GitHub, where maintainers already work.</p>
+<p>The result: Codename MDASH, using Microsoft’s MAI Cyber model, flagged thousands of possible issues across the six projects. After AI triage and hand review by seven Microsoft FORGE Lab researchers, maintainers received 99 private reports. As of November 15, they had fixed 55, and 14 of those fixes were already in a release.</p>
+<p><img src="https://blog.github.com/wp-content/uploads/2026/11/01-participating-projects.png" alt="Logos for AutoGPT, Caddy, Express, FastMCP, ImageMagick, and Netty."></p>
+<aside class="ghd-aside" aria-labelledby="participating-projects">
+<h3 id="participating-projects" tabindex="-1"><span id="h-participating-projects"></span><a class="heading-link" href="https://blog.github.com/open-source/maintainers/maintainers-dont-need-more-ai-bug-reports-they-need-fixes/#participating-projects">Participating projects<span class="heading-link-symbol" aria-hidden="true"></span></a></h3><p>Six projects took part, all alumni of the <a href="https://github.com/open-source/github-secure-open-source-fund">GitHub Secure Open Source Fund</a>. Their maintainers agreed to the scan, received every report privately, decided what to fix, and shared what worked:</p>
+<ul>
+<li><a href="https://github.com/Significant-Gravitas/AutoGPT">AutoGPT</a>, an AI agent platform</li>
+<li><a href="https://github.com/caddyserver/caddy">Caddy</a>, a web server</li>
+<li><a href="https://github.com/expressjs/express">Express</a>, a web framework for <a href="https://github.com/nodejs/node">Node.js</a></li>
+<li><a href="https://github.com/prefecthq/fastmcp">FastMCP</a>, a framework for building MCP servers</li>
+<li><a href="https://github.com/ImageMagick/ImageMagick">ImageMagick</a>, image processing software</li>
+<li><a href="https://github.com/netty/netty">Netty</a>, a networking framework for Java</li>
+</ul>
+</aside>
+<p><img src="https://blog.github.com/wp-content/uploads/2026/11/mdash-pilot-result-highres.png" alt="Infographic titled ‘Codename MDASH Pilot: The Result.’ It shows 9,791 possible issues flagged across six open-source projects, leading to 99 private reports sent to maintainers after AI triage and human review—about one report for every 100 raw findings."></p>
+<h2 id="what-we-learned" tabindex="-1"><span id="h-what-we-learned"></span><a class="heading-link" href="https://blog.github.com/open-source/maintainers/maintainers-dont-need-more-ai-bug-reports-they-need-fixes/#what-we-learned">What we learned<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>These lessons come from what the six projects fixed and what their maintainers chose to share. Six projects is a small sample, so read them as early lessons.</p>
+<h3 id="1-fixes-matter-more-than-findings" tabindex="-1"><span id="h-1-fixes-matter-more-than-findings"></span><a class="heading-link" href="https://blog.github.com/open-source/maintainers/maintainers-dont-need-more-ai-bug-reports-they-need-fixes/#1-fixes-matter-more-than-findings">1. Fixes matter more than findings<span class="heading-link-symbol" aria-hidden="true"></span></a></h3>
+<p>Fixing is where maintainers spend their time. So every report arrived already checked, with a suggested fix to review, adapt, and merge. Maintainers started from a well-scoped patch, not a raw finding.</p>
+<p>The first fixes shipped about a week after the initial scan. Caddy’s maintainers fixed all 22 of the reports they received in a week or less. Maintainers used the suggested fixes, some as written and some with changes.</p>
+<p>AutoGPT’s maintainers had recently shipped a new check, and it was broken. The report landed three days later and pointed at the right line. They took the fix further than the suggested patch, wrote it within a day, and had it in production less than a week later.</p>
+<blockquote class="ghd-pull-quote">
+<p>Finding vulnerabilities is no longer our bottleneck. Fixing them is the hard part, and that depends on maintainers.</p>
+<cite>— Netty maintainer</cite>
+</blockquote>
+<h3 id="2-codename-mdash-with-researcher-review-gave-maintainers-high-quality-findings-with-fixes" tabindex="-1"><span id="h-2-codename-mdash-with-researcher-review-gave-maintainers-high-quality-findings-with-fixes"></span><a class="heading-link" href="https://blog.github.com/open-source/maintainers/maintainers-dont-need-more-ai-bug-reports-they-need-fixes/#2-codename-mdash-with-researcher-review-gave-maintainers-high-quality-findings-with-fixes">2. Codename MDASH, with researcher review, gave maintainers high-quality findings with fixes<span class="heading-link-symbol" aria-hidden="true"></span></a></h3>
+<p>Maintainers got a short list, not a flood. Express maintainers said the reports cut through the noise. Caddy maintainers said they surfaced obscure bugs and filled gaps that earlier reports had missed. For FastMCP, the scan went beyond what AI scanners had given them before. ImageMagick, maintained by a two-person team, received 22 reports.</p>
+<p>AI did the finding, researchers did the checking, and maintainers stayed in charge.</p>
+<p>One ImageMagick report looked like a kind of issue the maintainers had seen before. Its summary showed it wasn’t and pointed to the exact lines of code. They were able to push a fix in 15 minutes.</p>
+<blockquote class="ghd-pull-quote">
+<p>Normally, a security advisory would take us around 30 minutes to 1 hour on average to read, understand, and make a fix. It is a huge difference.</p>
+<cite>— ImageMagick maintainer</cite>
+</blockquote>
+<blockquote class="ghd-pull-quote">
+<p>Codename MDASH was able to find unknown, obscure security bugs in our project with succinct reports, and it filled in gaps from some prior reports that hadn’t been noticed.</p>
+<cite>— Caddy maintainer</cite>
+</blockquote>
+<h3 id="3-open-source-still-has-gaps-to-close" tabindex="-1"><span id="h-3-open-source-still-has-gaps-to-close"></span><a class="heading-link" href="https://blog.github.com/open-source/maintainers/maintainers-dont-need-more-ai-bug-reports-they-need-fixes/#3-open-source-still-has-gaps-to-close">3. Open source still has gaps to close<span class="heading-link-symbol" aria-hidden="true"></span></a></h3>
+<p>The pilot worked because people did careful work at every step, and that work doesn’t scale yet. Seven researchers spent about two days per project checking findings by hand. Meanwhile, low-quality reports still reach maintainers every day.</p>
+<p>For open source, fixes need to be delivered via private vulnerability reporting (PVR). Maintainers need to run CI/CD tests on private forks to verify those fixes. And to close the gap between defenders and attackers, maintainers need access to cyber-capable models to verify a proof of concept, before and after the fix.</p>
+<blockquote class="ghd-pull-quote">
+<p>The Codename MDASH scan provided unique insights into the security of our project above and beyond what AI scanners have provided us in the past</p>
+<cite>— FastMCP maintainer</cite>
+</blockquote>
+<h2 id="why-it-matters" tabindex="-1"><span id="h-why-it-matters"></span><a class="heading-link" href="https://blog.github.com/open-source/maintainers/maintainers-dont-need-more-ai-bug-reports-they-need-fixes/#why-it-matters">Why it matters<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>If you’re a maintainer, this approach changes what a security report costs you. A checked, private report that comes with a suggested fix takes less of your time. You shouldn’t have to triage a scanner’s output. That’s the sender’s job.</p>
+<p>If you use AI to find vulnerabilities in open source, maintainers’ feedback points to this standard:</p>
+<ul>
+<li>Check every finding before you send it, against what the project already knows and against its threat model and security policy.</li>
+<li>Report it privately.</li>
+<li>Include a suggested fix. Let maintainers set the pace.</li>
+</ul>
+<blockquote class="ghd-pull-quote">
+<p>Features are easier and easier to ship, but in the future maintaining software will probably come down to who cares enough to manage the security.</p>
+<cite>— AutoGPT maintainer</cite>
+</blockquote>
+<blockquote class="ghd-pull-quote">
+<p>Codename MDASH is very useful for cutting through the noise of vulnerability reports.</p>
+<cite>— Express maintainer</cite>
+</blockquote>
+<h2 id="what-you-can-do-today" tabindex="-1"><span id="h-what-you-can-do-today"></span><a class="heading-link" href="https://blog.github.com/open-source/maintainers/maintainers-dont-need-more-ai-bug-reports-they-need-fixes/#what-you-can-do-today">What you can do today<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<ul>
+<li>If you maintain any open source project, turn on <a href="https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/configure-for-a-repository">private vulnerability reporting</a> so researchers can report security issues to you without making them public. If your project is on GitHub, turn on core security features in about two minutes with<br>
+<a href="https://gh.io/gh-secure"><code>gh-secure</code></a>.</li>
+<li>If you build on open source, turn on <a href="https://docs.github.com/code-security/concepts/supply-chain-security/dependabot-alerts">Dependabot alerts</a> so you know when a dependency you use needs a security update.</li>
+<li>If you send AI-generated vulnerability reports to open source projects, hold them to the standard above before you send them.</li>
+<li>Repositories using GitHub code security can use <a href="https://docs.github.com/en/enterprise-cloud@latest/code-security/concepts/code-scanning/autofix-for-code-scanning#using-agentic-autofix">agentic autofix</a> to help automatically remediate their alerts with Copilot</li>
+</ul>
+<h2 id="what-happens-next" tabindex="-1"><span id="h-what-happens-next"></span><a class="heading-link" href="https://blog.github.com/open-source/maintainers/maintainers-dont-need-more-ai-bug-reports-they-need-fixes/#what-happens-next">What happens next<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<ol>
+<li><strong>Fixes, where maintainers already work.</strong> GitHub is bringing these lessons into private vulnerability reporting and security advisories, where GitHub Security Lab is already investing to reduce the burden of low-quality reports on maintainers.</li>
+<li><strong>MAI Cyber 2.</strong> Today Microsoft announced <a href="https://aka.ms/introducing-mai-cyber-2-flash">MAI Cyber 2</a>. The Codename MDASH pilot ran on the earlier MAI Cyber model. GitHub and Microsoft will keep working together to help secure open source.</li>
+<li><strong>Closing the gaps, starting with the <a href="https://github.com/open-source/github-secure-open-source-fund">GitHub Secure Open Source Fund</a>.</strong> We’re working with Microsoft to scale researcher review without cutting corners. GitHub will offer every alumni project AI security scans, with findings checked before they’re reported privately. Alumni also get <a href="https://github.com/features/copilot/plans">GitHub Copilot Max</a>. We’ll bring this support to future sessions of the Fund.</li>
+</ol>
+<p>Everyone downstream benefits from this system. When a maintainer publishes a security advisory on GitHub and it’s reviewed for the GitHub Advisory Database, Dependabot can alert the repositories that depend on that package. That’s the idea behind the GitHub Secure Open Source Fund: 216 projects so far, with more than 300 maintainers fixing more than 4,000 vulnerabilities in software downloaded more than 20 billion times a month.</p>
+<h2 id="thank-you" tabindex="-1"><span id="h-thank-you"></span><a class="heading-link" href="https://blog.github.com/open-source/maintainers/maintainers-dont-need-more-ai-bug-reports-they-need-fixes/#thank-you">Thank you<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>To the maintainers of AutoGPT, Caddy, Express, FastMCP, ImageMagick, and Netty: thank you for your time, your trust, and your feedback. Thank you also to the Codename MDASH team at Microsoft Security, the MAI Cyber team, the researchers of Microsoft FORGE Lab, and GitHub Security Lab.</p>
+<p>Maintainers do the fixing. Our job is to make sure they never do it alone.</p>
+<p><em>Hear from maintainers about their experience with Codename MDASH. 👇</em></p>
+<p><video src="https://blog.github.com/media/blog/maintainers-dont-need-more-ai-bug-reports-they-need-fixes/MDASH-Updated-Final-Video-1-1.mp4" poster="https://blog.github.com/wp-content/uploads/2026/11/Screenshot-2026-11-16-at-8.27.46-PM.png" controls></video></p>
+<h2 id="about-the-github-secure-open-source-fund" tabindex="-1"><span id="h-about-the-github-secure-open-source-fund"></span><a class="heading-link" href="https://blog.github.com/open-source/maintainers/maintainers-dont-need-more-ai-bug-reports-they-need-fixes/#about-the-github-secure-open-source-fund">About the GitHub Secure Open Source Fund<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>All six projects in this pilot are alumni of the <a href="https://github.com/open-source/github-secure-open-source-fund">GitHub Secure Open Source Fund</a>, which gives each project $10,000 through GitHub Sponsors, plus security training and a supportive alumni community.</p>
+<p>The GitHub Secure Open Source Fund, powered by <a href="https://github.com/open-source/sponsors">GitHub Sponsors</a>, funds open source projects that underpin the digital supply chain, catalyze innovation, and are critical to the AI stack. Want your company to help secure the open source it depends on? Become a funding partner through the Fund page. <a href="https://github.com/open-source/github-secure-open-source-fund">Learn more about the Fund or apply</a>.</p>
+<p><img src="https://blog.github.com/wp-content/uploads/2026/11/TEST-MDASH-Slide-1-4K-1.png" alt="GitHub Secure Open Source Fund slide: ‘Fund one. Protect millions of users.’ It reports 216 projects improved their security, with 300+ maintainers, 20+ billion monthly downloads, 4,000+ vulnerabilities fixed, 850+ secret leaks prevented or resolved, and 1,500+ vulnerable dependencies updated. Figures are from a February 17, 2026 program report and current program data."></p>
+<p>Through the Fund, maintainers receive security training and <a href="https://azure.microsoft.com/en-us">Azure</a> credits from <a href="https://www.microsoft.com/en-us/startups">Microsoft for Startups.</a> That support sits alongside <a href="https://blogs.microsoft.com/on-the-issues/2025/06/04/microsoft-launches-new-european-security-program/">Microsoft’s European Security Program</a> and its <a href="https://www.microsoft.com/en-us/trust-center/security/secure-future-initiative">Secure Future Initiative</a>, whose principle is security above all else. Most organizations are downstream in the same way. If your software depends on open source, do the same: back the maintainers you rely on.</p>
+<h3 id="all-alumni-of-the-github-secure-open-source-fund" tabindex="-1"><span id="h-all-alumni-of-the-github-secure-open-source-fund"></span><a class="heading-link" href="https://blog.github.com/open-source/maintainers/maintainers-dont-need-more-ai-bug-reports-they-need-fixes/#all-alumni-of-the-github-secure-open-source-fund">All alumni of the GitHub Secure Open Source Fund<span class="heading-link-symbol" aria-hidden="true"></span></a></h3>
+<p><strong>AI, machine learning, and intelligent systems</strong></p>
+<p><a href="https://github.com/aipotheosis-labs/aci">ACI.dev</a> • <a href="https://github.com/albumentations-team/AlbumentationsX">AlbumentationsX</a> • <a href="https://github.com/arviz-devs/arviz">ArviZ</a> • <a href="https://github.com/Significant-Gravitas/gravitasml">AutoGPT/GravitasML</a> • <a href="https://github.com/camel-ai/camel">CAMEL-AI</a> • <a href="https://github.com/Garudex-Labs/Caracal">Caracal</a> • <a href="https://github.com/cocoindex-io/cocoindex">CocoIndex</a> • <a href="https://github.com/vitali87/code-graph-rag">Code-Graph-RAG</a> • <a href="https://github.com/mlco2/codecarbon">CodeCarbon</a> • <a href="https://github.com/topoteretes/cognee">Cognee</a> • <a href="https://github.com/langchain-ai/deepagents">Deep Agents</a> • <a href="https://github.com/dipy/dipy">DIPY</a> • <a href="https://github.com/arc53/DocsGPT">DocsGPT</a> • <a href="https://github.com/PrefectHQ/fastmcp">FastMCP</a> • <a href="https://github.com/jupyter">Jupyter</a> • <a href="https://github.com/LadybugDB/ladybug">LadybugDB</a> • <a href="https://github.com/langchain-ai/langchain">LangChain</a> • <a href="https://github.com/matplotlib/matplotlib">Matplotlib</a> • <a href="https://github.com/czlonkowski/n8n-mcp">n8n-MCP</a> • <a href="https://github.com/Nasiko-Labs/nasiko">Nasiko</a> • <a href="https://github.com/numpy/numpy">NumPy</a> • <a href="https://github.com/ollama/ollama">Ollama</a> • <a href="https://github.com/onnx/onnx">ONNX</a> • <a href="https://github.com/OpenBB-finance/OpenBB">OpenBB Platform</a> • <a href="https://github.com/openclaw/openclaw">OpenClaw</a> • <a href="https://github.com/opencv/opencv">OpenCV</a> • <a href="https://github.com/open-metadata/OpenMetadata">OpenMetadata</a> • <a href="https://github.com/opensearch-project/OpenSearch">OpenSearch</a> • <a href="https://github.com/VectifyAI/PageIndex">PageIndex</a> • <a href="https://github.com/pandas-dev/pandas">pandas</a> • <a href="https://github.com/pydantic/pydantic">Pydantic</a> • <a href="https://github.com/pymc-devs/pymc">PyMC</a> • <a href="https://github.com/alexrudall/ruby-openai">Ruby-OpenAI</a> • <a href="https://github.com/BerkeleyLearnVerify/Scenic">Scenic</a> • <a href="https://github.com/scikit-learn/scikit-learn">scikit-learn</a> • <a href="https://github.com/scipy/scipy">SciPy</a> • <a href="https://github.com/oraios/serena">Serena</a> • <a href="https://github.com/theagentplane/tokenops">TokenOps</a> • <a href="https://github.com/traceroot-ai/traceroot">TraceRoot</a> • <a href="https://github.com/ml-energy/zeus">Zeus</a></p>
+<p><strong>Build systems, supply chain, and release tooling</strong></p>
+<p><a href="https://github.com/apache/airflow">Apache Airflow</a> • <a href="https://github.com/babel/babel">Babel</a> • <a href="https://github.com/ublue-os/bluefin">Bluefin</a> • <a href="https://github.com/bootc-dev/bootc">bootc</a> • <a href="https://github.com/browserslist/browserslist">Browserslist</a> • <a href="https://github.com/changesets/changesets">Changesets</a> • <a href="https://github.com/abiosoft/colima">Colima</a> • <a href="https://github.com/concourse/concourse">Concourse</a> • <a href="https://github.com/cucumber">Cucumber</a> • <a href="https://github.com/CycloneDX/cyclonedx-python-lib">CycloneDX Python Library</a> • <a href="https://github.com/fluxcd/flux2">Flux</a> • <a href="https://github.com/foundry-rs/foundry">Foundry</a> • <a href="https://github.com/GitoxideLabs/gitoxide">Gitoxide</a> • <a href="https://github.com/golangci/golangci-lint">golangci-lint</a> • <a href="https://github.com/goreleaser/goreleaser">GoReleaser</a> • <a href="https://github.com/wighawag/hardhat-deploy">hardhat-deploy</a> • <a href="https://github.com/jenkinsci/jenkins">Jenkins</a> • <a href="https://github.com/jreleaser/jreleaser">JReleaser</a> • <a href="https://github.com/jupyter/docker-stacks">Jupyter Docker Stacks</a> • <a href="https://github.com/NixOS/nixpkgs">NixOS/Nixpkgs</a> • <a href="https://github.com/isaacs/node-lru-cache">node-lru-cache</a> • <a href="https://github.com/oapi-codegen/oapi-codegen">oapi-codegen</a> • <a href="https://github.com/postcss/postcss">PostCSS</a> • <a href="https://github.com/pypi/warehouse">PyPI/Warehouse</a> • <a href="https://github.com/isaacs/rimraf">rimraf</a> • <a href="https://github.com/go-task/task">Task</a> • <a href="https://github.com/termux">Termux</a> • <a href="https://github.com/terrapkg/packages">Terra</a> • <a href="https://github.com/vercel/turborepo">Turborepo</a> • <a href="https://github.com/warp-tech/warpgate">Warpgate</a> • <a href="https://github.com/webpack/webpack">webpack</a> • <a href="https://github.com/zizmorcore/zizmor">zizmor</a></p>
+<p><strong>Core programming languages, runtimes, and foundational libraries</strong></p>
+<p><a href="https://github.com/apache/commons-parent">Apache Commons</a> • <a href="https://github.com/apache/groovy">Apache Groovy</a> • <a href="https://github.com/raphw/byte-buddy">Byte Buddy</a> • <a href="https://github.com/zloirock/core-js">core-js</a> • <a href="https://github.com/python/cpython">CPython</a> • <a href="https://github.com/typelevel/fs2">FS2</a> • <a href="https://github.com/gleam-lang/gleam">Gleam</a> • <a href="https://github.com/himmelblau-idm/himmelblau">Himmelblau</a> • <a href="https://github.com/bigskysoftware/htmx">htmx</a> • <a href="https://github.com/llvm/llvm-project">LLVM</a> • <a href="https://github.com/modernc-org/sqlite">modernc.org/sqlite</a> • <a href="https://github.com/napi-rs/napi-rs">NAPI-RS</a> • <a href="https://github.com/nodejs/node">Node.js</a> • <a href="https://github.com/apple/pkl">Pkl</a> • <a href="https://github.com/pyodide/pyodide">Pyodide</a> • <a href="https://github.com/rustls/rustls">Rustls</a> • <a href="https://github.com/termcolor/termcolor">termcolor</a> • <a href="https://github.com/time-rs/time">time-rs</a></p>
+<p><strong>Developer tools and productivity platforms</strong></p>
+<p><a href="https://github.com/airqo-platform">AirQo</a> • <a href="https://github.com/foss42/apidash">API Dash</a> • <a href="https://github.com/ArduPilot/ardupilot">ArduPilot</a> • <a href="https://github.com/assertj">AssertJ</a> • <a href="https://github.com/asyncapi">AsyncAPI Initiative</a> • <a href="https://github.com/bevyengine/bevy">Bevy</a> • <a href="https://github.com/twbs/bootstrap">Bootstrap</a> • <a href="https://github.com/kovidgoyal/calibre">calibre</a> • <a href="https://github.com/jawah/charset_normalizer">Charset Normalizer</a> • <a href="https://github.com/cheeriojs/cheerio">Cheerio</a> • <a href="https://github.com/bee-san/ciphey">Ciphey</a> • <a href="https://github.com/spf13/cobra">Cobra</a> • <a href="https://github.com/instavm/coderunner">CodeRunner</a> • <a href="https://github.com/Siilwyn/css-declaration-sorter">CSS Declaration Sorter</a> • <a href="https://github.com/sayantikabanik/DataJourney">DataJourney</a> • <a href="https://github.com/diesel-rs/diesel">Diesel</a> • <a href="https://github.com/egovernments/DIGIT-Core">DIGIT</a> • <a href="https://github.com/electron/electron">Electron</a> • <a href="https://github.com/frappe/erpnext">ERPNext</a> • <a href="https://github.com/fabricjs/fabric.js">fabric.js</a> • <a href="https://github.com/gitpython-developers/GitPython">GitPython</a> • <a href="https://github.com/hoppscotch/hoppscotch">Hoppscotch</a> • <a href="https://github.com/ImageMagick/ImageMagick">ImageMagick</a> • <a href="https://github.com/jquery/jquery">jQuery</a> • <a href="https://github.com/nodeca/js-yaml">js-yaml</a> • <a href="https://github.com/jhy/jsoup">jsoup</a> • <a href="https://github.com/junit-team">JUnit</a> • <a href="https://github.com/yt-project/libyt">libyt</a> • <a href="https://github.com/aces/Loris">LORIS</a> • <a href="https://github.com/mapstruct/mapstruct">MapStruct</a> • <a href="https://github.com/mastodon/mastodon">Mastodon</a> • <a href="https://github.com/mathesar-foundation/mathesar">Mathesar</a> • <a href="https://github.com/mautic/mautic">Mautic</a> • <a href="https://github.com/mermaid-js/mermaid">Mermaid</a> • <a href="https://github.com/messageformat">MessageFormat</a> • <a href="https://github.com/mockoon/mockoon">Mockoon</a> • <a href="https://github.com/nativescript">NativeScript</a> • <a href="https://github.com/vercel/next.js">Next.js</a> • <a href="https://github.com/nuxt">Nuxt</a> • <a href="https://github.com/nvm-sh/nvm">nvm</a> • <a href="https://github.com/ohmyzsh/ohmyzsh">Oh My Zsh</a> • <a href="https://github.com/processing/p5.js">p5.js</a> • <a href="https://github.com/pillarjs/path-to-regexp">Path-to-RegExp</a> • <a href="https://github.com/pelias/pelias">Pelias Geocoder</a> • <a href="https://github.com/pestphp/pest">Pest</a> • <a href="https://github.com/python-pillow/Pillow">Pillow</a> • <a href="https://github.com/App-vNext/Polly">Polly</a> • <a href="https://github.com/ProyectoRespira">Proyecto Respira</a> • <a href="https://github.com/pypeit/PypeIt/">PypeIt</a> • <a href="https://github.com/fabiocaccamo/python-benedict">python-benedict</a> • <a href="https://github.com/ljharb/qs">qs</a> • <a href="https://github.com/kriasoft/react-starter-kit">React Starter Kit</a> • <a href="https://github.com/readest/readest">Readest</a> • <a href="https://github.com/browserify/resolve">Resolve</a> • <a href="https://github.com/RocketChat/Rocket.Chat">Rocket.Chat</a> • <a href="https://github.com/SeleniumHQ/selenium">Selenium</a> • <a href="https://github.com/shadcn-ui/ui">shadcn/ui</a> • <a href="https://github.com/sphinx-doc/sphinx">Sphinx</a> • <a href="https://github.com/spyder-ide/spyder">Spyder</a> • <a href="https://github.com/kevinburke/ssh_config">ssh_config</a> • <a href="https://github.com/stackql/stackql">StackQL</a> • <a href="https://github.com/Stirling-Tools/Stirling-PDF">Stirling PDF</a> • <a href="https://github.com/sveltejs/svelte">Svelte</a> • <a href="https://github.com/thunderbird/thunderbird-android">Thunderbird for Android</a> • <a href="https://github.com/ToolJet/ToolJet">ToolJet</a> • <a href="https://github.com/jonobr1/two.js">Two.js</a> • <a href="https://github.com/spf13/viper">Viper</a> • <a href="https://github.com/pypa/virtualenv">virtualenv</a> • <a href="https://github.com/vuetifyjs/vuetify">Vuetify</a> • <a href="https://github.com/wevm/wagmi">Wagmi</a> • <a href="https://github.com/webdriverio/webdriverio">WebdriverIO</a> • <a href="https://github.com/xyflow/xyflow">xyflow</a> • <a href="https://github.com/eemeli/yaml">YAML</a> • <a href="https://github.com/yiisoft">Yii Framework</a> • <a href="https://github.com/yjs/yjs">Yjs</a></p>
+<p><strong>Web, networking, APIs, and infrastructure services</strong></p>
+<p><a href="https://github.com/actix/actix-web">actix-web</a> • <a href="https://github.com/aio-libs/aiohttp">aiohttp</a> • <a href="https://github.com/apache/apisix">Apache APISIX</a> • <a href="https://github.com/apache/shiro">Apache Shiro</a> • <a href="https://github.com/apache/solr">Apache Solr</a> • <a href="https://github.com/apache/zookeeper">Apache ZooKeeper</a> • <a href="https://github.com/arkime/arkime">Arkime</a> • <a href="https://github.com/caddyserver/caddy">Caddy</a> • <a href="https://github.com/soheilhy/cmux">cmux</a> • <a href="https://github.com/cryptomator/cryptomator">Cryptomator</a> • <a href="https://github.com/curl">curl</a> • <a href="https://github.com/CycloneDX/cyclonedx-dotnet">CycloneDX .NET Library</a> • <a href="https://github.com/CycloneDX/cdxgen">CycloneDX cdxgen</a> • <a href="https://github.com/ente-io/ente">Ente</a> • <a href="https://github.com/etcd-io/etcd">etcd</a> • <a href="https://github.com/evcc-io/evcc">evcc</a> • <a href="https://github.com/expressjs/express">Express</a> • <a href="https://github.com/external-secrets/external-secrets">external-secrets</a> • <a href="https://github.com/fastapi/fastapi">FastAPI</a> • <a href="https://github.com/fastify/fastify">Fastify</a> • <a href="https://github.com/haraka/Haraka">Haraka</a> • <a href="https://github.com/helmetjs/helmet">Helmet.js</a> • <a href="https://github.com/home-assistant/core">Home Assistant</a> • <a href="https://github.com/hummingbird-project/hummingbird">Hummingbird</a> • <a href="https://github.com/panva/jose">jose</a> • <a href="https://github.com/keycloak/keycloak">Keycloak</a> • <a href="https://github.com/keyshade-xyz/keyshade">Keyshade</a> • <a href="https://github.com/kgateway-dev/kgateway">kgateway</a> • <a href="https://github.com/apache/logging-log4j2">Log4j</a> • <a href="https://github.com/gabriel-vasile/mimetype">mimetype</a> • <a href="https://github.com/netbirdio/netbird">NetBird</a> • <a href="https://github.com/netty/netty">Netty</a> • <a href="https://github.com/ruby-oauth/oauth2">Oauth2 (Ruby)</a> • <a href="https://github.com/oauthlib/oauthlib">OAuthlib</a> • <a href="https://github.com/openapistack">openapi-stack</a> • <a href="https://github.com/openwisp/openwisp-controller">OpenWISP</a> • <a href="https://github.com/pgpainless/pgpainless">PGPainless</a> • <a href="https://github.com/quic-go/quic-go">quic-go</a> • <a href="https://github.com/scanapi/scanapi">ScanAPI</a> • <a href="https://github.com/aboutcode-org/scancode-toolkit">ScanCode</a> • <a href="https://github.com/GyulyVGC/sniffnet">Sniffnet</a> • <a href="https://github.com/python-social-auth/social-app-django">Social Auth App Django</a> • <a href="https://github.com/stalwartlabs/stalwart">Stalwart</a> • <a href="https://github.com/Kludex/starlette">Starlette</a> • <a href="https://github.com/faisalman/ua-parser-js">UAParser.js</a> • <a href="https://github.com/urllib3/urllib3">urllib3</a> • <a href="https://github.com/vapor/vapor">Vapor</a> • <a href="https://github.com/dmno-dev/varlock">varlock</a> • <a href="https://github.com/decentralized-identity/veramo">Veramo</a> • <a href="https://github.com/go-webauthn/webauthn">WebAuthn (Go)</a> • <a href="https://github.com/zitadel/zitadel">ZITADEL</a></p>
+<p>The post <a href="https://blog.github.com/open-source/maintainers/maintainers-dont-need-more-ai-bug-reports-they-need-fixes/">Maintainers don’t need more AI bug reports. They need fixes.</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></content:encoded>
+</item>
+<item>
+<title>Building the Agent Host Protocol for sessions that continue across devices</title>
+<link>https://blog.github.com/engineering/engineering-principles/building-the-agent-host-protocol-for-sessions-that-continue-across-devices/</link>
+<dc:creator><![CDATA[Connor Peet]]></dc:creator>
+<dc:creator><![CDATA[Rob Lourens]]></dc:creator>
+<pubDate>Tue, 17 Nov 2026 18:20:40 +0000</pubDate>
+<category><![CDATA[Engineering]]></category>
+<category><![CDATA[Engineering principles]]></category>
+<category><![CDATA[GitHub Copilot]]></category>
+<category><![CDATA[VS Code]]></category>
+<guid isPermaLink="false">https://github.blog/building-the-agent-host-protocol-for-sessions-that-continue-across-devices</guid>
+<description><![CDATA[<p>Discover how we built the open Agent Host Protocol to keep your agent sessions accessible across editors, apps, phones, and the cloud.</p>
+<p>The post <a href="https://blog.github.com/engineering/engineering-principles/building-the-agent-host-protocol-for-sessions-that-continue-across-devices/">Building the Agent Host Protocol for sessions that continue across devices</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></description>
+<content:encoded><![CDATA[<p>Models are now good enough to work for hours or even days on their own. You don’t have to watch over every thing they do, but you still need to be able to check in, no matter where you are. An agent can’t live only inside one application. The work should continue even If you close a window or switch devices.</p>
+<p>In GitHub Copilot you can start an agent session in one place and pick it up in another. This session continuity runs on the Agent Host Protocol (AHP), an open standard built first in VS Code and adopted across GitHub. Here’s how it works, what we learned building it, and how you can use it to bring your agents into your own apps and workflows.</p>
+<h2 id="why-one-integration-per-client-stopped-working" tabindex="-1"><span id="h-why-one-integration-per-client-stopped-working"></span><a class="heading-link" href="https://blog.github.com/engineering/engineering-principles/building-the-agent-host-protocol-for-sessions-that-continue-across-devices/#why-one-integration-per-client-stopped-working">Why one integration per client stopped working<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>GitHub Copilot was first built in VS Code as an extension that bundled its own harness. This gave you access to your agents in VS Code, but it tied their lifetime to the editor. Extensions are attached to a single VS Code window. Close that window, and the agent is gone. Update VS Code, and every agent stops as the application restarts. Connect to a remote machine, and you get an entirely new extension host commit-locked against the version of the VS Code workbench you have.</p>
+<p>At the same time, the <a href="https://github.com/features/ai/github-app">Copilot app</a> was being developed, alongside the existing GitHub mobile apps for iOS and Android. Each product was doing its own distinct integration with <a href="https://docs.github.com/copilot/concepts/copilot-surfaces/copilot-on-github">cloud-based agents</a> to work towards delivering session continuity.</p>
+<p>Each of these integrations solved the problem for one product, but developers also still want to be able to pull their agents into their own workflows–whether that’s an editor, a terminal, a phone, or a tool they built themselves–and they can’t do that if every client needs its own one-off integration. That’s why developers needed a protocol: a standard, independently versioned language across versions of VS Code, the GitHub Copilot app, mobile apps, and any other client that might host an agent. A shared protocol means every client sees the same agents, history, and state without bespoke integrations, and you aren’t tied to one app’s idea of what an agent session is.</p>
+<h2 id="designing-a-protocol-for-agents-on-every-client" tabindex="-1"><span id="h-designing-a-protocol-for-agents-on-every-client"></span><a class="heading-link" href="https://blog.github.com/engineering/engineering-principles/building-the-agent-host-protocol-for-sessions-that-continue-across-devices/#designing-a-protocol-for-agents-on-every-client">Designing a protocol for agents on every client<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>The protocol needed to allow multiple clients to interact with the same set of agents seamlessly. Start a session in the cloud from your phone, for example, then continue it from your laptop. It should tolerate network interruptions, reconnections, and concurrent client mutations. And it needed to be full-featured enough for you to do real work from each of your clients.</p>
+<p>At the same time, the protocol needed to stay out of agent <em>behavior</em>. Unlike the domains that produced the <a href="https://microsoft.github.io/language-server-protocol/">Language Server Protocol</a> and <a href="https://microsoft.github.io/debug-adapter-protocol/">Debug Adapter Protocol</a>, the world of agents is evolving quickly. That’s why AHP avoids encoding how agents work, and instead focuses on how you want to interact with them.</p>
+<p>You also need the protocol to be simple enough to implement on your own client or server. While the full feature set would necessarily be extensive, the core protocol needed to be minimal.</p>
+<p>The result of these requirements is the <a href="https://microsoft.github.io/agent-host-protocol/">Agent Host Protocol</a> (AHP). It is oriented around URI-identified “channels”, which are the coarsest unit of functionality in the protocol. Every server must implement the root, session, and chat channels, but can also implement more channels that provide terminal support, MCP additions, or OTel reporting, for example.</p>
+<p>Within each channel is a reducer-based state object, which drives most of the logic for clients. The server is the arbiter of the state, and each client sends a sequence of actions that either mutate the state or trigger side effects, like sending a chat message. This provides a few very nice properties. Reconnection and replay in poor network conditions are easy: a client sends all queued actions, presents the right ‘loading’ state, and waits for the server to reconcile and acknowledge the actions before confirming them. Clients and servers are straightforward to debug. And reducer-based state also plays nicely with popular UI frameworks like React.</p>
+<p><img src="https://blog.github.com/wp-content/uploads/2026/11/ahp-protocol-state.png" alt="Three clients (VS Code, the Copilot app, and a phone) send dispatchAction messages to an agent host and receive action messages back. Inside the host, required root, session, and chat channels each hold reducer-based state; the chat channel&#x27;s ordered action log feeds a reducer that produces the next state. Optional terminal, MCP, and telemetry channels sit alongside."></p>
+<h2 id="shipping-five-clients-and-two-hosts" tabindex="-1"><span id="h-shipping-five-clients-and-two-hosts"></span><a class="heading-link" href="https://blog.github.com/engineering/engineering-principles/building-the-agent-host-protocol-for-sessions-that-continue-across-devices/#shipping-five-clients-and-two-hosts">Shipping five clients and two hosts<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>Adopting the Agent Host Protocol in VS Code required building a new harness and agentic stack underneath it. The Copilot Chat extension, which used to provide all of VS Code’s AI and agentic capabilities, had been growing for over three years, reaching over 400,000 lines of TypeScript, not counting tests. But, as a VS Code extension, it was structured around the lifecycle of a VS Code window and depended entirely on the VS Code extension API. Neither that lifetime nor those APIs would be available in a standalone agent host process.</p>
+<p>As we started building the Agent Host Protocol in early 2026, the <a href="https://aka.ms/copilot-sdk/blog-2.0">Copilot SDK</a> was also being developed, and it made sense to leverage it as the foundation for the new agentic stack. This was a big transition. It’s easy to build a harness implementation that says hello and can edit files—we were using the agent host to develop the agent host after the first couple weeks—but it’s another thing to build one that covers the long tail of features developers had come to expect from Copilot Chat.</p>
+<p><img src="https://blog.github.com/wp-content/uploads/2026/11/copilot-loc-history.png" alt="Line chart of non-test lines of code since 2023. Copilot Chat grows steadily to about 415,000 lines of TypeScript as it moves from microsoft/vscode-copilot to microsoft/vscode-copilot-chat in mid-2025 and into microsoft/vscode in April 2026. Starting in spring 2026, the VS Code agent host grows to about 369,000 lines of TypeScript and the GitHub agent host to about 305,000 lines of Rust."></p>
+<p>GitHub has had <a href="https://docs.github.com/copilot/concepts/copilot-surfaces/copilot-on-github">Copilot cloud agents</a> for a couple of years, allowing developers to run tasks in the cloud from any device. While VS Code was quietly developing the Agent Host Protocol, GitHub was looking to expand that capability to coordinate sessions running on your own devices via the Copilot app, or in cloud sandboxes. This was exactly the <code>N:M</code> problem that AHP was built to solve, so adopting the same technology made perfect sense.</p>
+<p>From the outset, the GitHub Agent Host had different requirements than VS Code’s implementation. VS Code runs the host locally and can drop its host on other compute over SSH, containers, WSL, or Dev Tunnels, and it is actually included as part of the <a href="https://code.visualstudio.com/docs/remote/vscode-server">VS Code Server</a> bundle. The GitHub Agent Host needed to run in the cloud and across a much wider variety of infrastructure, environments, and security constraints.</p>
+<p>Those differing requirements are why they’re separate implementations written in different languages: VS Code’s in TypeScript and GitHub’s in Rust. For now, having two agent hosts has been a good acid-test for the protocol itself. How well does it work when two entirely different teams and sets of agents implement the same protocol independently?</p>
+<p>Pretty well, it turns out. Like MCP, the Agent Host Protocol provides escape hatches via custom methods and <code>_meta</code>data on objects that consumers can use for out-of-band signaling. After several months heads-down on our respective implementations, our first task as we worked toward unification was inventorying the ways each implementation had extended the protocol. Many of these extensions reasonably stay GitHub-specific, such as the GitHub Agent Host using metadata to link to project boards. In other cases, variance was a sign of a gap in the protocol; early versions, for example, could not accurately represent shell-type tool output that wasn’t backed by a PTY. And some were bad assumptions, like VS Code’s client assuming a particular structure for the session URIs it received from the agent host. A protocol with only one implementation isn’t truly portable; as we taught our clients and servers to talk to each other, AHP became portable in practice, not just in theory.</p>
+<p><img src="https://blog.github.com/wp-content/uploads/2026/11/session-across-surfaces.png" alt="A single session, &#x22;Fix the flaky login test,&#x22; runs continuously on an agent host. It is started from the Copilot app at 9:02 AM, a tool call is approved from a phone at 9:40 AM, the diff is reviewed in VS Code at 11:15 AM, and a cloud agent lands the pull request at 11:32 AM."></p>
+<p>Today, the Agent Host Protocol provides that same continuity across all VS Code and GitHub surfaces. Agent sessions running locally in the GitHub Copilot app, in cloud sandboxes, and in VS Code all share the same underlying protocol. To see how it’s used, read about how you can <a href="https://github.blog/changelog/2026-10-28-work-from-anywhere-with-a-new-connected-copilot-cloud-experience/">work from anywhere with the new connected Copilot cloud experience</a>.</p>
+<h2 id="using-the-agent-host-protocol" tabindex="-1"><span id="h-using-the-agent-host-protocol"></span><a class="heading-link" href="https://blog.github.com/engineering/engineering-principles/building-the-agent-host-protocol-for-sessions-that-continue-across-devices/#using-the-agent-host-protocol">Using the Agent Host Protocol<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p>AHP was designed to be easy to use in clients and servers. <a href="https://microsoft.github.io/agent-host-protocol/">Agent Host Protocol</a> libraries are available in Rust, TypeScript, Kotlin, Swift, .NET, and Go, and agents are able to build clients and servers with little prompting. I have a macropad sitting on my desk that reflects my agent’s state in real time, and others have built everything from smart watch apps to Kanban-style task management tools against the protocol. Whether you want a companion app for your own agents, a way to bring agent sessions into your team’s tools, or AHP support in your own editor or agent, the protocol is open for you to build on.</p>
+<p>You can connect to an agent host you implement in the Copilot app (enable <strong>Experimental > Direct Connections</strong>, then go to <strong>Environments > Add Agent Host Protocol Host</strong>) and in VS Code (via <strong>Add Remote Agent Host</strong> in the Agents window). You can spawn a standalone version of VS Code’s agent host by running <code>code agent host</code> in your terminal, or see the endpoints for the one in your editor by running <code>code agent endpoints</code>, and <a href="https://github.com/microsoft/agent-host-protocol-samples/">samples</a> can help you and your agent get started.</p>
+<p>The Agent Host Protocol is an open standard, and questions and suggestions are welcome <a href="https://github.com/microsoft/agent-host-protocol">on GitHub</a>.</p>
+<p>Happy coding!</p>
+<div class="ghd-cta" data-container="cta">
+<p><a href="https://github.com/microsoft/agent-host-protocol">Explore the Agent Host Protocol on GitHub ></a></p>
+</div>
+<p>The post <a href="https://blog.github.com/engineering/engineering-principles/building-the-agent-host-protocol-for-sessions-that-continue-across-devices/">Building the Agent Host Protocol for sessions that continue across devices</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></content:encoded>
+</item>
+<item>
+<title>GitHub availability report: October 2026</title>
+<link>https://blog.github.com/news-insights/company-news/github-availability-report-october-2026/</link>
+<dc:creator><![CDATA[Jakub Oleksy]]></dc:creator>
+<pubDate>Fri, 13 Nov 2026 00:20:16 +0000</pubDate>
+<category><![CDATA[News & insights]]></category>
+<category><![CDATA[Company news]]></category>
+<category><![CDATA[GitHub Availability Report]]></category>
+<guid isPermaLink="false">https://github.blog/github-availability-report-october-2026</guid>
+<description><![CDATA[<p>In October, we experienced eight incidents that resulted in degraded performance across GitHub services.</p>
+<p>The post <a href="https://blog.github.com/news-insights/company-news/github-availability-report-october-2026/">GitHub availability report: October 2026</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></description>
+<content:encoded><![CDATA[<p>We continue to share monthly updates on the work behind GitHub’s availability and reliability.</p>
+<p><strong>The short version of October:</strong> we added substantial independently scalable Azure capacity and removed several ways that failures could escalate. However, write outages, monitoring gaps during data migrations, and a regional network disruption reinforced the need for capacity growth to be paired with safer operations, stronger isolation, and validated regional recovery.</p>
+<p>As of November 9, 140 of 151 production services and 32 of 50 MySQL primaries were running in Azure Central US. Azure served 63% of migrated-service reads, 66% of monolith reads, and 52% of Git reads. We also completed a compute expansion across all nine Central US Kubernetes clusters, more than doubling capacity.</p>
+<p>That capacity is already carrying real growth. Migrated-service traffic has increased 82% since March, with Central US absorbing the growth beyond the highest weekly-average load previously served from our existing datacenter. This gives GitHub more room to grow without pushing the original environment beyond its prior operating range.</p>
+<p>We also made several targeted reliability improvements. Actions changes increased capacity for critical Azure control-plane requests. A separate NAT-gateway mitigation reduced usage by 85%; four production jobs failed during the change, compared with approximately 800 expected without the mitigation. Connection limits and other client improvements now also reduce the chance that a dependency interruption becomes a broader reconnect storm.</p>
+<p>We removed concentrated sources of database load as well. A high-traffic GitHub Actions endpoint handling more than 250 million requests per day moved to a more efficient service path, reducing peak database reads by 85%. Requiring at least three characters before searching repository topics reduced slow or terminated queries for that pattern by approximately 98%.</p>
+<p>Reliability was still not where it needed to be. The October 7 write outages exposed an unsafe interaction between database orchestration and production routing. An October 29 Azure network disruption affected all three Central US availability zones and at least 34,128 signed-in users. More details on these and other incidents follow.</p>
+<p>The East US 3 buildout is about one week behind plan. The next phase starts with its first validated traffic ramp in the first week of December, while we continue hardening migration safety, dependency isolation, and regional recovery.</p>
+<p>The principle remains the same: <strong>availability, then capacity, then features.</strong></p>
+<h2 id="october-05-1911-utc-lasting-3-hours-and-38-minutes" tabindex="-1"><span id="h-october-05-19-11-utc-lasting-3-hours-and-38-minutes"></span><a class="heading-link" href="https://blog.github.com/news-insights/company-news/github-availability-report-october-2026/#october-05-1911-utc-lasting-3-hours-and-38-minutes">October 05 19:11 UTC (lasting 3 hours and 38 minutes)<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p><img src="https://blog.github.com/wp-content/uploads/2026/11/oct5-actions-jobs-starting-late.png" alt="Line chart of jobs not starting within five minutes from about 18:20 to 23:20 UTC. During the shaded impact period, the rate rises from near 2% to repeated peaks of roughly 75%, then drops sharply around 21:35 and stays near 2–6%."></p>
+<p><strong>Duration:</strong> approximately 3 hours and 45 minutes.</p>
+<p>Customers may have seen GitHub Actions jobs on GitHub-hosted runners stay queued much longer than usual, and some workflow runs failed to start. During the worst stretch, which lasted about 90 minutes, most jobs on GitHub-hosted runners did not start within five minutes. Impact eased as we failed over to healthy regions and added capacity. Self-hosted runners were not affected. GitHub Pages sites that build with actions were slow to update, though existing sites continued to serve normally. Some customers also saw errors in repository lists, licensing and billing pages, and some Copilot features.</p>
+<p><strong>What went wrong and why?</strong></p>
+<p>Actions jobs stayed queued or failed to start because the service that assigns jobs to GitHub-hosted runners stopped working reliably. A partial networking failure on our cloud provider’s side disrupted some of the connections between one of our datacenter regions and the cloud-hosted databases that service depends on. Instead of failing fast, the service waited for those calls to time out. The waiting calls piled up until the service ran out of memory and restarted.</p>
+<p>Jobs then shifted to the same service in a healthy region, which did not have enough capacity for the extra demand and began failing too. At the same time, runners that went several minutes without receiving a job shut down and were slow to be replaced, so fewer runners were available to pick up jobs.</p>
+<p><strong>How did we respond?</strong></p>
+<ol>
+<li>A partial networking failure began, and actions jobs started backing up.</li>
+<li>Alerts flagged errors and slow job assignment, and we declared an incident.</li>
+<li>We redeployed the service that assigns jobs to GitHub-hosted runners, but it did not recover. We traced the failures to the networking issue.</li>
+<li>We failed over the affected databases and storage to healthy regions, one service at a time, and added capacity. Actions recovered, but some other affected services kept failing even after failover.</li>
+<li>We worked with our cloud provider to resolve the networking failure. The remaining services recovered, and we resolved the incident.</li>
+</ol>
+<p><strong>How are we making incidents like this less likely or less impactful?</strong></p>
+<ul>
+<li>We are making the service that assigns jobs to GitHub-hosted runners better able to handle sudden increases in load, so it keeps up when another region shifts extra jobs to it.</li>
+<li>We now have expanded prioritization of runner assignment based on customer profile when available runner capacity is degraded.</li>
+<li>We are changing the behavior of GitHub-hosted runners to reduce recovery time when job assignment services are degraded for a period of time.</li>
+<li>We are improving how quickly we detect and locate partial network failures between our datacenters and the cloud-hosted services they depend on.</li>
+</ul>
+<h2 id="october-06-1957-utc-lasting-3-hours-and-43-minutes" tabindex="-1"><span id="h-october-06-19-57-utc-lasting-3-hours-and-43-minutes"></span><a class="heading-link" href="https://blog.github.com/news-insights/company-news/github-availability-report-october-2026/#october-06-1957-utc-lasting-3-hours-and-43-minutes">October 06 19:57 UTC (lasting 3 hours and 43 minutes)<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p><img src="https://blog.github.com/wp-content/uploads/2026/11/oct6-requests-failing.png" alt="Line chart of failing requests from 19:30 to 20:05 UTC. The rate spikes during the shaded impact period, peaking at about 1.3% near 19:48, then quickly returns to near zero. A note says enterprise migrations remained paused and the incident was resolved at 23:40 UTC."></p>
+<p><strong>Duration:</strong> approximately 6 minutes of failed or slow requests across github.com, followed by approximately 3 hours and 30 minutes during which enterprise migrations were paused.</p>
+<p>Customers may have seen server errors or slow responses when signing in, working with repositories and pull requests, calling the API, or using GitHub Codespaces. Retrying a short time later would have succeeded, and delayed webhook deliveries caught up soon after. At the peak, about 1.3% of all requests failed or timed out, and about 6.4K organizations saw at least one failed or slow request.</p>
+<p>Migrations were paused for customers using GitHub Enterprise Importer, and were resumed once a fix was deployed.</p>
+<p><strong>What went wrong and why?</strong></p>
+<p>A surge in migration activity caused GitHub Enterprise Importer to send a burst of very large queries to a shared database. These queries took much longer than usual and, together with normal traffic, used all of the database’s available connections, preventing other github.com features relying on the same database from completing their requests.</p>
+<p>The importer did not reduce its load when the database became overloaded. The impact ended within minutes, once the importer finished its queued queries and the database’s connections were released.</p>
+<p>To prevent a recurrence, we paused migrations until we deployed a mitigation that runs these queries in smaller batches.</p>
+<p><strong>How did we respond?</strong></p>
+<ol>
+<li>A surge of migration work overloaded a shared database, causing requests across github.com to fail or slow down.</li>
+<li>Automated monitoring detected the failures and paged our on-call engineers.</li>
+<li>The errors stopped on their own within minutes.</li>
+<li>We declared an incident and paused enterprise migrations to prevent a recurrence while we investigated the cause.</li>
+<li>Once a mitigation was deployed, we resumed migrations and resolved the incident.</li>
+</ol>
+<p><strong>How are we making incidents like this less likely or less impactful?</strong></p>
+<ul>
+<li>We optimized the query GitHub Enterprise Importer sends to the database so that each one stays small and fixed in size.</li>
+<li>We are automating importer backoff when the database is under strain, easing load before it can affect other GitHub services.</li>
+<li>We are adding database alerts that flag queries doing much more work than usual and identify which query is responsible, so we can find and fix problems like this one faster.</li>
+</ul>
+<h2 id="october-07-1514-and-1717-utc-lasting-1-hour-and-11-minutes-and-47-minutes-respectively" tabindex="-1"><span id="h-october-07-15-14-and-17-17-utc-lasting-1-hour-and-11-minutes-and-47-minutes-respectively"></span><a class="heading-link" href="https://blog.github.com/news-insights/company-news/github-availability-report-october-2026/#october-07-1514-and-1717-utc-lasting-1-hour-and-11-minutes-and-47-minutes-respectively">October 07 15:14 and 17:17 UTC (lasting 1 hour and 11 minutes, and 47 minutes, respectively)<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p><strong>Duration:</strong> two separate write outages lasted approximately 10 minutes and 9 minutes, totaling about 19 minutes. The second was a recurrence of the first, with the same cause.</p>
+<p>Customers may have seen errors when pushing code, signing in, updating pull requests or issues, or making changes through the API. Webhooks, GitHub Apps and OAuth, actions, code scanning, codespaces, and Copilot were also affected. Viewing content was largely unaffected. Data that was already saved was not lost, and actions that failed during the outages succeeded when retried after recovery.</p>
+<p>Web and API request failures peaked at 8.9% in the first outage and 9.3% in the second, affecting more than 12,000 and more than 11,000 organizations, respectively. Some organizations may have been affected by both outages.</p>
+<p><strong>What went wrong and why?</strong></p>
+<p>During regular maintenance, we replaced machines that manage where database writes are sent. One new machine started with outdated records that still listed retired database servers. Once it was automatically elected leader, it published routing settings that sent writes for several core databases to those retired servers. Incorrect settings passed our existing validation and took effect immediately. Later, an automated maintenance task did not honor a pause on maintenance and triggered another election, and because the new machine had not yet been removed, it became leader again.</p>
+<p><strong>How did we respond?</strong></p>
+<ol>
+<li>Automated monitoring alerted us to failing writes, and we declared an incident.</li>
+<li>Writes recovered when an established machine with correct records became leader and published correct settings.</li>
+<li>We traced the cause to the new machine, resolved the first incident, and paused automated maintenance to prevent a repeat.</li>
+<li>When a maintenance task did not honor the pause and the outage repeated, we declared a second incident.</li>
+<li>Writes recovered when an established machine became leader again. We removed the new machine and resolved the second incident.</li>
+</ol>
+<p><strong>How are we making incidents like this less likely or less impactful?</strong></p>
+<ul>
+<li>We improved how we retire database servers, so outdated records aren’t left behind.</li>
+<li>We tightened controls on adding new machines that manage database routing, and making sure automated maintenance honors a pause.</li>
+<li>We strengthened validation of database routing settings, so incorrect settings are caught before they take effect.</li>
+</ul>
+<h2 id="october-19-1549-utc-lasting-1-hour-and-7-minutes" tabindex="-1"><span id="h-october-19-15-49-utc-lasting-1-hour-and-7-minutes"></span><a class="heading-link" href="https://blog.github.com/news-insights/company-news/github-availability-report-october-2026/#october-19-1549-utc-lasting-1-hour-and-7-minutes">October 19 15:49 UTC (lasting 1 hour and 7 minutes)<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p><img src="https://blog.github.com/wp-content/uploads/2026/11/oct19-actions-jobs-starting-late.png" alt="Line chart of late-starting jobs from about 14:55 to 17:20 UTC. The rate is mostly around 1.5–2% before rising during the shaded impact period to a peak of about 5.3% near 16:16, then returning to roughly 1.5% by 16:45."></p>
+<p><strong>Duration:</strong> approximately 1 hour and 28 minutes.</p>
+<p>Customers may have seen delays in GitHub Actions workflow status updates, logs, and checks. About 5% of jobs on GitHub-hosted runners experienced delayed starts, a very small share of workflow runs failed, and some requests to the actions jobs REST API returned errors. GitHub Pages deployments and workflow and check webhook events generated by actions runs were also delayed. For part of this time, live updates on github.com and code search were degraded.</p>
+<p><strong>What went wrong and why?</strong></p>
+<p>An internal actions service that stores workflow logs and run status lost connections to some of its cache servers in one cloud region. Every server running that service then retried those connections at the same time. Together, those retries saturated the network connections between GitHub’s data center and that region, disrupting other services that use the same link.</p>
+<p><strong>How did we respond?</strong></p>
+<ol>
+<li>Automated alerts detected the failures, we declared an incident, and we traced the problem to the shared network link.</li>
+<li>We routed the actions service away from some of its cache servers in that region, but the link was still over capacity.</li>
+<li>We routed it away from the rest of those cache servers, and the link recovered.</li>
+<li>We raised processing limits to clear the actions backlog, and we resolved the incident once all affected services had recovered.</li>
+</ol>
+<p><strong>How are we making incidents like this less likely or less impactful?</strong></p>
+<ul>
+<li>We have limited how quickly this actions service can open new connections to its cache servers.</li>
+<li>We are alerting on spikes in new connections from this service to identify and address the source sooner.</li>
+</ul>
+<h2 id="october-21-1452-utc-lasting-4-hours-and-30-minutes" tabindex="-1"><span id="h-october-21-14-52-utc-lasting-4-hours-and-30-minutes"></span><a class="heading-link" href="https://blog.github.com/news-insights/company-news/github-availability-report-october-2026/#october-21-1452-utc-lasting-4-hours-and-30-minutes">October 21 14:52 UTC (lasting 4 hours and 30 minutes)<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p><strong>Duration:</strong> approximately 6 hours and 46 minutes.</p>
+<p>Customers may have seen delays in pull request updates, GitHub Actions workflow status updates, and webhook deliveries. After a push, new commits were slow to appear on pull requests. Workflows triggered by the push started late. Status checks from actions workflows could look stuck on pull requests, which held up merges that require those checks to pass. These features recovered within about 2 to 3.5 hours.</p>
+<p>Audit log events were affected the longest. Recent activity took longer to appear when customers searched their audit logs, with delays of up to 1 hour and 50 minutes. Audit log events were fully caught up after about 6 hours and 46 minutes.</p>
+<p>Some webhook deliveries from this period may be missing from webhook delivery history, though the webhooks themselves were delivered.</p>
+<p><strong>What went wrong and why?</strong></p>
+<p>Some servers in our event streaming platform were close to their memory limits, and memory use on these servers grows with the number of client connections. When requests to these servers failed, new connections were opened immediately, which increased the number of connections and the memory they used. The increase in memory use slowed down and overloaded the servers.</p>
+<p>We took the overloaded servers out of service, and their traffic moved to other servers. Those servers then became overloaded too, and the problem spread to more servers over the following hour. We began rebalancing overloaded partitions onto brokers that had available capacity and this mitigated the issue.</p>
+<p>Audit logs took the longest to recover. The service that writes audit log events kept restarting on errors from the platform for more than two hours and fell further behind. Once stabilized, it could only write events at a limited rate, so the backlog took several more hours to clear.</p>
+<p><strong>How did we respond?</strong></p>
+<ol>
+<li>We declared an incident and moved some traffic off an overloaded server, but more servers became overloaded soon after.</li>
+<li>We split the busiest traffic into more partitions and moved it to less-loaded servers. All affected features except audit logs gradually recovered.</li>
+<li>Once the audit log service stopped restarting, we raised the rate at which it could write events so the backlog would clear faster.</li>
+<li>We resolved the incident once audit log delays were back within the healthy range, and the remaining backlog cleared afterward.</li>
+</ol>
+<p><strong>How are we making incidents like this less likely or less impactful?</strong></p>
+<ul>
+<li>We added randomized delays to reconnects after a failed request, so servers that are already slow don’t get hit with a burst of new connections.</li>
+<li>We are alerting earlier on server memory use, so we can move traffic before a server slows down.</li>
+<li>We are adding a second destination for webhook delivery data that we can switch to, so we can keep webhook deliveries moving if our event streaming platform slows down.</li>
+<li>We have improved our playbooks to move hot partitions for similar situations in the future</li>
+</ul>
+<h2 id="october-28-1412-utc-lasting-1-hour-and-16-minutes" tabindex="-1"><span id="h-october-28-14-12-utc-lasting-1-hour-and-16-minutes"></span><a class="heading-link" href="https://blog.github.com/news-insights/company-news/github-availability-report-october-2026/#october-28-1412-utc-lasting-1-hour-and-16-minutes">October 28 14:12 UTC (lasting 1 hour and 16 minutes)<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p><strong>Duration:</strong> approximately 1 hour and 32 minutes.</p>
+<p>Customers may have seen errors when using several GPT-family models in Copilot. Requests using these models in Copilot Chat in IDEs and on github.com, the Copilot CLI, Copilot code review, and the Copilot coding agent returned errors or did not complete. About one in 10 requests to the affected models failed. Other models continued to work, and choosing another model avoided the errors. Auto model selection reduced the errors by sending some requests to an unaffected model.</p>
+<p>Code scanning autofix and code quality, which are built on one specific model without an alternative model to switch to, were affected more heavily.</p>
+<p><strong>What went wrong and why?</strong></p>
+<p>Copilot reaches these models through an upstream model provider and uses a credential to authenticate with that provider. That credential became invalid, the provider began rejecting our requests as unauthenticated, and our service returned those rejections to clients as authentication errors. Copilot features that use these models send their requests through that provider, so they began failing at the same time.</p>
+<p><strong>How did we respond?</strong></p>
+<ol>
+<li>A credential we use with an upstream model provider stopped working, and requests to the affected models began to fail.</li>
+<li>Alerts flagged rising errors on the affected models, and we declared an incident.</li>
+<li>We posted a public status update and recommended choosing another model in the meantime.</li>
+<li>We traced the errors to our own credential and created a replacement.</li>
+<li>We began deploying the new credential, and requests started to recover once the first environment was updated.</li>
+<li>We completed the deployment in the remaining environments, confirmed that requests to the affected models had recovered, and resolved the incident.</li>
+</ol>
+<p><strong>How are we making incidents like this less likely or less impactful?</strong></p>
+<ul>
+<li>We improved how our service handles authentication failures from upstream model providers, so requests can be retried instead of failing.</li>
+<li>We are strengthening how we manage credentials for upstream model providers.</li>
+<li>We are adding alerts for authentication failures from upstream model providers, so we can identify and address this kind of problem faster.</li>
+</ul>
+<h2 id="october-30-1431-utc-lasting-31-minutes" tabindex="-1"><span id="h-october-30-14-31-utc-lasting-31-minutes"></span><a class="heading-link" href="https://blog.github.com/news-insights/company-news/github-availability-report-october-2026/#october-30-1431-utc-lasting-31-minutes">October 30 14:31 UTC (lasting 31 minutes)<span class="heading-link-symbol" aria-hidden="true"></span></a></h2>
+<p><img src="https://blog.github.com/wp-content/uploads/2026/11/oct30-api-requests-failing.png" alt="Line chart of failing API requests from 14:10 to 14:40 UTC. During the shaded impact period, failures rise from near zero to about 3.5%, then fall sharply back to near zero around 14:29."></p>
+<p><strong>Duration:</strong> approximately 9 minutes.</p>
+<p>Customers may have seen some requests to github.com hang for up to about 10 seconds and then fail with a server error. Pull request merges and Git operations over SSH and Git LFS were hit hardest. At the worst point, about 43% of merge attempts failed, compared with about 3.5% of API calls. Issues, GitHub Pages, notifications, and sign-in for GitHub Apps and OAuth apps also saw intermittent errors.</p>
+<p><strong>What went wrong and why?</strong></p>
+<p>A database connection pool used by many github.com services reached its limit, and for several minutes no connections were available. New requests that needed a connection waited until the connection timeout expired and then failed.</p>
+<p>The pool was already running near capacity when some update requests started holding their connections far longer than expected. Each one began writing a change, then ran a separate lookup that could take several seconds, keeping its connection reserved but unused the whole time. With little headroom, those held connections helped tip the pool over.</p>
+<p><strong>How did we respond?</strong></p>
+<ol>
+<li>Requests used up every connection in the shared database pool, and requests across github.com began to fail.</li>
+<li>We declared an incident after seeing failures, and on-call engineers for the affected services were paged.</li>
+<li>The pool drained and error rates returned to normal. Shortly after, we confirmed that the full connection pool had caused the errors and posted a public status update.</li>
+<li>We verified that database connections were back to normal and resolved the incident after monitoring for stability.</li>
+</ol>
+<p><strong>How are we making incidents like this less likely or less impactful?</strong></p>
+<ul>
+<li>We are now running the slow lookup before these update requests start writing a change, so they no longer hold a database connection while they wait.</li>
+<li>We are evaluating limits on how long a pooled database connection can be held, so a slow request pattern is less likely to tie up the pool.</li>
+</ul>
+<hr>
+<p>Follow our <a href="https://www.githubstatus.com/">status page</a> for real-time updates on status changes and post-incident recaps. To learn more about what we’re working on, check out the engineering section on the <a href="https://github.blog/category/engineering/">GitHub Blog</a>.</p>
+<p>The post <a href="https://blog.github.com/news-insights/company-news/github-availability-report-october-2026/">GitHub availability report: October 2026</a> appeared first on <a href="https://blog.github.com">The GitHub Blog</a>.</p>]]></content:encoded>
+</item>
+</channel>
+</rss>

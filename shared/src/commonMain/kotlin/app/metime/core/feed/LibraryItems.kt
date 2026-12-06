@@ -15,8 +15,14 @@ import app.metime.core.library.model.LookupPurpose
 import app.metime.core.library.model.Validation
 import app.metime.core.library.model.toDomain
 import app.metime.core.library.model.toRow
+import app.metime.core.logging.coreLog
 import app.metime.core.lookup.Metadata
 import app.metime.core.platform.Clock
+import app.metime.core.platform.CredentialStore
+import app.metime.core.platform.CredentialStoreUnavailable
+import app.metime.core.platform.UnavailableCredentialStore
+import app.metime.core.shows.ShowsRepository
+import app.metime.core.shows.StoredCredentials
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 
@@ -77,7 +83,15 @@ class LibraryItems internal constructor(
     private val clock: Clock,
     /** The platform's check for a damaged library, so a delete on a damaged page is a failure the UI shows. */
     private val isCorruption: (Throwable) -> Boolean = { false },
+    /** Shows' sign-ins: removed on delete and held here for Undo (feature 005 research R5). */
+    private val credentials: CredentialStore = UnavailableCredentialStore,
 ) {
+    /**
+     * Deleted shows' credentials until Undo; lost if the app closes, and the restored show then asks
+     * for a sign-in (the safe side). Touched only on the library dispatcher.
+     */
+    private val heldCredentials = HashMap<String, StoredCredentials>()
+
     /** Saves [item] now and returns its id. Throws a ValidationException for invalid items. */
     @Throws(Exception::class)
     suspend fun add(item: NewItem): String =
@@ -91,6 +105,8 @@ class LibraryItems internal constructor(
                         source = item.source,
                         url = item.url,
                         localRef = null,
+                        // Items added here (tests, previews) are matched by their address as given.
+                        identityKey = item.url,
                         title = item.title,
                         thumbnailUrl = item.thumbnailUrl,
                         durationSeconds = item.durationSeconds,
@@ -123,8 +139,41 @@ class LibraryItems internal constructor(
                     db.detailsLookupQueries.removeForItem(itemId)
                     DeleteResult.Deleted
                 }
-            }
+            }.also { if (it == DeleteResult.Deleted) holdCredentials(itemId) }
         }
+
+    private fun holdCredentials(itemId: String) {
+        try {
+            credentials.get(itemId)?.let { heldCredentials[itemId] = it }
+            credentials.remove(itemId)
+        } catch (e: CredentialStoreUnavailable) {
+            coreLog.w { "Credentials not held: ${e::class.simpleName}" }
+        }
+    }
+
+    /** Undo: the held credentials go back; none held (app closed, store locked) means signing in again. */
+    private fun restoreCredentials(itemId: String) {
+        val show =
+            connection.database.feedShowQueries
+                .selectById(itemId)
+                .executeAsOneOrNull() ?: return
+        if (show.has_credentials == 0L) return
+        val held = heldCredentials.remove(itemId)
+        val restored =
+            held != null &&
+                try {
+                    credentials.put(itemId, held.host, held.credentials)
+                    true
+                } catch (e: CredentialStoreUnavailable) {
+                    coreLog.w { "Credentials not restored: ${e::class.simpleName}" }
+                    false
+                }
+        if (!restored) {
+            ShowsRepository(
+                connection,
+            ).setSignIn(itemId, needsSignIn = true, hasCredentials = false, now = clock.now().toEpochMilliseconds())
+        }
+    }
 
     /**
      * Brings a deleted item back exactly as it was (FR-029); a lookup it was still waiting for is
@@ -151,7 +200,7 @@ class LibraryItems internal constructor(
                     requeueLookups(item, now)
                     UndoResult.Restored
                 }
-            }
+            }.also { if (it == UndoResult.Restored) restoreCredentials(itemId) }
         }
 
     /**
@@ -229,6 +278,8 @@ class LibraryItems internal constructor(
         val free = { key: String -> queries.liveIdByIdentity(key).executeAsOneOrNull() == null }
         val recognised = SourceRecognizer.recognize(LinkNormalizer.normalize(url)).identityKey
         val learned = item.identityKey?.takeIf { it != url && free(it) }
+        // A show keeps its "show:" key or gets one of its own: never a link's (stage 1 review).
+        if (item.kind == ItemKind.Show) return learned ?: "item:${item.id}"
         return learned ?: recognised.takeIf(free) ?: "item:${item.id}"
     }
 

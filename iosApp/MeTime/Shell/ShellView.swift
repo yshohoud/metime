@@ -23,12 +23,16 @@ struct ShellView: View {
     var body: some View {
         TabView(selection: $area) {
             Tab(String(localized: "Library"), systemImage: "play.square.stack", value: Area.library) {
-                Group {
-                    if let library = model.library {
-                        LibraryView(model: library)
-                    } else {
-                        LibraryEmptyState()
+                // A stack for a show's screen (feature 005); the Library itself has no title bar of its own.
+                NavigationStack {
+                    Group {
+                        if let library = model.library {
+                            LibraryView(model: library)
+                        } else {
+                            LibraryEmptyState()
+                        }
                     }
+                    .toolbarTitleDisplayMode(.inline)
                 }
                 .setAsideSharesNotice()
                 .lowStorageBanner($showLowStorage)
@@ -44,6 +48,7 @@ struct ShellView: View {
                 SettingsView(lowStorage: $showLowStorage)
             }
         }
+        .modifier(PlayerAccessory(player: model.player))
         .tabViewStyle(.sidebarAdaptable)
         // iPad opens with the sidebar showing, in both orientations (FR-015).
         .defaultAdaptableTabBarPlacement(.sidebar)
@@ -73,6 +78,34 @@ extension View {
             if isShown.wrappedValue {
                 LowStorageBanner { isShown.wrappedValue = false }
             }
+        }
+    }
+}
+
+/// The mini player above the tab bar while an episode is loaded, the full player and the video
+/// player (feature 005 T036, T037).
+private struct PlayerAccessory: ViewModifier {
+    let player: AudioPlayerController
+    @State private var expanded = false
+
+    func body(content: Content) -> some View {
+        accessory(content)
+            .sheet(isPresented: $expanded) { FullPlayerSheet(player: player) }
+            .fullScreenCover(isPresented: Binding(get: { player.showsVideo }, set: { player.showsVideo = $0 })) {
+                VideoPlayerView(player: player.player).ignoresSafeArea()
+            }
+            .alert(
+                player.message ?? "",
+                isPresented: Binding(get: { player.message != nil }, set: { if !$0 { player.message = nil } })
+            ) {
+                Button(String(localized: "OK"), role: .cancel) { player.message = nil }
+            }
+    }
+
+    /// Only while an episode is loaded (FR-042): `isEnabled` is why the app needs iOS 26.1 (T076 review).
+    private func accessory(_ content: Content) -> some View {
+        content.tabViewBottomAccessory(isEnabled: player.current != nil) {
+            MiniPlayer(player: player) { expanded = true }
         }
     }
 }

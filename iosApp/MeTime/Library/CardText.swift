@@ -10,6 +10,7 @@ enum CardText {
         case .article: String(localized: "Article")
         case .link: String(localized: "Link")
         case .localMedia: String(localized: "Your file")
+        case .show: String(localized: "Show")
         case .unknown: String(localized: "Item")
         }
     }
@@ -40,20 +41,14 @@ enum CardText {
         .genericLink: "generic-link", .genericFile: "generic-file", .generic: "generic"
     ]
 
-    /// Videos, episodes and media files get a play button; not when they're unavailable.
-    static func isPlayable(_ item: FeedItem) -> Bool {
-        guard case .available = onEnum(of: item.availability) else { return false }
-        switch onEnum(of: item.kind) {
-        case .video, .podcastEpisode, .localMedia: return true
-        default: return false
-        }
-    }
+    /// Videos, episodes and media files get a play button; not when they're unavailable (the core's rule).
+    static func isPlayable(_ item: FeedItem) -> Bool { item.playable }
 
     /// The placeholder glyph for a card with no picture.
     static func kindAsset(_ kind: ItemKind) -> String {
         switch onEnum(of: kind) {
         case .video: "Source-generic-video"
-        case .podcastEpisode: "Source-generic-podcast"
+        case .podcastEpisode, .show: "Source-generic-podcast"
         case .article, .link: "Source-generic-link"
         case .localMedia: "Source-generic-file"
         case .unknown: "Source-generic"
@@ -133,9 +128,43 @@ enum CardText {
         }
     }
 
+    /// "Podcast" or "Blog" for a show's card (feature 005, research R12).
+    static func showKind(_ show: ShowSummary) -> String {
+        switch show.type {
+        case .podcast: String(localized: "Podcast")
+        case .blog: String(localized: "Blog")
+        default: String(localized: "Show")
+        }
+    }
+
+    /// "12 episodes" or "12 posts".
+    static func showCount(_ show: ShowSummary) -> String {
+        let count = Int(show.episodeCount)
+        return show.type == .blog
+            ? String(localized: "\(count) posts")
+            : String(localized: "\(count) episodes")
+    }
+
+    /// "Podcast, <title>, 12 episodes, 3 new" (FR-004), then a sign-in or update problem.
+    static func showLabel(_ item: FeedItem, _ show: ShowSummary) -> String {
+        [
+            showKind(show),
+            item.title,
+            showCount(show),
+            show.newCount > 0 ? String(localized: "\(Int(show.newCount)) new") : nil,
+            show.needsSignIn
+                ? (show.hasCredentials ? String(localized: "Sign-in failed") : String(localized: "Needs sign-in"))
+                : nil,
+            show.lastCheckFailed ? String(localized: "Couldn't update") : nil
+        ]
+        .compactMap { $0 }
+        .joined(separator: ", ")
+    }
+
     /// The card as one VoiceOver entry (FR-017): title, kind, source, length, progress, saved time,
     /// then "has notes" and "unavailable" when they apply.
     static func label(_ item: FeedItem, saved savedAgo: SavedAgo? = nil) -> String {
+        if let show = item.show { return showLabel(item, show) }
         let unavailable: Bool = if case .unavailable = onEnum(of: item.availability) { true } else { false }
         return [
             title(item),

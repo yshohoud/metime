@@ -3,6 +3,7 @@ package app.metime.android.library
 import android.content.res.Resources
 import androidx.annotation.DrawableRes
 import app.metime.android.R
+import app.metime.android.shows.ShowText
 import app.metime.core.feed.BylineKind
 import app.metime.core.feed.FeedAvailability
 import app.metime.core.feed.FeedItem
@@ -29,6 +30,7 @@ internal object CardText {
                 ItemKind.Article -> R.string.kind_article
                 ItemKind.Link -> R.string.kind_link
                 ItemKind.LocalMedia -> R.string.kind_local
+                ItemKind.Show -> R.string.kind_show
                 is ItemKind.Unknown -> R.string.kind_unknown
             },
         )
@@ -81,17 +83,15 @@ internal object CardText {
             SourceIcon.GENERIC to R.drawable.icon_source_generic,
         )
 
-    /** Videos, episodes and media files get a play button; not when they're unavailable. */
-    fun isPlayable(item: FeedItem): Boolean =
-        item.availability is FeedAvailability.Available &&
-            (item.kind == ItemKind.Video || item.kind == ItemKind.PodcastEpisode || item.kind == ItemKind.LocalMedia)
+    /** Videos, episodes and media files get a play button; not when they're unavailable (the core's rule). */
+    fun isPlayable(item: FeedItem): Boolean = item.playable
 
     /** The placeholder glyph for a card with no picture. */
     @DrawableRes
     fun kindIcon(kind: ItemKind): Int =
         when (kind) {
             ItemKind.Video -> R.drawable.icon_source_generic_video
-            ItemKind.PodcastEpisode -> R.drawable.icon_source_generic_podcast
+            ItemKind.PodcastEpisode, ItemKind.Show -> R.drawable.icon_source_generic_podcast
             ItemKind.Article, ItemKind.Link -> R.drawable.icon_source_generic_link
             ItemKind.LocalMedia -> R.drawable.icon_source_generic_file
             is ItemKind.Unknown -> R.drawable.icon_source_generic
@@ -222,7 +222,7 @@ internal object CardText {
         item: FeedItem,
         saved: SavedAgo = item.savedAgo,
     ): String =
-        listOfNotNull(
+        item.show?.let { ShowText.label(res, title(res, item), it) } ?: listOfNotNull(
             title(res, item),
             kind(res, item.kind),
             source(res, item.source.icon),

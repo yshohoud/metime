@@ -68,6 +68,39 @@ All times are UTC in ISO 8601 (`2026-11-28T09:30:00Z`). All IDs are lower-case U
 | `sharedText` | string or null | Text that came with the link when you shared it to MeTime. |
 | `sharedFromApp` | string or null | The app you shared it from, when known: a name such as `youtube` or `chrome`, or `android:<package>`. |
 | `sharedFromBasis` | string or null | How that was known: `reported` (the system said), `inferred` (from the link or text) or `unknown`. |
+| `show` | object | Only for podcasts and blogs (`kind: "show"`): the feed (below). |
+| `episodes` | array of episodes | Only for podcasts and blogs: their episodes or posts, newest first (below). |
+
+### Show
+
+A podcast or blog followed through its feed. Its username and password are never exported.
+
+| Field | Type | Meaning |
+|-------|------|---------|
+| `feedUrl` | string | The feed's address. |
+| `type` | string | `podcast`, `blog` or `pending` (not read yet); others may appear. |
+| `author` | string or null | Who publishes it. |
+| `description` | string or null | Its description, as plain text. |
+| `webUrl` | string or null | Its website. |
+| `lastCheckedAt` | date-time or null | When MeTime last checked the feed. |
+| `feedAddressMayBePrivate` | boolean | `true` when the address may itself give access to a private feed (a key or token in it). Treat such a file with care. |
+
+### Episode
+
+An episode or post. Post and show-note text isn't exported: it's the publisher's, and the feed has it.
+
+| Field | Type | Meaning |
+|-------|------|---------|
+| `id` | UUID | Episode ID; history events name it in `episodeId`. |
+| `key` | string | What identifies it in its feed. |
+| `title` | string | Title. |
+| `publishedAt` | date-time or null | When it was published. |
+| `durationSeconds` | integer ≥ 0 or null | Length, when known. |
+| `mediaUrl`, `webUrl` | string or null | Its audio or video file, and its web page. |
+| `state` | string | `unplayed`, `in_progress` or `finished`. |
+| `progressSeconds` | integer ≥ 0 | How far you got. |
+| `finished` | boolean | Whether you finished it. |
+| `inFeed` | boolean | `false` when the feed no longer lists it (kept because you played it). |
 
 ## Note
 
@@ -97,6 +130,7 @@ All times are UTC in ISO 8601 (`2026-11-28T09:30:00Z`). All IDs are lower-case U
 | `occurredAt` | date-time | When it happened. |
 | `durationSeconds` | integer ≥ 0 or null | Time spent (for `time_spent`). |
 | `isEstimated` | boolean | True when the time was estimated rather than measured. |
+| `episodeId` | UUID | Only for podcasts and blogs: the episode the event is about (`itemId` is the show). |
 
 ## Deleted item history
 

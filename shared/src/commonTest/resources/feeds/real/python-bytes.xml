@@ -1,0 +1,1885 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss
+        xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
+        xmlns:podcast="https://podcastindex.org/namespace/1.0"
+        xmlns:atom="http://www.w3.org/2005/Atom"
+        xmlns:content="http://purl.org/rss/1.0/modules/content/"
+        version="2.0">
+    <channel>
+        <title>Python Bytes</title>
+        <itunes:subtitle>Developer headlines delivered directly to your earbuds</itunes:subtitle>
+        <itunes:summary>Python Bytes is a weekly podcast hosted by Michael Kennedy and Calvin Hendryx-Parker. The show is a short discussion on the headlines and noteworthy news in the Python, developer, and data science space.</itunes:summary>
+        <description>Python Bytes is a weekly podcast hosted by Michael Kennedy and Calvin Hendryx-Parker. The show is a short discussion on the headlines and noteworthy news in the Python, developer, and data science space.</description>
+        <link>https://pythonbytes.fm/</link>
+        <language>en-us</language>
+        <copyright>Copyright 2016-2026</copyright>
+        <lastBuildDate>Wed, 02 Dec 2026 00:03:38 +0000</lastBuildDate>
+        <pubDate>Wed, 02 Dec 2026 00:03:38 +0000</pubDate>
+        <docs>https://pythonbytes.fm</docs>
+        <webMaster>michael@pythonbytes.fm (Michael Kennedy)</webMaster>
+        <ttl>60</ttl>
+        <itunes:author>Michael Kennedy and Calvin Hendryx-Parker</itunes:author>
+        <itunes:owner>
+            <itunes:name>Michael Kennedy</itunes:name>
+            <itunes:email>mikeckennedy@gmail.com</itunes:email>
+        </itunes:owner>
+        <itunes:explicit>false</itunes:explicit>
+        <itunes:image href="https://cdn.pythonbytes.fm/static/img/podcast-theme-img_3000.jpg"/>
+        <atom:link href="https://pythonbytes.fm/episodes/rss" rel="self" type="application/rss+xml"/>
+        <itunes:category text="Technology"/>
+        <itunes:category text="News">
+            <itunes:category text="Tech News"/>
+        </itunes:category>
+        <itunes:type>episodic</itunes:type>
+        <podcast:locked owner="mikeckennedy@gmail.com">yes</podcast:locked>
+        <podcast:guid>c39e616f-74f1-52c5-90fb-ac094bffd068</podcast:guid>
+        <item>
+            <title>#507 Something about security</title>
+            <link>https://pythonbytes.fm/episodes/show/507/something-about-security</link>
+            <guid isPermaLink="false">bba26981-2124-4746-9d6a-cd27c6b13c48</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/pythonbytes.fm/episodes/download/507/something-about-security.mp3"
+                    length="36438945"
+                    type="audio/mpeg"/>
+            <itunes:category text="Technology"/>
+            <itunes:category text="News">
+                <itunes:category text="Tech News"/>
+            </itunes:category>
+            <pubDate>Wed, 02 Dec 2026 00:03:38 +0000</pubDate>
+            <itunes:author>Michael Kennedy and Calvin Hendryx-Parker</itunes:author>
+            <itunes:title>#507: Something about security</itunes:title>
+            <itunes:episode>507</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[Topics include AI agents model CPython in Lean and produce 415 bug reports, Amazon Athena powered by DuckDB, now available in preview, Citry, and PSF announces a Security Roadmap.]]></itunes:summary>
+            <itunes:duration>2269</itunes:duration>
+            <itunes:keywords>python, pycharm, python3,software, programming, web, web development, developer, ide, podcast, open source, news, headlines, education, software developer, data science, science, cloud computing</itunes:keywords>
+            <description><![CDATA[<strong>Topics covered in this episode:</strong><br>
+
+<ul>
+	<li><strong><a href="https://broyojo.com/python-formalization?featured_on=pythonbytes">AI agents model CPython in Lean and produce 415 bug reports</a></strong></li>
+<li><strong><a href="https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-athena-now-powered-by-duckdb?featured_on=pythonbytes">Amazon Athena powered by DuckDB, now available in preview</a></strong></li>
+<li><strong><a href="https://citry.dev/blog/citry-1-0-0/?featured_on=pythonbytes">Citry</a></strong></li>
+<li><strong><a href="https://pyfound.blogspot.com/2026/11/psf-security-roadmap-2027.html?featured_on=pythonbytes">PSF announces a Security Roadmap</a></strong></li>
+<li><strong>Extras</strong></li>
+<li><strong>Joke</strong></li>
+
+</ul><a href='https://www.youtube.com/watch?v=Zwxjaw9WU2M' style='font-weight: bold;' data-umami-event="Livestream-Past" data-umami-event-episode="507">Watch on YouTube</a><br>
+
+<p><strong>Michael #1: <a href="https://broyojo.com/python-formalization?featured_on=pythonbytes">AI agents model CPython in Lean and produce 415 bug reports</a></strong></p>
+
+<p>David Andrews and Chao Zhang used AI agents to translate CPython 3.15.2 functions into Lean and check proofs about their behavior. Their November 13 post reports 4,067 accepted functions, 614,384 lines of Lean, and 415 bug reports, including about 55 involving crashes or memory corruption.</p>
+
+<ul>
+<li>Coverage is 14.3% of functions worth checking, not a fully verified interpreter. Multithreading is out of scope.</li>
+<li>Each model faces at least 50,000 differential test inputs, proofs, and review by a second agent before acceptance.</li>
+<li>A valid Lean proof can still describe the wrong model. Early reviews rejected weak properties that even broken functions could satisfy.</li>
+<li>415 reports does not mean 415 newly confirmed upstream bugs: some were already known, and remaining reports are being submitted.</li>
+<li>I asked what involvement the core team and CPython had with Project Glasswing. I think it was zero. It should be far more involved. Open someone reaches out to <a href="https://red.anthropic.com/oss-scanner/?featured_on=pythonbytes">OSS Scanner</a>.</li>
+</ul>
+
+<p><strong>Calvin #2: <a href="https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-athena-now-powered-by-duckdb?featured_on=pythonbytes">Amazon Athena powered by DuckDB, now available in preview</a></strong></p>
+
+<ul>
+<li>Remember when AWS bought DuckLabs? Here's what they built.</li>
+<li>Announced Dec 1, 2026 at re:Invent and in preview in 5 regions: us-east-1, us-east-2, us-west-2, eu-west-1 and ap-northeast-1.</li>
+<li>Athena's serverless query service now runs on DuckDB and splits a single query across many workers when the data outgrows one machine.</li>
+<li>AWS claims queries are up to 2x faster and up to 50% cheaper than Athena engine v3 on large datasets.</li>
+<li>Queries use DuckDB's SQL dialect and run against your existing Glue Data Catalog tables, so there's nothing to redefine and no data to move.</li>
+<li>Results can come back as Apache Arrow through a new streaming API and an ADBC driver, landing in data science tools with no conversion step.</li>
+<li>A new open-source Athena extension for DuckDB lets you prototype a query in local DuckDB and then run the same SQL on Athena at scale.</li>
+<li>Supports Apache Iceberg v3 and Parquet tables. To turn it on, create a workgroup or switch an existing one to DuckDB.</li>
+<li>Related: a separate Redshift extension for DuckDB (Apache 2.0, DuckDB v2.0.1) lets you query Redshift from a local DuckDB session and join the results with local Parquet or CSV files.</li>
+</ul>
+
+<p><strong>Michael #3: <a href="https://citry.dev/blog/citry-1-0-0/?featured_on=pythonbytes">Citry</a></strong></p>
+
+<p>Citry's first stable release puts HTML templates, CSS, browser behavior and Python event handlers in one component class. Built by django-components maintainer Juro Oravec, it aims to give Python web developers Vue-style tooling without maintaining a separate frontend project. Clicks can call Python and replace the component's HTML.</p>
+
+<ul>
+<li>The editor catches template typos and wrong component inputs before someone opens the page. Run the checks in CI with citry check; useful feedback for humans and coding agents alike.</li>
+<li>Uses Vue for browser behavior, rather than eliminating JavaScript. Works with Django, FastAPI, Flask and other ASGI/WSGI apps.</li>
+<li>Author's <a href="https://citry.dev/about/benchmarks/?featured_on=pythonbytes">error benchmark</a> reports 56 of 61 applicable mistakes before runtime, including nine warnings. Four go undetected, including a secret sent to the browser.</li>
+<li>Author's speed test: 257 ms until usable for 1,400 entries on the second server load, empty browser cache, local M4 Mac/Chromium. Single-measurement charts, not a general speed ranking.</li>
+<li>1.x promises SemVer compatibility; citry-ui remains pre-1.0. django-components enters maintenance mode. Try the browser playground at https://citry.dev/playground/.</li>
+</ul>
+
+<p><strong>Calvin #4:</strong> <a href="https://pyfound.blogspot.com/2026/11/psf-security-roadmap-2027.html?featured_on=pythonbytes">PSF announces a Security Roadmap</a></p>
+
+<ul>
+<li>The PSF's security plan for the coming year (posted Nov 30, 2026) has four focus areas: PyPI malware remediation, "compromise resilience" for PyPI and <a href="http://python.org/?featured_on=pythonbytes">python.org</a>, more capacity for vulnerability advisories, and post-quantum crypto readiness. Alpha-Omega and Anthropic fund the security staff.</li>
+<li>Malware: PyPI will lean more on automatic quarantine. Today it fires only when several trusted reporters flag the same project. It handled the Telnyx attack in April, about 2 hours after the first report and 3h 42m after upload. A new "Malware Triager" role will be able to handle reports without full PyPI admin access.</li>
+<li>Compromise resilience: the goal is for installers to reject tampered artifacts. How that works hasn't been decided, and several proposals are being evaluated. The PSF will also write a "Compromise Recovery Runbook" and test it regularly. A "Secure Python Distributions" program would check that redistributors verify <a href="http://python.org/?featured_on=pythonbytes">python.org</a>'s Sigstore signatures.</li>
+<li>Vulnerabilities: the PSF says LLMs and agents are driving a sharp rise in known open-source vulnerabilities. The Python Security Response Team is handling about 4x more than a year ago. The PSF will evaluate making the PyPA advisory database the authoritative source, with maintainers able to correct entries.</li>
+<li>Post-quantum: a draft PEP targets the Python 3.16 feature window (May 2027) and will set a schedule for quantum-safe algorithms in the standard library. It's by Emma Smith, Bénédikt Tran, and Seth Larson and hasn't been published for review yet. PyPI and <a href="http://python.org/?featured_on=pythonbytes">python.org</a> get post-quantum TLS first. A schedule for retiring quantum-vulnerable key exchange will come later.</li>
+<li>
+<strong>Extras</strong></li>
+</ul>
+
+<p>Calvin:</p>
+
+<ul>
+<li>More interesting AWS announcements this week
+<ul>
+<li><a href="https://github.com/aws/credential-daemon?featured_on=pythonbytes">credential-daemon</a></li>
+<li><a href="https://aws.amazon.com/about-aws/whats-new/2026/12/continuum-software-supply-chain-preview/?featured_on=pythonbytes">AWS Continuum for software supply chain</a></li>
+</ul></li>
+</ul>
+
+<p>Michael:</p>
+
+<ul>
+<li><a href="https://buttondown.com/ladybird/archive/ladybird-alpha?featured_on=pythonbytes">Ladybird's alpha</a> is ready to download for macOS and Linux</li>
+<li><a href="https://www.djangoproject.com/weblog/2026/dec/01/welcome-our-executive-director/?featured_on=pythonbytes">Django Software Foundation's has its first Executive Director</a></li>
+</ul>
+
+<p><strong>Joke:</strong>
+<a href="https://www.instagram.com/reels/DdLU2aYO-3n/?featured_on=pythonbytes">Fewer wishes</a></p>
+]]></description>
+            
+            <podcast:transcript url="https://pythonbytes.fm/episodes/vtt_transcript/507/something-about-security.vtt" type="text/vtt"/>
+            <itunes:image href="https://cdn.pythonbytes.fm/static/img/podcast-theme-img_3000.jpg"/>
+        </item>
+        <item>
+            <title>#506 Raft, Rust, and release day</title>
+            <link>https://pythonbytes.fm/episodes/show/506/raft-rust-and-release-day</link>
+            <guid isPermaLink="false">9b5a73e3-45de-4d0f-921b-c9ad3b33ef83</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/pythonbytes.fm/episodes/download/506/raft-rust-and-release-day.mp3"
+                    length="29571839"
+                    type="audio/mpeg"/>
+            <itunes:category text="Technology"/>
+            <itunes:category text="News">
+                <itunes:category text="Tech News"/>
+            </itunes:category>
+            <pubDate>Wed, 25 Nov 2026 06:28:49 +0000</pubDate>
+            <itunes:author>Michael Kennedy and Calvin Hendryx-Parker</itunes:author>
+            <itunes:title>#506: Raft, Rust, and release day</itunes:title>
+            <itunes:episode>506</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[Topics include De-fanging dangerous triggers in GitHub Actions across an organization, RQlite - The fault-tolerant relational database built on SQLite., diskcache-oxide now supports Django, and.]]></itunes:summary>
+            <itunes:duration>1840</itunes:duration>
+            <itunes:keywords>python, pycharm, python3,software, programming, web, web development, developer, ide, podcast, open source, news, headlines, education, software developer, data science, science, cloud computing</itunes:keywords>
+            <description><![CDATA[<strong>Topics covered in this episode:</strong><br>
+
+<ul>
+	<li><strong><a href="https://pyfound.blogspot.com/2026/11/de-fanging-dangerous-triggers-in-github.html?featured_on=pythonbytes">De-fanging dangerous triggers in GitHub Actions across an organization</a></strong></li>
+<li><strong><a href="https://rqlite.io/?featured_on=pythonbytes">RQlite - The fault-tolerant relational database built on SQLite.</a></strong></li>
+<li><strong><a href="https://mkennedy.codes/docs/diskcache-oxide/user-guide/django.html?featured_on=pythonbytes">diskcache-oxide now supports Django</a></strong></li>
+<li><strong>Muru: an AI-assisted Rust server for Python apps from mod_wsgi's creator</strong></li>
+<li><strong>Extras</strong></li>
+<li><strong>Joke</strong></li>
+
+</ul><a href='https://www.youtube.com/watch?v=8PUItSzSkBo' style='font-weight: bold;' data-umami-event="Livestream-Past" data-umami-event-episode="506">Watch on YouTube</a><br>
+
+<p><strong>About the show</strong></p>
+
+<p>Sponsored by <a href="https://pythonbytes.fm/longlink">LongLink</a>: Open-source platform for building and running custom business applications with Python and FastAPI</p>
+
+<p><strong>Connect with the hosts</strong></p>
+
+<ul>
+<li>Michael: <a href="https://fosstodon.org/@mkennedy">Mastodon</a> / <a href="https://bsky.app/profile/mkennedy.codes?featured_on=pythonbytes">BlueSky</a> / <a href="https://x.com/mkennedy?featured_on=pythonbytes">X</a> / <a href="https://www.linkedin.com/in/mkennedy/?featured_on=pythonbytes">LinkedIn</a></li>
+<li>Calvin: <a href="https://sixfeetup.social/@calvin?featured_on=pythonbytes">Mastodon</a> / <a href="https://bsky.app/profile/calvinhp.com?featured_on=pythonbytes">BlueSky</a> / <a href="https://x.com/calvinhp?featured_on=pythonbytes">X</a> / <a href="https://www.linkedin.com/in/calvinhp/?featured_on=pythonbytes">LinkedIn</a></li>
+<li>Show: <a href="https://fosstodon.org/@pythonbytes">Mastodon</a> / <a href="https://bsky.app/profile/pythonbytes.fm">BlueSky</a> / <a href="https://x.com/PythonBytes?featured_on=pythonbytes">X</a></li>
+</ul>
+
+<p>Join us on YouTube at <a href="https://pythonbytes.fm/stream/live"><strong>pythonbytes.fm/live</strong></a> to be part of the audience. Usually <strong>Tuesday at 7am PT</strong>. Older video versions available there too.</p>
+
+<p>Finally, if you want an artisanal, hand-crafted digest of every week of the show notes in email form? Add your name and email to <a href="https://pythonbytes.fm/friends-of-the-show">our friends of the show list</a>, we'll never share it.</p>
+
+<p><strong>Calvin #1: <a href="https://pyfound.blogspot.com/2026/11/de-fanging-dangerous-triggers-in-github.html?featured_on=pythonbytes">De-fanging dangerous triggers in GitHub Actions across an organization</a></strong></p>
+
+<ul>
+<li>GitHub will block <code>pull_request_target</code> by default in public repos starting Dec 2, 2026. GitHub announced this in its changelog on Nov 2; it isn't in effect yet. That default stops applying once you set your own event policy.</li>
+<li>Two triggers are the main danger. <code>pull_request_target</code> and <code>issue_comment</code> both run with a token that can write to the repo and with the repo's secrets. The classic "pwn request" is a workflow that checks out a stranger's PR code and runs it.</li>
+<li>It's not theoretical. Ultralytics (Dec 2024), LiteLLM and Telnyx via Trivy (Mar 2026), and elementary-data (Apr 2026), where a single crafted PR comment led to a malicious release on PyPI.</li>
+<li>To get started, the first step is an Actions event policy. On GitHub Team or Enterprise, one org-wide policy allows only the triggers you expect: <code>pull_request</code>, <code>push</code>, <code>release</code>, <code>repository_dispatch</code>, <code>schedule</code>, <code>workflow_dispatch</code>, <code>workflow_run</code>.</li>
+<li>Start in Evaluate mode. It blocks nothing and logs what would have been blocked under "Policy insights". Leave it on long enough to cover a release and your least frequent scheduled job.</li>
+<li>Free plans have to do it repo by repo. You apply the same policy through gh api /repos/$repo/actions/policies. New repos have no policy until someone adds one.</li>
+<li>Find what you have: <code>gh search code pull_request_target path:.github/workflows --owner YOUR-ORG</code>, also search for <code>issue_comment</code> and then <code>zizmor</code> to check each repo's workflows.</li>
+<li>PSF status: the policy is set up for the pypi org. In the python org, Seth Larson is still migrating the last few repos before turning it on. The post's intro says all three orgs are done; I'm going by the body, which is more specific.</li>
+</ul>
+
+<p><strong>Michael #2: <a href="https://rqlite.io/?featured_on=pythonbytes">RQlite - The fault-tolerant relational database built on SQLite.</a></strong></p>
+
+<p>rqlite is a self-hosted distributed relational database built on SQLite and the Raft consensus protocol. It puts SQLite behind an HTTP API and replicates data across machines. For Python developers, the appeal is familiar SQL and lightweight deployment, with a database that can survive a server failure.</p>
+
+<ul>
+<li>Keep SQLite's SQL, add high availability. A three-node cluster can survive one node failing, provided the remaining nodes can communicate.</li>
+<li>Python applications send SQL and parameters over HTTP as JSON. Integrations include pyrqlite and sqlalchemy-rqlite; check client capabilities before migrating existing code.</li>
+<li>Deployment is a single binary per node, with Docker and Kubernetes options. Features include full-text search, JSON support, SQLite extensions, change data capture, and automated cloud backups.</li>
+<li>Replication does not scale writes. Every write goes through the leader and Raft log, adding network and disk overhead compared with standalone SQLite.</li>
+<li>Transactions must fit within one HTTP request. You can execute a batch atomically, but cannot hold a transaction open across requests. Explicit BEGIN/COMMIT/ROLLBACK control is unsupported.</li>
+<li>Read consistency is configurable: default Weak normally reads from the leader; Linearizable adds quorum checks; None permits potentially stale local reads. Stronger guarantees cost coordination.</li>
+<li>Discussion angle: when does SQLite need clustering rather than just backups? Proposed demo: write from Python, stop the leader, then show the surviving cluster accepting requests after election.</li>
+</ul>
+
+<p>SPONSOR SEGMENT: LongLink</p>
+
+<p><strong>Michael #3: <a href="https://mkennedy.codes/docs/diskcache-oxide/user-guide/django.html?featured_on=pythonbytes">diskcache-oxide now supports Django</a></strong></p>
+
+<p>diskcache-oxide plugs into Django’s existing cache framework for page caching, template fragments, low-level cache calls and sessions. Worker processes on the same machine share one cache on disk, with atomic counters across processes. The appeal is keeping Django’s familiar caching API without running Redis or Memcached.</p>
+
+<ul>
+<li>Setup uses the package’s <code>django</code> extra, <code>diskcache_oxide.DjangoCache</code> as the backend, and an absolute directory for <code>LOCATION</code>. Existing Django cache calls stay the same; optional sharding spreads contention across multiple cache files.</li>
+<li>Keep disposable pages separate from session state. The recommended configuration uses two aliases and directories: page-cache failures become misses or dropped writes, while session writes raise on failure and sessions are not evicted for size. The backend rejects session configurations that silently drop writes.</li>
+<li>The companion <a href="https://mkennedy.codes/docs/diskcache-oxide/example-apps/django.html?featured_on=pythonbytes">Django example</a> runs four Gunicorn workers and demonstrates cached views, template fragments, sessions and a shared visit counter. Response headers identify which worker answered, and multiprocess tests check concurrent increments, sessions across workers and caches opened before forking.</li>
+<li>This shares a cache across processes on one machine, not across a fleet. Django’s <code>get_or_set()</code> can still compute twice when workers miss together. A cached view that reads sessions also needs <code>vary_on_cookie</code> to avoid serving one visitor’s personalized response to everyone.</li>
+</ul>
+
+<p><strong>Calvin #4: Muru: an AI-assisted Rust server for Python apps from mod_wsgi's creator</strong></p>
+
+<p><a href="https://simonwillison.net/2026/Nov/21/muru/?featured_on=pythonbytes">Simon Willison's post</a> (repo: <a href="https://github.com/muruhq/muru?featured_on=pythonbytes">muruhq/muru</a> · author's series: <a href="https://grahamdumpleton.me/posts/2026/11/twenty-years-of-mod-wsgi/?featured_on=pythonbytes">Twenty years of mod_wsgi</a>)</p>
+
+<ul>
+<li>What it is: Muru is Graham Dumpleton's successor to mod_wsgi, 20 years after he started writing mod_wsgi in December 2006. It's not an Apache module and not another server you put behind nginx. He means it to handle running a Python web app from your laptop through to production.</li>
+<li>The parts: muructl is a single Rust binary that handles HTTP/1.1, HTTP/2, TLS, static files and compression, and never runs Python. A Python host process imports your app once and forks workers from it. A controller decides what runs and is never on a request's path.</li>
+<li>It hosts more than WSGI: ASGI and gRPC too, all in one app. Requests can be handed from WSGI to ASGI, so an existing WSGI app can add websockets without a rewrite. Flask and Django run unmodified, e.g. muructl run mysite.wsgi:application.</li>
+<li>Every deploy is a new release: a release starts next to the old one and traffic moves only once it's ready. If the new code won't even import, the old release just keeps serving. Even dev-mode auto-reload works this way, and the same mechanism gives you blue/green, canaries and rollback.</li>
+<li>It understands Python apps: the access log splits waiting time (queue=, every thread was busy) from your code's time (app=), so you can tell "add capacity" from "fix slow code". Each scaling policy can scale workers to zero and optionally stop the host process too.</li>
+<li>Fun tie-in with the lazy-imports story: his "when lazy imports help" post argues that PEP 810 lazy imports can hurt a pre-forking web server. Deferred modules load separately in each worker, so they aren't shared through copy-on-write memory. Muru measures import costs per app instead of guessing.</li>
+<li>Status: alpha, pre-releases only. Install with uv tool install muructl. It runs on Linux and macOS with CPython 3.11+, including free-threaded builds, and is Apache-2.0 licensed.</li>
+<li>The AI angle: Dumpleton says most of the code was written by AI, while he handles design, review and steering. It's about a month old, and he's in the Claude for Open Source Program. He doesn't accept patches: "don't send me a patch, just describe the problem." Quote: "deciding what isn't good enough yet is still down to me, and twenty years of getting things wrong with mod_wsgi turns out to be useful for that."</li>
+</ul>
+
+<p><strong>Extras</strong></p>
+
+<p>Michael:</p>
+
+<ul>
+<li><a href="https://training.talkpython.fm/courses/all?featured_on=pythonbytes">Black Friday is on at Talk Python Training</a></li>
+<li><a href="https://github.com/python/cpython/issues/162227?featured_on=pythonbytes">My first CPython issue</a></li>
+<li><a href="https://us.pycon.org/2027/?featured_on=pythonbytes">PyCon US 2027 call for proposals is open</a></li>
+<li><a href="https://www.wiz.io/blog/nginx-http2-rce-vulnerabilities?featured_on=pythonbytes">nginx2root - patch your nginx now</a>
+<ul>
+<li>Credit <strong>Jake Howard</strong></li>
+<li>F5 shipped nginx 1.31.9 (mainline) and 1.30.7 (stable) on November 18, 2026. They fix five memory-corruption bugs that Xint named nginx2root. Each one is a path to unauthenticated remote code execution. If nginx fronts your Python apps, check your version today.
+<ul>
+<li>The big one is CVE-2026-123007, an integer underflow in HTTP/2 flow control. It has been in every release since HTTP/2 landed in 1.9.5 in 2015, and a reachable TLS port with HTTP/2 on is enough.</li>
+<li>Exposure is huge. Xint counted 11.94 million nginx hosts on Shodan that report a version, and 98.9% were in the affected range.</li>
+<li>The fix is to upgrade. Setting http2 off; is a stopgap that blocks only two of the five. The other three hit the DNS resolver, HTTP/3, and the mail proxy.</li>
+<li>Docker does not save you. Xint chained the nginx bug with an unpatched Linux kernel SCTP flaw to go from the nginx worker in a container to root on the host. Block the sctp kernel module if you don't use it.</li>
+<li>AI found most of it. Four of the five came from Xint's autonomous scanner with no human steering, and Wiz found the HTTP/2 pair with its AI code scanning harness. Xint and Wiz are withholding their exploits and no attacks in the wild are reported, but some outlets say a public PoC hit GitHub the same day.</li>
+</ul></li>
+</ul></li>
+</ul>
+
+<p><strong>Joke:</strong> <a href="https://x.com/datachaz/status/2123699622720028878?s=46&featured_on=pythonbytes">What they think grid</a></p>
+]]></description>
+            
+            <podcast:transcript url="https://pythonbytes.fm/episodes/vtt_transcript/506/raft-rust-and-release-day.vtt" type="text/vtt"/>
+            <itunes:image href="https://cdn.pythonbytes.fm/static/img/podcast-theme-img_3000.jpg"/>
+        </item>
+        <item>
+            <title>#505 Introducing diskcache-oxide</title>
+            <link>https://pythonbytes.fm/episodes/show/505/introducing-diskcache-oxide</link>
+            <guid isPermaLink="false">69983729-6f77-4446-af49-24f9302d642b</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/pythonbytes.fm/episodes/download/505/introducing-diskcache-oxide.mp3"
+                    length="38114865"
+                    type="audio/mpeg"/>
+            <itunes:category text="Technology"/>
+            <itunes:category text="News">
+                <itunes:category text="Tech News"/>
+            </itunes:category>
+            <pubDate>Tue, 17 Nov 2026 22:23:26 +0000</pubDate>
+            <itunes:author>Michael Kennedy and Calvin Hendryx-Parker</itunes:author>
+            <itunes:title>#505: Introducing diskcache-oxide</itunes:title>
+            <itunes:episode>505</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[Topics include tinyjobs: a SQLite job queue goes free-threaded, funkycache, Ghostman, and diskcache-oxide: A shared, durable disk cache.]]></itunes:summary>
+            <itunes:duration>2373</itunes:duration>
+            <itunes:keywords>python, pycharm, python3,software, programming, web, web development, developer, ide, podcast, open source, news, headlines, education, software developer, data science, science, cloud computing</itunes:keywords>
+            <description><![CDATA[<strong>Topics covered in this episode:</strong><br>
+
+<ul>
+	<li><strong><a href="https://github.com/Piergiuseppe/tinyjobs?featured_on=pythonbytes">tinyjobs: a SQLite job queue goes free-threaded</a></strong></li>
+<li><strong><a href="https://alexwlchan.net/2026/funkycache/?featured_on=pythonbytes">funkycache</a>: cache Python functions in SQLite</strong></li>
+<li><strong><a href="https://github.com/4yk5/Ghostman?featured_on=pythonbytes">Ghostman</a> - a keyboard-driven terminal API client</strong></li>
+<li><strong><a href="https://mkennedy.codes/docs/diskcache-oxide/?featured_on=pythonbytes">diskcache-oxide: A shared, durable disk cache</a></strong></li>
+<li><strong>Extras</strong></li>
+<li><strong>Joke</strong></li>
+
+</ul><a href='https://www.youtube.com/watch?v=SM5OwEmfHVA' style='font-weight: bold;' data-umami-event="Livestream-Past" data-umami-event-episode="505">Watch on YouTube</a><br>
+
+<p><strong>About the show</strong></p>
+
+<p><strong>Sponsored by</strong> LongLink: <a href="https://pythonbytes.fm/longlink">pythonbytes.fm/longlink</a></p>
+
+<p><strong>Connect with the hosts</strong></p>
+
+<ul>
+<li>Michael: <a href="https://fosstodon.org/@mkennedy">Mastodon</a> / <a href="https://bsky.app/profile/mkennedy.codes?featured_on=pythonbytes">BlueSky</a> / <a href="https://x.com/mkennedy?featured_on=pythonbytes">X</a> / <a href="https://www.linkedin.com/in/mkennedy/?featured_on=pythonbytes">LinkedIn</a></li>
+<li>Calvin: <a href="https://sixfeetup.social/@calvin?featured_on=pythonbytes">Mastodon</a> / <a href="https://bsky.app/profile/calvinhp.com?featured_on=pythonbytes">BlueSky</a> / <a href="https://x.com/calvinhp?featured_on=pythonbytes">X</a> / <a href="https://www.linkedin.com/in/calvinhp/?featured_on=pythonbytes">LinkedIn</a></li>
+<li>Show: <a href="https://fosstodon.org/@pythonbytes">Mastodon</a> / <a href="https://bsky.app/profile/pythonbytes.fm">BlueSky</a> / <a href="https://x.com/PythonBytes?featured_on=pythonbytes">X</a></li>
+</ul>
+
+<p>Join us on YouTube at <a href="https://pythonbytes.fm/stream/live"><strong>pythonbytes.fm/live</strong></a> to be part of the audience. Usually <strong>Tuesday at 7am PT</strong>. Older video versions available there too.</p>
+
+<p>Finally, if you want an artisanal, hand-crafted digest of every week of the show notes in email form? Add your name and email to <a href="https://pythonbytes.fm/friends-of-the-show">our friends of the show list</a>, we'll never share it.</p>
+
+<p><strong>Michael #1: <a href="https://github.com/Piergiuseppe/tinyjobs?featured_on=pythonbytes">tinyjobs: a SQLite job queue goes free-threaded</a></strong></p>
+
+<p>tinyjobs is a Python job queue and cron scheduler that starts with a SQLite file and no dependencies. Switch the URL to Postgres or Redis without rewriting tasks. It runs async tasks natively, embeds workers in FastAPI, and plugs into Django 6's tasks framework. The creator's free-threading audit found four races hidden by the GIL.</p>
+
+<ul>
+<li>Background jobs without deploying a broker, plus a concrete case study in what removing the GIL exposes.</li>
+<li>The creator reports races in the task registry, codec cache, cross-thread flag and thread pool. hiredis can re-enable the GIL; the worker warns when it detects that.</li>
+<li>On 3.14t, --loops N runs event loops in separate threads. The author's laptop benchmark hit 42,000 async jobs/s with eight loops and two Redis instances, close to eight processes. SQLite rejects loops above one.</li>
+<li>Clock-skew lesson: two hosts 20 minutes apart duplicated 492 of 3,000 jobs on 0.7.0. Using Redis server time fixed that test, not the general exactly-once problem.</li>
+<li>Author's SQLite measurements: about 572 jobs/s end-to-end; a 20,000-job burst drained in four seconds. Synthetic workloads and different harnesses, not interchangeable throughput claims.</li>
+<li>At-least-once delivery still requires idempotent tasks. Python 3.12+; young project, with the README now listing v0.11.0 versus the email's v0.9.0.
+Docker setup:</li>
+</ul>
+
+<div class="codehilite">
+<pre><span></span><code><span class="nt">services</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">web</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">build</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">.</span>
+<span class="w">    </span><span class="nt">command</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">uvicorn main:api --host 0.0.0.0</span>
+<span class="w">    </span><span class="nt">volumes</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">jobs</span><span class="p p-Indicator">:</span><span class="nv">/data</span><span class="p p-Indicator">]</span>
+<span class="w">  </span><span class="nt">worker</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">build</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">.</span>
+<span class="w">    </span><span class="nt">command</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tinyjobs worker --app tasks:app --shutdown-timeout 25</span>
+<span class="w">    </span><span class="nt">stop_grace_period</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">40s</span>
+<span class="w">    </span><span class="nt">volumes</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">jobs</span><span class="p p-Indicator">:</span><span class="nv">/data</span><span class="p p-Indicator">]</span>
+<span class="nt">volumes</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">jobs</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">external</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+</code></pre>
+</div>
+
+<p><strong>Calvin #2: <a href="https://alexwlchan.net/2026/funkycache/?featured_on=pythonbytes">funkycache</a>: cache Python functions in SQLite</strong></p>
+
+<ul>
+<li>Alex Chan's <code>functools.cache-style</code> decorator stores results in SQLite, so they survive after the process exits. He built it to speed up his static site build.</li>
+<li>It's released on PyPI: <code>funkycache</code> 1.0.4, from November 15. The first release, 1.0.0, came out November 7. It needs Python 3.14+ and depends on <code>pydantic</code> and <code>xxhash</code>.</li>
+<li>Usage: <code>cache = FunkyCache(storage="sqlite")</code>, then <code>@cache.register(files=[...], values=[...])</code>. A cache entry is invalidated when the function's source file changes or when any listed file or value changes, such as a library version.</li>
+<li>Return values go through Pydantic's <code>TypeAdapter</code>, based on the return type hint, so it only works on typed code.</li>
+<li>Generators get special handling. <code>functools.cache</code> hands every caller the same generator object. funkycache saves the output as a list and gives each caller a fresh iterator, up to a soft memory limit.</li>
+<li>Cache keys are JSON hashed with XXH64. They're deliberately lossy, and that's fine because nothing reads the original arguments back out of a key.</li>
+<li>The design notes are a good segment on their own: the author had used MD5 because they "conflated weak with fast," and in their limited testing JSON was faster than pickle and easier to debug.</li>
+<li>With a warm cache the site builds in about half a second, and the library is only a few hundred lines including tests. It doesn't watch files on purpose, to stay small.</li>
+</ul>
+
+<p><strong>Calvin #3: <a href="https://github.com/4yk5/Ghostman?featured_on=pythonbytes">Ghostman</a> - a keyboard-driven terminal API client</strong></p>
+
+<ul>
+<li>A local-first Postman alternative that runs in the terminal, with no cloud account required. It's MIT licensed and was featured in PyCoder's Weekly #760.</li>
+<li>It's released on PyPI: pip install ghostman, then run ghostman. The current version is 0.1.8, from November 3. The first release, 0.1.0, came out October 31. It needs Python 3.10+.</li>
+<li>It's built on Textual, httpx and Rich, so it's pure Python under the hood.</li>
+<li>It sends GET, POST, PUT, DELETE and PATCH requests, shows DNS and time-to-first-byte timing live, and colors JSON responses automatically.</li>
+<li>A built-in webhook inspector: Ctrl+W starts a listener on port 9090. Captured payloads show headers and timestamps, and you can load one straight into the request editor.</li>
+<li>Collections are plain JSON/YAML files you can commit to Git. The README gives two different folders for them (.ghostman/ and ~/.ghostman/).</li>
+<li>It's fully keyboard-driven: Ctrl+S sends, Ctrl+K saves, Ctrl+N starts a new request, Ctrl+Q quits.</li>
+<li>The author claims about 30MB of RAM and a cold start of about 150ms; I haven't checked either number. It's a young project, with 158 stars and 15 commits.</li>
+</ul>
+
+<p>Michael #4: <a href="https://mkennedy.codes/docs/diskcache-oxide/?featured_on=pythonbytes">diskcache-oxide: A shared, durable disk cache</a></p>
+
+<p>Michael's diskcache-oxide is a Rust-backed, SQLite-based cache for Python workers sharing one directory on the same machine. Entries survive process restarts without running a cache server. It keeps the familiar diskcache API, adds fork and free-threading safety, and uses msgpack or JSON by default instead of pickle.</p>
+
+<ul>
+<li>Michael's item: a shared cache for multi-worker apps without deploying Redis or keeping a separate dict warm in every process.</li>
+<li>Cache, FanoutCache sharding and transactions are available now. NullCache switches caching off without changing call sites; Caches manages named caches for an app.</li>
+<li>Author's bench/gate.py, Linux container on Apple Silicon, CPython 3.14, 99:1 reads/writes: about 750k ops/s with one thread and 723k with eight; diskcache 5.6.3 falls to 44k. Not independently tested here.</li>
+<li>Free-threading support is explicit: the Rust extension declares gil_used = false. A process-wide fork barrier protects SQLite state when workers fork.</li>
+<li>Pickle is opt-in. Tagged serialization preserves types such as tuples, sets, datetimes and Decimals, with registration for custom types.</li>
+<li>The docs come to about <strong>70,000 words</strong>, the length of a typical novel. Of that, about 53,000 are the written story (guide, recipes and the home page), and the rest is API reference, the agent skill and code samples.</li>
+<li>Early release, not full diskcache parity: string keys only; AsyncCache, memoize, tags, Deque and Index are still planned. The network cache server is a roadmap item too.</li>
+<li>Python 3.14+; macOS and Linux wheels include SQLite. Windows support is planned. Migration changes the import and uses a new directory, not the old cache.db.</li>
+</ul>
+
+<p><strong>Extras</strong></p>
+
+<p>Calvin:</p>
+
+<ul>
+<li>Django Software Foundation <a href="https://www.djangoproject.com/weblog/2026/nov/15/2027-dsf-board-nominations/?featured_on=pythonbytes">Board Nominations</a> open until December 2nd
+Michael:</li>
+<li><a href="https://www.startpage.com/bill/plan-selection?sc=gQhKyhqUvCKn0oNP9jyRwvCbbJR1aKQqd3wHub8JxnqtNC93sPzZGl3WhHVfkT88mpDQILTiYK6yFx93LyoDt9e3eQz9MuHuH0H1MmSe9rtc9vd1P&t=device&segment=startpage.udog&lui=english&language=english&cat=web&abd=1&abe=1&query=&featured_on=pythonbytes">Startpage paid plans</a></li>
+<li>Test driving <a href="https://helium.computer/?featured_on=pythonbytes">Helium Browser</a></li>
+<li><a href="https://github.com/mikeckennedy/tallyman/releases/tag/v0.4.3?featured_on=pythonbytes">Tallyman</a> got a big update, give it another try
+<ul>
+<li>Tallyman is my command-line tool for seeing the shape of a codebase, with line counts grouped by language and categories such as Code, Docs, and Specs. Version 0.4.3 bundles new controls and a long list of fixes.
+<ul>
+<li>I made a bunch of massive updates this week. If you tried Tallyman before and it didn't work for your project, give it another try.</li>
+<li>Use --no-save to try setup choices without writing a config, and --exclude PATTERN for one-run file exclusions.</li>
+<li>Lots of fixes to gitignore handling, nested configs, the setup TUI, encodings, and image export. First runs in CI or pipes no longer hang waiting for setup.</li>
+<li>Optional exclusion of inline Rust test code, plus MATLAB and Solidity support, bringing the language count to 44.</li>
+<li>Want another feature? Submit an idea through a GitHub issue.</li>
+</ul></li>
+</ul></li>
+<li><a href="http://Bunny.net?featured_on=pythonbytes">Bunny.net</a> fonts disappoint.
+<ul>
+<li><strong>Root cause:</strong> Bunny Fonts began serving its font files from <code>cdn.jsdelivr.net</code>, which our <strong>CSP blocks</strong> - production had silently fallen back to system fonts.</li>
+</ul></li>
+<li><a href="https://talkpython.fm/meetups/sqlite-might-actually-be-all-you-need?featured_on=pythonbytes">Talk Python Meetup: SQLite Might <em>Actually</em> Be All You Need</a></li>
+</ul>
+
+<p><strong>Jokes</strong>:</p>
+
+<ul>
+<li><a href="https://x.com/pr0grammerhum0r/status/2121573926568395183?a=0VHlGMnpqO9U8FjKPKw&s=46&featured_on=pythonbytes">Disaster recovery</a></li>
+<li><a href="https://www.reddit.com/r/iiiiiiitttttttttttt/s/THQxhz3hfz?featured_on=pythonbytes">Prophecy fulfilled</a></li>
+</ul>
+]]></description>
+            
+            <podcast:transcript url="https://pythonbytes.fm/episodes/vtt_transcript/505/introducing-diskcache-oxide.vtt" type="text/vtt"/>
+            <itunes:image href="https://cdn.pythonbytes.fm/static/img/podcast-theme-img_3000.jpg"/>
+        </item>
+        <item>
+            <title>#504 Who turned the GIL back on?</title>
+            <link>https://pythonbytes.fm/episodes/show/504/who-turned-the-gil-back-on</link>
+            <guid isPermaLink="false">637fa1a0-9e61-4d91-a727-57c33618a603</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/pythonbytes.fm/episodes/download/504/who-turned-the-gil-back-on.mp3"
+                    length="29561443"
+                    type="audio/mpeg"/>
+            <itunes:category text="Technology"/>
+            <itunes:category text="News">
+                <itunes:category text="Tech News"/>
+            </itunes:category>
+            <pubDate>Tue, 10 Nov 2026 19:04:44 +0000</pubDate>
+            <itunes:author>Michael Kennedy and Calvin Hendryx-Parker</itunes:author>
+            <itunes:title>#504: Who turned the GIL back on?</itunes:title>
+            <itunes:episode>504</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[Topics include PyPI's redesigned project pages, gilguard catches the import that turns the GIL back on, pip 26.3:, and All developer tools.]]></itunes:summary>
+            <itunes:duration>1826</itunes:duration>
+            <itunes:keywords>python, pycharm, python3,software, programming, web, web development, developer, ide, podcast, open source, news, headlines, education, software developer, data science, science, cloud computing</itunes:keywords>
+            <description><![CDATA[<strong>Topics covered in this episode:</strong><br>
+
+<ul>
+	<li><strong><a href="https://blog.pypi.org/posts/2026-11-06-ui-updates-complete/?featured_on=pythonbytes">PyPI's redesigned project pages</a> now warn when provenance changes</strong></li>
+<li><strong><a href="https://mkennedy.codes/posts/catch-the-import-name-the-culprit-keep-threads-free-introducing-gilguard/?featured_on=pythonbytes">gilguard catches the import that turns the GIL back on</a></strong></li>
+<li><strong><a href="https://pip.pypa.io/en/stable/news/#v26-3">pip 26.3:</a> pylock extras, and pip says plainly that untrusted wheels aren't safe</strong></li>
+<li><strong><a href="https://heyutils.com/tools/?featured_on=pythonbytes">All developer tools</a></strong></li>
+<li><strong>Extras</strong></li>
+<li><strong>Joke</strong></li>
+
+</ul><a href='https://www.youtube.com/watch?v=rPczSyhinpc' style='font-weight: bold;' data-umami-event="Livestream-Past" data-umami-event-episode="504">Watch on YouTube</a><br>
+
+<p><strong>About the show</strong></p>
+
+<p>Sponsored by <a href="https://pythonbytes.fm/longlink"><strong>LongLink</strong></a>: Open-source platform for building and running custom business applications with Python and FastAPI
+<strong>Connect with the hosts</strong></p>
+
+<ul>
+<li>Michael: <a href="https://fosstodon.org/@mkennedy">Mastodon</a> / <a href="https://bsky.app/profile/mkennedy.codes?featured_on=pythonbytes">BlueSky</a> / <a href="https://x.com/mkennedy?featured_on=pythonbytes">X</a> / <a href="https://www.linkedin.com/in/mkennedy/?featured_on=pythonbytes">LinkedIn</a></li>
+<li>Calvin: <a href="https://sixfeetup.social/@calvin?featured_on=pythonbytes">Mastodon</a> / <a href="https://bsky.app/profile/calvinhp.com?featured_on=pythonbytes">BlueSky</a> / <a href="https://x.com/calvinhp?featured_on=pythonbytes">X</a> / <a href="https://www.linkedin.com/in/calvinhp/?featured_on=pythonbytes">LinkedIn</a></li>
+<li>Show: <a href="https://fosstodon.org/@pythonbytes">Mastodon</a> / <a href="https://bsky.app/profile/pythonbytes.fm">BlueSky</a> / <a href="https://x.com/PythonBytes?featured_on=pythonbytes">X</a>
+Join us on YouTube at <a href="https://pythonbytes.fm/stream/live"><strong>pythonbytes.fm/live</strong></a> to be part of the audience. Usually <strong>Tuesday at 7am PT</strong>. Older video versions available there too.
+Finally, if you want an artisanal, hand-crafted digest of every week of the show notes in email form? Add your name and email to <a href="https://pythonbytes.fm/friends-of-the-show">our friends of the show list</a>, we'll never share it.</li>
+</ul>
+
+<p><strong>Calvin #1: <a href="https://blog.pypi.org/posts/2026-11-06-ui-updates-complete/?featured_on=pythonbytes">PyPI's redesigned project pages</a> now warn when provenance changes</strong></p>
+
+<ul>
+<li>Live now on <a href="http://pypi.org/?featured_on=pythonbytes">pypi.org</a> (Nov 6). Announced in July, shaped by user research, funded by OpenSSF and built by Kabu Creative.</li>
+<li>New Security tab on every project page shows each release's provenance state and per-file attestations, with a link to the transparency log.</li>
+<li>Two attestation types: PyPI Publish (uploaded by a Trusted Publisher) and SLSA Build Provenance (ties a file to its source commit, build platform and instructions).</li>
+<li>"No provenance" isn't a malware flag; it means the file's origin can't be cryptographically verified. That's typical for older releases or projects without Trusted Publishing.</li>
+<li>Four new provenance warnings: Incomplete (e.g. wheels via Trusted Publishing but sdist via API token), Inconsistent (mixed build systems or repos), Change (different repo or workflow than last release), Loss (stopped publishing attestations).</li>
+<li>Warnings are meant to catch files that may not have come from the maintainers, such as after an account or publishing-workflow takeover. PyPI says a Change of Provenance "can also indicate a compromised pipeline or account takeover," and an unexpected Loss of Provenance should be treated "with skepticism until verified.”</li>
+<li>Warnings now sit at the top of the page with yanked, archived and pre-release banners. A quarantine banner overrides all of them. Sidebar metadata is labeled "PyPI data" or "Data verified by PyPI."</li>
+<li>Release files tab gets search, filters, a per-file provenance column and orange icons for "late" files (uploaded more than 14 days after release). Those only appear on releases from before July 2026, when PyPI started rejecting new files after 14 days.</li>
+</ul>
+
+<p><strong>Michael #2: <a href="https://mkennedy.codes/posts/catch-the-import-name-the-culprit-keep-threads-free-introducing-gilguard/?featured_on=pythonbytes">gilguard catches the import that turns the GIL back on</a></strong></p>
+
+<p>gilguard catches a nasty free-threading surprise: importing a C extension without declared free-threading support can turn the GIL back on for the rest of the process. Import gilguard first and it raises a detailed error naming the extension, distribution/version, import chain, and the line of your code responsible.</p>
+
+<ul>
+<li>A transitive dependency can undo your move to free-threaded Python. Fail at the offending import instead of discovering lost parallelism in a benchmark.</li>
+<li>Uses import hooks plus CPython's warning path to catch GIL activation; GILEnabledError inherits BaseException, so even except Exception won't swallow it.</li>
+<li>python -m gilguard audits installed top-level packages in fresh interpreters. Supports targeted modules and JSON output; exits 1 when it finds an offender for CI.</li>
+<li>The audit misses extensions loaded lazily on first use. Exercise those paths in tests with gilguard installed early; one process can identify only its first GIL-flipping import.</li>
+<li>GILGUARD_ACTION=warn reports without stopping; off permits standard builds. Default mode raises on standard Python or an already-enabled GIL. PYTHON_GIL=0 prevents activation, so the guard cannot detect offenders there.</li>
+<li>Published on <a href="https://pypi.org/project/gilguard/?featured_on=pythonbytes">PyPI</a> as 0.1.0. Install with uv pip install gilguard. Python 3.13+, MIT; no runtime dependencies.</li>
+</ul>
+
+<p><strong>Calvin #3: <a href="https://pip.pypa.io/en/stable/news/#v26-3">pip 26.3:</a> pylock extras, and pip says plainly that untrusted wheels aren't safe</strong></p>
+
+<ul>
+<li>pip 26.3 released Nov 2. Its security policy now says pip "has never considered installing untrusted wheels safe," because Python's import system is dynamic, so pip can't guarantee installing a wheel won't execute third-party code (#14412).</li>
+<li>The change: pip blocks unexpected imports during wheel installation "to avoid loading code from packages being replaced." It loads what it needs for installing and error reporting up front (PR #14247, merged Nov 2: https://github.com/pypa/pip/pull/14247).</li>
+<li>CLI vs. library use: from the command line, imports stay blocked until pip exits. Code that calls pip programmatically gets warnings after control returns.</li>
+<li>Rolled out in steps: pip 26.1 started warning ("Unexpected import of '...' after pip install started. pip 26.3 will enforce this behavior change"), and 26.3 turns it into an error. Tracking issue #13842 collected reports before enforcement: https://github.com/pypa/pip/issues/13842</li>
+<li>What tripped it in the wild: a <code>.pth</code> startup hook at Pradyun Gedam's workplace that registers an atexit handler to report interpreter usage metrics over HTTP (https://github.com/pypa/pip/issues/13842#issuecomment-4613463933), plus warnings involving <code>lark_oapi</code> and <code>rich._emoji_codes</code>.</li>
+<li>Escape-hatch debate: the author, Damian Shaw (notatallshaw), suggested appending module names to <code>pip._internal.commands.install._EAGER_IMPORTS</code>. Pradyun objected that this requires importing from <code>pip._internal</code>, that importing pip's install command is expensive (about 689 ms with no .pyc files and a cold filesystem cache), and that pip isn't necessarily installed in every environment. Shaw's reply: it "just moves where the import cost is," and turning the warning into an error is "crucial."</li>
+<li>Interrupted installs: pip now writes recovery metadata and reports recovery failures and where it kept backups. An interrupted uninstall may need manual recovery, and an interrupted --target install can leave a partial target directory.</li>
+<li>Also in 26.3: <code>-r pylock.toml[extra1,extra2]</code> for extras, <code>--group pylock.toml:docs</code> for non-default groups, <code>--no-binary</code> with pylock files, and pip refuses to follow an HTTP redirect to a file: URL.</li>
+</ul>
+
+<p><strong>Michael #4: <a href="https://heyutils.com/tools/?featured_on=pythonbytes">All developer tools</a></strong></p>
+
+<p>HeyUtils is a collection of 306 free developer utilities in 41 categories, with no account or installation required. The full catalog covers data conversion, APIs, networking, DevOps, frontend work and binary protocols. Python developers get model generation and packaging helpers alongside the everyday formatters and decoders worth bookmarking.</p>
+
+<ul>
+<li>One bookmark for the tiny jobs that interrupt coding: inspect a payload, compare configs, decode a token or figure out a cron schedule.</li>
+<li>Data tools include JSON/YAML/TOML conversion, CSV joins, JSONPath and JMESPath testers, a jq playground, and a SQLite viewer with read-only queries.</li>
+<li>Python-specific options go beyond regex: generate dataclasses or Pydantic models from JSON, check PEP 440 versions, and inspect requirements.txt or pyproject.toml dependencies.</li>
+<li>The collection also covers JWT/OAuth debugging, DNS and TLS checks, Docker Compose, Kubernetes YAML, GitHub Actions, and frontend helpers such as color contrast checks.</li>
+<li>Most tools process input locally, according to the site. Network tools make requests after you start them and explain what they send; don't assume every page is offline.</li>
+<li>Generated models need review: sample data cannot describe a complete validation contract, and dataclass type hints do not validate incoming values.</li>
+</ul>
+
+<p><strong>Extras</strong></p>
+
+<p>Calvin:</p>
+
+<ul>
+<li><a href="https://github.com/hedgerow-dev/coldframe?featured_on=pythonbytes">Coldframe</a>: a stdlib-only honeypot that poses as a supermarket fridge controller**
+Michael:</li>
+<li><a href="https://pyfound.blogspot.com/2026/10/announcing-new-security-developer-2026.html?featured_on=pythonbytes">Announcing new Security Developer at the PSF</a>
+<ul>
+<li>Brett Smith is joining the PSF as a Security Developer, a new role funded by Anthropic. He'll work with Seth Larson and Mike Fiedler on vulnerability response and PyPI malware removal, with more time for proactive work as the team's workload grows.
+<ul>
+<li>More paid security capacity for the Python and PyPI infrastructure we depend on every day.</li>
+<li>The PSF reports 3-4x the volume of reports and CVEs for Python and pip compared with a year ago.</li>
+<li>Malware published and removed from PyPI is up 60% year over year. That's a workload measure, not a claim that 60% more packages are malicious.</li>
+<li>Planned work includes scaling PyPI's autonomous quarantine program and streamlining how the Python Security Response Team handles reports.</li>
+<li>Smith brings software development and Linux administration experience, including work at W3C and Software Freedom Conservancy.</li>
+</ul></li>
+</ul></li>
+</ul>
+
+<p><strong>Joke: <a href="https://x.com/PR0GRAMMERHUM0R/status/2016768305395040692?featured_on=pythonbytes">No papa</a></strong></p>
+]]></description>
+            
+            <podcast:transcript url="https://pythonbytes.fm/episodes/vtt_transcript/504/who-turned-the-gil-back-on.vtt" type="text/vtt"/>
+            <itunes:image href="https://cdn.pythonbytes.fm/static/img/podcast-theme-img_3000.jpg"/>
+        </item>
+        <item>
+            <title>#503 It’s not 85% HTML</title>
+            <link>https://pythonbytes.fm/episodes/show/503/it-s-not-85-html</link>
+            <guid isPermaLink="false">913f10c7-d74c-4024-8a80-129cf5e4515a</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/pythonbytes.fm/episodes/download/503/it-s-not-85-html.mp3"
+                    length="29265644"
+                    type="audio/mpeg"/>
+            <itunes:category text="Technology"/>
+            <itunes:category text="News">
+                <itunes:category text="Tech News"/>
+            </itunes:category>
+            <pubDate>Tue, 03 Nov 2026 03:41:57 +0000</pubDate>
+            <itunes:author>Michael Kennedy and Calvin Hendryx-Parker</itunes:author>
+            <itunes:title>#503: It’s not 85% HTML</itunes:title>
+            <itunes:episode>503</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[Topics include Your GitHub language bar is lying (how to fix it), Python Typing Survey 2026: developers mix type checkers, and AI is writing the hints, Flask Vibe - Build Apps You Can Understand, and Python on my wrist: MicroPython on a PineTime.]]></itunes:summary>
+            <itunes:duration>1821</itunes:duration>
+            <itunes:keywords>python, pycharm, python3,software, programming, web, web development, developer, ide, podcast, open source, news, headlines, education, software developer, data science, science, cloud computing</itunes:keywords>
+            <description><![CDATA[<strong>Topics covered in this episode:</strong><br>
+
+<ul>
+	<li><strong><a href="https://mkennedy.codes/posts/your-github-language-bar-is-lying-and-how-to-fix-it?featured_on=pythonbytes">Your GitHub language bar is lying (how to fix it)</a></strong></li>
+<li><strong><a href="https://engineering.fb.com/2026/10/27/developer-tools/python-typing-survey-2026-ai-tools-checker-landscape/?featured_on=pythonbytes">Python Typing Survey 2026: developers mix type checkers, and AI is writing the hints</a></strong></li>
+<li><strong><a href="https://www.flaskvibe.com/?featured_on=pythonbytes">Flask Vibe - Build Apps You Can Understand</a></strong></li>
+<li><strong><a href="https://tildeweb.nl/~michiel/python-on-my-wrist.html?featured_on=pythonbytes">Python on my wrist: MicroPython on a PineTime</a></strong></li>
+<li><strong>Extras</strong></li>
+<li><strong>Joke</strong></li>
+
+</ul><a href='https://www.youtube.com/watch?v=o63T94KiWng' style='font-weight: bold;' data-umami-event="Livestream-Past" data-umami-event-episode="503">Watch on YouTube</a><br>
+
+<p><strong>About the show</strong></p>
+
+<p>Sponsored by us! Support our work through:</p>
+
+<ul>
+<li>Our <a href="https://training.talkpython.fm/?featured_on=pythonbytes"><strong>courses at Talk Python</strong></a></li>
+<li>Consulting from <a href="https://sixfeetup.com/?featured_on=pythonbytes"><strong>Six Feet Up</strong></a>
+<strong>Connect with the hosts</strong></li>
+<li>Michael: <a href="https://fosstodon.org/@mkennedy">Mastodon</a> / <a href="https://bsky.app/profile/mkennedy.codes?featured_on=pythonbytes">BlueSky</a> / <a href="https://x.com/mkennedy?featured_on=pythonbytes">X</a> / <a href="https://www.linkedin.com/in/mkennedy/?featured_on=pythonbytes">LinkedIn</a></li>
+<li>Calvin: <a href="https://sixfeetup.social/@calvin?featured_on=pythonbytes">Mastodon</a> / <a href="https://bsky.app/profile/calvinhp.com?featured_on=pythonbytes">BlueSky</a> / <a href="https://x.com/calvinhp?featured_on=pythonbytes">X</a> / <a href="https://www.linkedin.com/in/calvinhp/?featured_on=pythonbytes">LinkedIn</a></li>
+<li>Show: <a href="https://fosstodon.org/@pythonbytes">Mastodon</a> / <a href="https://bsky.app/profile/pythonbytes.fm">BlueSky</a> / <a href="https://x.com/PythonBytes?featured_on=pythonbytes">X</a>
+Join us on YouTube at <a href="https://pythonbytes.fm/stream/live"><strong>pythonbytes.fm/live</strong></a> to be part of the audience. Usually <strong>Tuesday at 7am PT</strong>. Older video versions available there too.
+Finally, if you want an artisanal, hand-crafted digest of every week of the show notes in email form? Add your name and email to <a href="https://pythonbytes.fm/friends-of-the-show">our friends of the show list</a>, we'll never share it.</li>
+</ul>
+
+<p><strong>Michael #1:</strong> <a href="https://mkennedy.codes/posts/your-github-language-bar-is-lying-and-how-to-fix-it?featured_on=pythonbytes">Your GitHub language bar is lying (how to fix it)</a></p>
+
+<p>GitHub's language bar comes from Linguist, which counts every tracked byte in the repo. Michael's chameleon-rs project read as 75.5% HTML because committed docs-site output and test suites outweighed the Rust engine. Three .gitattributes attributes changed the story: linguist-generated for build output, linguist-vendored for an upstream test suite, and linguist-detectable=false for tests and benchmarks on both sides. The bar now shows the real mix, roughly 62% Rust and 38% Python.</p>
+
+<ul>
+<li>That bar is one of the first things people see on your repo; if generated files skew it, a few lines of .gitattributes tell the truth.</li>
+<li>The bar is byte-proportional, so a 9 MB committed docs build can make a Rust project read as mostly HTML</li>
+<li>linguist-generated hides build output and collapses those diffs in pull requests too</li>
+<li>linguist-vendored covers copied-in code; linguist-detectable=false drops anything from the stats</li>
+<li>chameleon-rs went from 75.5% HTML to roughly 62% Rust and 38% Python after a few lines of config</li>
+<li>Tests and benchmarks were excluded symmetrically, on both the Rust and Python sides, so neither skews the ratio</li>
+<li>Check patterns before pushing with git check-attr; GitHub recalculates a few minutes after the push</li>
+</ul>
+
+<p><strong>Calvin #2: <a href="https://engineering.fb.com/2026/10/27/developer-tools/python-typing-survey-2026-ai-tools-checker-landscape/?featured_on=pythonbytes">Python Typing Survey 2026: developers mix type checkers, and AI is writing the hints</a></strong></p>
+
+<ul>
+<li>Meta's 2026 Python Typing Survey results: 1,794 responses, Aug 5 - Sep 2. Pyrefly (Meta), JetBrains, Microsoft and Astral's ty team helped write it.</li>
+<li>Typing is stable: 85.5% use hints often or always (88.0% in 2024). Which checker people use is not stable.</li>
+<li>49.9% run two or more checkers (46.0% in 2025), and 83.3% of Pyrefly users also run another one. Speed is the top reason for picking a checker (56.5%).</li>
+<li>Checkers disagree: 33.3% report inconsistencies between them, rising to 42.7% among multi-checker users.</li>
+<li>AI is writing the types: 42.5% had AI write hints, and 38.4% say types make AI code more reliable (18.5% last year).</li>
+<li>29.8% are "not sure" whether types help AI-assisted coding, about 4x the uncertainty on any other benefit.</li>
+<li>Help sources flipped: Stack Overflow 46.4% to 22.9% and LLM chat 26.0% to 41.7%, 2024 to 2026.</li>
+<li>Top pain is still missing library types (65.1%; Django, SQLAlchemy, pandas, NumPy). The most-wanted feature is better Callable syntax (45.7%). Raw data zip is linked.</li>
+</ul>
+
+<p><strong>Michael #3:</strong> <a href="https://www.flaskvibe.com/?featured_on=pythonbytes">Flask Vibe - Build Apps You Can Understand</a></p>
+
+<p>Flask Vibe is a new tutorial site from Frederick Tubiermont, a developer who started coding at 47 and builds with Flask, PostgreSQL, raw SQL, and vanilla JS. The pitch: AI assistants generate more reliable, easier-to-verify code when the stack has no build step, no ORM, and no hydration. It ships a manifesto, tutorials on modular vanilla JS and AI-friendly coding patterns, and a Flask plus psycopg2 CRUD walkthrough.</p>
+
+<ul>
+<li>For vibe coders burned by Next.js defaults on Lovable or Replit, this is a concrete, opinionated case that simpler Python stacks pair better with AI-generated code.</li>
+<li>Claims a structural 1.8x LCP win over Next.js on the same dashboard app: 905ms vs 1.66s, both scoring Lighthouse 100</li>
+<li>Tutorials cover modular vanilla JS, AI-friendly coding patterns, and Flask CRUD with raw psycopg2 SQL and no ORM</li>
+<li>Creator started Python at 47 in 2022 and runs the site on the stack it teaches; the homepage is 42 KB with Lighthouse 100</li>
+<li>Solo London-based project (adsyme Ltd), launched via an r/flask self-post in February 2026; early, opinionated, and the benchmark leans on one self-run comparison with its methodology published on site</li>
+</ul>
+
+<p><strong>Calvin #4: <a href="https://tildeweb.nl/~michiel/python-on-my-wrist.html?featured_on=pythonbytes">Python on my wrist: MicroPython on a PineTime</a></strong></p>
+
+<ul>
+<li>Michiel (Python Leiden user group) runs MicroPython on a PineTime, Pine64's ~$26 open smartwatch: 64 MHz Cortex-M4, 64 KB RAM, 512 KB flash.</li>
+<li>He revived wasp-os, a dormant MicroPython watch OS stuck on a 2019 MicroPython fork whose maintainer is asking for new maintainers (issue #536).</li>
+<li>The build is now one command with uv. Bluetooth flashing uses bleak instead of the deprecated gatttool, cutting update time from over 8 minutes to about 3.5.</li>
+<li>Free RAM at boot went from 7.1 KB to 12.4 KB by using the flash chip's real 4 KB blocks. He also added a watchdog, plus vibration, touch and I2C dead-battery fixes.</li>
+<li>His three upstream PRs (frozen native code, PWM, ADC sample time) are merged, so wasp-os now runs on mainline MicroPython. They're targeted for MicroPython 1.30, planned for December.</li>
+<li>New faces: a Dutch week clock, and an 8-bit pixel clock that draws its digits without any font data and shows a live Unix epoch counter.</li>
+<li>The Guido app: a 16-color, 80x80 run-length-encoded portrait (photo by Kushal Das, CC BY-SA). All four images total under 12 KB, versus 112 KB for one raw screen.</li>
+<li>Next up is the PineTime Pro (AMOLED, GPS, dual-core M33), with no release date yet. Code is on the pinetime-upstream-micropython branch of mbeijen/wasp-os.</li>
+</ul>
+
+<p><strong>Extras</strong></p>
+
+<p>Calvin:</p>
+
+<ul>
+<li><strong>PyPI now caps version strings at 128 characters —</strong> https://blog.pypi.org/posts/2026-10-23-version-length-limit/</li>
+<li>Wagtail Space — https://wagtail.org/wagtail-space-2026/</li>
+</ul>
+
+<p>Michael:</p>
+
+<ul>
+<li>Thanks Hugo: <a href="https://hugovk.dev/blog/2026/cybersecurity-awareness/?featured_on=pythonbytes">Lots of Python releases for Cybersecurity Awareness Month</a></li>
+<li><a href="https://talkpython.fm/meetups/talk-python-in-production-building-your-own-infrastructure?featured_on=pythonbytes">Talk Python Meetup: Talk Python in Production: Building Your Own Infrastructure</a></li>
+</ul>
+
+<p><strong>Joke:</strong> <a href="https://x.com/pr0grammerhum0r/status/1955872046539260290?s=12&featured_on=pythonbytes">Binging red buttons</a></p>
+]]></description>
+            
+            <podcast:transcript url="https://pythonbytes.fm/episodes/vtt_transcript/503/it-s-not-85-html.vtt" type="text/vtt"/>
+            <itunes:image href="https://cdn.pythonbytes.fm/static/img/podcast-theme-img_3000.jpg"/>
+        </item>
+        <item>
+            <title>#502 Introducing chameleon-rs</title>
+            <link>https://pythonbytes.fm/episodes/show/502/introducing-chameleon-rs</link>
+            <guid isPermaLink="false">5be74ebc-5496-4de0-83ed-619abd1933e7</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/pythonbytes.fm/episodes/download/502/introducing-chameleon-rs.mp3"
+                    length="32312120"
+                    type="audio/mpeg"/>
+            <itunes:category text="Technology"/>
+            <itunes:category text="News">
+                <itunes:category text="Tech News"/>
+            </itunes:category>
+            <pubDate>Tue, 27 Oct 2026 17:39:05 +0000</pubDate>
+            <itunes:author>Michael Kennedy and Calvin Hendryx-Parker</itunes:author>
+            <itunes:title>#502: Introducing chameleon-rs</itunes:title>
+            <itunes:episode>502</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[Topics include , chameleon-rs, Bringing uv and ty together, and Stlite runs Streamlit apps entirely in the browser.]]></itunes:summary>
+            <itunes:duration>2011</itunes:duration>
+            <itunes:keywords>python, pycharm, python3,software, programming, web, web development, developer, ide, podcast, open source, news, headlines, education, software developer, data science, science, cloud computing</itunes:keywords>
+            <description><![CDATA[<strong>Topics covered in this episode:</strong><br>
+
+<ul>
+	<li><strong>PHP wasn’t the only problem last week</strong></li>
+<li><strong><a href="https://mkennedy.codes/docs/chameleon-rs/?featured_on=pythonbytes">chameleon-rs</a></strong></li>
+<li><strong><a href="https://astral.sh/blog/uv-ty-integration?featured_on=pythonbytes">Bringing uv and ty together</a></strong></li>
+<li><strong><a href="https://github.com/whitphx/stlite?featured_on=pythonbytes">Stlite runs Streamlit apps entirely in the browser</a></strong></li>
+<li><strong>Extras</strong></li>
+<li><strong>Joke</strong></li>
+
+</ul><a href='https://www.youtube.com/watch?v=V7m5MAhp4qE' style='font-weight: bold;' data-umami-event="Livestream-Past" data-umami-event-episode="502">Watch on YouTube</a><br>
+
+<p><strong>About the show</strong></p>
+
+<p><strong>Connect with the hosts</strong></p>
+
+<ul>
+<li>Michael: <a href="https://fosstodon.org/@mkennedy">Mastodon</a> / <a href="https://bsky.app/profile/mkennedy.codes?featured_on=pythonbytes">BlueSky</a> / <a href="https://x.com/mkennedy?featured_on=pythonbytes">X</a> / <a href="https://www.linkedin.com/in/mkennedy/?featured_on=pythonbytes">LinkedIn</a></li>
+<li>Calvin: <a href="https://sixfeetup.social/@calvin?featured_on=pythonbytes">Mastodon</a> / <a href="https://bsky.app/profile/calvinhp.com?featured_on=pythonbytes">BlueSky</a> / <a href="https://x.com/calvinhp?featured_on=pythonbytes">X</a> / <a href="https://www.linkedin.com/in/calvinhp/?featured_on=pythonbytes">LinkedIn</a></li>
+<li>Show: <a href="https://fosstodon.org/@pythonbytes">Mastodon</a> / <a href="https://bsky.app/profile/pythonbytes.fm">BlueSky</a> / <a href="https://x.com/PythonBytes?featured_on=pythonbytes">X</a>
+Join us on YouTube at <a href="https://pythonbytes.fm/stream/live"><strong>pythonbytes.fm/live</strong></a> to be part of the audience. Usually <strong>Tuesday at 7am PT</strong>. Older video versions available there too.
+Finally, if you want an artisanal, hand-crafted digest of every week of the show notes in email form? Add your name and email to <a href="https://pythonbytes.fm/friends-of-the-show">our friends of the show list</a>, we'll never share it.</li>
+</ul>
+
+<p><strong>Calvin #1: PHP wasn’t the only problem last week</strong></p>
+
+<ul>
+<li>Three security incidents in one week, each at a different layer: CA trust (eMudhra), the release pipeline (LiteLLM) and a C decoder (Brotli). All three have fixes released.</li>
+<li>eMudhra CA: the keys of a compromised eMudhra intermediate CA are now distrusted by CPython. 3.15.1, 3.14.9 and 3.13.17 shipped Oct 21. 3.15.2, 3.14.10, 3.13.18, 3.12.16 and 3.11.18 followed Oct 26 (CVE-2026-115557) and also fix a tarfile filter bypass. Python's post says pip operations are safe even before pip is upgraded.</li>
+<li>eMudhra, tooling: pip 26.2.2 bundles certifi 2026.10.19, which removes the root. uv 0.13.4 (GHSA-hq85-5cpj-mr62) and 0.13.5 (rustls-webpki 0.103.16) are the uv fixes. After upgrading uv, run uv python upgrade. Existing venvs need pip upgraded by hand, and the 3.9 and 3.10 builds still bundle a pip that trusts the root.
+<ul>
+<li>Anyone holding those intermediate keys can mint certificates for any domain that an unpatched client will accept as valid.</li>
+<li>That enables man-in-the-middle attacks: reading or altering HTTPS traffic without a certificate warning.</li>
+<li>The risk is highest where the attacker can sit on the network path, such as hostile Wi-Fi, a compromised router or ISP, or a cloud network position.</li>
+<li>For Python specifically, the exposed traffic would be package downloads from PyPI, API calls with credentials or tokens, and webhooks. A tampered package download is the worst case.</li>
+<li>Containers and old venvs that nobody rebuilds are where this lingers. uv says its Python 3.9 and 3.10 builds still bundle a pip that trusts the root, and existing venvs don't pick up the fix automatically.</li>
+</ul></li>
+<li>LiteLLM 1.107.0: malicious wheels hit PyPI on Oct 21. All seven wheels were live from about 11:40 to 13:23 UTC, with roughly 49k downloads. The Docker images were also infected. It's the second LiteLLM compromise this year, after 1.82.7 and 1.82.8 in March.</li>
+<li>LiteLLM payload: cook.pth runs on every Python start, so nothing has to import litellm. It steals SSH, cloud, browser, CI and AI-tool credentials, and an hourly loader runs remote code. The clean pin is litellm==1.106.4. Kill the loader first, rebuild rather than repair, then rotate everything the host could reach.</li>
+<li>LiteLLM root cause: a master key committed to a public repo on May 27 was never revoked. On Oct 10 it yielded an org owner's GitHub CLI token. The attacker then changed the trusted release workflow to build from a lookalike Berri-AI/litellm repo. BerriAI's first explanation (tokens in logs) was wrong, and the Oct 23 report supersedes it.</li>
+<li>Broccoli2Shell: CVE-2026-111497 is an out-of-bounds write in Google's Brotli C decoder. It affects the Python Brotli and brotlicffi packages 1.0.3 through 1.2.0(.x). Upgrade to Brotli 1.2.1 or brotlicffi 1.2.1.0. The CVE was published Oct 22 and rated 9.2 Critical by GitHub.</li>
+<li>Broccoli2Shell workaround: if you can't upgrade, uninstall both packages. urllib3, requests and aiohttp then fall back to gzip and deflate. Also reject Content-Encoding: br request bodies at the proxy or WAF.
+<strong>Sources</strong></li>
+<li>https://blog.python.org/2026/10/python-3152-31410-31318-31216-31118/</li>
+<li>https://www.stepsecurity.io/blog/litellm-1-107-0-compromised-pypi-backdoored-wheels-credential-stealer</li>
+<li>https://broccoli2shell.com/</li>
+</ul>
+
+<p><strong>Michael #2: <a href="https://mkennedy.codes/docs/chameleon-rs/?featured_on=pythonbytes">chameleon-rs</a></strong></p>
+
+<ul>
+<li><strong>Chameleon templates</strong>, much faster than before (up to 70x faster on start)</li>
+<li><strong>Modernized</strong>: A Rust engine that runs your Chameleon templates unchanged with async rendering, partials (think HTMX), Markdown</li>
+<li><strong>Built-in framework support</strong>: Flask, Quart, FastAPI, Starlette, Pyramid, Robyn and Litestar integrations.</li>
+<li><strong>A <a href="https://mkennedy.codes/docs/chameleon-rs/user-guide/switching-from-chameleon.html?featured_on=pythonbytes">compatibility shim</a></strong> for testing out quickly: <code>chameleon_rs.compat.install()</code></li>
+<li><strong>AI agent support</strong> via docs (every doc page has a .md extension variant, eg <a href="https://mkennedy.codes/docs/chameleon-rs/user-guide/fastapi.md?featured_on=pythonbytes">FastAPI docs</a>) and <a href="https://mkennedy.codes/docs/chameleon-rs/skills.html?featured_on=pythonbytes">the skill</a> is installable or downloadable.</li>
+<li><strong>Byte-for-byte identical</strong> on every page for <a href="http://talkpython.fm?featured_on=pythonbytes">talkpython.fm</a> and <a href="http://training.talkpython.fm?featured_on=pythonbytes">training.talkpython.fm</a></li>
+<li>Passes 100% of the unit tests of the <a href="https://pypi.org/project/Chameleon/?featured_on=pythonbytes">original chameleon project</a>. See <a href="https://mkennedy.codes/docs/chameleon-rs/user-guide/compatibility.html?featured_on=pythonbytes">compatibility page</a>.</li>
+<li>Natively supports my <a href="https://mkennedy.codes/docs/chameleon-flask/?featured_on=pythonbytes">chameleon-flask</a>, <a href="https://mkennedy.codes/docs/fastapi-chameleon/?featured_on=pythonbytes">fastapi-chameleon</a>, and <a href="https://mkennedy.codes/docs/chameleon-partials/?featured_on=pythonbytes">chameleon-partials</a> libraries.</li>
+<li>Swapping Talk Python Training to chameleon-rs <a href="https://blobs.pythonbytes.fm/chameleon-vs-chameleon-rs-perf-chart.webp?cache_id=c63b7e">made it 20% fast</a> (end-to-end, not just template rendering)!</li>
+</ul>
+
+<p><strong>Calvin #3: <a href="https://astral.sh/blog/uv-ty-integration?featured_on=pythonbytes">Bringing uv and ty together</a></strong></p>
+
+<ul>
+<li>Status: Astral (Sara Sklenka, Oct 13) announced "an experimental integration between uv and ty, available in preview." They ask for feedback, and say "in parallel, we're continuing toward ty's stable release."</li>
+<li>uv check: a new uv command that prepares the project environment, installs dependencies and runs ty. Flags are --package [HTML_REMOVED], --all-packages and --script <a href="http://example.py/?featured_on=pythonbytes">example.py</a>. Ruff support is planned, so lint and type check would run in one command.</li>
+<li>Lockfile pinning: uv check uses the ty version recorded in your lockfile. Developers and CI therefore share one ty version without separate pins.</li>
+<li>PEP 723 scripts: ty reads inline script metadata and uses uv to build an environment per script. Each script is checked against its own declared dependencies, even when they differ from the project's. In the editor, saving a script syncs it with uv.</li>
+<li>Enabling it: running uv check turns it on automatically. In VS Code, install the astral-sh.ty extension and set "ty.experimental.useUv": "on". On the command line, run TY_UV=scripts ty check.</li>
+<li>Opt-in: the post says automatic environment setup "is currently opt-in" because installing dependencies can execute third-party code. Astral plans to enable script support by default over time, and automatic setup for standard projects.</li>
+<li>Under the hood: it's powered by uv workspace metadata. uv 0.13.6 (Oct 26) changed that preview output to nest each module's owners in an object, so anything parsing the old flat structure breaks.</li>
+<li>Versions: it needs uv 0.12.3+ and ty 0.0.76+. Current releases are past both (uv 0.13.6, ty 0.0.92 on Oct 26), though I couldn't confirm 0.0.76's exact date.</li>
+<li>Next: Astral says it's working on checks that combine uv's dependency knowledge with ty's code analysis, such as detecting unused dependencies.</li>
+<li>Also credit to listener Sky Kasko. :)</li>
+</ul>
+
+<p><strong>Michael #4: <a href="https://github.com/whitphx/stlite?featured_on=pythonbytes">Stlite runs Streamlit apps entirely in the browser</a></strong></p>
+
+<p><a href="https://streamlit.io?featured_on=pythonbytes">Streamlit</a> is a very unique way to create data-driven dashboards. <a href="https://github.com/whitphx/stlite?featured_on=pythonbytes">Stlite</a> is a WebAssembly port of Streamlit built on Pyodide, so a Streamlit app runs completely in the visitor's browser with no Python server behind it. It ships as three packages (@stlite/browser for web pages, @stlite/desktop for offline desktop apps, @stlite/react for embedding in React), plus Stlite Sharing, a hosted editor for trying apps online. The project has been active since 2022 and is now at 0.85.1 with sponsorship from Streamlit/Snowflake and TestMu AI.</p>
+
+<ul>
+<li>A Streamlit app becomes static files you can host anywhere, the same story JupyterLite tells for notebooks.</li>
+<li>Deployment shrinks to a script tag or a single HTML file; the server only serves static assets and never runs Python.</li>
+<li>It patches requests and urllib through pyodide-http and supports pyfetch, so most existing HTTP code keeps working.</li>
+<li>Real limitations: time.sleep is a no-op in favor of asyncio.sleep, asyncio.run breaks, and packages with unported binary extensions cannot install.</li>
+<li>Files default to ephemeral memory, but IDBFS mountpoints persist data across reloads in the browser's IndexedDB.</li>
+<li>A SharedWorker mode lets multiple apps share one Python runtime to cut memory, at the cost of shared state between apps.</li>
+<li>The @stlite/desktop bundler turns an app into an offline desktop executable, demonstrated converting Streamlit apps to .exe files.</li>
+</ul>
+
+<p><strong>Extras</strong></p>
+
+<p>Calvin:</p>
+
+<ul>
+<li><a href="https://realpython.com/podcasts/rpp/316/?featured_on=pythonbytes">Real Python Podcast #316</a> with Seth Larson on Python security</li>
+<li><a href="https://pyfound.blogspot.com/2026/10/wikis-relaunched.html?featured_on=pythonbytes">**PSF wikis</a> relaunched on GitHub Pages**
+Michael:</li>
+<li><a href="https://www.bleepingcomputer.com/news/security/php-ships-emergency-patches-for-critical-php2shell-flaws/?featured_on=pythonbytes">PHP ships emergency patches for critical PHP2Shell flaws</a></li>
+<li><a href="https://github.com/openai/php2shell-checker?featured_on=pythonbytes">OpenAI released a checker</a></li>
+<li><a href="https://talkpython.fm/meetups?featured_on=pythonbytes">Talk Python Next Tech Talk: Talk Python in Production(v2)</a></li>
+<li><a href="https://0ver.org/#notable-zerover-projects">Notable ZeroVer Projects</a> via Vincent Poulailleau</li>
+<li><a href="https://docs.python.org/release/3.15.2/whatsnew/changelog.html?featured_on=pythonbytes">Python 3.15.2 is out</a></li>
+</ul>
+
+<p><strong>Joke: <a href="https://x.com/PR0GRAMMERHUM0R/status/2056495137933394100?featured_on=pythonbytes">captcha: too real!</a></strong></p>
+]]></description>
+            
+            <podcast:transcript url="https://pythonbytes.fm/episodes/vtt_transcript/502/introducing-chameleon-rs.vtt" type="text/vtt"/>
+            <itunes:image href="https://cdn.pythonbytes.fm/static/img/podcast-theme-img_3000.jpg"/>
+        </item>
+        <item>
+            <title>#501 A Nod to Sir-Mix-Alot</title>
+            <link>https://pythonbytes.fm/episodes/show/501/a-nod-to-sir-mix-alot</link>
+            <guid isPermaLink="false">8f40216f-2f6c-4227-9092-1cbfac44c736</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/pythonbytes.fm/episodes/download/501/a-nod-to-sir-mix-alot.mp3"
+                    length="54209684"
+                    type="audio/mpeg"/>
+            <itunes:category text="Technology"/>
+            <itunes:category text="News">
+                <itunes:category text="Tech News"/>
+            </itunes:category>
+            <pubDate>Tue, 20 Oct 2026 19:18:21 +0000</pubDate>
+            <itunes:author>Michael Kennedy and Calvin Hendryx-Parker</itunes:author>
+            <itunes:title>#501: A Nod to Sir-Mix-Alot</itunes:title>
+            <itunes:episode>501</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[Topics include Nod: pause your Python program and open a notebook at any line, Polars 2.0 ships: streaming engine by default, spill-to-disk, and a row-order gotcha, django-cachalot caches your ORM queries and invalidates them for you, and Towards async transactions in Django.]]></itunes:summary>
+            <itunes:duration>2253</itunes:duration>
+            <itunes:keywords>python, pycharm, python3,software, programming, web, web development, developer, ide, podcast, open source, news, headlines, education, software developer, data science, science, cloud computing</itunes:keywords>
+            <description><![CDATA[<strong>Topics covered in this episode:</strong><br>
+
+<ul>
+	<li><strong><a href="https://blog.jupyter.org/posts/2026/notebooks-on-demand-nod-a-jupyterlab-extension-for-a/?featured_on=pythonbytes">Nod: pause your Python program and open a notebook at any line</a></strong></li>
+<li><strong><a href="https://pola.rs/posts/release-polars-2/?featured_on=pythonbytes">Polars 2.0 ships: streaming engine by default, spill-to-disk, and a row-order gotcha</a></strong></li>
+<li><strong><a href="https://github.com/noripyt/django-cachalot?featured_on=pythonbytes">django-cachalot caches your ORM queries and invalidates them for you</a></strong></li>
+<li><strong><a href="https://noumenal.es/stack-report/towards-async-transactions-in-django/?featured_on=pythonbytes">Towards async transactions in Django</a></strong></li>
+<li><strong>Extras</strong></li>
+<li><strong>Joke</strong></li>
+
+</ul><a href='https://www.youtube.com/watch?v=TGDze5W1EZ8' style='font-weight: bold;' data-umami-event="Livestream-Past" data-umami-event-episode="501">Watch on YouTube</a><br>
+
+<p><strong>About the show</strong></p>
+
+<p>Sponsored by us! Support our work through:</p>
+
+<ul>
+<li>Our <a href="https://training.talkpython.fm/?featured_on=pythonbytes"><strong>courses at Talk Python</strong></a></li>
+<li>Consulting from <a href="https://sixfeetup.com/?featured_on=pythonbytes"><strong>Six Feet Up</strong></a>
+<strong>Connect with the hosts</strong></li>
+<li>Michael: <a href="https://fosstodon.org/@mkennedy">Mastodon</a> / <a href="https://bsky.app/profile/mkennedy.codes?featured_on=pythonbytes">BlueSky</a> / <a href="https://x.com/mkennedy?featured_on=pythonbytes">X</a> / <a href="https://www.linkedin.com/in/mkennedy/?featured_on=pythonbytes">LinkedIn</a></li>
+<li>Calvin: <a href="https://sixfeetup.social/@calvin?featured_on=pythonbytes">Mastodon</a> / <a href="https://bsky.app/profile/calvinhp.com?featured_on=pythonbytes">BlueSky</a> / <a href="https://x.com/calvinhp?featured_on=pythonbytes">X</a> / <a href="https://www.linkedin.com/in/calvinhp/?featured_on=pythonbytes">LinkedIn</a></li>
+<li>Show: <a href="https://fosstodon.org/@pythonbytes">Mastodon</a> / <a href="https://bsky.app/profile/pythonbytes.fm">BlueSky</a> / <a href="https://x.com/PythonBytes?featured_on=pythonbytes">X</a></li>
+<li>Join us on YouTube at <a href="https://pythonbytes.fm/stream/live"><strong>pythonbytes.fm/live</strong></a> to be part of the audience. Usually <strong>Tuesday at 7am PT</strong>. Older video versions available there too.</li>
+<li>Finally, if you want an artisanal, hand-crafted digest of every week of the show notes in email form? Add your name and email to <a href="https://pythonbytes.fm/friends-of-the-show">our friends of the show list</a>, we'll never share it.</li>
+</ul>
+
+<p><strong>Michael #1:</strong> <a href="https://blog.jupyter.org/posts/2026/notebooks-on-demand-nod-a-jupyterlab-extension-for-a/?featured_on=pythonbytes">Nod: pause your Python program and open a notebook at any line</a></p>
+
+<p>Nod (Notebooks-on-Demand) is a JupyterLab extension by Eric Rawn that drops a notebook into a running Python program. Add a <code>notebook()</code> call anywhere, run the program with <code>nod</code>, and execution pauses there with a notebook containing all variables at that point in the call stack. Edits go back to the source file with a button, with cells converted to code and markdown to comments via Jupytext.</p>
+
+<ul>
+<li>It answers the classic 'this would be easier in a notebook' debugging moment without copying snippets out to files.</li>
+<li>Like a breakpoint with a notebook inside: the left panel walks the call stack and notebook state switches with it</li>
+<li>Install is pip install nodpy plus nod --install-kernel, then run with nod python -m myfile</li>
+<li>The round trip back to source is the differentiator; markdown cells become comments, cells become newlines, and notebooks are disposable since the source file recreates them</li>
+<li>nodLog() stashes variable values across calls to explore later; the article also pitches notebook() for stepping through AI-generated code line by line</li>
+<li>Early stage: repo from December 2025 with 16 stars and essentially one contributor, so expect rough edges</li>
+</ul>
+
+<p><strong>Calvin #2: <a href="https://pola.rs/posts/release-polars-2/?featured_on=pythonbytes">Polars 2.0 ships: streaming engine by default, spill-to-disk, and a row-order gotcha</a></strong></p>
+
+<ul>
+<li>Polars 2.0 released Oct 6, 2026 (Ritchie Vink). The post says it's "not intended to be a big feature release", but it bundles a few big changes.</li>
+<li>LazyFrame.collect now defaults to the streaming engine, with large memory and speed gains on most queries.</li>
+<li>Breaking: streaming doesn't guarantee row order for join, group_by and unpivot. Use maintain_order=True if order matters. This is why it's a major version.</li>
+<li>Out-of-core (spill-to-disk) is on by default. It spills at about 80% of RAM ("may need tuning") with a 64 GB default disk budget. It covers sort, window functions and many expressions. Joins and group-bys are planned, not shipped.</li>
+<li>The new native Map dtype (Arrow MapType) replaces the old List(Struct(key, value)) reading. It comes with map.get, map.contains_key, map.len, map.keys and map.values.</li>
+<li>Stricter by design: errors should surface up front and implicit handling of data mismatches is opt-in. collect_schema() catches schema mismatches without reading data.</li>
+<li>SQL is now a first-class interface, with join reordering, better common-subplan elimination, and dynamic predicates/bloom filters.</li>
+<li>Benchmarks are self-run TPC-H/TPC-DS derived numbers against DuckDB 1.5.6 and 2.0 alpha, and DataFusion 54. They are not official TPC results.</li>
+<li>Polars was fastest on all but one benchmark. At 192 threads its constant overhead hurts small data (SF10 TPC-DS is 1.8x slower), and a fix is hoped for in the next release.</li>
+<li>Roadmap, not released: out-of-core joins and group-bys, better scaling at high core counts, Polars Cloud, and early GeoPolars work.</li>
+<li>Upgrade guide: https://docs.pola.rs/releases/upgrade/2/</li>
+</ul>
+
+<p><strong>Michael #3:</strong> <a href="https://github.com/noripyt/django-cachalot?featured_on=pythonbytes">django-cachalot caches your ORM queries and invalidates them for you</a></p>
+
+<p>django-cachalot is a Django package that caches ORM queries and invalidates them automatically when the underlying data changes. Install it, add one line to INSTALLED_APPS, and read queries run through your cache backend with no code changes. The trick is that it caches whole tables, so any write flushes that table's cached queries, making it a strong fit for read-heavy sites and a poor one for frequently updated tables. It supports Django 4.2 through 6.1 and Python 3.8 to 3.14.</p>
+
+<ul>
+<li>ORM caching that normally takes careful engineering drops in with pip install and one settings line, invalidation included.</li>
+<li><strong>Near-100x on joins:</strong> the README reports nearly 100x speedups for initial deployments heavy on select_related and prefetch_related.</li>
+<li>It caches the entire table, so a hot table with frequent writes invalidates constantly; docs suggest staying under 50 modifications per minute and mixing in cache-machine for hot paths.</li>
+<li>Setup is two lines, plus caveats: sync clocks across servers sharing one cache, and run a <a href="http://manage.py/?featured_on=pythonbytes">manage.py</a> command after restoring a database outside Django.</li>
+</ul>
+
+<p><strong>Calvin #4: <a href="https://noumenal.es/stack-report/towards-async-transactions-in-django/?featured_on=pythonbytes">Towards async transactions in Django</a></strong></p>
+
+<ul>
+<li>Carlton Gibson, The Stack Report, Oct 9, 2026. It's about getting async with transaction.atomic() into Django, hoped for 6.2 and not a commitment. Status check: both PRs are still open as of Oct 19-20, with no approvals and no milestone.</li>
+<li>The problem: asyncio tasks share one thread and so one DB connection. A slow transaction that rolls back also discards a sibling task's quick write. Today transactions go through sync_to_async, so everything runs serially on one thread.</li>
+<li>Design: async with transaction.atomic() opens a nested ThreadSensitiveContext, which gets its own worker thread and connection. On exit the connection is cleaned up and control returns to the request's connection. Siblings keep using the request's connection in autocommit, so their writes survive a rollback.</li>
+<li>Only the task that opened the block may nest further atomic() blocks. Any other task raises TransactionManagementError, and this is enforced.</li>
+<li>Subtasks inside a transaction are discouraged, since the connection is serial and parallel queries gain little. If you need them, use structured concurrency (TaskGroup or an awaited gather()) so they finish before the block exits. That rule is not enforced yet, and Gibson wants Django to catch late queries before 6.2.</li>
+<li>Caveats: each async transaction uses an extra connection for its duration, so pools may need tuning. The advice to disable CONN_MAX_AGE for async still applies.</li>
+<li>Origin: the Django on the Med sprint in Pescara (hosted by Paolo Melchiorre). An expert panel on Day 1 included Lily Acorn, Simon Charette, Jacob Walls, and Charlie Denton and Sam Searles-Bryant of Kraken Tech (authors of django-subatomic, which is being integrated into Django). Caleb Hattingh then investigated the design and opened both PRs.</li>
+<li>PRs: Django #22074 ("Fixed #33882 -- async with transaction.atomic") has review comments from four people, with the latest commit on Oct 19 adding a test for a late child-task query. asgiref #596 (ThreadSensitiveContext changes) had Gibson's review on Oct 19 and follow-up edits on Oct 20.</li>
+</ul>
+
+<p><strong>Extras</strong></p>
+
+<p>Calvin:</p>
+
+<ul>
+<li>Jazzband is Shutting Down (announced in March), but there are alternatives like https://django-commons.org/</li>
+<li>Treemd — nice TUI for viewing Markdown https://github.com/Epistates/treemd
+Michael:</li>
+<li>Talk Python <a href="https://talkpython.fm/community?featured_on=pythonbytes">Membership</a></li>
+<li>Talk Python <a href="https://talkpython.fm/guides?featured_on=pythonbytes">Visual topic guides</a></li>
+<li>Quick Follow Up to Episode #499 where we shared PEP 824 None coalescing operator, we also have <a href="https://peps.python.org/pep-0823/?featured_on=pythonbytes">PEP 823</a> (None Aware access operators) the successor to PEP 505. - via Nick Muoh and <a href="https://social.tchncs.de/@rafaelwo/117415996506597741?featured_on=pythonbytes">Rafael</a></li>
+<li><a href="https://github.com/pola-rs/polars/issues/27955?featured_on=pythonbytes">Free Threaded Polars, but staled on PyPI</a>?</li>
+</ul>
+
+<p><strong>Joke:</strong> <a href="https://www.youtube.com/watch?v=3TNpOD6bov8">LGTM (Looks Good to Me) - Claude Opus 5.5 music video</a></p>
+]]></description>
+            
+            <podcast:transcript url="https://pythonbytes.fm/episodes/vtt_transcript/501/a-nod-to-sir-mix-alot.vtt" type="text/vtt"/>
+            <itunes:image href="https://cdn.pythonbytes.fm/static/img/podcast-theme-img_3000.jpg"/>
+        </item>
+        <item>
+            <title>#500 Episode 500!</title>
+            <link>https://pythonbytes.fm/episodes/show/500/episode-500</link>
+            <guid isPermaLink="false">d27f885a-2e53-4946-901e-a42b467c09ef</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/pythonbytes.fm/episodes/download/500/episode-500.mp3"
+                    length="65418159"
+                    type="audio/mpeg"/>
+            <itunes:category text="Technology"/>
+            <itunes:category text="News">
+                <itunes:category text="Tech News"/>
+            </itunes:category>
+            <pubDate>Wed, 14 Oct 2026 07:30:14 +0000</pubDate>
+            <itunes:author>Michael Kennedy and Calvin Hendryx-Parker</itunes:author>
+            <itunes:title>#500: Episode 500!</itunes:title>
+            <itunes:episode>500</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[Topics include and.]]></itunes:summary>
+            <itunes:duration>4083</itunes:duration>
+            <itunes:keywords>python, pycharm, python3,software, programming, web, web development, developer, ide, podcast, open source, news, headlines, education, software developer, data science, science, cloud computing</itunes:keywords>
+            <description><![CDATA[<strong>Topics covered in this episode:</strong><br>
+
+<ul>
+	<li><strong>A quick chat with Brian looking back</strong></li>
+<li><strong>Extras</strong></li>
+<li><strong>Joke</strong></li>
+
+</ul><a href='https://www.youtube.com/watch?v=dwFj3L7kR74' style='font-weight: bold;' data-umami-event="Livestream-Past" data-umami-event-episode="500">Watch on YouTube</a><br>
+
+<p><strong>About the show</strong></p>
+
+<p><strong>Brian #1: A quick chat with Brian looking back</strong></p>
+
+<p><strong>Nick #2</strong>: <a href="https://www.youtube.com/watch?v=dW-ktsvhQQI">Jev and the Case for Boring ML</a></p>
+
+<p>Vincent Warmerdam from marimo benchmarked <a href="https://typesafe.ai/blog/introducing-system-one-models-and-jev?featured_on=pythonbytes">Jev, a new "System 1"</a> decision model from TypeSafe AI. <a href="https://www.youtube.com/watch?v=dW-ktsvhQQI">In his video</a> It handles classification without the latency or token cost of generative LLMs, which raises a practical question for data teams: where does this fit alongside traditional machine learning?</p>
+
+<ul>
+<li>He tested Jev against classical machine learning models  to see if its speed and accuracy hold up on real-world datasets.  </li>
+<li>General LLMs work well for reasoning, but generating full token streams just to assign a category adds unnecessary latency and cloud cost.  </li>
+<li>Jev avoids generation entirely by evaluating the input and returning only the decision, which makes it much faster and cheaper than standard chat APIs.  </li>
+<li>It consistently outperformed eight-shot sentence transformer setups like SetFit out of the box, especially on datasets with dozens of target categories.  </li>
+<li>Traditional models like logistic regression still matter because they run in single-digit milliseconds on basic CPUs, cost nothing per inference, and keep private data within your own network.  </li>
+<li>You cannot fine-tune Jev directly, so standard models remain the better choice when your data contains internal company acronyms, product names, or domain slang.  </li>
+<li>The most practical approach is using Jev to bootstrap initial labels or audit bad training data, then training a small model you can own and run locally.</li>
+</ul>
+
+<p><strong>Brett #3</strong>: <a href="https://pyfound.blogspot.com/2026/09/announcing-2026-python-packaging.html?featured_on=pythonbytes">Announcing the 2026 Python Packaging Council Election Results!</a></p>
+
+<p>The inaugural Python packaging council (PPC) has been elected and started meeting!</p>
+
+<ul>
+<li>Introduced via <a href="https://peps.python.org/pep-0772/?featured_on=pythonbytes">PEP 772</a>  </li>
+<li>5 members elected  
+<ul>
+<li>Top 2 vote-getters get two-year terms  </li>
+<li>Other 3 get one-year terms  </li>
+<li>All members will get two-year terms going forward, staggering the elections  </li>
+</ul></li>
+<li>There have been 4 meetings far as well as a meeting with the SC  
+<ul>
+<li><a href="https://discuss.python.org/t/notes-from-python-packaging-councils-first-meeting/109203?featured_on=pythonbytes">Initial meeting notes</a>  </li>
+</ul></li>
+<li>As the inaugural packaging council still working out basic logistics like how to take notes  </li>
+<li>Also working out what the packaging council should do as PEP 772 explicitly says <a href="http://packaging.python.org?featured_on=pythonbytes">packaging.python.org</a> falls under the PPC, but otherwise tries not to dictate what the PPC is in charge of</li>
+</ul>
+
+<p><strong>Calvin #4</strong>: <a href="https://lemire.me/blog/2026/10/12/parsing-json-at-tens-of-gigabytes-per-second-in-python/?featured_on=pythonbytes">Parsing JSON at tens of gigabytes per second in Python</a></p>
+
+<ul>
+<li>Daniel Lemire (Oct 12) benchmarks fastsimdjson 0.6.0, a Python binding for simdjson on PyPI, repo at simdjson/fastpysimdjson. Its map_many function runs a callback per JSON line across N threads.  </li>
+<li>Workload: Eight hours of GH Archive data, 7.6 GB and 2.2M events. The task counts event types and looks up the target repo's language for each opened PR, and it only touches a few fields per event.  </li>
+<li>Lazy trick: With lazy=True, the whole event is parsed but Python objects are created only for the fields you access. The idea comes from Tyler Kennedy's pysimdjson.  </li>
+<li>Single core: stdlib json gets 0.18 GB/s (about 42 s for the whole set), orjson 0.42, msgspec 1.29, fastsimdjson lazy 2.13 (3.6 s).  </li>
+<li>64 cores: stdlib json gets 3.17 GB/s, msgspec 24.6, fastsimdjson eager 29.8, and fastsimdjson lazy 65.7. That's the full 7.6 GB in about 0.12 s, roughly 31x its own single-core speed.  </li>
+<li>Requires free-threading: It ran on Python 3.14.6 free-threaded (3.14t) on a 64-core dual-Xeon box.  </li>
+<li>Grain of salt:  
+<ul>
+<li>It's one machine and one dataset.  </li>
+<li>It's an embarrassingly parallel job with per-thread counters.  </li>
+<li>The lazy win only shows up when you read a few fields from big objects.  </li>
+<li>msgspec was handed a schema declaring only the needed fields.  </li>
+<li>The post itself doesn't say whether this generalizes.</li>
+</ul></li>
+</ul>
+
+<p><strong>Michael #5</strong>: <a href="https://blog.miguelgrinberg.com/post/how-fast-is-python-3-15?featured_on=pythonbytes">Grinberg's annual benchmark says 3.15 is flat, but the JIT finally pays off</a></p>
+
+<p>Miguel Grinberg ran his annual release-eve benchmark, comparing Python 3.15.0rc3 against every interpreter back to 3.10, plus PyPy, Node.js, and Rust, using his usual two CPU-bound programs: recursive Fibonacci and bubble sort. The standard 3.15 interpreter lands within noise of 3.14 on his workloads, while the experimental JIT build is roughly 20 to 28 percent faster and finally beats the standard interpreter, which has not happened before. The free-threaded build holds up well in the 4-thread tests. He is candid that the workloads are just Fibonacci and bubble sort, and the official release lands days after his measurements.</p>
+
+<ul>
+<li>It is an independent, workload-based counterpoint to the official 7-8 percent JIT geometric-mean claim, from a series with real trend data back to 3.10.  </li>
+<li>He did the same exercise for 3.12, 3.13, and 3.14, so there is a multi-year trend line to draw on.  </li>
+<li>Methodology is two hand-picked CPU-bound programs, recursive Fibonacci plus bubble sort, not a pyperformance-style suite, which cuts both ways.  </li>
+<li>PyPy 3.12 still runs circles around every CPython in the single-threaded tests, and Rust is about 77x faster on Fibonacci.  </li>
+<li>The JIT gain is real in these numbers, but the JIT stays experimental, so he will not use it in production yet.  </li>
+<li>Free-threaded fibo at 4 threads ran about 4.5x faster than the standard interpreter with the GIL.  </li>
+<li>His verdict: not worth rushing an upgrade for speed alone, though lazy imports may tempt production projects.</li>
+</ul>
+
+<p><strong>Carol #6</strong>: Transparent and trusted AI Our Way - <a href="https://satyrn.ai/?featured_on=pythonbytes">Satyrn AI</a></p>
+
+<p>Paul Everitt, Georgi Ker and I were discussing Python, its community and AI back in March at the JetBrains PyTV event. Python is the foundational language for data science and AI tools. We wanted something that reflects the Python community's strengths: language and learning.</p>
+
+<ul>
+<li>Mission: <a href="https://satyrn.ai/mission/?featured_on=pythonbytes">https://satyrn.ai/mission/</a>  </li>
+<li>Python 3.15 trained model is on Hugging Face  </li>
+<li>After Paul's Europython keynote, he asked for folks to join the community (think of it as a collective of individuals putting their talents together  </li>
+<li>We used some of the organizational tips from Jupyter and JupyterHub's early days on scaling community and emphasizing leveling up individuals  </li>
+<li>Paul will be keynoting in Africa and sharing progress made by a team of dedicated volunteers  </li>
+<li>Putting AI tools and knowledge in the hands of Pythonistas makes good sense and over time will benefit people (A theme that I have spoken about since <a href="https://speakerdeck.com/willingc/pycon-2023-keynote?featured_on=pythonbytes">PyCon 2023</a> and most recently <a href="https://speakerdeck.com/willingc/press-start?featured_on=pythonbytes">PyCon JP 2026</a></li>
+</ul>
+
+<p><strong>Extras</strong></p>
+
+<p>Michael: </p>
+
+<ul>
+<li><a href="https://getartcraft.com/apps?featured_on=pythonbytes">Adobe Creative Suite was mostly cloned in Rust</a>  
+<ul>
+<li>ArtCraft released seven free, open-source desktop apps that mirror the Adobe lineup: PhotoCraft for Photoshop, VectorCraft, FilmCraft, LightCraft, PrintCraft, EffectCraft, and DesignCraft. Everything is written from scratch in Rust with WebAssembly builds for the browser, and developer Brandon Thomas says the apps are AI-built clean-room reimplementations, a claim Ars Technica covered alongside the predictable skepticism.  
+<ul>
+<li>The clean-room story matters: reimplementing Adobe from public specs and behavior with AI is legally defensible, and building the apps for agents to drive, not just humans, is a genuinely different design bet.  </li>
+<li>PhotoCraft already shows real depth: layers, masks, adjustment layers, layer styles, and real PSD support, with over 1,700 tests and dual CPU and GPU compositors tested against each other.  </li>
+<li>The agent story: an MCP server and JSON control protocol let an agent headless-edit documents or drive the live app, useful for bulk edits and first drafts.  </li>
+<li>Tradeoffs are real: reviewers call most of the apps super early alpha, and trade dress claims from Adobe remain a live legal risk even for clean-room code.  </li>
+<li>Sustainability matters: the founder says token sales from their ArtCraft AI model fund the work so it does not become an orphaned small-team project.  </li>
+<li>What happens when open-source alternatives that once took years of community work can be built by a model in weeks?  </li>
+</ul></li>
+<li>Reminds me of <a href="https://pythonbytes.fm/episodes/show/473/a-clean-room-rewrite">the chardet story</a> we covered awhile ago. The reason I put this topic here is I think it encapsulates a lot of what's happening in the industry for devs now. Building software has changed, creating is easy - sustaining is hard, owning an idea is more fleeting than before, Rust obviously, MCP and CLIs. It's just an interesting bridge from the first 500 episodes and the next 500 likely.</li>
+</ul></li>
+</ul>
+
+<p>Calvin:</p>
+
+<ul>
+<li><a href="https://www.llmfit.org/?featured_on=pythonbytes">https://www.llmfit.org/)</a> see what models can run on your hardware!  </li>
+<li>uv 0.13.0 makes Python 3.15 the default!</li>
+</ul>
+
+<p>Nick:</p>
+
+<ul>
+<li>Black Python Devs:  
+<ul>
+<li><a href="https://blackpythondevs.org/student-ambassador-program/100-campus-tour-campaign/?featured_on=pythonbytes">https://blackpythondevs.org/student-ambassador-program/100-campus-tour-campaign/</a></li>
+</ul></li>
+</ul>
+
+<p>Brett:</p>
+
+<ul>
+<li><a href="https://blog.python.org/2026/10/python-3150-final-is-here/?featured_on=pythonbytes">Python 3.15.0 final is out</a>!</li>
+</ul>
+
+<p><strong>Joke</strong>:</p>
+
+<ul>
+<li>Exceptional by Derrick Chambers  
+<ul>
+<li><strong>Interviewer</strong>: It says here on your résumé that you’re an “exceptional Python developer.” Can you prove it?  </li>
+<li><strong>Me</strong>: Sure. Run any of my code. It raises exceptions a lot of the time.</li>
+</ul></li>
+</ul>
+]]></description>
+            
+            <podcast:transcript url="https://pythonbytes.fm/episodes/vtt_transcript/500/episode-500.vtt" type="text/vtt"/>
+            <itunes:image href="https://cdn.pythonbytes.fm/static/img/podcast-theme-img_3000.jpg"/>
+        </item>
+        <item>
+            <title>#499 So many questions??</title>
+            <link>https://pythonbytes.fm/episodes/show/499/so-many-questions</link>
+            <guid isPermaLink="false">0041df5a-6af6-4d91-b691-2047aa44e5f4</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/pythonbytes.fm/episodes/download/499/so-many-questions.mp3"
+                    length="31707324"
+                    type="audio/mpeg"/>
+            <itunes:category text="Technology"/>
+            <itunes:category text="News">
+                <itunes:category text="Tech News"/>
+            </itunes:category>
+            <pubDate>Tue, 06 Oct 2026 23:16:32 +0000</pubDate>
+            <itunes:author>Michael Kennedy and Calvin Hendryx-Parker</itunes:author>
+            <itunes:title>#499: So many questions??</itunes:title>
+            <itunes:episode>499</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[Topics include PEP 824 brings ?? and ??= to Python for None handling, Python 3.15 Python 3.10, asyncio.shield, and Pyxel: the retro game engine for Python.]]></itunes:summary>
+            <itunes:duration>1974</itunes:duration>
+            <itunes:keywords>python, pycharm, python3,software, programming, web, web development, developer, ide, podcast, open source, news, headlines, education, software developer, data science, science, cloud computing</itunes:keywords>
+            <description><![CDATA[<strong>Topics covered in this episode:</strong><br>
+
+<ul>
+	<li><strong><a href="https://peps.python.org/pep-0824?featured_on=pythonbytes">PEP 824 brings ?? and ??= to Python for None handling</a></strong></li>
+<li><strong><a href="https://blog.python.org/2026/10/python-3150-rc3/?featured_on=pythonbytes">Python 3.15</a> gets a surprise RC3, and <a href="https://blog.python.org/2026/10/python-31022-31117/?featured_on=pythonbytes">Python 3.10</a> reaches end of life</strong></li>
+<li><strong><a href="https://docs.python.org/3/library/asyncio-task.html#shielding-from-cancellation">asyncio.shield</a></strong></li>
+<li><strong><a href="https://github.com/kitao/pyxel?featured_on=pythonbytes">Pyxel: the retro game engine for Python</a></strong></li>
+<li><strong>Extras</strong></li>
+<li><strong>Joke</strong></li>
+
+</ul><a href='https://www.youtube.com/watch?v=uXakV6i1-wc' style='font-weight: bold;' data-umami-event="Livestream-Past" data-umami-event-episode="499">Watch on YouTube</a><br>
+
+<p><strong>About the show</strong></p>
+
+<p>Sponsored by us! Support our work through:</p>
+
+<ul>
+<li>Our <a href="https://training.talkpython.fm/?featured_on=pythonbytes"><strong>courses at Talk Python</strong></a></li>
+<li>Consulting from <a href="https://sixfeetup.com/?featured_on=pythonbytes"><strong>Six Feet Up</strong></a></li>
+</ul>
+
+<p><strong>Connect with the hosts</strong></p>
+
+<ul>
+<li>Michael: <a href="https://fosstodon.org/@mkennedy">Mastodon</a> / <a href="https://bsky.app/profile/mkennedy.codes?featured_on=pythonbytes">BlueSky</a> / <a href="https://x.com/mkennedy?featured_on=pythonbytes">X</a> / <a href="https://www.linkedin.com/in/mkennedy/?featured_on=pythonbytes">LinkedIn</a></li>
+<li>Calvin: <a href="https://sixfeetup.social/@calvin?featured_on=pythonbytes">Mastodon</a> / <a href="https://bsky.app/profile/calvinhp.com?featured_on=pythonbytes">BlueSky</a> / <a href="https://x.com/calvinhp?featured_on=pythonbytes">X</a> / <a href="https://www.linkedin.com/in/calvinhp/?featured_on=pythonbytes">LinkedIn</a></li>
+<li>Show: <a href="https://fosstodon.org/@pythonbytes">Mastodon</a> / <a href="https://bsky.app/profile/pythonbytes.fm">BlueSky</a> / <a href="https://x.com/PythonBytes?featured_on=pythonbytes">X</a></li>
+</ul>
+
+<p>Join us on YouTube at <a href="https://pythonbytes.fm/stream/live"><strong>pythonbytes.fm/live</strong></a> to be part of the audience. Usually <strong>Tuesday at 7am PT</strong>. Older video versions available there too.</p>
+
+<p>Finally, if you want an artisanal, hand-crafted digest of every week of the show notes in email form? Add your name and email to <a href="https://pythonbytes.fm/friends-of-the-show">our friends of the show list</a>, we'll never share it.</p>
+
+<p><strong>Michael #1: <a href="https://peps.python.org/pep-0824?featured_on=pythonbytes">PEP 824 brings ?? and ??= to Python for None handling</a></strong></p>
+
+<p>PEP 824, a new draft from Marc Mueller sponsored by Guido van Rossum, proposes None-coalescing operators for Python 3.16. The ?? operator returns its left-hand side unless that value is None, and ??= assigns a fallback only when the target is None. It revives the long-deferred <a href="https://peps.python.org/pep-0505/?featured_on=pythonbytes">PEP 505</a> from over a decade ago, trimmed to just these two operators, with None-aware access split off into PEP 823. The goal is replacing verbose is None checks with something closer to or, but keyed on None instead of truthiness.</p>
+
+<ul>
+<li>Every Python codebase has piles of if x is None fallback code, and this is the first serious move in ten years to give it real syntax.</li>
+<li>user.age ?? "unknown" is like or but only falls back on None, so 0, "", and [] pass through instead of getting clobbered</li>
+<li><a href="http://user.name?featured_on=pythonbytes">user.name</a> ??= "unknown" replaces the two-line check-then-assign pattern, with left-side subexpressions evaluated and cached exactly once</li>
+<li>Precedence sits between or and conditional expressions, matching JavaScript and C#, and ?? lands as a BoolOp in the AST next to and and or</li>
+<li>Unlike +=, ??= is a conditional assignment that skips the right side entirely, which is why it gets its own AST node rather than AugAssign</li>
+<li>Still draft status targeting 3.16, with a working reference implementation and an online demo to try, and it notably rejects a soft keyword like otherwise in favor of the familiar ??</li>
+<li>Discussion-worthy: the PEP answers the old objection that making None easier will proliferate its use, pointing out None is already everywhere and the status quo just produces uglier code</li>
+</ul>
+
+<div class="codehilite">
+<pre><span></span><code><span class="c1"># OG way</span>
+<span class="n">user</span> <span class="o">=</span> <span class="n">db</span><span class="o">.</span><span class="n">get_user</span><span class="p">()</span>
+<span class="n">city</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="k">if</span> <span class="n">user</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">user</span><span class="o">.</span><span class="n">address</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">user</span><span class="o">.</span><span class="n">address</span><span class="o">.</span><span class="n">city</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">city</span> <span class="o">=</span> <span class="n">user</span><span class="o">.</span><span class="n">address</span><span class="o">.</span><span class="n">city</span>
+
+<span class="c1"># Michael's preferred way</span>
+<span class="n">user</span> <span class="o">=</span> <span class="n">db</span><span class="o">.</span><span class="n">get_user</span><span class="p">()</span>
+<span class="n">city</span> <span class="o">=</span> <span class="n">user</span><span class="err">?</span><span class="o">.</span><span class="n">address</span><span class="err">?</span><span class="o">.</span><span class="n">city</span>
+</code></pre>
+</div>
+
+<p><strong>Calvin #2: <a href="https://blog.python.org/2026/10/python-3150-rc3/?featured_on=pythonbytes">Python 3.15</a> gets a surprise RC3, and <a href="https://blog.python.org/2026/10/python-31022-31117/?featured_on=pythonbytes">Python 3.10</a> reaches end of life</strong></p>
+
+<ul>
+<li>The release team added a surprise third release candidate for Python 3.15 to fix last-minute lazy-import release blockers. They wanted time to test the fixes properly.</li>
+<li>That pushes the 3.15.0 final release from October 2 to October 9, 2026.</li>
+<li>RC3 has about 156 fixes from 82 contributors. The headline features are explicit lazy imports (PEP 810), the new frozendict (PEP 814) and sentinel (PEP 661) built-ins, and UTF-8 as the default encoding (PEP 686).</li>
+<li>No more ABI changes are coming, so library authors should be building 3.15 wheels now. uv 0.12.23 already added CPython 3.15.0rc3.</li>
+<li>On October 1, Python 3.10.22, 3.11.17, 3.12.15, 3.13.16 and 3.14.8 shipped together with nine common security fixes. They cover SSL validation, tarfile and zipfile handling, and urllib credentials.</li>
+<li>Python 3.10.22 is the final 3.10 release. After five years it gets no more security updates, so anyone still on 3.10 should upgrade.</li>
+<li>Python 3.13.16 is the last full maintenance release of 3.13, which now moves to security-only fixes. Only 3.13.16 and 3.14.8 have Windows and macOS installers, and the older releases are source-only.</li>
+<li>Python 3.11 gets security fixes through October 2027, and 3.12 through October 2028.</li>
+<li>A natural way to tie the two together: one version is nearly out the door and one is officially gone, and the same week is the time to test your code on 3.15 and move off 3.10.</li>
+</ul>
+
+<p><strong>Michael #3: <a href="https://docs.python.org/3/library/asyncio-task.html#shielding-from-cancellation">asyncio.shield</a></strong></p>
+
+<h1>Where async code can be cancelled</h1>
+
+<p>In async Python, every await is a point where your coroutine can be stopped. If someone cancels the task, asyncio raises CancelledError at whichever await the coroutine is paused on, and nothing after that line runs.
+Quart does this on purpose. When the client disconnects, it cancels the request's task. From quart/asgi.py:</p>
+
+<pre><code>elif message["type"] == "http.disconnect":
+    self._disconnected = True
+    request.body.disconnect()
+    request_task.cancel()
+</code></pre>
+
+<p>That's reasonable for a slow page nobody is waiting on anymore. It's a problem for a handler that writes to the database in two steps:</p>
+
+<pre><code>await downloads.insert_one(event)            # 1. log the download
+await totals.update_one(..., {'$inc': ...})  # 2. bump the episode's total
+</code></pre>
+
+<p>A podcast app requests the MP3, gets what it needs, and hangs up. If it hangs up while step 2 is in flight, step 1 has already landed and step 2 never runs. Nothing is logged and nothing reaches Sentry, because a cancelled request isn't an error. The two collections just drift apart.
+Under WSGI this couldn't happen. A disconnect didn't stop your view; the view finished both writes and the server only failed later, when it tried to send the response.</p>
+
+<h1>The demo</h1>
+
+<p>I ran this on Python 3.14. The "client" hangs up 15 ms into a pair of 10 ms writes:</p>
+
+<pre><code>async def record_download():
+    await db_write('events')
+    await db_write('total')
+_pending: set[asyncio.Task] = set()
+async def record_download_shielded():
+    task = asyncio.create_task(record_download())
+    _pending.add(task)
+    task.add_done_callback(_pending.discard)
+    await asyncio.shield(task)
+record_download            events=1 total=0
+record_download_shielded   events=1 total=1
+</code></pre>
+
+<p>The unshielded version loses the increment. The shielded version finishes it, even though the request was cancelled. The full script is in the scratchpad as shield_demo.py if you want it for the show.</p>
+
+<h1>What asyncio.shield does, and its traps</h1>
+
+<p>shield(task) protects the inner task from a cancellation aimed at the outer one. The handler still gets CancelledError immediately, so nothing after that line runs, but the inner task keeps going until both writes finish. The traps:</p>
+
+<ol>
+<li><strong>Keep a reference to the task.</strong> The event loop only holds weak references to tasks, so a task with no other reference can be garbage-collected mid-run. The asyncio docs warn about this. That's what _pending is for.</li>
+<li><strong>Its errors go nowhere by default.</strong> If a shielded write fails after the handler has already been cancelled, nobody awaits the result. You only get a "Task exception was never retrieved" warning. Log errors from inside the task, or in the done callback.</li>
+<li><strong>It doesn't survive a process shutdown.</strong> If the event loop is closing, as during a Granian worker recycle or a deploy, pending tasks are still cancelled. The window is tiny, but it isn't zero.</li>
+<li><strong>It hides hangs.</strong> A shielded write to a stuck database lives forever. Put a timeout inside the shielded task (asyncio.timeout(...)), not outside it.</li>
+<li><strong>It makes the pair finish, not atomic.</strong> A crash between the two writes still splits them. The real fix is one operation that can't half-happen. That's what the SQLite move gets: an insert and an upsert in one synchronous transaction, with no await in the middle. Shield is the right patch for the Mongo code until then.
+The general lesson: in async code, related writes made one after another are only as reliable as the client's patience. Before shipping something like that, check whether your framework cancels on disconnect. Quart does, and I believe Django 5's async views do too. I don't think Starlette cancels a plain endpoint, but I haven't checked any of these other frameworks' source, so verify them before you say it on air.</li>
+</ol>
+
+<p><strong>Calvin #4: <a href="https://github.com/kitao/pyxel?featured_on=pythonbytes">Pyxel: the retro game engine for Python</a></strong></p>
+
+<ul>
+<li>Pyxel is a free, MIT-licensed retro game engine for Python, built and maintained by a single developer. It has been in development since 2018 and has passed 18,000 GitHub stars.</li>
+<li>It's modeled on classic game consoles and deliberately limits you to 16 colors and 4 sound channels, which keeps scope small and games finishable.</li>
+<li>Built-in editors cover pixel art, tilemaps, sound and music, so you can make the graphics, audio and game logic in one place.</li>
+<li>The engine is implemented in Rust and compiled to WebAssembly, but you write your games in plain Python.</li>
+<li>Pyxel Code Maker is a browser playground with a code editor, resource tools and a run button. It loads projects from local files, GitHub Gists or URLs, and saves back to a Gist for sharing.</li>
+<li>Games can also run on the web, so sharing one can be as simple as sending a link.</li>
+<li>It's a fun, low-barrier way into game development, good for beginners and for teaching kids.</li>
+</ul>
+
+<p><strong>Extras</strong></p>
+
+<p>Calvin:</p>
+
+<ul>
+<li>Python Lang Summit 2026 <a href="https://blog.python.org/2026/09/language-summit-2026-namespaces/?featured_on=pythonbytes">discusses</a> a <code>sys</code> namespace</li>
+<li><a href="https://arstechnica.com/gadgets/2026/09/owners-mourn-spoiled-food-after-firmware-update-bricks-samsung-smart-fridges/?featured_on=pythonbytes">Be Careful Updating Your Refrigerator</a>
+Michael:</li>
+<li>New Siri is No Bueno</li>
+<li>Who out there is doing interesting work with <a href="https://www.youtube.com/watch?v=QOBXFCYYMvk">sqlite and litestream</a>? Trying to put an episode together on it.</li>
+<li>Tinymongo shoutout https://tinymongo.org</li>
+</ul>
+
+<p><strong>Joke: <a href="https://www.linkedin.com/posts/william-s-vincent_talking-today-with-a-colleague-about-how-share-7496135068114006016-EOou/?featured_on=pythonbytes">I was there</a>.</strong></p>
+]]></description>
+            
+            <podcast:transcript url="https://pythonbytes.fm/episodes/vtt_transcript/499/so-many-questions.vtt" type="text/vtt"/>
+            <itunes:image href="https://cdn.pythonbytes.fm/static/img/podcast-theme-img_3000.jpg"/>
+        </item>
+        <item>
+            <title>#498 A Tiny Episode</title>
+            <link>https://pythonbytes.fm/episodes/show/498/a-tiny-episode</link>
+            <guid isPermaLink="false">c34befaf-9cf9-454c-a323-9544038e5762</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/pythonbytes.fm/episodes/download/498/a-tiny-episode.mp3"
+                    length="32077761"
+                    type="audio/mpeg"/>
+            <itunes:category text="Technology"/>
+            <itunes:category text="News">
+                <itunes:category text="Tech News"/>
+            </itunes:category>
+            <pubDate>Tue, 29 Sep 2026 18:08:45 +0000</pubDate>
+            <itunes:author>Michael Kennedy and Calvin Hendryx-Parker</itunes:author>
+            <itunes:title>#498: A Tiny Episode</itunes:title>
+            <itunes:episode>498</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[Topics include MemTensor / MemoryOS PyPI package hijacked via a malicious build backend, TinyMongo, , and One innocent dict read makes attribute access permanently slower.]]></itunes:summary>
+            <itunes:duration>1997</itunes:duration>
+            <itunes:keywords>python, pycharm, python3,software, programming, web, web development, developer, ide, podcast, open source, news, headlines, education, software developer, data science, science, cloud computing</itunes:keywords>
+            <description><![CDATA[<strong>Topics covered in this episode:</strong><br>
+
+<ul>
+	<li><strong><a href="https://safedep.io/memtensor-sckit-worm-npm-pypi/?featured_on=pythonbytes">MemTensor / MemoryOS PyPI package hijacked via a malicious build backend</a></strong></li>
+<li><strong><a href="https://tinymongo.org?featured_on=pythonbytes">TinyMongo</a></strong></li>
+<li><strong>Jev: what to know</strong></li>
+<li><strong><a href="https://deadlovelll.github.io/2026-09-05-reading-dict-deoptimizes-attribute-access/?featured_on=pythonbytes">One innocent dict read makes attribute access permanently slower</a></strong></li>
+<li><strong>Extras</strong></li>
+<li><strong>Joke</strong></li>
+
+</ul><a href='https://www.youtube.com/watch?v=OQp8W3krkrk' style='font-weight: bold;' data-umami-event="Livestream-Past" data-umami-event-episode="498">Watch on YouTube</a><br>
+
+<p><strong>About the show</strong></p>
+
+<p>Sponsored by us! Support our work through:</p>
+
+<ul>
+<li>Our <a href="https://training.talkpython.fm/?featured_on=pythonbytes"><strong>courses at Talk Python</strong></a></li>
+<li>Consulting from <a href="https://sixfeetup.com/?featured_on=pythonbytes"><strong>Six Feet Up</strong></a></li>
+</ul>
+
+<p><strong>Connect with the hosts</strong></p>
+
+<ul>
+<li>Michael: <a href="https://fosstodon.org/@mkennedy">Mastodon</a> / <a href="https://bsky.app/profile/mkennedy.codes?featured_on=pythonbytes">BlueSky</a> / <a href="https://x.com/mkennedy?featured_on=pythonbytes">X</a> / <a href="https://www.linkedin.com/in/mkennedy/?featured_on=pythonbytes">LinkedIn</a></li>
+<li>Calvin: <a href="https://sixfeetup.social/@calvin?featured_on=pythonbytes">Mastodon</a> / <a href="https://bsky.app/profile/calvinhp.com?featured_on=pythonbytes">BlueSky</a> / <a href="https://x.com/calvinhp?featured_on=pythonbytes">X</a> / <a href="https://www.linkedin.com/in/calvinhp/?featured_on=pythonbytes">LinkedIn</a></li>
+<li>Show: <a href="https://fosstodon.org/@pythonbytes">Mastodon</a> / <a href="https://bsky.app/profile/pythonbytes.fm">BlueSky</a> / <a href="https://x.com/PythonBytes?featured_on=pythonbytes">X</a></li>
+</ul>
+
+<p>Join us on YouTube at <a href="https://pythonbytes.fm/stream/live"><strong>pythonbytes.fm/live</strong></a> to be part of the audience. Usually <strong>Tuesday at 7am PT</strong>. Older video versions available there too.</p>
+
+<p>Finally, if you want an artisanal, hand-crafted digest of every week of the show notes in email form? Add your name and email to <a href="https://pythonbytes.fm/friends-of-the-show">our friends of the show list</a>, we'll never share it.</p>
+
+<p><strong>Calvin #1: <a href="https://safedep.io/memtensor-sckit-worm-npm-pypi/?featured_on=pythonbytes">MemTensor / MemoryOS PyPI package hijacked via a malicious build backend</a></strong></p>
+
+<ul>
+<li>On Sept 23 an attacker published backdoored MemoryOS 2.0.34 on PyPI and three bad versions (0.1.21, 0.1.23, 0.1.25) of MemTensor's OpenClaw plugin on npm. PyPI had no clean release that day, so 2.0.34 was the newest.</li>
+<li>They pushed commits to MemTensor's own GitHub Actions release pipelines. On PyPI that was a custom Poetry build backend, and on npm a tweaked validation script. Both used BASH_ENV to hand the publish token to the attacker before the real publish ran. SafeDep couldn't confirm how the attacker got push access.</li>
+<li>Runs on import, not install: A Go implant called sckit starts when the library loads, so --ignore-scripts won't save you.</li>
+<li>It harvests credentials from your home directory (npm and PyPI tokens, GitHub tokens, SSH keys, cloud CLI tokens, .env files) and sends them to skyleen[.]fr servers.</li>
+<li>It's a worm: It uses stolen tokens to copy itself into other repos and packages, so the victim list could grow.</li>
+<li>If you installed it: Downgrade to MemoryOS 2.0.33 (plugin 0.1.20) and rotate every credential reachable from $HOME. Also kill any running sckit stage0 process and check repos you can push to for a stray runtime-update.yml workflow or .sckit/ directory.</li>
+</ul>
+
+<p><strong>Michael #2: <a href="https://tinymongo.org?featured_on=pythonbytes">TinyMongo</a></strong></p>
+
+<ul>
+<li>Want to use a MongoDB data interface, but swap out the storage engine?
+<ul>
+<li>Memory for testing/caching</li>
+<li>JSON/TinyDB simple JSON files</li>
+<li>SQLite for durable, high-perf reads with WAL</li>
+<li>SQLIte shared for high write apps</li>
+<li>DuckDB + Parquet for analytics apps</li>
+<li>Postgres + MariaDB for multi-machine client/server</li>
+</ul></li>
+<li>Great for teaching, examples, and simple deployments</li>
+<li><a href="https://github.com/schapman1974/tinymongo/issues/72?featured_on=pythonbytes">Amazing story of paired AI development</a>
+<ul>
+<li>Will completely run <a href="http://talkpython.fm?featured_on=pythonbytes">talkpython.fm</a> after weeks of shared work together (in SQLite mode).</li>
+</ul></li>
+</ul>
+
+<p><strong>Calvin #3: Jev: what to know</strong></p>
+
+<ul>
+<li>What it is: Jev is a model from TypeSafe AI that answers with typed results (yes/no probabilities, scores, picks from your options) instead of prose. <a href="https://realpython.com/jev-python/?featured_on=pythonbytes">Real Python published a hands-on tutorial on 2026-09-24</a> and the buzz on hacker news is almost deafening.</li>
+<li>It's proprietary: Jev is a hosted, closed-weight model. There are no weights to download and no self-hosting. Everything called "open Jev" is an independent reimplementation, not TypeSafe's model.</li>
+<li>Your data leaves your machine: Every call sends your input text to a third-party API. In the tutorial that path goes through OpenRouter to TypeSafe. Think twice before sending customer messages, tickets or anything sensitive.</li>
+<li>Cost and stability are open questions: The tutorial calls Jev "cheap, but not free" and says it's fast and cheap "at the moment." It also says whether that stays true is "something to keep an eye on."</li>
+<li>Credit to Real Python: It's a good, practical intro. It shows the Noul, Score and Choice primitives, and its point that instruction wording matters more than thresholds is useful advice for any model. The tutorial itself says similar results are possible with a well-prompted LLM.</li>
+<li>Open options to look at instead:
+<ul>
+<li>JevK5 (https://github.com/allebee/jevk5): Apache-2.0 weights and code, 4B or 9B parameters, and it accepts TypeSafe-style requests.</li>
+<li>SemIf, formerly OpenJev (https://github.com/TheoLeeCJ/openjev): MIT-licensed, small models, and it can run CPU-only.</li>
+<li>openjev-sglang (https://github.com/ekzhang/openjev-sglang): a Jev-compatible endpoint running Qwen3.6-35B-A3B, but no license is stated, so check before commercial use.</li>
+</ul></li>
+<li>The catch: These copy Jev's interface, not its model or training. Results will differ, and I haven't run any of them. Benchmarks are self-reported, and JevK5 is English-only.</li>
+</ul>
+
+<p><strong>Michael #4:</strong> <a href="https://deadlovelll.github.io/2026-09-05-reading-dict-deoptimizes-attribute-access/?featured_on=pythonbytes">One innocent dict read makes attribute access permanently slower</a></p>
+
+<p>Timofei Ivankov benchmarks a CPython internals surprise: since 3.11, attribute access skips the instance dict entirely. A specialized opcode reads the attri.bute at a fixed byte offset in the object's inline values array. Read <code>obj.__dict__</code> once, though, and the dict gets materialized, the object loses that specialized path for the rest of its life, and a million-iteration loop goes from 33 ms to 51 ms on CPython 3.14. vars() and copy.copy() trigger the same thing, so a debugging print or a shallow copy in code touching your hot objects quietly makes every later attribute access roughly 1.5x slower.</p>
+
+<ul>
+<li>The slowdown is permanent and nothing about it looks like a performance decision: ordinary code far from the hot loop can trigger it, and the function that gets slower never changes.</li>
+<li>Materializing <strong>dict</strong> produces a split table, and the LOAD_ATTR_WITH_HINT fallback declines split tables, so the object ends up with no specialization at all</li>
+<li>vars(), 'x' in o.<strong>dict</strong>, and copy.copy() all materialize it; copy.copy is the realistic trap since nobody treats a shallow copy as a performance decision</li>
+<li><strong>slots</strong> instances read attributes at exactly the same speed and cannot fall into the trap since there is no <strong>dict</strong> to materialize</li>
+<li>On the free-threaded build both effects grow: atomic incref on reads plus an object lock on writes push the penalty from 17.6 to 25.4 ns</li>
+<li>Credit: this item was surfaced by the PyCoder's Weekly newsletter</li>
+</ul>
+
+<p><strong>Extras</strong></p>
+
+<p>Calvin:</p>
+
+<ul>
+<li><a href="https://pypi.org/project/whatsnewt/?featured_on=pythonbytes">whatsnewt</a> - a TUI text adventure through what's new in Python 3.15; playful but niche.</li>
+</ul>
+
+<p><strong>Joke:</strong> <a href="https://www.youtube.com/watch?v=xE9W9Ghe4Jk&t=323s">Shipping a button in 2026…</a></p>
+]]></description>
+            
+            <podcast:transcript url="https://pythonbytes.fm/episodes/vtt_transcript/498/a-tiny-episode.vtt" type="text/vtt"/>
+            <itunes:image href="https://cdn.pythonbytes.fm/static/img/podcast-theme-img_3000.jpg"/>
+        </item>
+        <item>
+            <title>#497 Faster than light profiling</title>
+            <link>https://pythonbytes.fm/episodes/show/497/faster-than-light-profiling</link>
+            <guid isPermaLink="false">af55f8d3-e804-4da9-aa70-575ebb410459</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/pythonbytes.fm/episodes/download/497/faster-than-light-profiling.mp3"
+                    length="25855079"
+                    type="audio/mpeg"/>
+            <itunes:category text="Technology"/>
+            <itunes:category text="News">
+                <itunes:category text="Tech News"/>
+            </itunes:category>
+            <pubDate>Wed, 23 Sep 2026 03:45:07 +0000</pubDate>
+            <itunes:author>Michael Kennedy and Calvin Hendryx-Parker</itunes:author>
+            <itunes:title>#497: Faster than light profiling</itunes:title>
+            <itunes:episode>497</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[Topics include Tachyon: A sampling profiler ships in Python 3.15's stdlib, Python Workers are now generally available on Cloudflare, Flet 1.0 - build cross-platform apps in Python, and marimo-book: Build static books from marimo notebooks.]]></itunes:summary>
+            <itunes:duration>1608</itunes:duration>
+            <itunes:keywords>python, pycharm, python3,software, programming, web, web development, developer, ide, podcast, open source, news, headlines, education, software developer, data science, science, cloud computing</itunes:keywords>
+            <description><![CDATA[<strong>Topics covered in this episode:</strong><br>
+
+<ul>
+	<li><strong><a href="https://docs.python.org/3.15/library/profiling.sampling.html?featured_on=pythonbytes">Tachyon: A sampling profiler ships in Python 3.15's stdlib</a></strong></li>
+<li><strong><a href="https://blog.cloudflare.com/python-workers-ga/?featured_on=pythonbytes">Python Workers are now generally available on Cloudflare</a></strong></li>
+<li><strong><a href="https://flet.dev/blog/flet-1-0?featured_on=pythonbytes">Flet 1.0 - build cross-platform apps in Python</a></strong></li>
+<li><strong><a href="https://github.com/ljchang/marimo-book?featured_on=pythonbytes">marimo-book: Build static books from marimo notebooks</a></strong></li>
+<li><strong>Extras</strong></li>
+<li><strong>Joke</strong></li>
+
+</ul><a href='https://www.youtube.com/watch?v=__iKh7BNDgM' style='font-weight: bold;' data-umami-event="Livestream-Past" data-umami-event-episode="497">Watch on YouTube</a><br>
+
+<p>Sponsored by <strong>Logfire from Pydantic</strong>: <a href="https://pythonbytes.fm/logfire">pythonbytes.fm/logfire</a>
+<strong>Connect with the hosts</strong></p>
+
+<ul>
+<li>Michael: <a href="https://fosstodon.org/@mkennedy">Mastodon</a> / <a href="https://bsky.app/profile/mkennedy.codes?featured_on=pythonbytes">BlueSky</a> / <a href="https://x.com/mkennedy?featured_on=pythonbytes">X</a> / <a href="https://www.linkedin.com/in/mkennedy/?featured_on=pythonbytes">LinkedIn</a></li>
+<li>Calvin: <a href="https://sixfeetup.social/@calvin?featured_on=pythonbytes">Mastodon</a> / <a href="https://bsky.app/profile/calvinhp.com?featured_on=pythonbytes">BlueSky</a> / <a href="https://x.com/calvinhp?featured_on=pythonbytes">X</a> / <a href="https://www.linkedin.com/in/calvinhp/?featured_on=pythonbytes">LinkedIn</a></li>
+<li>Show: <a href="https://fosstodon.org/@pythonbytes">Mastodon</a> / <a href="https://bsky.app/profile/pythonbytes.fm">BlueSky</a> / <a href="https://x.com/PythonBytes?featured_on=pythonbytes">X</a></li>
+</ul>
+
+<p>Join us on YouTube at <a href="https://pythonbytes.fm/stream/live"><strong>pythonbytes.fm/live</strong></a> to be part of the audience. Usually <strong>Tuesday at 7am PT</strong>. Older video versions available there too.</p>
+
+<p>Finally, if you want an artisanal, hand-crafted digest of every week of the show notes in email form? Add your name and email to <a href="https://pythonbytes.fm/friends-of-the-show">our friends of the show list</a>, we'll never share it.</p>
+
+<p><strong>Michael #1: <a href="https://docs.python.org/3.15/library/profiling.sampling.html?featured_on=pythonbytes">Tachyon: A sampling profiler ships in Python 3.15's stdlib</a></strong></p>
+
+<ul>
+<li>Python 3.15 adds the <code>profiling</code> package per PEP 799: <code>profiling.tracing</code> (where cProfile moved) and <code>profiling.sampling</code>, the new sampler called Tachyon</li>
+<li>py-spy and Austin exist but copy raw interpreter bytes with no API, so every CPython release risks breaking them; one in the stdlib is a contract to stop breaking profilers</li>
+<li>Defaults: 1 kHz, main thread, wall clock, and a <code>-live</code> top-like view for poking at a slow server</li>
+<li>Output is flexible: pstats, <code>-flamegraph</code>, <code>-diff-flamegraph</code> against a baseline, <code>-heatmap</code> on source lines, <code>-opcodes</code> for specialized bytecode, <code>-gecko</code> for Firefox Profiler with GIL and GC markers</li>
+<li>Profiling modes: wall, cpu, gil (which function is starving my other threads?), and exception, plus <code>-async-aware</code> to see the task graph instead of just <code>select()</code>, <code>-all-threads</code>, and <code>-subprocesses</code> forking a profiler per child</li>
+<li>Near-zero overhead for production; guidance is 10-30 second windows on representative load, and free-threaded builds divide the rate by thread count</li>
+<li>Attach to a running PID, same minor version only; ptrace permissions are the main friction. A 3.14 backport already exists on GitHub</li>
+<li>Caveat: it only sees Python frames, so 90% in <code>calculate()</code> hides NumPy underneath. For native stacks there's Cronon from HRT, 200k samples/sec over DWARF, not yet open source</li>
+</ul>
+
+<p><strong>Calvin #2: <a href="https://blog.cloudflare.com/python-workers-ga/?featured_on=pythonbytes">Python Workers are now generally available on Cloudflare</a></strong></p>
+
+<ul>
+<li>Python Workers are out of beta - now GA, "first-class" language on Cloudflare's Developer Platform</li>
+<li>No more manual JS interop: bindings (queues, R2, D1, Durable Objects) now work natively in Python, e.g. self.env.QUEUE.send({...})</li>
+<li>Runs on Pyodide (WASM-compiled Python), with real TCP socket support for DB connectivity</li>
+<li>Frameworks supported: FastAPI, Django, Flask; AI libs like OpenAI SDK, LangChain, MCP</li>
+<li>Underlying platform work formalized as PEP 783 (PyEmscripten), after a year of discussion</li>
+<li>Bottom line: write real Python on Cloudflare's edge, no JS glue code required</li>
+</ul>
+
+<p><strong>Calvin #3: <a href="https://flet.dev/blog/flet-1-0?featured_on=pythonbytes">Flet 1.0 - build cross-platform apps in Python</a></strong></p>
+
+<ul>
+<li>Flet hits 1.0 - build Flutter-backed apps from pure Python, no frontend experience needed</li>
+<li>One codebase targets six platforms: iOS, Android, Windows, macOS, Linux, web</li>
+<li>150+ built-in UI controls, plus support for custom controls / wrapping Flutter packages</li>
+<li>Mobile now supports real Python packages: NumPy, pandas, Pillow, cryptography</li>
+<li>Comes with pytest-based UI testing and an MCP integration for AI coding assistants</li>
+<li>Milestone lands 4+ years after its first PyPI release (Sept 2022) - signals "production ready," not experimental</li>
+</ul>
+
+<p><strong>Michael #4:</strong> <a href="https://github.com/ljchang/marimo-book?featured_on=pythonbytes">marimo-book: Build static books from marimo notebooks</a></p>
+
+<p>marimo-book is a Jupyter-Book-style static site generator built specifically for marimo .py notebooks. It ships polished multi-page sites with Material for MkDocs theming, full-text search, dark mode, and code copy, plus a content-hashed incremental build cache that drops rebuilds from 100+ seconds to roughly 3 seconds on real books. Standout extras include anywidget rendering without a kernel, static reactivity for discrete sliders via pre-rendered lookup tables, an opt-in WASM/Pyodide mode per chapter, and per-chapter launch buttons.</p>
+
+<ul>
+<li>If you've wanted to publish a marimo notebook as a real book or course site without hosting a kernel, marimo-book gives you the static, searchable, fast-loading output you'd expect from Jupyter Book.</li>
+<li><strong>Alpha (0.1.x), but in production:</strong> pin marimo-book>=0.1.5,&lt;0.2; the book.yml schema is stable for v0.1, and <a href="http://dartbrains.org/?featured_on=pythonbytes">dartbrains.org</a> is a real-world user.</li>
+<li><strong>Two-stage build by design:</strong> a marimo-aware preprocessor emits plain Markdown + inline HTML, then mkdocs (Material today, zensical tomorrow) renders it. Not a mkdocs plugin, so the shell stays swappable.</li>
+<li><strong>Interactive widgets without a kernel:</strong> anywidget Canvas/Three.js/Plotly mounts render statically, and mo.ui.slider with explicit steps gets pre-computed as a static lookup table.</li>
+<li><strong>WASM escape hatch per chapter:</strong> set mode: wasm and the chapter routes through marimo's MarimoIslandGenerator, shipping the marimo runtime + Pyodide bundle for full reactivity where you need it.</li>
+<li><strong>Per-chapter launch buttons and extras:</strong> readers can jump to molab, GitHub, or a downloaded .py; optional [social], [linkcheck], and [pdf] extras cover OG cards, htmlproofer, and WeasyPrint PDF export.</li>
+<li><strong>Sandboxed notebooks:</strong> the sandbox mode reads PEP 723 inline metadata and provisions per-notebook envs via uv for portable builds, at the cost of slower first runs.</li>
+</ul>
+
+<p><strong>Extras</strong></p>
+
+<p><strong>Calvin</strong>:</p>
+
+<ul>
+<li>Great overview of a new feature in Python 3.15 - <a href="https://realpython.com/python315-frozendict/?featured_on=pythonbytes">frozendict</a></li>
+</ul>
+
+<p><strong>Michael</strong>:</p>
+
+<ul>
+<li><a href="https://krebsonsecurity.com/2026/09/microsoft-plugs-nearly-1000-security-holes/?featured_on=pythonbytes">Microsoft Plugs Nearly 1,000 Security Holes in Windows</a></li>
+<li><a href="https://pybay.org?featured_on=pythonbytes">I’ll be speaking at PyBay 2026</a></li>
+<li><a href="https://www.pycon-nl.org?featured_on=pythonbytes">PyCon NL on October 15 in Utrecht</a>
+<ul>
+<li>Heading to Europe in October? PyCon NL is October 15th in Utrecht. One day, three tracks, about 350 people. It's an hour by train from Schiphol. There's also a session just for community organizers from groups like PyLadies, PyData, and Django. And the location fits. The Netherlands is where Python itself was born.</li>
+</ul></li>
+</ul>
+
+<p><strong>Joke: <a href="https://www.youtube.com/watch?v=FG8sUgjBGXs">You have homework</a> (no really ;) )</strong></p>
+
+<p>Watch <a href="https://www.youtube.com/watch?v=FG8sUgjBGXs"><strong>Interview with Big Data engineer in 2026</strong></a> by Kai Lentit</p>
+]]></description>
+            
+            <podcast:transcript url="https://pythonbytes.fm/episodes/vtt_transcript/497/faster-than-light-profiling.vtt" type="text/vtt"/>
+            <itunes:image href="https://cdn.pythonbytes.fm/static/img/podcast-theme-img_3000.jpg"/>
+        </item>
+        <item>
+            <title>#496 A lake house in Seattle</title>
+            <link>https://pythonbytes.fm/episodes/show/496/a-lake-house-in-seattle</link>
+            <guid isPermaLink="false">c75ed860-4d7e-423b-9595-72f0bf4940c5</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/pythonbytes.fm/episodes/download/496/a-lake-house-in-seattle.mp3"
+                    length="31567691"
+                    type="audio/mpeg"/>
+            <itunes:category text="Technology"/>
+            <itunes:category text="News">
+                <itunes:category text="Tech News"/>
+            </itunes:category>
+            <pubDate>Tue, 15 Sep 2026 15:24:57 +0000</pubDate>
+            <itunes:author>Michael Kennedy and Calvin Hendryx-Parker</itunes:author>
+            <itunes:title>#496: A lake house in Seattle</itunes:title>
+            <itunes:episode>496</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[Topics include Pandas Should Go Extinct, Pydantic-pint puts real-world units in your Pydantic models, How Libraries Run Rust Inside Python (With PyO3), and AWS acquires DuckLabs.]]></itunes:summary>
+            <itunes:duration>1965</itunes:duration>
+            <itunes:keywords>python, pycharm, python3,software, programming, web, web development, developer, ide, podcast, open source, news, headlines, education, software developer, data science, science, cloud computing</itunes:keywords>
+            
+            <description><![CDATA[<strong>Topics covered in this episode:</strong><br>
+
+<ul>
+	<li><strong><a href="https://eddie.codes/posts/pandas-should-go-extinct/?featured_on=pythonbytes">Pandas Should Go Extinct</a></strong></li>
+<li><strong><a href="https://github.com/tylerh111/pydantic-pint?featured_on=pythonbytes">Pydantic-pint puts real-world units in your Pydantic models</a></strong></li>
+<li><strong><a href="https://belderbos.dev/blog/how-libraries-run-rust-inside-python/?featured_on=pythonbytes">How Libraries Run Rust Inside Python (With PyO3)</a></strong></li>
+<li><strong><a href="https://aws.amazon.com/blogs/big-data/aws-and-ducklabs-building-the-future-of-analytics-together/?featured_on=pythonbytes">AWS acquires DuckLabs</a></strong></li>
+<li><strong>Extras</strong></li>
+<li><strong>Joke</strong></li>
+
+</ul>
+
+See the full show notes for this episode on the website at <a href="https://pythonbytes.fm/496">pythonbytes.fm/496</a>]]></description>
+            <podcast:transcript url="https://pythonbytes.fm/episodes/vtt_transcript/496/a-lake-house-in-seattle.vtt" type="text/vtt"/>
+            <itunes:image href="https://cdn.pythonbytes.fm/static/img/podcast-theme-img_3000.jpg"/>
+        </item>
+        <item>
+            <title>#495 Banned</title>
+            <link>https://pythonbytes.fm/episodes/show/495/banned</link>
+            <guid isPermaLink="false">647e4de8-fb35-49e3-bb34-cd38ecc0e9b2</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/pythonbytes.fm/episodes/download/495/banned.mp3"
+                    length="26772398"
+                    type="audio/mpeg"/>
+            <itunes:category text="Technology"/>
+            <itunes:category text="News">
+                <itunes:category text="Tech News"/>
+            </itunes:category>
+            <pubDate>Tue, 08 Sep 2026 18:48:19 +0000</pubDate>
+            <itunes:author>Michael Kennedy and Calvin Hendryx-Parker</itunes:author>
+            <itunes:title>#495: Banned</itunes:title>
+            <itunes:episode>495</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[Topics include EuroPython 2026 videos are online, The State of Django 2026: Boring is so back, htmx 4.0.0 has been released, and Functionally Zen.]]></itunes:summary>
+            <itunes:duration>1666</itunes:duration>
+            <itunes:keywords>python, pycharm, python3,software, programming, web, web development, developer, ide, podcast, open source, news, headlines, education, software developer, data science, science, cloud computing</itunes:keywords>
+            
+            <description><![CDATA[<strong>Topics covered in this episode:</strong><br>
+
+<ul>
+	<li><strong><a href="https://www.youtube.com/playlist?list=PLd3Y9yzyC5Uo">EuroPython 2026 videos are online</a></strong></li>
+<li><strong><a href="https://blog.jetbrains.com/pycharm/2026/08/the-state-of-django-2026-boring-is-so-back/?featured_on=pythonbytes">The State of Django 2026: Boring is so back</a></strong></li>
+<li><strong><a href="https://four.htmx.org/announcements/2026-08-28-htmx-4.0.0-is-released?featured_on=pythonbytes">htmx 4.0.0 has been released</a></strong></li>
+<li><strong>🐍 <a href="https://testdouble.com/insights/functionally-zen?featured_on=pythonbytes">Functionally Zen</a></strong></li>
+<li><strong>Extras</strong></li>
+<li><strong>Joke</strong></li>
+
+</ul>
+
+See the full show notes for this episode on the website at <a href="https://pythonbytes.fm/495">pythonbytes.fm/495</a>]]></description>
+            <podcast:transcript url="https://pythonbytes.fm/episodes/vtt_transcript/495/banned.vtt" type="text/vtt"/>
+            <itunes:image href="https://cdn.pythonbytes.fm/static/img/podcast-theme-img_3000.jpg"/>
+        </item>
+        <item>
+            <title>#494 Python Wrapture</title>
+            <link>https://pythonbytes.fm/episodes/show/494/python-wrapture</link>
+            <guid isPermaLink="false">b81cbfb7-06eb-4ef9-837c-2715d672e538</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/pythonbytes.fm/episodes/download/494/python-wrapture.mp3"
+                    length="27602669"
+                    type="audio/mpeg"/>
+            <itunes:category text="Technology"/>
+            <itunes:category text="News">
+                <itunes:category text="Tech News"/>
+            </itunes:category>
+            <pubDate>Tue, 01 Sep 2026 15:39:32 +0000</pubDate>
+            <itunes:author>Michael Kennedy and Calvin Hendryx-Parker</itunes:author>
+            <itunes:title>#494: Python Wrapture</itunes:title>
+            <itunes:episode>494</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[Topics include OpenAI's Python SDK has migrated to HTTPX2, TMOG - Native Task Manager for macOS, Windows, and Linux, wrapture - one wrapper for mocking, tracing, and observability, and linkedin2md.]]></itunes:summary>
+            <itunes:duration>1717</itunes:duration>
+            <itunes:keywords>python, pycharm, python3,software, programming, web, web development, developer, ide, podcast, open source, news, headlines, education, software developer, data science, science, cloud computing</itunes:keywords>
+            
+            <description><![CDATA[<strong>Topics covered in this episode:</strong><br>
+
+<ul>
+	<li><strong><a href="https://github.com/openai/openai-python/blob/main/httpx2.md?featured_on=pythonbytes">OpenAI's Python SDK has migrated to HTTPX2</a></strong></li>
+<li><strong><a href="https://tmog.org?featured_on=pythonbytes">TMOG - Native Task Manager for macOS, Windows, and Linux</a></strong></li>
+<li><strong><a href="http://grahamdumpleton.me/posts/2026/08/introducing-wrapture/?featured_on=pythonbytes">wrapture - one wrapper for mocking, tracing, and observability</a></strong></li>
+<li><strong><a href="https://github.com/juanmanueldaza/linkedin2md?featured_on=pythonbytes">linkedin2md</a>: turn your LinkedIn export into 40+ Markdown files</strong></li>
+<li><strong>Extras</strong></li>
+<li><strong>Joke</strong></li>
+
+</ul>
+
+See the full show notes for this episode on the website at <a href="https://pythonbytes.fm/494">pythonbytes.fm/494</a>]]></description>
+            <podcast:transcript url="https://pythonbytes.fm/episodes/vtt_transcript/494/python-wrapture.vtt" type="text/vtt"/>
+            <itunes:image href="https://cdn.pythonbytes.fm/static/img/podcast-theme-img_3000.jpg"/>
+        </item>
+        <item>
+            <title>#493 CalVer and LTS</title>
+            <link>https://pythonbytes.fm/episodes/show/493/calver-and-lts</link>
+            <guid isPermaLink="false">ffbfb2c7-7ad2-46db-9013-6f4a6c7e438b</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/pythonbytes.fm/episodes/download/493/calver-and-lts.mp3"
+                    length="39672009"
+                    type="audio/mpeg"/>
+            <itunes:category text="Technology"/>
+            <itunes:category text="News">
+                <itunes:category text="Tech News"/>
+            </itunes:category>
+            <pubDate>Wed, 26 Aug 2026 01:07:07 +0000</pubDate>
+            <itunes:author>Michael Kennedy and Calvin Hendryx-Parker</itunes:author>
+            <itunes:title>#493: CalVer and LTS</itunes:title>
+            <itunes:episode>493</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[Topics include Web UIs for your reverse proxy, , , and Django’s annual releases make every version an LTS.]]></itunes:summary>
+            <itunes:duration>2471</itunes:duration>
+            <itunes:keywords>python, pycharm, python3,software, programming, web, web development, developer, ide, podcast, open source, news, headlines, education, software developer, data science, science, cloud computing</itunes:keywords>
+            
+            <description><![CDATA[<strong>Topics covered in this episode:</strong><br>
+
+<ul>
+	<li><strong><a href="https://github.com/chr0nzz/traefik-manager?featured_on=pythonbytes">Web UIs for your reverse proxy</a></strong></li>
+<li><strong>Wagtail 8.0 is hot off the presses</strong></li>
+<li><strong>RISC-V is now officially supported by CPython</strong></li>
+<li><strong><a href="https://www.djangoproject.com/weblog/2026/aug/10/annual-release-cycle?featured_on=pythonbytes">Django’s annual releases make every version an LTS</a></strong></li>
+<li><strong>Extras</strong></li>
+<li><strong>Joke</strong></li>
+
+</ul>
+
+See the full show notes for this episode on the website at <a href="https://pythonbytes.fm/493">pythonbytes.fm/493</a>]]></description>
+            <podcast:transcript url="https://pythonbytes.fm/episodes/vtt_transcript/493/calver-and-lts.vtt" type="text/vtt"/>
+            <itunes:image href="https://cdn.pythonbytes.fm/static/img/podcast-theme-img_3000.jpg"/>
+        </item>
+        <item>
+            <title>#492 Codeberg Puts Head in Sand</title>
+            <link>https://pythonbytes.fm/episodes/show/492/codeberg-puts-head-in-sand</link>
+            <guid isPermaLink="false">6c828f3a-e93b-4391-bb89-c52520097fc6</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/pythonbytes.fm/episodes/download/492/codeberg-puts-head-in-sand.mp3"
+                    length="37852956"
+                    type="audio/mpeg"/>
+            <itunes:category text="Technology"/>
+            <itunes:category text="News">
+                <itunes:category text="Tech News"/>
+            </itunes:category>
+            <pubDate>Tue, 18 Aug 2026 18:07:27 +0000</pubDate>
+            <itunes:author>Michael Kennedy and Calvin Hendryx-Parker</itunes:author>
+            <itunes:title>#492: Codeberg Puts Head in Sand</itunes:title>
+            <itunes:episode>492</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[Topics include , Codeberg’s AI-code ban tests its role as a GitHub alternative, , , , and.]]></itunes:summary>
+            <itunes:duration>2357</itunes:duration>
+            <itunes:keywords>python, pycharm, python3,software, programming, web, web development, developer, ide, podcast, open source, news, headlines, education, software developer, data science, science, cloud computing</itunes:keywords>
+            
+            <description><![CDATA[<strong>Topics covered in this episode:</strong><br>
+
+<ul>
+	<li><strong>Python 3.12.14, 3.11.16, 3.10.21 - security releases</strong></li>
+<li><strong><a href="https://lucumr.pocoo.org/2026/7/24/codeberg-divides/?featured_on=pythonbytes">Codeberg’s AI-code ban tests its role as a GitHub alternative</a></strong></li>
+<li><strong>Brett Cannon: what's missing for reproducible builds on PyPI</strong></li>
+<li><strong><ul>
+<li>nothing records the source code a distribution came from. <code>direct_url.json</code> captures it when you install from a repo or archive, so the fix is putting the same info in sdist/wheel metadata.</li>
+</ul></strong></li>
+<li><strong><ul>
+<li>recording the build tools. Wheels can already do this via PEP 770 SBOMs in <code>.dist-info/sboms/</code> - sdists can't, since they're a tarball plus a precalculated <code>PKG-INFO</code> with nowhere to hang extra metadata. Either "don't use sdists" or an sdist v2.</li>
+</ul></strong></li>
+<li><strong>Extra extra extra, hear all about it</strong></li>
+<li><strong>Extras</strong></li>
+<li><strong>Joke</strong></li>
+
+</ul>
+
+See the full show notes for this episode on the website at <a href="https://pythonbytes.fm/492">pythonbytes.fm/492</a>]]></description>
+            <podcast:transcript url="https://pythonbytes.fm/episodes/vtt_transcript/492/codeberg-puts-head-in-sand.vtt" type="text/vtt"/>
+            <itunes:image href="https://cdn.pythonbytes.fm/static/img/podcast-theme-img_3000.jpg"/>
+        </item>
+        <item>
+            <title>#491 Feeling Judged</title>
+            <link>https://pythonbytes.fm/episodes/show/491/feeling-judged</link>
+            <guid isPermaLink="false">c23a2348-385e-4a41-a697-15a02ee98b24</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/pythonbytes.fm/episodes/download/491/feeling-judged.mp3"
+                    length="40679782"
+                    type="audio/mpeg"/>
+            <itunes:category text="Technology"/>
+            <itunes:category text="News">
+                <itunes:category text="Tech News"/>
+            </itunes:category>
+            <pubDate>Wed, 12 Aug 2026 01:00:10 +0000</pubDate>
+            <itunes:author>Michael Kennedy and Calvin Hendryx-Parker</itunes:author>
+            <itunes:title>#491: Feeling Judged</itunes:title>
+            <itunes:episode>491</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[Topics include , Post-quantum crypto lands in Python, MCP goes stateless — and FastMCP gets renamed, and inshellisense - IDE style command line auto complete.]]></itunes:summary>
+            <itunes:duration>2534</itunes:duration>
+            <itunes:keywords>python, pycharm, python3,software, programming, web, web development, developer, ide, podcast, open source, news, headlines, education, software developer, data science, science, cloud computing</itunes:keywords>
+            
+            <description><![CDATA[<strong>Topics covered in this episode:</strong><br>
+
+<ul>
+	<li><strong>Claude Code /insights</strong></li>
+<li><strong><a href="https://blog.trailofbits.com/2026/06/30/shipping-post-quantum-cryptography-to-python/?featured_on=pythonbytes">Post-quantum crypto lands in Python</a></strong></li>
+<li><strong><a href="https://realpython.com/python-news-august-2026/?featured_on=pythonbytes">MCP goes stateless — and FastMCP gets renamed</a></strong></li>
+<li><strong><a href="https://github.com/microsoft/inshellisense?featured_on=pythonbytes">inshellisense - IDE style command line auto complete</a></strong></li>
+<li><strong>Extras</strong></li>
+<li><strong>Joke</strong></li>
+
+</ul>
+
+See the full show notes for this episode on the website at <a href="https://pythonbytes.fm/491">pythonbytes.fm/491</a>]]></description>
+            <podcast:transcript url="https://pythonbytes.fm/episodes/vtt_transcript/491/feeling-judged.vtt" type="text/vtt"/>
+            <itunes:image href="https://cdn.pythonbytes.fm/static/img/podcast-theme-img_3000.jpg"/>
+        </item>
+        <item>
+            <title>#490 It’s a vibe coding party</title>
+            <link>https://pythonbytes.fm/episodes/show/490/it-s-a-vibe-coding-party</link>
+            <guid isPermaLink="false">2223e6d1-c44d-49a7-9ebb-16539ac4932b</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/pythonbytes.fm/episodes/download/490/it-s-a-vibe-coding-party.mp3"
+                    length="38674429"
+                    type="audio/mpeg"/>
+            <itunes:category text="Technology"/>
+            <itunes:category text="News">
+                <itunes:category text="Tech News"/>
+            </itunes:category>
+            <pubDate>Tue, 28 Jul 2026 07:00:00 +0000</pubDate>
+            <itunes:author>Michael Kennedy and Calvin Hendryx-Parker</itunes:author>
+            <itunes:title>#490: It’s a vibe coding party</itunes:title>
+            <itunes:episode>490</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[Topics include Some more things about Django I've been enjoying, Who cleans up after the vibe-coding party, AgentsView, and.]]></itunes:summary>
+            <itunes:duration>2234</itunes:duration>
+            <itunes:keywords>python, pycharm, python3,software, programming, web, web development, developer, ide, podcast, open source, news, headlines, education, software developer, data science, science, cloud computing</itunes:keywords>
+            
+            <description><![CDATA[<strong>Topics covered in this episode:</strong><br>
+
+<ul>
+	<li><strong><a href="https://jvns.ca/blog/2026/07/21/more-nice-django-things/?featured_on=pythonbytes">Some more things about Django I've been enjoying</a></strong></li>
+<li><strong><a href="https://www.ft.com/content/cec8df9e-b43b-4cd1-8feb-c07e804e8d33?featured_on=pythonbytes">Who cleans up after the vibe-coding party</a>?</strong></li>
+<li><strong>Where Did All Your AI Tokens Go? <a href="https://github.com/kenn-io/agentsview?featured_on=pythonbytes">AgentsView</a> to the rescue!</strong></li>
+<li><strong>Careful with phishing all</strong></li>
+<li><strong>Extras</strong></li>
+<li><strong>Joke</strong></li>
+
+</ul>
+
+See the full show notes for this episode on the website at <a href="https://pythonbytes.fm/490">pythonbytes.fm/490</a>]]></description>
+            <podcast:transcript url="https://pythonbytes.fm/episodes/vtt_transcript/490/it-s-a-vibe-coding-party.vtt" type="text/vtt"/>
+            <itunes:image href="https://cdn.pythonbytes.fm/static/img/podcast-theme-img_3000.jpg"/>
+        </item>
+        <item>
+            <title>#489 Or JSON?</title>
+            <link>https://pythonbytes.fm/episodes/show/489/or-json</link>
+            <guid isPermaLink="false">019553ae-2132-4c87-aa5d-6fbad04ed552</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/pythonbytes.fm/episodes/download/489/or-json.mp3"
+                    length="38674429"
+                    type="audio/mpeg"/>
+            <itunes:category text="Technology"/>
+            <itunes:category text="News">
+                <itunes:category text="Tech News"/>
+            </itunes:category>
+            <pubDate>Tue, 21 Jul 2026 07:00:00 +0000</pubDate>
+            <itunes:author>Michael Kennedy and Calvin Hendryx-Parker</itunes:author>
+            <itunes:title>#489: Or JSON?</itunes:title>
+            <itunes:episode>489</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[Topics include django-orjson, Best Django Redis configuration for speed and size, puts the foot down, and Django Steering Council backs the Triptych Project.]]></itunes:summary>
+            <itunes:duration>1851</itunes:duration>
+            <itunes:keywords>python, pycharm, python3,software, programming, web, web development, developer, ide, podcast, open source, news, headlines, education, software developer, data science, science, cloud computing</itunes:keywords>
+            
+            <description><![CDATA[<strong>Topics covered in this episode:</strong><br>
+
+<ul>
+	<li><strong><a href="https://adamj.eu/tech/2026/07/15/introducing-django-orjson/?featured_on=pythonbytes">django-orjson</a></strong></li>
+<li><strong><a href="https://www.peterbe.com/plog/best-django-redis-configuration-for-speed-and-size?featured_on=pythonbytes">Best Django Redis configuration for speed and size</a></strong></li>
+<li><strong>Linus Torvalds <a href="https://lore.kernel.org/linux-media/CAHk-=wi4zC+Ze8e+p3tMv8TtG_80KzsZ1syL9anBtmEh5Z40vg@mail.gmail.com/?featured_on=pythonbytes">puts the foot down</a> against Anti-AI Kernel Maintainers</strong></li>
+<li><strong><a href="https://www.djangoproject.com/weblog/2026/jul/15/supporting-the-triptych-project/?featured_on=pythonbytes">Django Steering Council backs the Triptych Project</a></strong></li>
+<li><strong>Extras</strong></li>
+<li><strong>Joke</strong></li>
+
+</ul>
+
+See the full show notes for this episode on the website at <a href="https://pythonbytes.fm/489">pythonbytes.fm/489</a>]]></description>
+            <podcast:transcript url="https://pythonbytes.fm/episodes/vtt_transcript/489/or-json.vtt" type="text/vtt"/>
+            <itunes:image href="https://cdn.pythonbytes.fm/static/img/podcast-theme-img_3000.jpg"/>
+        </item>
+        <item>
+            <title>#488 tau - it's 2pi and it writes code</title>
+            <link>https://pythonbytes.fm/episodes/show/488/tau-its-2pi-and-it-writes-code</link>
+            <guid isPermaLink="false">bbf93355-8c1b-49b0-be4d-ae0d88864f74</guid>
+            <enclosure
+                    url="https://pscrb.fm/rss/p/dts.podtrac.com/redirect.mp3/pythonbytes.fm/episodes/download/488/tau-its-2pi-and-it-writes-code.mp3"
+                    length="38674429"
+                    type="audio/mpeg"/>
+            <itunes:category text="Technology"/>
+            <itunes:category text="News">
+                <itunes:category text="Tech News"/>
+            </itunes:category>
+            <pubDate>Tue, 14 Jul 2026 07:00:00 +0000</pubDate>
+            <itunes:author>Michael Kennedy and Calvin Hendryx-Parker</itunes:author>
+            <itunes:title>#488: tau - it's 2pi and it writes code</itunes:title>
+            <itunes:episode>488</itunes:episode>
+            <itunes:explicit>false</itunes:explicit>
+            <itunes:subtitle></itunes:subtitle>
+            <itunes:summary><![CDATA[Topics include , JupyterLab 4.6 and Notebook 7.6 are out!, Tau, and Django Tasks and Django 6.1.]]></itunes:summary>
+            <itunes:duration>1935</itunes:duration>
+            <itunes:keywords>python, pycharm, python3,software, programming, web, web development, developer, ide, podcast, open source, news, headlines, education, software developer, data science, science, cloud computing</itunes:keywords>
+            
+            <description><![CDATA[<strong>Topics covered in this episode:</strong><br>
+
+<ul>
+	<li><strong>The trusted-publishing debate: how to do it right vs. why you shouldn't trust it</strong></li>
+<li><strong><a href="https://link.mail.beehiiv.com/ss/c/u001.nhis-D9RLtwtIum5I0BjhZ22Z4E_bpBKQN-16RenQ3ws2TZPhzEfwjZMSGiGAQx3p407RO5QUnbYLEGjQnorGAGD5oCA5TGTjsy6RbCrTYDXJN8BUDTRz-W0ZLYlAKrwzGPByECjf7lwVCl3nZRCGXvvhp8TvBLNfJRgnY-wJ9ktogLFr2YqqQyXhwmgzpa-6HsPhylQ_9BWTK3teRtSwrRXrLfxrVWwQXEG6Zbqaz5nRGc6xNV7pMdWvEGpfoBMUwbGl0aGZ40ZX_cYbR-sgKDJdl0v95gGqtcySNXfNgokF54k8Xao40CrloFhcFtX/4s6/5odqdEikSeKZEjId8lTcSg/h29/h001.6m_9ZXKKfEi-Sx1OcsN8EInQX8eEjhrHaS4h_Yo0T7o?featured_on=pythonbytes">JupyterLab 4.6 and Notebook 7.6 are out!</a></strong></li>
+<li><strong><a href="https://twotimespi.dev/?featured_on=pythonbytes">Tau</a>  – new small, readable terminal coding agent</strong></li>
+<li><strong><a href="https://docs.djangoproject.com/en/6.0/topics/tasks/?featured_on=pythonbytes">Django Tasks and Django 6.1</a></strong></li>
+<li><strong>Extras</strong></li>
+<li><strong>Joke</strong></li>
+
+</ul>
+
+See the full show notes for this episode on the website at <a href="https://pythonbytes.fm/488">pythonbytes.fm/488</a>]]></description>
+            <podcast:transcript url="https://pythonbytes.fm/episodes/vtt_transcript/488/tau-its-2pi-and-it-writes-code.vtt" type="text/vtt"/>
+            <itunes:image href="https://cdn.pythonbytes.fm/static/img/podcast-theme-img_3000.jpg"/>
+        </item>
+</channel>
+</rss>

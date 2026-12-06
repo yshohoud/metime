@@ -142,9 +142,10 @@ UPDATE content_item SET deleted_at = NULL, identity_key = :identityKey, updated_
 countLive:
 SELECT count(*) FROM content_item WHERE deleted_at IS NULL;
 
--- Listened to by LibraryFeed.changes: reads both tables, so any write to either notifies it.
+-- Listened to by LibraryFeed.changes: reads every table a card shows, so any write to one
+-- notifies it (feed_show since feature 005: episode and new counts).
 feedChangeProbe:
-SELECT (SELECT count(*) FROM content_item) + (SELECT count(*) FROM note);
+SELECT (SELECT count(*) FROM content_item) + (SELECT count(*) FROM note) + (SELECT count(*) FROM feed_show);
 
 -- Feature 003 (research.md R1, R5): the live item a link already is, and a repeat share.
 liveIdByIdentity:
@@ -180,3 +181,11 @@ SELECT id, metadata FROM content_item WHERE metadata LIKE '%playerDataAt%';
 clearPlayerData:
 UPDATE content_item SET progress_seconds = 0, duration_seconds = NULL, metadata = :metadata, updated_at = :updatedAt
 WHERE id = :id;
+
+-- Feature 005 (data-model.md content_item, kind 'show'): the show's title and artwork from its feed.
+setShowDetails:
+UPDATE content_item SET title = :title, thumbnail_url = :thumbnailUrl, updated_at = :updatedAt WHERE id = :id;
+
+-- Feature 005 (research R7): the feed moved.
+setShowAddress:
+UPDATE content_item SET url = :url, identity_key = :identityKey, updated_at = :updatedAt WHERE id = :id;

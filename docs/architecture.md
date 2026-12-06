@@ -40,6 +40,8 @@ directly (Constitution VIII).
 | `capture` | Feature 003: saving shared links. `ShareParser` (finds and normalises the link, unwraps outgoing-link wrappers with `Wrappers`), `SourceRecognizer` (source, kind and identity key), `SharingAppDetector`, the durable `CaptureInbox`, `CaptureService` (inbox first, then one transaction; repeat shares bump), `CaptureCore` (the iOS Share Extension's small entry point), `IdentityBackfill`. |
 | `lookup` | Feature 003: details lookups (`LookupPlanner` plans the steps, `DetailsLookupService` runs the queue with leases and `RetrySchedule`, `DetailsParser`/`Html` parse untrusted pages linearly, `LookupStore`, `KeptPictures` keeps each item's picture in `pictures/`, `DuplicateMerge` merges a short link into an item already saved). The apps only fetch, exactly as `contracts/details-lookup.md` says. |
 | `feed` | The Library's pages and changes (`LibraryFeed`), and adding, deleting and undoing items (`LibraryItems`; deleting only marks the item). |
+| `shows` | Feature 005: podcasts and blogs followed through their feeds. `Shows` (add, read a show and its episodes, open an episode), `FeedChecks` (when shows are checked and the fetch loop's queue), `FeedParser` with `FeedTree`/`FeedFormats` (RSS, Atom, iTunes tags; no DTDs, linear scans), `FeedMerge` (one transaction per check), `FeedContentSanitizer` and `ReaderTemplate` (the reader's page), `ReadingSession`, `AuthChallenge` (Basic and Digest answers), `AppleLookup`, `ShowsRepository`. The apps only fetch, as `contracts/feed-fetch.md` says. |
+| `listen` | Feature 005: playing episodes. `Listening.play` plans playback (`PlayPlan`), `ListeningSession` turns the player's facts into progress, finished and time spent, with `ListeningRules`. |
 | `platform` | Interfaces each app implements: files and locations, clock, free space, database drivers, backup exclusion, diagnostics bridge. |
 
 All database work runs on one library thread inside `AppCore`; callers never block on it.
@@ -97,6 +99,31 @@ card tap ─► OpenCoordinator (app) ─► ItemOpener.open ─► SourceProfil
                 ▼                         ▼
    InAppBrowser / EmbedViewer ──shown/hidden/messages/close──► ViewingSession ─► LibraryItems rows
 ```
+
+## Podcasts and blogs (feature 005)
+
+A show is a library item of kind `show` with a `feed_show` row; its episodes are `feed_episode`
+rows (data-model.md). The core plans every request; the app's fetch loop (`FeedCheckRunner` on iOS)
+runs `FeedChecks.next` → fetch (`FeedFetcher`) → `FeedChecks.complete`, at most four at once.
+
+```text
+add / share ─► Shows.add, CaptureService ─► show item + feed_show (pending)
+                                        ▼
+show opened / pull to refresh / Library card stale (4 h) ─► FeedChecks queue ─► FeedFetch
+   app fetcher (https, no cookies, credentials only after a 401 from the feed's host) ─► FeedResponse
+                                        ▼
+FeedChecks.complete ─► FeedParser ─► FeedMerge (one transaction) ─► counts ─► Library and show screen
+play ─► Listening.play ─► PlayPlan ─► the app's player ─► ListeningSession (progress, finished, time)
+post ─► Shows.openEpisode ─► ReaderTemplate page ─► reader web view ─► ReadingSession
+```
+
+- **Credentials** live in the platform's secure store behind `CredentialStore` (iOS
+  `KeychainCredentialStore` over the app's `Keychain`), keyed by the show's id, on this device
+  only. The core builds the `Authorization` header (`AuthChallenge`); the player answers its own
+  challenges for the feed's host (`AuthenticatingLoader` on iOS).
+- **Shared shows**: a feed address or an Apple Podcasts show link shared to MeTime is saved at once
+  as a pending show; its first check asks Apple's lookup for the feed when needed, then reads it.
+- Review invariant 23 lists the rules for feed requests and credentials.
 
 ## Startup
 
@@ -179,6 +206,16 @@ make the requests the contract lists (the no-network tests).
 Either way, keep `NoNetworkTrafficTest` / `NoNetworkUITests` passing (nothing sent with every
 setting off and no such feature in use; only diagnostics requested by default), and update
 `docs/store-privacy.md` and the privacy manifest.
+
+**Read a new feed field**: parse it in `FeedFormats` (RSS) or the Atom reader into `ParsedItem` /
+`ParsedFeed`, with a size limit and `FeedText` for text; add it to `FeedParser.item`'s validation;
+store it in `feed_episode` or `feed_show` (a schema change: see above) through `FeedMerge` and
+`ShowsRepository`; cover it with a fixture in `shared/src/commonTest/resources/feeds/` and
+`FeedParserTest`, and say in `contracts/feed-format.md` what's read.
+
+**Support a new media type**: add its MIME type or extension to `FeedParser.mediaKind` (and
+`MediaKind` if it's a new kind), make sure both players can play it, and add a case to
+`FeedParserTest`; anything unknown stays `OTHER` and isn't offered for playing.
 
 ## Tests
 

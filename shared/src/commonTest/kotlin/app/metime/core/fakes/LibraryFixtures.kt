@@ -35,6 +35,7 @@ object LibraryFixtures {
             kind = if (n % 5 == 0) ItemKind.PodcastEpisode else ItemKind.Video,
             source = if (n % 5 == 0) "podcast" else "youtube",
             url = "https://example.com/watch/$n",
+            identityKey = "https://example.com/watch/$n",
             localRef = null,
             // Long titles fill pages, so damaging a page range affects a realistic number of rows.
             title = if (longTitle) "Sample item $n " + "x".repeat(150) else "Sample item $n",

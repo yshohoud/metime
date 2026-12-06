@@ -55,6 +55,21 @@ struct SnapshotTests {
         // Feature 003 T062: the Share Extension's confirmation and failure cards over a page.
         ("share-saved", { AnyView(ConfirmationCard(message: .saved) {}.background(Color(.systemBackground))) }),
         ("share-problem", { AnyView(ConfirmationCard(message: .outOfSpace) {}.background(Color(.systemBackground))) }),
+        // Feature 005 T040: show cards, a show's screen and the full player.
+        ("show-cards", { AnyView(ShowCardsPreview()) }),
+        ("show-screen", {
+            AnyView(NavigationStack { ShowView(preview: ShowsPreview.show, episodes: ShowsPreview.episodes) }.environment(AppModel()))
+        }),
+        ("full-player", {
+            let player = AudioPlayerController()
+            player.preview(
+                .init(title: "Episode 214: The economics of attention", showTitle: "Slow Mornings", artworkUrl: nil),
+                position: 1_250, duration: 3_725
+            )
+            return AnyView(FullPlayerSheet(player: player).environment(AppModel()))
+        }),
+        // Feature 005 T057: the reader isn't here: its web view draws after any snapshot is taken (CI
+        // timed out waiting), so ShowsReaderUITests covers its frame and summary banner instead.
         // Feature 003 T096: the Undo capsule after a delete, over the Library.
         ("undo-capsule", {
             AnyView(LibraryEmptyState().safeAreaInset(edge: .bottom) {
@@ -85,6 +100,85 @@ struct SnapshotTests {
                 as: .image(on: variant.device, precision: 0.99, perceptualPrecision: 0.98, traits: variant.traits),
                 named: "\(name)-\(variant.name)"
             )
+        }
+    }
+}
+
+/// Feature 005 T040: a fixed podcast and blog with episodes in every state.
+@MainActor
+enum ShowsPreview {
+    static let now: Int64 = 1_764_000_000_000
+    static let day: Int64 = 86_400_000
+
+    static let show = Show(
+        itemId: "show-1", type: .podcast, title: "Slow Mornings", author: "Ana Reyes",
+        descriptionHtml: nil,
+        descriptionText: "Conversations about starting the day well: sleep, light, coffee and the first hour.",
+        webUrl: "https://example.com", artworkUrl: nil, keptPicturePath: nil, feedHost: "example.com",
+        episodeCount: 214, newCount: 2, needsSignIn: false, hasCredentials: false,
+        // No check dates: "Updated …" is relative to today and would change the image over time.
+        lastCheckedAt: nil, lastSuccessAt: nil, lastOutcome: nil, olderNotKept: false
+    )
+
+    static func episode(
+        _ number: Int64, _ title: String, state: ItemState, progress: Int64 = 0, new: Bool = false, media: MediaKind? = .audio
+    ) -> Episode {
+        Episode(
+            id: "episode-\(number)", showId: "show-1", title: title,
+            summary: number == 1 ? "Why the first light of the day matters more than the alarm clock." : nil,
+            publishedAt: KotlinLong(value: now - number * day), durationSeconds: KotlinLong(value: 3_725), media: media,
+            webUrl: nil, artworkUrl: nil, state: state, progressSeconds: progress, isNew: new, inFeed: true,
+            contentIsFull: false, hasContent: false
+        )
+    }
+
+    static let episodes: [Episode] = [
+        episode(1, "Episode 214: The economics of attention", state: ItemStateUnplayed.shared, new: true),
+        episode(2, "Episode 213: Light before screens", state: ItemStateUnplayed.shared, new: true),
+        episode(3, "Episode 212: كيف تبدأ يومك بهدوء", state: ItemStateInProgress.shared, progress: 1_250),
+        episode(4, "Episode 211: Coffee, slowly", state: ItemStateFinished.shared),
+        episode(5, "Episode 210: Notes only", state: ItemStateUnplayed.shared, media: nil)
+    ]
+}
+
+/// Show cards (T040): a podcast with new episodes, a blog, one that needs signing in.
+@MainActor
+private struct ShowCardsPreview: View {
+    private let model = AppModel()
+
+    private static func card(_ number: Int64, _ title: String, _ summary: ShowSummary) -> FeedItem {
+        FeedItem(
+            id: "show-\(number)", title: title, kind: ItemKindShow.shared,
+            source: SourceCatalog.shared.lookup(source: "feed", kind: ItemKindShow.shared),
+            pictureAddress: nil, length: nil, progress: ProgressNone.shared,
+            savedAt: ShowsPreview.now, savedAgo: SavedAgoJustNow.shared, hasNotes: false,
+            availability: FeedAvailabilityAvailable.shared,
+            cursor: FeedCursor(savedAt: ShowsPreview.now, id: "show-\(number)"), keptPicturePath: nil,
+            state: ItemStateUnplayed.shared, byline: nil, show: summary, followableFeed: nil
+        )
+    }
+
+    private static let items: [FeedItem] = [
+        card(1, "Slow Mornings", ShowSummary(
+            type: .podcast, episodeCount: 214, newCount: 2, needsSignIn: false, lastCheckFailed: false, hasCredentials: false
+        )),
+        card(2, "Field Notes", ShowSummary(
+            type: .blog, episodeCount: 38, newCount: 0, needsSignIn: false, lastCheckFailed: false, hasCredentials: false
+        )),
+        card(3, "Members' Hour", ShowSummary(
+            type: .podcast, episodeCount: 12, newCount: 0, needsSignIn: true, lastCheckFailed: true, hasCredentials: false
+        ))
+    ]
+
+    var body: some View {
+        ScrollView {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 320), spacing: Tokens.Spacing.m, alignment: .top)],
+                      spacing: Tokens.Spacing.m) {
+                ForEach(Self.items, id: \.id) { item in
+                    LibraryCard(item: item, now: ShowsPreview.now, pipeline: model.pictures, colors: model.core.cardColors) {}
+                }
+            }
+            .padding(Tokens.Spacing.m)
         }
     }
 }
@@ -123,7 +217,9 @@ private struct LibraryCardsPreview: View {
             cursor: FeedCursor(savedAt: now - ago, id: "item-\(number)"),
             keptPicturePath: nil,
             state: ItemStateUnplayed.shared,
-            byline: nil
+            byline: nil,
+            show: nil,
+            followableFeed: nil
         )
     }
 

@@ -1,6 +1,10 @@
 package app.metime.android.library
 
 import android.content.Context
+import app.metime.android.BuildVariantHooks
+import app.metime.android.lookup.CheckedRedirects
+import app.metime.android.lookup.OkHttpDetailsFetcher
+import app.metime.core.capture.LinkNormalizer
 import coil3.ComponentRegistry
 import coil3.ImageLoader
 import coil3.disk.DiskCache
@@ -48,18 +52,36 @@ object Pictures {
     const val CACHE_BYTES = 100L * 1024 * 1024
     const val MAX_RESPONSE_BYTES = 5L * 1024 * 1024
     private const val MEMORY_SHARE = 0.15
+    private const val MAX_REDIRECTS = 5
+
+    /** The tests' local server (debug builds only), as the lookups allow it. */
+    private val LOCAL_HOSTS = setOf("localhost", "127.0.0.1", "10.0.2.2")
 
     fun loader(
         context: Context,
         imageCacheDir: Path,
         extraComponents: ComponentRegistry.Builder.() -> Unit = {},
+        allowLocalAddresses: Boolean = BuildVariantHooks.LOOKUP_ALLOWS_LOCAL_ADDRESSES,
     ): PictureLoader {
         val client =
             OkHttpClient
                 .Builder()
                 // OkHttp keeps no cookies unless given a cookie jar, and adds no referrer.
                 .addInterceptor(PrivacyHeaders)
-                .addNetworkInterceptor(SizeLimit)
+                // Every hop checked before it's connected to, and names resolved to public
+                // addresses only (T099 review): a network interceptor runs after connecting.
+                .followRedirects(false)
+                .dns(OkHttpDetailsFetcher.PublicOnlyDns(allowLocalAddresses))
+                .addInterceptor(
+                    CheckedRedirects(
+                        MAX_REDIRECTS,
+                        allowed = { url ->
+                            (allowLocalAddresses && url.host in LOCAL_HOSTS) ||
+                                (url.isHttps && LinkNormalizer.isPublicHost(url.host))
+                        },
+                        refused = { IOException("Picture address not allowed") },
+                    ),
+                ).addNetworkInterceptor(SizeLimit)
                 .build()
         val imageLoader =
             ImageLoader

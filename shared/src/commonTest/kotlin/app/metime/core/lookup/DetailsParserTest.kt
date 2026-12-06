@@ -23,6 +23,25 @@ class DetailsParserTest {
         finalUrl: String = "https://example.com/a/page",
     ) = FetchResponse.Body(finalUrl, 200, "text/html", text.encodeToByteArray(), false)
 
+    /** Feature 005 T066 (scenario 5.3): a page's announced feed, for "Follow as a blog". */
+    @Test
+    fun aPageThatAnnouncesAFeedCanBeFollowed() {
+        val page =
+            html(
+                """<html><head><title>Notes</title>
+                <link rel="alternate" type="application/rss+xml" title="Notes" href="/feed.xml">
+                </head><body><p>Hello</p></body></html>""",
+                finalUrl = "https://blog.example/posts/1",
+            )
+        val details = assertNotNull(DetailsParser.parse(LookupStep.OWN_PAGE, "web", page))
+        assertEquals("https://blog.example/feed.xml", details.followableFeed)
+        val plain =
+            assertNotNull(
+                DetailsParser.parse(LookupStep.OWN_PAGE, "web", html("<html><head><title>T</title></head></html>")),
+            )
+        assertNull(plain.followableFeed)
+    }
+
     @Test
     fun youtubeAndSpotifyOEmbed() {
         val youtube =

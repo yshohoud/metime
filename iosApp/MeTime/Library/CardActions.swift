@@ -34,7 +34,19 @@ struct CardTap: ViewModifier {
 struct CardMenu: ViewModifier {
     let state: ItemState
     let onMarkFinished: ((Bool) -> Void)?
+    var onMarkAllSeen: (() -> Void)?
+    /// A show that needs a sign-in (feature 005 T048).
+    var onSignIn: (() -> Void)?
+    /// The stored sign-in was turned down: "Update sign-in…" (FR-022).
+    var signInFailed = false
+    /// A web link whose page announces a feed: "Follow blog or podcast" (feature 005 scenario 5.3;
+    /// which it is isn't known until the feed is read).
+    var onFollow: (() -> Void)?
     let onDelete: (() -> Void)?
+
+    private var signInLabel: String {
+        signInFailed ? String(localized: "Update sign-in…") : String(localized: "Sign in…")
+    }
 
     /// true: offer "Mark as finished"; false: "Mark as not finished"; nil: neither.
     private var markFinished: Bool? {
@@ -46,7 +58,9 @@ struct CardMenu: ViewModifier {
         }
     }
 
-    private var hasMenu: Bool { markFinished != nil || onDelete != nil }
+    private var hasMenu: Bool {
+        markFinished != nil || onMarkAllSeen != nil || onSignIn != nil || onFollow != nil || onDelete != nil
+    }
 
     func body(content: Content) -> some View {
         if hasMenu {
@@ -60,6 +74,24 @@ struct CardMenu: ViewModifier {
                         }
                         .accessibilityIdentifier(finish ? "menu_mark_finished" : "menu_mark_not_finished")
                     }
+                    if let onMarkAllSeen {
+                        Button(action: onMarkAllSeen) {
+                            Label(String(localized: "Mark all as seen"), systemImage: "eye")
+                        }
+                        .accessibilityIdentifier("menu_mark_all_seen")
+                    }
+                    if let onSignIn {
+                        Button(action: onSignIn) {
+                            Label(signInLabel, systemImage: "lock")
+                        }
+                        .accessibilityIdentifier("menu_sign_in")
+                    }
+                    if let onFollow {
+                        Button(action: onFollow) {
+                            Label(String(localized: "Follow blog or podcast"), systemImage: "dot.radiowaves.up.forward")
+                        }
+                        .accessibilityIdentifier("menu_follow")
+                    }
                     if let onDelete {
                         Button(role: .destructive, action: onDelete) {
                             Label(String(localized: "Delete"), systemImage: "trash")
@@ -67,7 +99,15 @@ struct CardMenu: ViewModifier {
                         .accessibilityIdentifier("menu_delete")
                     }
                 }
-                .modifier(MenuActions(markFinished: markFinished, onMarkFinished: onMarkFinished, onDelete: onDelete))
+                .modifier(MenuActions(
+                    markFinished: markFinished,
+                    onMarkFinished: onMarkFinished,
+                    onMarkAllSeen: onMarkAllSeen,
+                    onSignIn: onSignIn,
+                    signInLabel: signInLabel,
+                    onFollow: onFollow,
+                    onDelete: onDelete
+                ))
         } else {
             content
         }
@@ -78,11 +118,24 @@ struct CardMenu: ViewModifier {
 private struct MenuActions: ViewModifier {
     let markFinished: Bool?
     let onMarkFinished: ((Bool) -> Void)?
+    let onMarkAllSeen: (() -> Void)?
+    let onSignIn: (() -> Void)?
+    let signInLabel: String
+    let onFollow: (() -> Void)?
     let onDelete: (() -> Void)?
 
     func body(content: Content) -> some View {
         content
             .accessibilityActions {
+                if let onMarkAllSeen {
+                    Button(String(localized: "Mark all as seen"), action: onMarkAllSeen)
+                }
+                if let onSignIn {
+                    Button(signInLabel, action: onSignIn)
+                }
+                if let onFollow {
+                    Button(String(localized: "Follow blog or podcast"), action: onFollow)
+                }
                 if let finish = markFinished, let onMarkFinished {
                     Button(finish ? String(localized: "Mark as finished") : String(localized: "Mark as not finished")) {
                         onMarkFinished(finish)

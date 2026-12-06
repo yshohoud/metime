@@ -21,7 +21,8 @@ struct ShareModelTests {
             clock: IosPlatformServicesKt.offsetSystemClock(offsetMillis: 0),
             diagnostics: NoDiagnostics.shared,
             databaseDrivers: NativeDatabaseDriverFactory(),
-            lookup: LookupPlatform(pictures: ImageIOPictureProcessor(), hasSystemLinkPreview: true)
+            lookup: LookupPlatform(pictures: ImageIOPictureProcessor(), hasSystemLinkPreview: true),
+            keychain: nil
         )
     }
 

@@ -98,6 +98,22 @@ class ItemOpenerTest {
             assertEquals(ViewerPlan.InAppBrowser("https://example.com/x", null), plan)
         }
 
+    /** Feature 005 T029: a show's card opens its screen; nothing is recorded until an episode plays. */
+    @Test
+    fun aShowOpensItsScreen() =
+        runTest {
+            t.start()
+            val id = t.add("https://slow.example.com/feed.xml", source = "rss", kind = ItemKind.Show)
+            assertEquals(OpenResult.Show(id), t.core.opener.open(id))
+            assertEquals(
+                0L,
+                t.core.connection.database.engagementEventQueries
+                    .count()
+                    .executeAsOne(),
+            )
+            assertEquals(OpenResult.Show(id), t.core.opener.open(id), "no session is held for a show")
+        }
+
     @Test
     fun aSourceWithAnAppOffersIt() =
         runTest {

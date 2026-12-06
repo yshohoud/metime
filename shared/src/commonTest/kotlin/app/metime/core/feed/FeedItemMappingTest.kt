@@ -222,11 +222,16 @@ class FeedItemMappingTest {
             "metime-sample://cat",
         ).forEach { assertNull(map(base.copy(thumbnailUrl = it)).pictureAddress, "for $it") }
         assertNull(map(base.copy(thumbnailUrl = "https://user:pw@i.example.com/a.jpg")).pictureAddress)
-        // Local test addresses only work when test pictures are allowed.
-        assertEquals(
-            "https://127.0.0.1:8080/a.jpg",
-            map(base.copy(thumbnailUrl = "http://127.0.0.1:8080/a.jpg")).pictureAddress,
-        )
+        // The user's own network is never asked, unless test pictures are allowed (CLEANUP).
+        listOf(
+            "http://127.0.0.1:8080/a.jpg",
+            "https://192.168.1.10/a.jpg",
+            "https://10.0.0.2/a.jpg",
+            "https://169.254.169.254/a.jpg",
+            "https://printer.local/a.jpg",
+            "https://localhost/a.jpg",
+            "https://[fe80::1]/a.jpg",
+        ).forEach { assertNull(map(base.copy(thumbnailUrl = it)).pictureAddress, "for $it") }
     }
 
     @Test

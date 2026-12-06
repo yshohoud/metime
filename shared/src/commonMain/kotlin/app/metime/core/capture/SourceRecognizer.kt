@@ -17,17 +17,48 @@ object SourceRecognizer {
 
     private val videoId = Regex("^[A-Za-z0-9_-]{6,}$")
     private val digits = Regex("^[0-9]+$")
+    private val appleId = Regex("^[0-9]{1,20}$")
     private val code = Regex("^[A-Za-z0-9_-]+$")
 
-    fun recognize(normalized: String): Recognition {
+    /**
+     * [supportsShows] (feature 005, research R15): where shows exist, a feed address and an Apple
+     * Podcasts show link are shows; elsewhere they stay links, as in feature 003.
+     */
+    fun recognize(
+        normalized: String,
+        supportsShows: Boolean = false,
+    ): Recognition {
         val parts = LinkNormalizer.parse(normalized) ?: return Recognition(WEB, ItemKind.Link, normalized)
         val host = parts.host.removePrefix("www.")
         val segments = parts.path.split('/').filter { it.isNotEmpty() }
         val params = parts.query.associate { it.substringBefore('=') to it.substringAfter('=', "") }
         val generic = LinkNormalizer.identity(normalized)
-        return social(host, segments, params, generic)
+        val feed = isFeed(parts.path)
+        return appleShow(host, segments, params).takeIf { supportsShows }
+            ?: social(host, segments, params, generic)
             ?: audio(host, segments, params, generic)
-            ?: if (isFeed(parts.path)) link("rss", generic) else link(WEB, generic)
+            ?: when {
+                feed && supportsShows -> Recognition(RSS, ItemKind.Show, "show:$generic")
+                feed -> link(RSS, generic)
+                else -> link(WEB, generic)
+            }
+    }
+
+    /** The Apple Podcasts show id an identity key from [recognize] names, or null. */
+    fun appleShowId(identityKey: String): String? =
+        identityKey.removePrefix(APPLE_SHOW).takeIf { identityKey.startsWith(APPLE_SHOW) && digits.matches(it) }
+
+    /** An Apple Podcasts show link; `?i=` names an episode, which isn't the show (R6). */
+    private fun appleShow(
+        host: String,
+        segments: List<String>,
+        params: Map<String, String>,
+    ): Recognition? {
+        if (host != "podcasts.apple.com" || "i" in params || "podcast" !in segments) return null
+        val last = segments.last()
+        val id = last.removePrefix("id").takeIf { last.startsWith("id") && appleId.matches(it) } ?: return null
+        // A show's source is its feed's, however it was added (data-model.md).
+        return Recognition(RSS, ItemKind.Show, APPLE_SHOW + id)
     }
 
     private fun social(
@@ -166,6 +197,8 @@ object SourceRecognizer {
             (lower.endsWith(".xml") && "feed" in lower)
     }
 
+    private const val APPLE_SHOW = "applepodcasts:show:"
+    private const val RSS = "rss"
     private const val WEB = "web"
     private const val PODCAST = "podcast"
 }

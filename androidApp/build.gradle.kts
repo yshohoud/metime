@@ -108,6 +108,11 @@ dependencies {
     implementation(libs.work.runtime)
     implementation(libs.androidx.browser) // Custom Tabs: the in-app browser (feature 004, research R2)
     implementation(libs.androidx.webkit) // addWebMessageListener for the embed viewer (research R4)
+    // Feature 005 (research R9): episodes play in a MediaSessionService with ExoPlayer, streamed through OkHttp.
+    implementation(libs.media3.exoplayer)
+    implementation(libs.media3.session)
+    implementation(libs.media3.datasource.okhttp)
+    implementation(libs.media3.ui) // PlayerView for video episodes
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
     testImplementation(platform(libs.compose.bom))
@@ -117,6 +122,7 @@ dependencies {
     testImplementation(libs.roborazzi.compose)
     testImplementation(libs.roborazzi.junit.rule)
     testImplementation(libs.androidx.test.ext.junit)
+    testImplementation(libs.mockwebserver)
 
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.compose.ui.test.junit4)

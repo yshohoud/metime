@@ -264,6 +264,7 @@ class DetailsLookupService internal constructor(
                 "word_count" to details.wordCount?.let(::JsonPrimitive),
                 "author" to details.author?.let(::JsonPrimitive),
                 "site_name" to details.siteName?.let(::JsonPrimitive),
+                "followable_feed" to details.followableFeed?.let(::JsonPrimitive),
                 "picture_step" to JsonPrimitive(pictureStep).takeIf { newPicture },
             )
         store.write(

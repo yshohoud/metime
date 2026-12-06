@@ -26,6 +26,7 @@ object FixtureGenerator {
         check(core.start() is StartupState.Ready)
         LibraryFixtures.populate(core.connection, items, longTitles = false)
         addSharingRows(core)
+        addShowRows(core)
         core.settings.setCrashReports(enabled = false, consentedAt = null)
         core.close()
         copyOut(platform, target)
@@ -56,6 +57,43 @@ object FixtureGenerator {
                 "updated_at) VALUES ('${item(
                     5,
                 )}', 'keep_picture', 0, 1764500000000, NULL, 1764500000000, 1764500000000)",
+        ).forEach { driver.execute(null, it, 0) }
+    }
+
+    /**
+     * Schema v3 data (feature 005): a podcast with two episodes (one played, one no longer in the
+     * feed) and an event about an episode, so the next migration's fixture test covers them.
+     */
+    private fun addShowRows(core: AppCore) {
+        val driver = core.connection.driver
+        val show = LibraryFixtures.item(8, longTitle = false).id
+        val played = "5e0e0000-0000-4000-8000-000000000001"
+        val removed = "5e0e0000-0000-4000-8000-000000000002"
+        listOf(
+            "UPDATE content_item SET kind = 'show', source = 'rss', url = 'https://example.com/feed.xml', " +
+                "identity_key = 'show:https://example.com/feed.xml' WHERE id = '$show'",
+            "INSERT INTO feed_show (item_id, show_type, feed_url, author, description, web_url, artwork_url, etag, " +
+                "last_modified, last_checked_at, last_success_at, last_outcome, needs_sign_in, has_credentials, " +
+                "episode_count, new_count, first_filled, older_not_kept, created_at, updated_at) VALUES ('$show', " +
+                "'podcast', 'https://example.com/feed.xml', 'Example', '<p>About</p>', 'https://example.com', " +
+                "'https://example.com/art.jpg', '\"abc\"', 'Mon, 01 Dec 2025 10:00:00 GMT', 1764500000000, " +
+                "1764500000000, 'ok', 0, 1, 2, 1, 1, 0, 1764500000000, 1764500000000)",
+            "INSERT INTO feed_episode (id, show_id, episode_key, title, summary, content, content_is_full, " +
+                "published_at, feed_order, duration_seconds, media_url, media_type, media_mime, " +
+                "web_url, artwork_url, " +
+                "state, progress_seconds, is_new, in_feed, first_seen_at, updated_at) VALUES ('$played', '$show', " +
+                "'guid-1', 'Episode one', 'Summary', '<p>Notes</p>', 1, 1764400000000, 0, 1800, " +
+                "'https://example.com/1.mp3', 'audio', 'audio/mpeg', 'https://example.com/1', NULL, 'in_progress', " +
+                "300, 0, 1, 1764500000000, 1764500000000)",
+            "INSERT INTO feed_episode (id, show_id, episode_key, title, summary, content, content_is_full, " +
+                "published_at, feed_order, duration_seconds, media_url, media_type, media_mime, " +
+                "web_url, artwork_url, " +
+                "state, progress_seconds, is_new, in_feed, first_seen_at, updated_at) VALUES ('$removed', '$show', " +
+                "'guid-0', 'Episode zero', NULL, NULL, 0, NULL, 1, NULL, NULL, NULL, NULL, NULL, NULL, 'finished', " +
+                "0, 1, 0, 1764500000000, 1764500000000)",
+            "INSERT INTO engagement_event (id, item_id, type, occurred_at, duration_seconds, is_estimated, " +
+                "created_at, episode_id) VALUES ('5e0e0000-0000-4000-8000-0000000000e1', '$show', 'time_spent', " +
+                "1764500000000, 120, 0, 1764500000000, '$played')",
         ).forEach { driver.execute(null, it, 0) }
     }
 

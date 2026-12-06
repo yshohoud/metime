@@ -1,0 +1,496 @@
+<rss xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:sy="http://purl.org/rss/1.0/modules/syndication/" xmlns:admin="http://webns.net/mvcb/" xmlns:atom="http://www.w3.org/2005/Atom/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" version="2.0">
+  <channel>
+    <title>Connected</title>
+    <link>https://relay.fm/connected</link>
+    <pubDate>Thu, 03 Dec 2026 23:08:00 GMT</pubDate>
+    <description>Connected is a weekly panel discussion on Apple and the impact of technology on our lives. With each co-host having a unique background — and accent — Connected provides a perspective that no other show can. Hosted by Federico Viticci, Stephen Hackett, and Myke Hurley.</description>
+    <language>en-US</language>
+    <copyright>Copyright © 2026 Relay FM, LLC</copyright>
+    <itunes:author>Relay</itunes:author>
+    <itunes:keywords>hackett, hurley, federico, federico viticci, macstories, apple</itunes:keywords>
+    <itunes:explicit>clean</itunes:explicit>
+    <itunes:image href="http://files.relay.fm/uploads/broadcast/image/5/connected_artwork_0bb6ec71-832c-4ce0-b8d0-bd7f553c4bfe.png"/>
+    <itunes:owner>
+      <itunes:name>Relay</itunes:name>
+      <itunes:email>hello@relay.fm</itunes:email>
+    </itunes:owner>
+    <itunes:block>no</itunes:block>
+    <itunes:category text="Technology"/>
+    <itunes:category text="News">
+      <itunes:category text="Tech News"/>
+    </itunes:category>
+    <item>
+      <title>631: math blog</title>
+      <description/>
+      <pubDate>Thu, 03 Dec 2026 23:08:00 GMT</pubDate>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/mgln.ai/e/613/pscrb.fm/rss/p/clrtpod.com/m/traffic.libsyn.com/connected/connected631.mp3" length="82876686" type="audio/mp3"/>
+      <link>http://relay.fm/connected/631</link>
+      <guid>http://relay.fm/connected/631</guid>
+      <itunes:title>math blog</itunes:title>
+      <itunes:episode>631</itunes:episode>
+      <itunes:author>Federico Viticci, Stephen Hackett, and Myke Hurley</itunes:author>
+      <itunes:subtitle>Myke returns to the show, and all chaos breaks out. Sorry about that.</itunes:subtitle>
+      <itunes:summary>Myke returns to the show, and all chaos breaks out. Sorry about that.</itunes:summary>
+      <itunes:explicit>clean</itunes:explicit>
+      <itunes:duration>4099</itunes:duration>
+      <content:encoded>
+        <![CDATA[<p>Myke returns to the show, and all chaos breaks out. Sorry about that.</p>
+ <h4>This episode of Connected is sponsored by:</h4> <ul>
+<li><a href="http://squarespace.com/connected">Squarespace</a>: Save 10% off your first purchase of a website or domain using code CONNECTED.</li>
+</ul>
+<h4>Links and Show Notes:</h4>  <h5><a href='https://relay.fm/connected/join'>Get Connected Pro: Preshow, postshow, no ads.</a></h5> <h5><a href='https://relay.fm/connected/feedback'>Submit Feedback</a></h5> <h5><a href="https://en.wikipedia.org/wiki/You_Can_See_Everything" target="_blank">You Can See Everything - Wikipedia</a></h5> <h5><a href="https://testflight.apple.com/join/sqEhXKnP" target="_blank">Inbound: Air Traffic Control Beta</a></h5> <h5><a href="https://media.512pixels.net/wp-content/uploads/2026/12/myke-menu-bar.jpg" target="_blank">Myke's Menu Bar</a></h5> <h5><a href="https://apps.apple.com/us/app/the-clock/id488764545?mt=12" target="_blank">‎The Clock App - App Store</a></h5> <h5><a href="https://apps.apple.com/us/app/pcalc/id403504866?mt=12" target="_blank">‎PCalc - App Store</a></h5> <h5><a href="https://apps.apple.com/us/app/fantastical-calendar/id975937182?mt=12" target="_blank">‎Fantastical - Calendar App - App Store</a></h5> <h5><a href="https://cleanshot.com/" target="_blank">CleanShot X for Mac</a></h5> <h5><a href="https://setapp.com/" target="_blank">Setapp | Powerful apps for Mac & iOS</a></h5> <h5><a href="https://timeryapp.com/" target="_blank">Timery: Time Tracker</a></h5> <h5><a href="https://bjango.com/mac/istatmenus/" target="_blank">iStat Menus</a></h5> <h5><a href="https://tailscale.com/" target="_blank">Tailscale</a></h5> <h5><a href="https://apps.apple.com/us/app/screens-5-vnc-remote-desktop/id1663047912" target="_blank">‎Screens 5: VNC Remote Desktop - App Store</a></h5> <h5><a href="https://www.granola.ai/" target="_blank">Granola</a></h5> <h5><a href="https://aptonic.com/" target="_blank">Dropzone 5</a></h5> <h5><a href="https://en.wikipedia.org/wiki/Fitts%27s_law" target="_blank">Fitts's law - Wikipedia</a></h5> <h5><a href="https://512pixels.net/2026/11/chest-returned-sanity-to-my-menu-bar/" target="_blank">Chest Returned Sanity to My Menu Bar - 512 Pixels</a></h5> <h5><a href="https://chest.boringbar.app/" target="_blank">Chest</a></h5> <h5><a href="https://www.macstories.net/news/apple-music-replay-26-brings-your-year-of-listening-into-focus/" target="_blank">Apple Music Replay ’26 Brings Your Year of Listening into Focus - MacStories</a></h5> <h5><a href="https://www.macstories.net/news/apple-podcasts-gets-its-own-replay-26/" target="_blank">Apple Podcasts Gets Its Own Replay '26 - MacStories</a></h5> <h5><a href="https://en.wikipedia.org/wiki/Math_rock" target="_blank">Math rock - Wikipedia</a></h5> <h5><a href="https://www.theverge.com/tech/1048242/wrapped-2026-spotify-youtube-data-recaps" target="_blank">Wrapped 2026: the annual app recaps are back again | The Verge</a></h5> <h5><a href="https://512pixels.net/2026/11/512-pixels-replay-26/" target="_blank">512 Pixels Replay ’26 - 512 Pixels</a></h5> <h5><a href="https://media.512pixels.net/wp-content/uploads/2026/12/myke-time-tracking.png" target="_blank">Myke's Time Tracking</a></h5> <h5><a href="https://relay.fm/upgrade/647" target="_blank">Upgrade #647: Your Phone Is Kind of Irrelevant - Relay</a></h5> <h5><a href="https://www.macrumors.com/2026/12/02/iphone-duo-repair-parts-shortage/" target="_blank">Apple Stores Running Short on iPhone Duo Repair Parts - MacRumors</a></h5> <h5><a href="https://www.bloomberg.com/news/articles/2026-12-02/apple-faces-shortages-of-iphone-duo-screens-and-other-repair-parts-amid-cracks" target="_blank">iPhone Duo Screen Cracks Lead to Repair Part Shortages at Apple Retail Stores - Bloomberg</a></h5>]]>
+      </content:encoded>
+    </item>
+    <item>
+      <title>630: I Don’t Wanna Toot My Own Horn, but Maybe I Do</title>
+      <description/>
+      <pubDate>Sat, 28 Nov 2026 00:47:00 GMT</pubDate>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/mgln.ai/e/613/pscrb.fm/rss/p/clrtpod.com/m/traffic.libsyn.com/connected/connected630.mp3" length="101114497" type="audio/mp3"/>
+      <link>http://relay.fm/connected/630</link>
+      <guid>http://relay.fm/connected/630</guid>
+      <itunes:title>I Don’t Wanna Toot My Own Horn, but Maybe I Do</itunes:title>
+      <itunes:episode>630</itunes:episode>
+      <itunes:author>Federico Viticci, Stephen Hackett, and Myke Hurley</itunes:author>
+      <itunes:subtitle>Tiny Topics make a triumphant return, Menu Bars are judged, and the guys have some app news.</itunes:subtitle>
+      <itunes:summary>Tiny Topics make a triumphant return, Menu Bars are judged, and the guys have some app news.</itunes:summary>
+      <itunes:explicit>clean</itunes:explicit>
+      <itunes:duration>5010</itunes:duration>
+      <content:encoded>
+        <![CDATA[<h4>Subtitle: I Didn't Expect Keynote</h4><p>Tiny Topics make a triumphant return, Menu Bars are judged, and the guys have some app news.</p>
+ <h4>This episode of Connected is sponsored by:</h4> <ul>
+<li><a href="https://base44.com/connected">Base44</a>: Build the real thing with Base44. Describe the software you need in your own words and get a working build. Get 30% off the Builder plan for your first year.</li>
+<li><a href="https://sentry.io/">Sentry</a>: Mobile crash reporting and app monitoring. New users get $100 in Sentry credits with code connected26.</li>
+</ul>
+<h4>Links and Show Notes:</h4>  <h5><a href='https://relay.fm/connected/join'>Get Connected Pro: Preshow, postshow, no ads.</a></h5> <h5><a href='https://relay.fm/connected/feedback'>Submit Feedback</a></h5> <h5><a href="https://www.giverelay.com/" target="_blank">Give the Gift of Relay</a></h5> <h5><a href="https://www.macrumors.com/2026/11/24/apple-to-release-four-red-products/" target="_blank">Apple to Release Four (RED) Products by Next Week - MacRumors</a></h5> <h5><a href="https://www.macrumors.com/2013/10/25/jony-ive-designs-one-of-a-kind-red-mac-pro-for-product-red-charity-auction/" target="_blank">Jony Ive Designs One-of-a-Kind Red Mac Pro for Product (RED) Charity Auction - MacRumors</a></h5> <h5><a href="https://512pixels.net/2026/11/introducing-cruiser/" target="_blank">Introducing Cruiser: A New Mac App for Searching Your History (and Bookmarks!) Across Browsers - 512 Pixels</a></h5> <h5><a href="https://www.macstories.net/reviews/tripod-is-the-best-new-podcast-app-ive-tried-in-a-long-time-with-an-excellent-queue-system/" target="_blank">Tripod Is the Best New Podcast App I’ve Tried in a Long Time (With an Excellent Queue System) - MacStories</a></h5> <h5><a href="https://developingperspective.com/" target="_blank">Developing Perspective</a></h5> <h5><a href="https://512pixels.net/2026/11/chest-returned-sanity-to-my-menu-bar/" target="_blank">Chest Returned Sanity to My Menu Bar - 512 Pixels</a></h5> <h5><a href="https://media.512pixels.net/wp-content/uploads/2026/11/connected-630-menu-bars.jpg" target="_blank">Federico and Stephen's Menu Bars</a></h5> <h5><a href="https://syncthing.net/" target="_blank">Syncthing</a></h5> <h5><a href="https://tailscale.com/" target="_blank">Tailscale</a></h5> <h5><a href="https://1password.com/" target="_blank">1Password</a></h5> <h5><a href="https://cleanshot.com/" target="_blank">CleanShot X for Mac</a></h5> <h5><a href="https://apps.apple.com/us/app/amphetamine/id937984704?mt=12" target="_blank">‎Amphetamine</a></h5> <h5><a href="https://pasteapp.io/" target="_blank">Paste</a></h5> <h5><a href="https://apps.apple.com/us/app/screens-5-vnc-remote-desktop/id1663047912" target="_blank">‎Screens 5</a></h5> <h5><a href="https://bjango.com/mac/istatmenus/" target="_blank">iStat Menus</a></h5> <h5><a href="https://antigravity.google/" target="_blank">Google Antigravity</a></h5> <h5><a href="https://apps.apple.com/us/app/text-lens/id6743369285?mt=12" target="_blank">‎Text Lens</a></h5> <h5><a href="https://apps.apple.com/us/app/lens-simple-private-browser/id6817076945" target="_blank">‎Lens: Simple, Private Browser</a></h5> <h5><a href="https://512pixels.net/droptask/" target="_blank">DropTask - 512 Pixels</a></h5> <h5><a href="https://timeryapp.com/" target="_blank">Timery: Time Tracker</a></h5> <h5><a href="https://blip.net/" target="_blank">Blip</a></h5> <h5><a href="https://www.noodlesoft.com/" target="_blank">Hazel</a></h5> <h5><a href="https://www.keyboardmaestro.com/main/" target="_blank">Keyboard Maestro</a></h5> <h5><a href="https://www.popclip.app/" target="_blank">PopClip for Mac</a></h5> <h5><a href="https://matthewpalmer.net/rocket/" target="_blank">Rocket</a></h5> <h5><a href="https://stuntsoftware.com/reflex/" target="_blank">Reflex</a></h5> <h5><a href="https://marco.org/apps#quitter" target="_blank">Quitter</a></h5> <h5><a href="https://lexfriedman.com/gnome/" target="_blank">Gnome</a></h5> <h5><a href="https://www.macstories.net/stories/macremote-connect-any-agent-to-your-macs-tools-now-free-and-open-source/" target="_blank">MacRemote: Connect Any Agent to Your Mac’s Tools, Now Free and Open Source - MacStories</a></h5> <h5><a href="https://github.com/viticci/MacRemote" target="_blank">viticci/MacRemote: A permission-based MCP host app to give your Mac's local tools and MCPs to any cloud agent.</a></h5>]]>
+      </content:encoded>
+    </item>
+    <item>
+      <title>629: Shoutout to Grayscale</title>
+      <description/>
+      <pubDate>Thu, 19 Nov 2026 23:05:00 GMT</pubDate>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/mgln.ai/e/613/pscrb.fm/rss/p/clrtpod.com/m/traffic.libsyn.com/connected/connected629_b.mp3" length="79487517" type="audio/mp3"/>
+      <link>http://relay.fm/connected/629</link>
+      <guid>http://relay.fm/connected/629</guid>
+      <itunes:title>Shoutout to Grayscale</itunes:title>
+      <itunes:episode>629</itunes:episode>
+      <itunes:author>Federico Viticci, Stephen Hackett, and Myke Hurley</itunes:author>
+      <itunes:subtitle>After loads of follow-up, the guys discuss upcoming changes to iOS on the iPhone Duo, Full Disk Access, and Siri AI limits.</itunes:subtitle>
+      <itunes:summary>After loads of follow-up, the guys discuss upcoming changes to iOS on the iPhone Duo, Full Disk Access, and Siri AI limits.</itunes:summary>
+      <itunes:explicit>clean</itunes:explicit>
+      <itunes:duration>3931</itunes:duration>
+      <content:encoded>
+        <![CDATA[<p>After loads of follow-up, the guys discuss upcoming changes to iOS on the iPhone Duo, Full Disk Access, and Siri AI limits.</p>
+ <h4>This episode of Connected is sponsored by:</h4> <ul>
+<li><a href="http://fitbod.me/connected">Fitbod</a>: Get stronger, faster with a fitness plan that fits you. Get 25% off your membership.</li>
+<li><a href="http://squarespace.com/connected">Squarespace</a>: Save 10% off your first purchase of a website or domain using code CONNECTED.</li>
+<li><a href="https://scribe.how/connected">Scribe</a>: AI-powered workflow documentation.</li>
+</ul>
+<h4>Links and Show Notes:</h4>  <h5><a href='https://relay.fm/connected/join'>Get Connected Pro: Preshow, postshow, no ads.</a></h5> <h5><a href='https://relay.fm/connected/feedback'>Submit Feedback</a></h5> <h5><a href="https://www.giverelay.com/" target="_blank">Give the Gift of Relay 🎁</a></h5> <h5><a href="https://www.theverge.com/report/1035465/nvidia-says-it-will-not-reinstate-jensen-huang-as-ceo" target="_blank">Nvidia says it does not intend to reinstate Jensen Huang as CEO | The Verge</a></h5> <h5><a href="https://techcrunch.com/2026/11/18/elon-musk-says-ousting-jensen-huang-is-like-kicking-michael-jordan-off-your-team/" target="_blank">Elon Musk says ousting Jensen Huang is like 'kicking Michael Jordan off your team' | TechCrunch</a></h5> <h5><a href="https://512pixels.net/2026/11/macbook-proled-impressions/" target="_blank">Impressions from the Apple Store: The MacBook Pro with PROLED XDR Display - 512 Pixels</a></h5> <h5><a href="https://9to5mac.com/2026/11/18/zane-lowe-shares-apple-music-radio-audience-numbers-recalls-crickets-in-the-early-days/" target="_blank">Zane Lowe shares Apple Music Radio audience numbers, recalls ‘crickets’ in the early days - 9to5Mac</a></h5> <h5><a href="https://9to5mac.com/2026/11/17/apple-now-selling-iphone-duo-replacement-parts-and-tools/" target="_blank">Apple now selling iPhone Duo replacement parts and tools - 9to5Mac</a></h5> <h5><a href="https://www.macrumors.com/2026/11/16/apple-pokemon-gift-card-iphone-wallpapers/" target="_blank">Apple Celebrates Pokémon With iPhone Wallpapers and Special Gift Card - MacRumors</a></h5> <h5><a href="https://apps.apple.com/gb/app/lens-simple-private-browser/id6817076945" target="_blank"> Lens: Simple, Private Browser – App Store </a></h5> <h5><a href="https://www.macstories.net/reviews/arc-search-for-iphone/" target="_blank">Arc Search Review: My New Default iPhone Browser - MacStories</a></h5> <h5><a href="https://9to5mac.com/2026/11/16/ios-27-3-adds-new-face-unlock-feature-for-iphone-duo/" target="_blank">iOS 27.3 adds new face unlock feature for iPhone Duo - 9to5Mac</a></h5> <h5><a href="https://512pixels.net/2026/11/i-fixed-my-iphone-duo-with-this-one-weird-trick/" target="_blank">I Fixed My iPhone Duo with This One Weird Trick - 512 Pixels</a></h5> <h5><a href="https://www.macstories.net/notes/macos-27-3s-full-disk-access-changes-no-biggie/" target="_blank">macOS 27.3’s Full Disk Access Changes Are Better Than I Feared - MacStories</a></h5> <h5><a href="https://512pixels.net/2026/11/macos-27-3-bringing-new/" target="_blank">macOS 27.3 Bringing New Privacy and Full Disk Access Controls - 512 Pixels</a></h5> <h5><a href="https://www.macstories.net/linked/apple-details-siri-ai-daily-usage-limits-for-2027/" target="_blank">Apple Details Siri AI Daily Usage Limits for 2027 - MacStories</a></h5> <h5><a href="https://512pixels.net/2026/11/limits-coming-to-apple-intelligence-and-siri-ai-for-those-without-icloud/" target="_blank">Limits Coming to Apple Intelligence and Siri AI for Those Without iCloud+ - 512 Pixels</a></h5>]]>
+      </content:encoded>
+      <itunes:image href="http://files.relay.fm/uploads/episode/image/16852/connected_artwork_9b7e7b21-0899-4d77-81d1-e69134057ab8.png"/>
+    </item>
+    <item>
+      <title>628: Get a Divorce</title>
+      <description/>
+      <pubDate>Thu, 12 Nov 2026 23:36:00 GMT</pubDate>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/mgln.ai/e/613/pscrb.fm/rss/p/clrtpod.com/m/traffic.libsyn.com/connected/connected628.mp3" length="99182375" type="audio/mp3"/>
+      <link>http://relay.fm/connected/628</link>
+      <guid>http://relay.fm/connected/628</guid>
+      <itunes:title>Get a Divorce</itunes:title>
+      <itunes:episode>628</itunes:episode>
+      <itunes:author>Federico Viticci, Stephen Hackett, and Myke Hurley</itunes:author>
+      <itunes:subtitle>Jensen is out, HomeViews are here, and the perfect couch computer is not what you think.</itunes:subtitle>
+      <itunes:summary>Jensen is out, HomeViews are here, and the perfect couch computer is not what you think.</itunes:summary>
+      <itunes:explicit>clean</itunes:explicit>
+      <itunes:duration>4934</itunes:duration>
+      <content:encoded>
+        <![CDATA[<h4>Subtitle: I Love Olivia Dean</h4><p>Jensen is out, HomeViews are here, and the perfect couch computer is not what you think.</p>
+ <h4>This episode of Connected is sponsored by:</h4> <ul>
+<li><a href="https://sentry.io/">Sentry</a>: Mobile crash reporting and app monitoring. New users get $100 in Sentry credits with code connected26.</li>
+<li><a href="https://base44.com/connected">Base44</a>: Build the real thing with Base44. Describe the software you need in your own words and get a working build. Get 30% off the Builder plan for your first year.</li>
+</ul>
+<h4>Links and Show Notes:</h4>  <h5><a href='https://relay.fm/connected/join'>Get Connected Pro: Preshow, postshow, no ads.</a></h5> <h5><a href='https://relay.fm/connected/feedback'>Submit Feedback</a></h5> <h5><a href="https://en.wikipedia.org/wiki/Apple%E2%80%93FBI_encryption_dispute" target="_blank">Apple–FBI encryption dispute - Wikipedia</a></h5> <h5><a href="https://www.apple.com/newsroom/2026/11/olivia-dean-is-apple-musics-artist-of-the-year-for-2026/" target="_blank">Olivia Dean is Apple Music’s Artist of the Year for 2026 - Apple</a></h5> <h5><a href="https://music.apple.com/gb/playlist/olivia-dean-essentials/pl.cf5a5e61e9de46459101fd8837cf3b12" target="_blank">Olivia Dean – Apple Music Essentials </a></h5> <h5><a href="https://www.macstories.net/reviews/screens-5-10-brings-apples-high-performance-screen-sharing-to-iphone-and-ipad/" target="_blank">Screens 5.10 Brings Apple’s High Performance Screen Sharing to iPhone and iPad - MacStories</a></h5> <h5><a href="https://getsill.app/index.html" target="_blank">Sill: windows from your Mac on your iPhone and iPad</a></h5> <h5><a href="https://www.macstories.net/ios/how-to-easily-create-multiple-windows-for-the-same-app-on-iphone-duo/" target="_blank">How to Easily Create Multiple Windows for the Same App on iPhone Duo - MacStories</a></h5> <h5><a href="https://512pixels.net/2026/11/introducing-droptask/" target="_blank">Introducing DropTask, a New App for Quickly Adding Tasks to Apple Reminders, Todoist, and OmniFocus - 512 Pixels</a></h5> <h5><a href="https://apps.apple.com/us/app/droptask/id6806611393" target="_blank">‎DropTask - App Store</a></h5> <h5><a href="https://testflight.apple.com/join/TH114QVJ" target="_blank">DropTask Beta - TestFlight</a></h5> <h5><a href="https://www.theverge.com/tech/1029338/nvidia-ceo-jensen-huang-china-spy" target="_blank">China reportedly recruited AI exec to spy on Jensen Huang | The Verge</a></h5> <h5><a href="https://www.theverge.com/tech/1031652/jensen-huang-rumor" target="_blank">Nvidia is reportedly preparing to fire Jensen Huang | The Verge</a></h5> <h5><a href="https://www.theverge.com/ai-artificial-intelligence/1031766/jensen-huang-nvidia-ceo-replacement-rumors" target="_blank">If Jensen Huang is done at Nvidia, who will be the next CEO? Johny Srouji? | The Verge</a></h5> <h5><a href="https://daringfireball.net/linked/2026/11/11/semafor-srouji" target="_blank">Daring Fireball: Semafor: ‘Nvidia Board Preparing to Oust CEO Jensen Huang, Name Interim CEO’</a></h5> <h5><a href="https://nvidianews.nvidia.com/news/nvidia-announces-ceo-transition" target="_blank">NVIDIA Announces CEO Transition | NVIDIA Newsroom</a></h5> <h5><a href="https://www.theverge.com/ai-artificial-intelligence/1032028/read-nvidias-internal-emails-jensen-huang" target="_blank">Read Nvidia’s internal emails about the ‘extraordinarily difficult period’ amid CEO shakeup | The Verge</a></h5> <h5><a href="https://www.youtube.com/watch?v=yVTcVtLn2o4" target="_blank">Can Apple’s HomeView Survive Real Family Life? - Joanna Stern - YouTube</a></h5> <h5><a href="https://www.youtube.com/watch?v=20fBrOG2XGo" target="_blank">Apple HomeView review: testing family boundaries - The Verge - YouTube</a></h5> <h5><a href="https://sixcolors.com/post/2026/11/homeview-review-a-late-arrival-with-promise-but-still-showing-some-seams/" target="_blank">HomeView review: A late arrival, still showing some seams – Six Colors</a></h5> <h5><a href="https://media.512pixels.net/wp-content/uploads/2026/11/Ticci-Original-iPad-Pro.jpeg" target="_blank">Federico on a Train</a></h5>]]>
+      </content:encoded>
+    </item>
+    <item>
+      <title>627: The First Touch</title>
+      <description/>
+      <pubDate>Thu, 05 Nov 2026 23:30:00 GMT</pubDate>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/mgln.ai/e/613/pscrb.fm/rss/p/clrtpod.com/m/traffic.libsyn.com/connected/connected627.mp3" length="106730959" type="audio/mp3"/>
+      <link>http://relay.fm/connected/627</link>
+      <guid>http://relay.fm/connected/627</guid>
+      <itunes:title>The First Touch</itunes:title>
+      <itunes:episode>627</itunes:episode>
+      <itunes:author>Federico Viticci, Stephen Hackett, and Myke Hurley</itunes:author>
+      <itunes:subtitle>Federico is back from the MacBook Pro event in LA, just in time to explain what's going on with Siri AI in iOS 27.3. Meanwhile, Myke thinks the new iPad mini is fake, and Stephen interrupts with a good word from Sweden.</itunes:subtitle>
+      <itunes:summary>Federico is back from the MacBook Pro event in LA, just in time to explain what's going on with Siri AI in iOS 27.3. Meanwhile, Myke thinks the new iPad mini is fake, and Stephen interrupts with a good word from Sweden.</itunes:summary>
+      <itunes:explicit>clean</itunes:explicit>
+      <itunes:duration>5272</itunes:duration>
+      <content:encoded>
+        <![CDATA[<p>Federico is back from the MacBook Pro event in LA, just in time to explain what&#39;s going on with Siri AI in iOS 27.3. Meanwhile, Myke thinks the new iPad mini is fake, and Stephen interrupts with a good word from Sweden.</p>
+ <h4>This episode of Connected is sponsored by:</h4> <ul>
+<li><a href="http://squarespace.com/connected">Squarespace</a>: Save 10% off your first purchase of a website or domain using code CONNECTED.</li>
+</ul>
+<h4>Links and Show Notes:</h4>  <h5><a href='https://relay.fm/connected/join'>Get Connected Pro: Preshow, postshow, no ads.</a></h5> <h5><a href='https://relay.fm/connected/feedback'>Submit Feedback</a></h5> <h5><a href="https://www.popsockets.com/en-us/magsafe/magsafe-kick-out-grip-and-stands?pmin=0.01&start=0&sz=24" target="_blank">MagSafe Kick-Out Grip & Stands | PopSockets</a></h5> <h5><a href="https://www.popsockets.com/en-us/new-and-featured/low-pro" target="_blank">Low-Pro | PopSockets</a></h5> <h5><a href="https://x.com/ChanceHMiller/status/2115511666956030461?s=46" target="_blank">Chance Miller: "@viticci man of the people"</a></h5> <h5><a href="https://cottonbureau.com/people/relay#/shop" target="_blank">Relay Merch | Cotton Bureau</a></h5> <h5><a href="https://www.macstories.net/reviews/ipad-mini-2026-review-pushing-the-boundaries-with-apples-smallest-ipad/" target="_blank">iPad mini (2026) Review: Pushing the Boundaries with Apple’s Smallest iPad - MacStories</a></h5> <h5><a href="https://sixcolors.com/post/2026/11/ipad-mini-review-a-modern-multitasker/" target="_blank">OLED iPad mini review: A modern multitasker – Six Colors</a></h5> <h5><a href="https://relay.fm/upgrade/644" target="_blank">Upgrade #644: You Can Put a Few Fingers on It - Relay</a></h5> <h5><a href="https://www.youtube.com/watch?v=pfJuIFrINjM" target="_blank">iOS 27.3 is a BIG Deal - Apple Watch Now Listens - Stephen Robles - YouTube</a></h5> <h5><a href="https://sixcolors.com/post/2026/11/safari-update-brings-vertical-tabs-adaptive-dark-mode-ai-integration/" target="_blank">Safari update brings vertical tabs, adaptive dark mode, AI integration – Six Colors</a></h5> <h5><a href="https://www.macstories.net/linked/apple-investigating-options-for-extending-web-content-under-iphone-duos-safari-controls/" target="_blank">Apple Investigating Options for Extending Web Content Under iPhone Duo's Safari Controls - MacStories</a></h5> <h5><a href="https://512pixels.net/2026/11/adaptive-dark-mode-coming-to-safari-27-3/" target="_blank">Adaptive Dark Mode Coming to Safari 27.3 - 512 Pixels</a></h5> <h5><a href="https://www.macstories.net/linked/testing-audio-intelligence-with-siri-recap-in-watchos-27-3/" target="_blank">Testing Audio Intelligence with Siri Recap in watchOS 27.3 - MacStories</a></h5> <h5><a href="https://developer.apple.com/news/?id=gdk2umrf" target="_blank">Siri AI is now open to all developers - Latest News - Apple Developer</a></h5> <h5><a href="https://www.macstories.net/stories/siri-ais-evolution-is-both-surprising-and-obvious/" target="_blank">Siri AI's Evolution Is Both Surprising and Obvious - MacStories</a></h5> <h5><a href="https://www.youtube.com/watch?v=OnoWz-YKzzw" target="_blank">Apple Intelligence Group Lab | 11/4/26 | Meet with Apple - YouTube</a></h5> <h5><a href="https://developingperspective.com/2026/11/05/231/" target="_blank">#231: False Summits – Developing Perspective</a></h5> <h5><a href="https://www.macstories.net/stories/macbook-pro-with-touch-a-mac-for-the-ipad-generation/" target="_blank">MacBook Pro with Touch: A Mac for the iPad Generation - MacStories</a></h5> <h5><a href="https://sixcolors.com/post/2026/11/macbook-pro-with-proled-review-you-could-even-say-it-glows/" target="_blank">MacBook Pro with PROLED review: You could even say it glows – Six Colors</a></h5> <h5><a href="https://www.theverge.com/tech/1026570/apple-macbook-pro-proled-xdr-display-review" target="_blank">Apple MacBook Pro with PROLED XDR Display review: a touchscreen winner | The Verge</a></h5> <h5><a href="https://www.youtube.com/watch?v=gmDJG0AeoPo" target="_blank">OLED MacBook Pro: Touch is Just the Beginning - Stephen Robles - YouTube</a></h5>]]>
+      </content:encoded>
+    </item>
+    <item>
+      <title>626: Droid Does</title>
+      <description/>
+      <pubDate>Thu, 29 Oct 2026 22:40:00 GMT</pubDate>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/mgln.ai/e/613/pscrb.fm/rss/p/clrtpod.com/m/traffic.libsyn.com/connected/connected626.mp3" length="135753065" type="audio/mp3"/>
+      <link>http://relay.fm/connected/626</link>
+      <guid>http://relay.fm/connected/626</guid>
+      <itunes:title>Droid Does</itunes:title>
+      <itunes:episode>626</itunes:episode>
+      <itunes:author>Federico Viticci, Stephen Hackett, and Myke Hurley</itunes:author>
+      <itunes:subtitle>MacBook Pros can be touched, iPad mini chips can be binned, and John Ternus can change the world.</itunes:subtitle>
+      <itunes:summary>MacBook Pros can be touched, iPad mini chips can be binned, and John Ternus can change the world.</itunes:summary>
+      <itunes:explicit>clean</itunes:explicit>
+      <itunes:duration>6762</itunes:duration>
+      <content:encoded>
+        <![CDATA[<p>MacBook Pros can be touched, iPad mini chips can be binned, and John Ternus can change the world.</p>
+ <h4>This episode of Connected is sponsored by:</h4> <ul>
+<li><a href="http://fitbod.me/connected">Fitbod</a>: Get stronger, faster with a fitness plan that fits you. Get 25% off your membership.</li>
+<li><a href="https://insertaffiliate.com">Insert Affiliate</a>: Track and reward affiliates for every in-app purchase. Get started today.</li>
+<li><a href="https://mercuryweather.app/connected">Mercury Weather</a>: Forecasts, beautifully done. Download now for free.</li>
+</ul>
+<h4>Links and Show Notes:</h4>  <h5><a href='https://relay.fm/connected/join'>Get Connected Pro: Preshow, postshow, no ads.</a></h5> <h5><a href='https://relay.fm/connected/feedback'>Submit Feedback</a></h5> <h5><a href="https://512pixels.net/2026/10/duo-walk-in-purchases-may-work/" target="_blank">Duo Walk-In Purchases May Work After All - 512 Pixels</a></h5> <h5><a href="https://512pixels.net/2026/10/my-iphone-duo-pre-order-got/" target="_blank">My iPhone Duo Pre-Order Went South - 512 Pixels</a></h5> <h5><a href="https://relay.fm/upgrade/643" target="_blank">Upgrade #643: The iPhone Duo Review - Relay</a></h5> <h5><a href="https://twit.tv/shows/macbreak-weekly/episodes/1048?autostart=false" target="_blank">MacBreak Weekly: The Cupertino Coffin</a></h5> <h5><a href="https://9to5mac.com/2026/10/26/new-ipad-mini-features-release-date-price/" target="_blank">Apple unveils all-new iPad mini: OLED, thinner design, more - 9to5Mac</a></h5> <h5><a href="https://www.apple.com/newsroom/2026/10/apple-gives-ipad-mini-its-biggest-update-ever/" target="_blank">Apple gives iPad mini its biggest update ever - Apple</a></h5> <h5><a href="https://www.apple.com/newsroom/2026/10/apple-unveils-groundbreaking-macbook-pro-with-proled-xdr-display/" target="_blank">Apple unveils groundbreaking MacBook Pro with PROLED XDR Display - Apple</a></h5> <h5><a href="https://512pixels.net/2026/10/macbook-pro-with-proled-xdr-display/" target="_blank">MacBook Pro with PROLED XDR Display - 512 Pixels</a></h5> <h5><a href="https://www.wired.com/story/the-inside-story-of-why-apple-finally-brought-a-touch-display-to-the-mac/" target="_blank">The Inside Story of Why Apple Finally Brought a Touch Display to the Mac | WIRED</a></h5> <h5><a href="https://apple.news/AaeR22fkURt6i_tk9bd_44g" target="_blank">(Apple News) The Inside Story of Why Apple Finally Brought a Touch Display to the Mac | WIRED</a></h5> <h5><a href="https://www.macstories.net/stories/macbook-pro-with-touch-a-mac-for-the-ipad-generation/" target="_blank">MacBook Pro with Touch: A Mac for the iPad Generation - MacStories</a></h5> <h5><a href="https://www.youtube.com/watch?v=7zfir0Ide0A" target="_blank">Steve Jobs on Touch Screen MacBooks in 2010 - YouTube</a></h5> <h5><a href="https://www.theverge.com/tech/1021415/these-are-the-touch-settings-for-the-new-oled-macbook-pro" target="_blank">These are the touch settings for the new OLED MacBook Pro. | The Verge</a></h5> <h5><a href="https://sixcolors.com/post/2026/10/quick-thoughts-about-the-new-macbook-pro/" target="_blank">Quick thoughts about the new MacBook Pro – Six Colors</a></h5> <h5><a href="https://www.instagram.com/reels/DfDCFIXJsya/" target="_blank">Ternus Introduces the Light Up Logo – Instagram</a></h5> <h5><a href="https://512pixels.net/2026/10/hello-again-10-years-later/" target="_blank">Hello Again, Ten Years Later - 512 Pixels</a></h5> <h5><a href="https://www.youtube.com/watch?v=2reQut8WNGc" target="_blank">Macbook PROLED XDR Impressions: They Said They Wouldn't! - YouTube</a></h5>]]>
+      </content:encoded>
+    </item>
+    <item>
+      <title>625: Swipegate</title>
+      <description/>
+      <pubDate>Fri, 23 Oct 2026 20:01:00 GMT</pubDate>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/mgln.ai/e/613/pscrb.fm/rss/p/clrtpod.com/m/traffic.libsyn.com/connected/connected625.mp3" length="85220426" type="audio/mp3"/>
+      <link>http://relay.fm/connected/625</link>
+      <guid>http://relay.fm/connected/625</guid>
+      <itunes:title>Swipegate</itunes:title>
+      <itunes:episode>625</itunes:episode>
+      <itunes:author>Federico Viticci, Stephen Hackett, and Myke Hurley</itunes:author>
+      <itunes:subtitle>It's iPhone Duo day!!!!</itunes:subtitle>
+      <itunes:summary>It's iPhone Duo day!!!!</itunes:summary>
+      <itunes:explicit>clean</itunes:explicit>
+      <itunes:duration>4236</itunes:duration>
+      <content:encoded>
+        <![CDATA[<h4>Subtitle: A Price to Pay for Weirdness</h4><p>It&#39;s iPhone Duo day!!!!</p>
+ <h4>This episode of Connected is sponsored by:</h4> <ul>
+<li><a href="https://sentry.io/">Sentry</a>: Mobile crash reporting and app monitoring. New users get $100 in Sentry credits with code connected26.</li>
+</ul>
+<h4>Links and Show Notes:</h4>  <h5><a href='https://relay.fm/connected/join'>Get Connected Pro: Preshow, postshow, no ads.</a></h5> <h5><a href='https://relay.fm/connected/feedback'>Submit Feedback</a></h5> <h5><a href="https://www.instagram.com/reels/DewsflDul5o/" target="_blank">Apple Music's Post On the New Branding – Instagram</a></h5> <h5><a href="https://www.instagram.com/p/DexKMn7gdv3/?img_index=2&srtk=MWZ3bWwxMTBkbXQxeA%3D%3D" target="_blank">Ad Age's Description of the Apple Music – Instagram</a></h5> <h5><a href="https://apps.apple.com/us/app/check-the-weather/id557872119" target="_blank">‎Check the Weather App - App Store</a></h5> <h5><a href="https://mastodon.social/@_Davidsmith/117484509154665029" target="_blank">David's Post about Check the Weather</a></h5> <h5><a href="https://www.macstories.net/reviews/check-the-weather/" target="_blank">Check the Weather - MacStories</a></h5> <h5><a href="https://www.dishoom.com/menu/breakfast/" target="_blank">Dishoom Breakfast Menu</a></h5> <h5><a href="https://www.macstories.net/stories/building-for-iphone-duo-in-app-developers-own-words/" target="_blank">Building for iPhone Duo, in App Developers’ Own Words - MacStories</a></h5> <h5><a href="https://www.apple.com/newsroom/2026/10/developers-bring-incredible-new-app-experiences-to-iphone-duo/" target="_blank">Developers bring incredible new app experiences to iPhone Duo - Apple</a></h5> <h5><a href="https://www.macrumors.com/2026/10/22/giant-iphone-duos-at-four-apple-stores/" target="_blank">Giant iPhone Duo Displays Coming to Four Apple Stores - MacRumors</a></h5> <h5><a href="https://www.macstories.net/roundups/iphone-duo-review-roundup-great-hinge-messy-apps-and-everybody-misses-face-id/" target="_blank">iPhone Duo Review Roundup: Great Hinge, Messy Apps, and Everybody Misses Face ID - MacStories</a></h5> <h5><a href="https://www.macstories.net/stories/a-day-with-the-iphone-duo-first-impressions/" target="_blank">A Day with the iPhone Duo: First Impressions - MacStories</a></h5> <h5><a href="https://apps.apple.com/gb/app/toastie-grilled-cheese-game/id6813841355" target="_blank">‎Toastie: grilled cheese game App - App Store</a></h5> <h5><a href="https://apps.apple.com/us/app/deck-man-cassette-player/id6817070335" target="_blank">‎Deck-Man: Cassette Player App - App Store</a></h5> <h5><a href="https://daringfireball.net/2026/10/the_iphone_duo" target="_blank">Daring Fireball: The iPhone Duo</a></h5> <h5><a href="https://www.youtube.com/watch?v=ESABTN4VtrA" target="_blank">iPhone Duo Review: First Generation Fun! - MKBHD - YouTube</a></h5> <h5><a href="https://www.youtube.com/watch?v=g5gptFkgBlI" target="_blank">iPhone Duo review (emotional) - The Verge - YouTube</a></h5> <h5><a href="https://www.youtube.com/watch?v=bxDTWuL9GxY" target="_blank">The iPhone Duo is Impressive, but is it Worth $2,000? - Joanna Stern - YouTube</a></h5>]]>
+      </content:encoded>
+    </item>
+    <item>
+      <title>624: SF Something</title>
+      <description/>
+      <pubDate>Thu, 15 Oct 2026 20:58:00 GMT</pubDate>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/mgln.ai/e/613/pscrb.fm/rss/p/clrtpod.com/m/traffic.libsyn.com/connected/connected624.mp3" length="99006575" type="audio/mp3"/>
+      <link>http://relay.fm/connected/624</link>
+      <guid>http://relay.fm/connected/624</guid>
+      <itunes:title>SF Something</itunes:title>
+      <itunes:episode>624</itunes:episode>
+      <itunes:author>Federico Viticci, Stephen Hackett, and Myke Hurley</itunes:author>
+      <itunes:subtitle>Federico and Myke give their thoughts on Apple HomeView and discuss what the future of Siri AI may be in a world of Agents.</itunes:subtitle>
+      <itunes:summary>Federico and Myke give their thoughts on Apple HomeView and discuss what the future of Siri AI may be in a world of Agents.</itunes:summary>
+      <itunes:explicit>clean</itunes:explicit>
+      <itunes:duration>4925</itunes:duration>
+      <content:encoded>
+        <![CDATA[<p>Federico and Myke give their thoughts on Apple HomeView and discuss what the future of Siri AI may be in a world of Agents.</p>
+ <h4>This episode of Connected is sponsored by:</h4> <ul>
+<li><a href="http://squarespace.com/connected">Squarespace</a>: Save 10% off your first purchase of a website or domain using code CONNECTED.</li>
+</ul>
+<h4>Links and Show Notes:</h4>  <h5><a href='https://relay.fm/connected/join'>Get Connected Pro: Preshow, postshow, no ads.</a></h5> <h5><a href='https://relay.fm/connected/feedback'>Submit Feedback</a></h5> <h5><a href="https://www.macstories.net/news/apple-kicks-off-indie-games-week-with-six-new-iphone-and-ipad-games-plus-no-mans-sky-preorders/" target="_blank">Apple Kicks Off Indie Games Week with Six New iPhone and iPad Games, Plus No Man’s Sky Preorders - MacStories</a></h5> <h5><a href="https://relay.fm/remaster/16" target="_blank">Remaster #16: How No Man’s Sky Came To Be - Relay</a></h5> <h5><a href="https://www.macrumors.com/2026/10/14/iphone-duo-repair-fees/" target="_blank">iPhone Duo: Skipping AppleCare+ Could Be $1,499 Mistake - MacRumors</a></h5> <h5><a href="https://relay.fm/designed/13" target="_blank">Designed in California #13: The MP3 Revolution (Part 1, Origin of the iPod) - Relay</a></h5> <h5><a href="https://www.macrumors.com/2026/10/13/ios-27-2-beta-4-health-app/" target="_blank">iOS 27.2 Beta 4 Removes New Health App - MacRumors</a></h5> <h5><a href="https://9to5mac.com/2026/10/13/ios-27-2-adds-new-app-icon-for-apple-music-more-design-updates/" target="_blank">iOS 27.2 adds new app icon for Apple Music, more design updates - 9to5Mac</a></h5> <h5><a href="https://mastodon.social/@BasicAppleGuy/117435601417111370" target="_blank">BasicAppleGuy: "iOS Icon History: iPod/Music " - Mastodon</a></h5> <h5><a href="https://9to5mac.com/2026/10/05/this-is-apple-musics-new-logo-probably/" target="_blank">This is Apple Music’s new logo, probably - 9to5Mac</a></h5> <h5><a href="https://www.applemusichall.com/" target="_blank">Apple Music Hall</a></h5> <h5><a href="https://www.macstories.net/news/apple-unveils-homeview-a-smart-home-display-powered-by-siri-ai/" target="_blank">Apple Unveils HomeView: A Smart Home Display Powered by Siri AI - MacStories</a></h5> <h5><a href="https://www.youtube.com/watch?v=QVv3mQzlrN0" target="_blank">Apple Homeview Impressions: Not Convinced! - YouTube</a></h5> <h5><a href="https://www.youtube.com/watch?v=QeQAXuQpGEA" target="_blank">The new Apple HomeView: Keep the whole home connected, entertained, and in the know. - YouTube</a></h5> <h5><a href="https://www.macrumors.com/2026/10/13/apple-homeview-wont-be-available-in-eu/" target="_blank">Apple HomeView Won't Be Available in the European Union - MacRumors</a></h5> <h5><a href="https://www.macstories.net/stories/homeview-points-to-siri-ai-as-the-next-developer-platform/" target="_blank">HomeView Points to Siri AI as the Next Developer Platform - MacStories</a></h5> <h5><a href="https://www.macrumors.com/2026/10/14/apple-homeview-tested/" target="_blank">Apple's Long-Delayed HomeView Was Already Being Tested in 2024 - MacRumors</a></h5> <h5><a href="https://www.theverge.com/tech/1010895/you-break-it-you-buy-it-again" target="_blank">You break it, you buy it (again). | The Verge</a></h5> <h5><a href="https://9to5mac.com/2026/10/15/apple-svp-greg-joswiak-we-dont-feel-threatened-by-openai-hardware-plans/" target="_blank">Apple SVP Greg Joswiak: ‘We don’t feel threatened’ by OpenAI hardware plans - 9to5Mac</a></h5>]]>
+      </content:encoded>
+    </item>
+    <item>
+      <title>623: It Would Kill Me, Slowly, Eventually</title>
+      <description/>
+      <pubDate>Thu, 08 Oct 2026 20:05:00 GMT</pubDate>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/mgln.ai/e/613/pscrb.fm/rss/p/clrtpod.com/m/traffic.libsyn.com/connected/connected623.mp3" length="88908467" type="audio/mp3"/>
+      <link>http://relay.fm/connected/623</link>
+      <guid>http://relay.fm/connected/623</guid>
+      <itunes:title>It Would Kill Me, Slowly, Eventually</itunes:title>
+      <itunes:episode>623</itunes:episode>
+      <itunes:author>Federico Viticci, Stephen Hackett, and Myke Hurley</itunes:author>
+      <itunes:subtitle>Federico talks about pixels, Myke talks about Steve Jobs, and Stephen talks about scratches.</itunes:subtitle>
+      <itunes:summary>Federico talks about pixels, Myke talks about Steve Jobs, and Stephen talks about scratches.</itunes:summary>
+      <itunes:explicit>clean</itunes:explicit>
+      <itunes:duration>4420</itunes:duration>
+      <content:encoded>
+        <![CDATA[<p>Federico talks about pixels, Myke talks about Steve Jobs, and Stephen talks about scratches.</p>
+ <h4>This episode of Connected is sponsored by:</h4> <ul>
+<li><a href="http://squarespace.com/connected">Squarespace</a>: Save 10% off your first purchase of a website or domain using code CONNECTED.</li>
+<li><a href="https://sentry.io/">Sentry</a>: Mobile crash reporting and app monitoring. New users get $100 in Sentry credits with code connected26.</li>
+</ul>
+<h4>Links and Show Notes:</h4>  <h5><a href='https://relay.fm/connected/join'>Get Connected Pro: Preshow, postshow, no ads.</a></h5> <h5><a href='https://relay.fm/connected/feedback'>Submit Feedback</a></h5> <h5><a href="https://512pixels.net/2026/10/75620097-for-st-jude-2026/" target="_blank">$756,200.97 Raised for St. Jude - 512 Pixels</a></h5> <h5><a href="https://www.youtube.com/watch?v=y4PRZ4WanVI" target="_blank">Relay for St. Jude Podcastathon 2026 - YouTube</a></h5> <h5><a href="https://www.macstories.net/ios/deflector-turns-ios-27-notification-triggers-into-a-shortcut-launcher/" target="_blank">Deflector Turns iOS 27 Notification Triggers into a Shortcut Launcher - MacStories</a></h5> <h5><a href="https://www.macrumors.com/2026/10/05/today-15th-anniversary-steve-jobs-death/" target="_blank">Today Marks the 15th Anniversary of Steve Jobs' Death - MacRumors</a></h5> <h5><a href="https://www.bloomberg.com/news/articles/2026-10-06/apple-s-smart-home-push-includes-doorbell-lock-thermostat-codeveloped-with-lg" target="_blank">Apple’s Smart Home Push Includes Doorbell, Lock, Thermostat Codeveloped With LG - Bloomberg</a></h5> <h5><a href="https://sixcolors.com/link/2026/10/fcc-filings-for-lg-apple-smart-home-devices-uncovered/" target="_blank">FCC filings for LG/Apple smart home devices uncovered – Six Colors</a></h5> <h5><a href="https://www.macrumors.com/2026/10/07/first-look-at-lg-apple-smart-home-products/" target="_blank">First Look at LG's Smart Home Products Made With Apple - MacRumors</a></h5> <h5><a href="https://www.macrumors.com/2026/10/07/apple-home-security-camera-still-coming-next-year/" target="_blank">Apple's Own Home Security Camera Still Coming Next Year - MacRumors</a></h5> <h5><a href="https://9to5mac.com/2026/10/07/apples-new-second-party-accessories-for-home-are-bigger-than-we-thought-per-leak/" target="_blank">Apple’s new ‘second-party’ accessories for Home are bigger than we thought, per leak</a></h5> <h5><a href="https://daringfireball.net/linked/2026/10/07/gurman-apple-lg-smart-home" target="_blank">Daring Fireball: Gurman Strikes Again: 'Apple’s Smart Home Push Includes Doorbell, Lock, Thermostat Codeveloped With LG'</a></h5> <h5><a href="https://9to5mac.com/2026/10/01/apple-says-iphone-duo-has-replaceable-folding-display-layer-to-minimize-crease/" target="_blank">Apple says iPhone Duo has ‘replaceable’ folding display layer to minimize crease</a></h5> <h5><a href="https://9to5mac.com/2026/10/08/apple-announces-special-event-for-october-13-welcome-home/" target="_blank">Apple announces special event for October 13: ‘Welcome home’ - 9to5Mac</a></h5>]]>
+      </content:encoded>
+    </item>
+    <item>
+      <title>622: Just Me and My Sad Friends</title>
+      <description/>
+      <pubDate>Thu, 24 Sep 2026 21:21:00 GMT</pubDate>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/mgln.ai/e/613/pscrb.fm/rss/p/clrtpod.com/m/traffic.libsyn.com/connected/connected622.mp3" length="95081737" type="audio/mp3"/>
+      <link>http://relay.fm/connected/622</link>
+      <guid>http://relay.fm/connected/622</guid>
+      <itunes:title>Just Me and My Sad Friends</itunes:title>
+      <itunes:episode>622</itunes:episode>
+      <itunes:author>Federico Viticci, Stephen Hackett, and Myke Hurley</itunes:author>
+      <itunes:subtitle>Federico has an M5 Ultra Mac Studio review unit and shares what local AI looks like on macOS today — and in the future. Myke has advice for buying iPhones in countries other than your own, and Stephen is old.</itunes:subtitle>
+      <itunes:summary>Federico has an M5 Ultra Mac Studio review unit and shares what local AI looks like on macOS today — and in the future. Myke has advice for buying iPhones in countries other than your own, and Stephen is old.</itunes:summary>
+      <itunes:explicit>clean</itunes:explicit>
+      <itunes:duration>4703</itunes:duration>
+      <content:encoded>
+        <![CDATA[<p>Federico has an M5 Ultra Mac Studio review unit and shares what local AI looks like on macOS today — and in the future. Myke has advice for buying iPhones in countries other than your own, and Stephen is old.</p>
+ <h4>This episode of Connected is sponsored by:</h4> <ul>
+<li><a href="https://sentry.io/">Sentry</a>: Mobile crash reporting and app monitoring. New users get $100 in Sentry credits with code connected26.</li>
+<li><a href="https://scribe.how/connected">Scribe</a>: AI-powered workflow documentation. Get your first month free.</li>
+</ul>
+<h4>Links and Show Notes:</h4>  <h5><a href='https://relay.fm/connected/join'>Get Connected Pro: Preshow, postshow, no ads.</a></h5> <h5><a href='https://relay.fm/connected/feedback'>Submit Feedback</a></h5> <h5><a href="https://relay.experience.stjude.org/" target="_blank">🎗🤠 Relay for St. Jude</a></h5> <h5><a href="https://www.youtube.com/watch?v=y4PRZ4WanVI" target="_blank">Relay for St. Jude Podcastathon 2026 - YouTube</a></h5> <h5><a href="https://www.reddit.com/r/apple/comments/1wmj8ke/apple_says_that_on_the_iphone_18_pro_or_later_the/?solution=e3abbc3837bc4358e3abbc3837bc4358&js_challenge=1&jsc_token=2824be10929bdc604753c70a67a1c331dac2fc7a51beca1852f2c2db8a3d74d0&jsc_orig_r=" target="_blank">Apple says that on the “iPhone 18 Pro or later,” the new under-display Face ID technology uses facial images in addition to data from the infrared sensor to authenticate a user. : r/apple</a></h5> <h5><a href="https://9to5mac.com/2026/09/23/apple-iphone-18-pro-rebooting-bug-software-update-fix/" target="_blank">Apple says software update to fix iPhone 18 Pro rebooting bug is coming next week - 9to5Mac</a></h5> <h5><a href="https://www.phonearena.com/news/some-iphone-18-pro-users-are-already-seeing-green-and-pink-lines_id183579" target="_blank">Some iPhone 18 Pro users are already seeing green and pink lines - PhoneArena</a></h5> <h5><a href="https://www.youtube.com/watch?v=pOX1l1edBME&t=6s" target="_blank">The Apple Watch Has a Problem - MKBHD - YouTube</a></h5> <h5><a href="https://www.youtube.com/watch?v=HaFfgy14Mqs" target="_blank">Podcastatron Screensaver: Relay for St. Jude 2026 - YouTube</a></h5> <h5><a href="https://512pixels.net/2026/09/save-the-date-podcastathon-2026/" target="_blank">Save the Date: Podcastathon 2026 - 512 Pixels</a></h5> <h5><a href="https://www.apple.com/newsroom/2026/09/apple-opens-apple-music-hall-a-state-of-the-art-live-music-venue-in-london/" target="_blank">Apple opens Apple Music Hall, a state-of-the-art live music venue in London - Apple</a></h5> <h5><a href="https://www.macstories.net/stories/m5-ultra-mac-studio-review-the-dream-mac-for-local-ai-agents/" target="_blank">M5 Ultra Mac Studio Review: The Dream Mac for Local AI Agents - MacStories</a></h5> <h5><a href="https://creativestrategies.com/research/m5-ultra-mac-studio-frankly-its-overpowered/" target="_blank">M5 Ultra Mac Studio: Frankly, It’s Overpowered | Creative Strategies</a></h5> <h5><a href="https://www.theverge.com/tech/999593/meta-connect-2026-everything-announced" target="_blank">Meta Connect 2026: The 7 biggest announcements | The Verge</a></h5> <h5><a href="https://www.youtube.com/watch?v=2cg56uF4hlc" target="_blank">I Asked Mark Zuckerberg Why We Should Trust Meta - YouTube</a></h5> <h5><a href="https://www.theverge.com/ai-artificial-intelligence/999526/meta-muse-ai-agent-hands-on-shopping" target="_blank">Meta’s Muse AI agent is an effective helper and great at spending money | The Verge</a></h5>]]>
+      </content:encoded>
+    </item>
+    <item>
+      <title>621: white ceramic apple white</title>
+      <description/>
+      <pubDate>Thu, 17 Sep 2026 20:55:00 GMT</pubDate>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/mgln.ai/e/613/pscrb.fm/rss/p/clrtpod.com/m/traffic.libsyn.com/connected/connected621.mp3" length="100460659" type="audio/mp3"/>
+      <link>http://relay.fm/connected/621</link>
+      <guid>http://relay.fm/connected/621</guid>
+      <itunes:title>white ceramic apple white</itunes:title>
+      <itunes:episode>621</itunes:episode>
+      <itunes:author>Federico Viticci, Stephen Hackett, and Myke Hurley</itunes:author>
+      <itunes:subtitle>Apple's 27 OSes are out, but a new beta is already overshadowing them. The guys talk about both, celebrate a huge milestone in Relay's St. Jude campaign, and dream of future Apple Stores.</itunes:subtitle>
+      <itunes:summary>Apple's 27 OSes are out, but a new beta is already overshadowing them. The guys talk about both, celebrate a huge milestone in Relay's St. Jude campaign, and dream of future Apple Stores.</itunes:summary>
+      <itunes:explicit>clean</itunes:explicit>
+      <itunes:duration>4990</itunes:duration>
+      <content:encoded>
+        <![CDATA[<p>Apple&#39;s 27 OSes are out, but a new beta is already overshadowing them. The guys talk about both, celebrate a huge milestone in Relay&#39;s St. Jude campaign, and dream of future Apple Stores.</p>
+ <h4>This episode of Connected is sponsored by:</h4> <ul>
+<li><a href="http://squarespace.com/connected">Squarespace</a>: Save 50% off your first purchase of a website or domain using code CONNECTED.</li>
+</ul>
+<h4>Links and Show Notes:</h4>  <h5><a href='https://relay.fm/connected/join'>Get Connected Pro: Preshow, postshow, no ads.</a></h5> <h5><a href='https://relay.fm/connected/feedback'>Submit Feedback</a></h5> <h5><a href="https://relay.experience.stjude.org/" target="_blank">🎗🤠 Relay for St. Jude</a></h5> <h5><a href="https://www.youtube.com/watch?v=dSUdGBhrO5k" target="_blank">What's new in Apple Watch 12 and Ultra 4? - iJustine - YouTube</a></h5> <h5><a href="https://512pixels.net/2026/09/5-million-for-stjude/" target="_blank">$5 Million Raised for St. Jude - 512 Pixels</a></h5> <h5><a href="https://www.theenthusiast.net/five-million-dollars/" target="_blank">Five Million Dollars. – The Enthusiast </a></h5> <h5><a href="https://www.bloomberg.com/news/newsletters/2026-09-13/apple-s-iphone-duo-will-make-foldable-phones-the-new-normal-apple-store-revamp-mtzvsb60" target="_blank">Apple’s iPhone Duo Will Make Foldable Phones the New Normal; Apple Store Revamp - Bloomberg</a></h5> <h5><a href="https://512pixels.net/2026/09/all-hail-the-genius-bar/" target="_blank">All Hail the Genius Bar - 512 Pixels</a></h5> <h5><a href="https://9to5mac.com/2023/05/19/check-out-the-first-apple-store-redesigned/" target="_blank">Check out the all-new Apple Tysons Corner – the first Apple Store reimagined [Gallery] - 9to5Mac</a></h5> <h5><a href="https://www.apple.com/applecare/" target="_blank">AppleCare - Apple</a></h5> <h5><a href="https://daringfireball.net/linked/2026/09/16/272-betas" target="_blank">Daring Fireball: Apple OS 27.2 Betas Are Out; Version 27.1 Is the Duo-Exclusive iOS Fork</a></h5> <h5><a href="https://developer.apple.com/" target="_blank">Apple Developer</a></h5> <h5><a href="https://www.macrumors.com/guide/ios-27-2-beta-features/" target="_blank">Everything New in iOS 27.2 Beta 1 - MacRumors</a></h5> <h5><a href="https://www.youtube.com/watch?v=m6cDErtCKAc" target="_blank">iPhone 18 Pro: A Photographer's Review - Tyler Stalman - YouTube</a></h5> <h5><a href="https://www.youtube.com/watch?v=ohqxP8EEumo" target="_blank">iPhone 18 Pro Review: All About that Chip - MKBHD - YouTube</a></h5> <h5><a href="https://www.youtube.com/watch?v=YNqYEMuoQAI" target="_blank">iPhone 18 Pro Review: Is It Really the Longest-Lasting iPhone? - Joanna Stalman - YouTube</a></h5> <h5><a href="https://www.macstories.net/news/the-iphone-18-pro-camera-apple-reference-image-and-tyler-stalmans-review/" target="_blank">The iPhone 18 Pro Camera: Apple Reference Image and Tyler Stalman's Review - MacStories</a></h5> <h5><a href="https://www.macstories.net/stories/ios-and-ipados-27-review/" target="_blank">iOS and iPadOS 27: The MacStories Review - MacStories</a></h5> <h5><a href="https://www.macstories.net/stories/macos-27-the-macstories-review/" target="_blank">macOS 27: The MacStories Review - MacStories</a></h5> <h5><a href="https://sixcolors.com/post/2026/09/macos-27-golden-gate-review-bridging-the-tahoe-gap/" target="_blank">macOS 27 Golden Gate Review: Bridging the Tahoe gap – Six Colors</a></h5> <h5><a href="https://512pixels.net/2026/09/golden-gate-screenshot-library/" target="_blank">Golden Gate Added to the macOS Screenshot Library - 512 Pixels</a></h5>]]>
+      </content:encoded>
+    </item>
+    <item>
+      <title>620: Big Anyway,</title>
+      <description/>
+      <pubDate>Thu, 10 Sep 2026 22:30:00 GMT</pubDate>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/mgln.ai/e/613/pscrb.fm/rss/p/clrtpod.com/m/traffic.libsyn.com/connected/connected620_RevA.mp3" length="103864596" type="audio/mp3"/>
+      <link>http://relay.fm/connected/620</link>
+      <guid>http://relay.fm/connected/620</guid>
+      <itunes:title>Big Anyway,</itunes:title>
+      <itunes:episode>620</itunes:episode>
+      <itunes:author>Federico Viticci, Stephen Hackett, and Myke Hurley</itunes:author>
+      <itunes:subtitle>In the shadow of Apple's Surprise and Shine event, the guys grade their predictions and talk through the news. Many picks were made. One Chairman will be named. Who will win? Who will fold? Ahhh, the Duo-ality of the Rickies!</itunes:subtitle>
+      <itunes:summary>In the shadow of Apple's Surprise and Shine event, the guys grade their predictions and talk through the news. Many picks were made. One Chairman will be named. Who will win? Who will fold? Ahhh, the Duo-ality of the Rickies!</itunes:summary>
+      <itunes:explicit>clean</itunes:explicit>
+      <itunes:duration>5145</itunes:duration>
+      <content:encoded>
+        <![CDATA[<h4>Subtitle: A Very Strange Way to Produce a Podcast</h4><p>In the shadow of Apple&#39;s Surprise and Shine event, the guys grade their predictions and talk through the news. Many picks were made. One Chairman will be named. Who will win? Who will fold? Ahhh, the Duo-ality of the Rickies!</p>
+ <h4>This episode of Connected is sponsored by:</h4> <ul>
+<li><a href="http://fitbod.me/connected">Fitbod</a>: Get stronger, faster with a fitness plan that fits you. Get 25% off your membership.</li>
+<li><a href="https://shipaton.com">Shipaton, from RevenueCat</a>: The world&#39;s biggest mobile hackathon for people who actually ship.</li>
+</ul>
+<h4>Links and Show Notes:</h4>  <h5><a href='https://relay.fm/connected/join'>Get Connected Pro: Preshow, postshow, no ads.</a></h5> <h5><a href='https://relay.fm/connected/feedback'>Submit Feedback</a></h5> <h5><a href="https://relay.experience.stjude.org/" target="_blank">🎗🤠 Relay for St. Jude</a></h5> <h5><a href="https://rickies.co/keynote-sep-2026" target="_blank">Keynote Rickies, September 2026 – Rickies.co</a></h5> <h5><a href="https://rickies.net/#2026%20September%20Rickies:%5B%5B2026%20September%20Rickies%5D%5D" target="_blank">2026 September Rickies – Rickies.net</a></h5> <h5><a href="https://www.macstories.net/news/iphone-18-pro-and-iphone-duo-the-macstories-overview/" target="_blank">iPhone 18 Pro and iPhone Duo: The MacStories Overview - MacStories</a></h5> <h5><a href="https://www.macstories.net/stories/apple-watch-series-12-and-apple-watch-ultra-4-the-macstories-overview/" target="_blank">Apple Watch Series 12 and Apple Watch Ultra 4: The MacStories Overview - MacStories</a></h5> <h5><a href="https://www.youtube.com/watch?v=Od6M0AXpcxQ" target="_blank">iPhone 18 Pro/Duo Impressions: Mogged - MKBHD - YouTube</a></h5> <h5><a href="https://512pixels.net/2025/09/the-iphone-ultra/" target="_blank">The iPhone Ultra - 512 Pixels</a></h5> <h5><a href="https://www.macrumors.com/2026/09/10/iphone-duo-has-similar-main-camera-to-iphone-17e/" target="_blank">iPhone Duo Has Similar Main Camera to iPhone 17e - MacRumors</a></h5> <h5><a href="https://www.macrumors.com/2026/09/10/ios-27-rc-camera-app-customization/" target="_blank">iOS 27 RC Adds Long-Rumored Camera App Controls Customization - MacRumors</a></h5> <h5><a href="https://developer.apple.com/iphone-duo/" target="_blank">Get Ready for iPhone Duo - Apple Developer</a></h5> <h5><a href="https://www.macrumors.com/2026/09/09/iphone-duo-gets-its-own-case-and-folio/" target="_blank">iPhone Duo Gets Its Own Case and Folio With Kickstand - MacRumors</a></h5> <h5><a href="https://www.tiktok.com/@apple/video/7683602784398167326?lang=en" target="_blank">#iPhoneDuo - The Making Of | TikTok</a></h5>]]>
+      </content:encoded>
+      <itunes:image href="http://files.relay.fm/uploads/episode/image/16664/connected_artwork_ae1960df-5a12-46a5-9eed-574efc2762c4.png"/>
+    </item>
+    <item>
+      <title>619: The Rickies (September 2026)</title>
+      <description/>
+      <pubDate>Tue, 01 Sep 2026 20:37:00 GMT</pubDate>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/mgln.ai/e/613/pscrb.fm/rss/p/clrtpod.com/m/traffic.libsyn.com/connected/connected619.mp3" length="100859419" type="audio/mp3"/>
+      <link>http://relay.fm/connected/619</link>
+      <guid>http://relay.fm/connected/619</guid>
+      <itunes:title>The Rickies (September 2026)</itunes:title>
+      <itunes:episode>619</itunes:episode>
+      <itunes:author>Federico Viticci, Stephen Hackett, and Myke Hurley</itunes:author>
+      <itunes:subtitle>Apple's iPhone event takes place next week, so the guys have gathered to make their picks.</itunes:subtitle>
+      <itunes:summary>Apple's iPhone event takes place next week, so the guys have gathered to make their picks.</itunes:summary>
+      <itunes:explicit>clean</itunes:explicit>
+      <itunes:duration>4995</itunes:duration>
+      <content:encoded>
+        <![CDATA[<h4>Subtitle: The Second One is Weirder</h4><p>Apple&#39;s iPhone event takes place next week, so the guys have gathered to make their picks.</p>
+ <h4>This episode of Connected is sponsored by:</h4> <ul>
+<li><a href="http://squarespace.com/connected">Squarespace</a>: Save 10% off your first purchase of a website or domain using code CONNECTED.</li>
+</ul>
+<h4>Links and Show Notes:</h4>  <h5><a href='https://relay.fm/connected/join'>Get Connected Pro: Preshow, postshow, no ads.</a></h5> <h5><a href='https://relay.fm/connected/feedback'>Submit Feedback</a></h5> <h5><a href="https://relay.experience.stjude.org/" target="_blank">🎗🤠 Relay for St. Jude</a></h5> <h5><a href="https://relay.fm/prompt" target="_blank">The Prompt - Relay</a></h5> <h5><a href="https://www.apple.com/leadership/" target="_blank">Apple Leadership - Apple</a></h5> <h5><a href="https://www.apple.com/leadership/john-ternus/" target="_blank">Apple Leadership - John Ternus - Apple</a></h5> <h5><a href="https://9to5mac.com/2026/09/01/new-apple-ceo-john-ternus-now-has-his-own-x-account/" target="_blank">New Apple CEO John Ternus now has his own X account - 9to5Mac</a></h5> <h5><a href="https://rickies.co/keynote-sep-2026" target="_blank">Rickies.co — September 2026</a></h5> <h5><a href="https://rickies.net/#2026%20September%20Rickies:%5B%5B2026%20September%20Rickies%5D%5D" target="_blank">Rickies.net — September 2026</a></h5>]]>
+      </content:encoded>
+      <itunes:image href="http://files.relay.fm/uploads/episode/image/16643/connected_artwork_6872aab6-b1a6-4ca1-a8a8-486d4276d04f.png"/>
+    </item>
+    <item>
+      <title>618: The Cell Cycle</title>
+      <description/>
+      <pubDate>Thu, 27 Aug 2026 20:39:00 GMT</pubDate>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/mgln.ai/e/613/pscrb.fm/rss/p/clrtpod.com/m/traffic.libsyn.com/connected/connected618.mp3" length="114496785" type="audio/mp3"/>
+      <link>http://relay.fm/connected/618</link>
+      <guid>http://relay.fm/connected/618</guid>
+      <itunes:title>The Cell Cycle</itunes:title>
+      <itunes:episode>618</itunes:episode>
+      <itunes:author>Federico Viticci, Stephen Hackett, and Myke Hurley</itunes:author>
+      <itunes:subtitle>Will the Home Hub know whose head is biggest? What will September 9th bring? Can anyone afford new Macs? Who knows Tim Cook best?
+
+All of these questions will be answered on this week's episode.</itunes:subtitle>
+      <itunes:summary>Will the Home Hub know whose head is biggest? What will September 9th bring? Can anyone afford new Macs? Who knows Tim Cook best?
+
+All of these questions will be answered on this week's episode.</itunes:summary>
+      <itunes:explicit>clean</itunes:explicit>
+      <itunes:duration>5674</itunes:duration>
+      <content:encoded>
+        <![CDATA[<p>Will the Home Hub know whose head is biggest? What will September 9th bring? Can anyone afford new Macs? Who knows Tim Cook best?</p>
+
+<p>All of these questions will be answered on this week&#39;s episode.</p>
+ <h4>This episode of Connected is sponsored by:</h4> <ul>
+<li><a href="https://sentry.io/">Sentry</a>: Mobile crash reporting and app monitoring. New users get $100 in Sentry credits with code connected26.</li>
+<li><a href="https://elevenlabs.io/connected">ElevenLabs</a>: Conversational agents that sound human. Get started today.</li>
+<li><a href="https://bolt.new">Bolt.new</a>: Build apps with AI. Get a free 30-day Pro account.</li>
+</ul>
+<h4>Links and Show Notes:</h4>  <h5><a href='https://relay.fm/connected/join'>Get Connected Pro: Preshow, postshow, no ads.</a></h5> <h5><a href='https://relay.fm/connected/feedback'>Submit Feedback</a></h5> <h5><a href="https://relay.experience.stjude.org/" target="_blank">🤠 Relay for St. Jude</a></h5> <h5><a href="https://www.macrumors.com/2026/08/24/home-hub-ambient-sending/" target="_blank">Home Hub Code Hints at Face-Based Profile Switching - MacRumors</a></h5> <h5><a href="https://relay.fm/designed" target="_blank">Designed in California - Relay</a></h5> <h5><a href="https://www.macstories.net/news/apple-announces-september-9-surprise-and-shine-event/" target="_blank">Apple Announces September 9 Surprise and Shine Event - MacStories</a></h5> <h5><a href="https://512pixels.net/2026/08/polishing-cloth-updated/" target="_blank">Polishing Cloth Updated - 512 Pixels</a></h5> <h5><a href="https://www.macstories.net/news/apple-updates-a-power-adapter-for-the-eu-and-vietnam-and-drops-the-price-of-its-polishing-cloth/" target="_blank">Apple Updates a Power Adapter for the EU and Vietnam and Drops the Price of Its Polishing Cloth - MacStories</a></h5> <h5><a href="https://www.nytimes.com/2021/10/29/technology/apple-polishing-cloth.html" target="_blank">Apple’s Most Back-Ordered New Product Is Not What You Expect - The New York Times</a></h5> <h5><a href="https://copland.supply/products/cloth-pro-max" target="_blank">Cloth Pro Max – Copland Supply</a></h5> <h5><a href="https://copland.supply/products/hat-2" target="_blank">Window Cap – Copland Supply</a></h5> <h5><a href="https://copland.supply/products/hat-3" target="_blank">Moof Hat – Copland Supply</a></h5> <h5><a href="https://512pixels.net/404" target="_blank">404 - 512 Pixels</a></h5> <h5><a href="https://www.macstories.net/linked/apple-updates-magic-keyboards/" target="_blank">Apple Updates Magic Keyboards - MacStories</a></h5> <h5><a href="https://firexo.com/" target="_blank">Firexo Fire Extinguishers</a></h5> <h5><a href="https://512pixels.net/2026/08/st-jude-2026/" target="_blank">Relay for St. Jude 2026 - 512 Pixels</a></h5> <h5><a href="https://www.theenthusiast.net/relay-for-st-jude-2026/" target="_blank">Relay for St Jude 2026 – The Enthusiast</a></h5> <h5><a href="https://sixcolors.com/post/2026/08/apple-unveils-m6-m5-ultra-chips-and-updates-its-desktop-macs/" target="_blank">Apple unveils M6, M5 Ultra chips and updates its desktop Macs – Six Colors</a></h5> <h5><a href="https://www.macrumors.com/2026/08/25/mac-studio-mac-mini-tidbits/" target="_blank">New Mac Mini and Mac Studio: 13 Things You Might Have Missed - MacRumors</a></h5> <h5><a href="https://www.instagram.com/reels/DcdsuHTNJhQ/" target="_blank">Instagram Reel for the New Macs – Instagram</a></h5> <h5><a href="https://www.macstories.net/notes/the-potential-of-m6-and-m5-ultra-for-local-ai-on-macos/" target="_blank">The Potential of M6 and M5 Ultra for Local AI on macOS - MacStories</a></h5> <h5><a href="https://omlx.ai/" target="_blank">oMLX — LLM inference, optimized for your Mac</a></h5>]]>
+      </content:encoded>
+    </item>
+    <item>
+      <title>617: bleepin and bloopin</title>
+      <description/>
+      <pubDate>Thu, 20 Aug 2026 19:30:00 GMT</pubDate>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/mgln.ai/e/613/pscrb.fm/rss/p/clrtpod.com/m/traffic.libsyn.com/connected/connected617.mp3" length="94823160" type="audio/mp3"/>
+      <link>http://relay.fm/connected/617</link>
+      <guid>http://relay.fm/connected/617</guid>
+      <itunes:title>bleepin and bloopin</itunes:title>
+      <itunes:episode>617</itunes:episode>
+      <itunes:author>Federico Viticci, Stephen Hackett, and Myke Hurley</itunes:author>
+      <itunes:subtitle>A bunch of future Apple hardware has leaked in a beta of macOS Tahoe. The guys go through the list and then consider the iPad mini's place in the world and the UI changes coming with Golden Gate.</itunes:subtitle>
+      <itunes:summary>A bunch of future Apple hardware has leaked in a beta of macOS Tahoe. The guys go through the list and then consider the iPad mini's place in the world and the UI changes coming with Golden Gate.</itunes:summary>
+      <itunes:explicit>clean</itunes:explicit>
+      <itunes:duration>4716</itunes:duration>
+      <content:encoded>
+        <![CDATA[<p>A bunch of future Apple hardware has leaked in a beta of macOS Tahoe. The guys go through the list and then consider the iPad mini&#39;s place in the world and the UI changes coming with Golden Gate.</p>
+ <h4>This episode of Connected is sponsored by:</h4> <ul>
+<li><a href="https://shipaton.com">Shipaton, from RevenueCat</a>: The world&#39;s biggest mobile hackathon for people who actually ship.</li>
+<li><a href="https://bolt.new">Bolt.new</a>: Build apps with AI. Get a free 30-day Pro account.</li>
+<li><a href="http://squarespace.com/connected">Squarespace</a>: Save 10% off your first purchase of a website or domain using code CONNECTED.</li>
+</ul>
+<h4>Links and Show Notes:</h4>  <h5><a href='https://relay.fm/connected/join'>Get Connected Pro: Preshow, postshow, no ads.</a></h5> <h5><a href='https://relay.fm/connected/feedback'>Submit Feedback</a></h5> <h5><a href="https://hachyderm.io/@snarfmason/117101654633480391" target="_blank">Jon Wearing His Pickle Shirt – Mastodon</a></h5> <h5><a href="https://512pixels.net/2026/08/things-3-repeating-tasks/" target="_blank">Things 3’s Repeating Task Feature Restructured - 512 Pixels</a></h5> <h5><a href="https://512pixels.net/2018/05/my-one-problem-with-things-3/" target="_blank">My One Problem with Things 3 - 512 Pixels</a></h5> <h5><a href="https://culturedcode.com/things/blog/2026/08/repeating-to-dos-refined/" target="_blank">Repeating To-Dos, Refined - Things Blog - Cultured Code</a></h5> <h5><a href="https://www.theenthusiast.net/twelve/" target="_blank">Twelve – The Enthusiast</a></h5> <h5><a href="https://512pixels.net/2026/08/relay-turns-12/" target="_blank">Relay Turns 12 - 512 Pixels</a></h5> <h5><a href="https://relay.fm/connected/feedback" target="_blank">Ask Us Questions for the Relay Q&A!</a></h5> <h5><a href="https://relay.fm/departures" target="_blank">Departures - Relay</a></h5> <h5><a href="https://www.macrumors.com/2026/08/19/ipad-mini-8-release-date-pricing-what-to-expect/" target="_blank">iPad Mini 8: Release Date, Pricing, and What to Expect - MacRumors</a></h5> <h5><a href="https://www.twelvesouth.com/blogs/twelve-south-blog/discover-6-new-ways-to-use-ipad-with-hoverbar-tower?srsltid=AfmBOopjecq9qVz8eKgQcPwBqtFFpOM-QRI7rHLBMRWDTxMdP3EbH9XR" target="_blank">HoverBar Tower – Twelve South</a></h5> <h5><a href="https://512pixels.net/2026/08/golden-gate-beta-6-stoplights-liquid-glass/" target="_blank">Golden Gate Beta 6 Turns Stoplights into Liquid Glass - 512 Pixels</a></h5> <h5><a href="https://www.macrumors.com/2026/08/17/macos-26-7-unreleased-apple-devices/" target="_blank">macOS Tahoe 26.7 is Full of References to Unreleased Apple Products - MacRumors</a></h5> <h5><a href="https://www.macrumors.com/2026/08/19/apple-leak-macos-26-7/" target="_blank">Apple Accidentally Leaked More Than 10 New Products in macOS Update - MacRumors</a></h5> <h5><a href="https://www.gov.uk/product-safety-alerts-reports-recalls/product-recall-belkin-auto-tracking-stand-pro-with-dockkit-2511-0224" target="_blank">Product Recall: Belkin Auto-Tracking Stand Pro with DockKit (2511-0224) - GOV.UK</a></h5> <h5><a href="https://www.macrumors.com/2026/08/17/camera-equipped-airpods-macos-26-7/" target="_blank">Apple's Camera-Equipped AirPods Confirmed: See Them in Action - MacRumors</a></h5> <h5><a href="https://www.bloomberg.com/news/articles/2026-08-19/apple-s-camera-equipped-ai-airpods-remain-on-track-for-2027-despite-video-leak" target="_blank">Apple’s Camera-Equipped AI AirPods Remain on Track for 2027 Despite Video Leak - Bloomberg</a></h5> <h5><a href="https://9to5mac.com/2026/08/19/camera-equipped-airpods-reportedly-wont-launch-in-2026-despite-demo-video-leak/" target="_blank">Camera-equipped AirPods reportedly won’t launch in 2026, despite demo video leak - 9to5Mac</a></h5> <h5><a href="https://www.theverge.com/report/982414/meta-glasses-work-surveillance-labor-security" target="_blank">Meta glasses are a workplace menace | The Verge</a></h5>]]>
+      </content:encoded>
+    </item>
+    <item>
+      <title>616: Go to the Home Screen</title>
+      <description/>
+      <pubDate>Thu, 13 Aug 2026 21:00:00 GMT</pubDate>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/mgln.ai/e/613/pscrb.fm/rss/p/clrtpod.com/m/traffic.libsyn.com/connected/connected616.mp3" length="99852987" type="audio/mp3"/>
+      <link>http://relay.fm/connected/616</link>
+      <guid>http://relay.fm/connected/616</guid>
+      <itunes:title>Go to the Home Screen</itunes:title>
+      <itunes:episode>616</itunes:episode>
+      <itunes:author>Federico Viticci, Stephen Hackett, and Myke Hurley</itunes:author>
+      <itunes:subtitle>The trio reunites to discuss Google's new Pixel lineup, how we feel about Siri AI, and clipboard managers.</itunes:subtitle>
+      <itunes:summary>The trio reunites to discuss Google's new Pixel lineup, how we feel about Siri AI, and clipboard managers.</itunes:summary>
+      <itunes:explicit>clean</itunes:explicit>
+      <itunes:duration>4967</itunes:duration>
+      <content:encoded>
+        <![CDATA[<p>The trio reunites to discuss Google&#39;s new Pixel lineup, how we feel about Siri AI, and clipboard managers.</p>
+ <h4>This episode of Connected is sponsored by:</h4> <ul>
+<li><a href="http://fitbod.me/connected">Fitbod</a>: Get stronger, faster with a fitness plan that fits you. Get 25% off your membership.</li>
+<li><a href="https://scribe.how/connected">Scribe</a>: AI-powered workflow documentation. Get your first month free.</li>
+<li><a href="https://bolt.new">Bolt.new</a>: Build apps with AI. Get a free 30-day Pro account.</li>
+<li><a href="https://sentry.io/">Sentry</a>: Mobile crash reporting and app monitoring. New users get $100 in Sentry credits with code connected26.</li>
+</ul>
+<h4>Links and Show Notes:</h4>  <h5><a href='https://relay.fm/connected/join'>Get Connected Pro: Preshow, postshow, no ads.</a></h5> <h5><a href='https://relay.fm/connected/feedback'>Submit Feedback</a></h5> <h5><a href="https://pasteapp.io/" target="_blank">Paste — Clipboard Manager for Mac, iPhone & iPad</a></h5> <h5><a href="https://www.macrumors.com/2026/08/12/everyone-at-apple-says-iphone-ultra/" target="_blank">'Everyone' at Apple Apparently Calls Foldable 'iPhone Ultra' - MacRumors</a></h5> <h5><a href="https://www.macrumors.com/2026/08/13/iphone-ultra-staggered-country-rollout/" target="_blank">'iPhone Ultra' Could Face Staggered Country Rollout Like Vision Pro - MacRumors</a></h5> <h5><a href="https://www.macrumors.com/2026/08/10/correct-iphone-18-pro-dark-cherry-shade/" target="_blank">Leaker Weighs in on Correct Shade for 'Dark Cherry' iPhone 18 Pro - MacRumors</a></h5> <h5><a href="https://sixcolors.com/post/2026/05/apple-escalates-macos-defenses-while-honoring-its-open-nature/" target="_blank">Apple escalates macOS defenses while honoring its open nature – Six Colors</a></h5> <h5><a href="https://9to5mac.com/2026/08/11/ios-27-beta-5-lets-you-make-liquid-glass-more-transparent-than-ever/" target="_blank">iOS 27 beta 5 lets you make Liquid Glass more transparent than ever - 9to5Mac</a></h5> <h5><a href="https://www.macrumors.com/2026/08/10/ios-27-beta-5-icons/" target="_blank">iOS 27 Beta 5 Brings New Icons for Siri, Safari, Settings and More - MacRumors</a></h5> <h5><a href="https://daringfireball.net/linked/2026/08/12/nature-is-healing" target="_blank">Daring Fireball: Nature Is Healing</a></h5> <h5><a href="https://9to5mac.com/2026/08/11/ios-27-beta-5-adds-option-to-upgrade-icloud-subscription-for-more-ai/" target="_blank">iOS 27 beta 5 adds option to upgrade iCloud+ subscription for more AI - 9to5Mac</a></h5> <h5><a href="https://www.theverge.com/tech/978013/google-pixel-11-series-hands-on-hardware-software" target="_blank">Google’s Pixel 11 series pairs a little new hardware with a lot of new software | The Verge</a></h5> <h5><a href="https://www.youtube.com/watch?v=o4SSoURPODY" target="_blank">Google Pixel 11/Pro/Fold Impressions: It Is What It Is - MKBHD - YouTube</a></h5> <h5><a href="https://www.theverge.com/tech/978084/google-camera-looks-interview-computational-photography" target="_blank">Google is making the Pixel cameras better by making them worse | The Verge</a></h5> <h5><a href="https://www.theverge.com/tech/978094/pixel-watch-5-hands-on-made-by-google-gemini-wearables-smartwatch" target="_blank">Google’s Pixel Watch 5 dives deeper into AI and health | The Verge</a></h5> <h5><a href="https://www.theverge.com/tech/978713/google-pixel-tag-uwb-bluetooth-channel-finding-news" target="_blank">The Pixel Tag is Google’s answer to the AirTag | The Verge</a></h5> <h5><a href="https://www.theverge.com/tech/978712/google-pixel-11-event-everything-announced" target="_blank">The 7 biggest announcements of Google’s Pixel 11 launch | The Verge</a></h5> <h5><a href="https://daringfireball.net/linked/2026/08/12/stern-pixel-hilight" target="_blank">Daring Fireball: Joanna Stern on the Pixel 11 'HiLight' Notification Light</a></h5> <h5><a href="https://thenewthings.com/p/the-new-pixel-feature-i-want-on-my-iphone?gift_content=e9bf3ebd-db33-4ee5-91b0-84d7acac3263" target="_blank">The new Pixel 11 feature I want on my iPhone – Joanna Stern</a></h5> <h5><a href="https://docs.google.com/forms/d/e/1FAIpQLSf2YkQOaRYuZnKu5v0uShG0vPiT6CSdFJhcOP12M79qBKIMWQ/viewform" target="_blank">Podcastathon Feuding Families Form</a></h5>]]>
+      </content:encoded>
+    </item>
+    <item>
+      <title>615: Upgrade*</title>
+      <description/>
+      <pubDate>Thu, 06 Aug 2026 20:45:00 GMT</pubDate>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/mgln.ai/e/613/pscrb.fm/rss/p/clrtpod.com/m/traffic.libsyn.com/connected/connected615.mp3" length="109642239" type="audio/mp3"/>
+      <link>http://relay.fm/connected/615</link>
+      <guid>http://relay.fm/connected/615</guid>
+      <itunes:title>Upgrade*</itunes:title>
+      <itunes:episode>615</itunes:episode>
+      <itunes:author>Federico Viticci, Stephen Hackett, and Myke Hurley</itunes:author>
+      <itunes:subtitle>Stephen and Myke are joined by Jason Snell to talk about CarPlay on boats and the new version of Pastebot, before useful consumer advice is given about weather stations and network-attached storage.</itunes:subtitle>
+      <itunes:summary>Stephen and Myke are joined by Jason Snell to talk about CarPlay on boats and the new version of Pastebot, before useful consumer advice is given about weather stations and network-attached storage.</itunes:summary>
+      <itunes:explicit>clean</itunes:explicit>
+      <itunes:duration>5459</itunes:duration>
+      <content:encoded>
+        <![CDATA[<p>Stephen and Myke are joined by Jason Snell to talk about CarPlay on boats and the new version of Pastebot, before useful consumer advice is given about weather stations and network-attached storage.</p>
+ <h4>This episode of Connected is sponsored by:</h4> <ul>
+<li><a href="http://squarespace.com/connected">Squarespace</a>: Save 10% off your first purchase of a website or domain using code CONNECTED.</li>
+<li><a href="https://www.backblaze.com/cloud-backup/personal/landing/sponsor/connected">Backblaze</a>: Unlimited, easy data protection. Try it for free today and get 20% off with code connected20</li>
+<li><a href="https://shipaton.com">Shipaton, from RevenueCat</a>: The world&#39;s biggest mobile hackathon for people who actually ship.</li>
+</ul>
+<h4 style='display: inline;'>Guest Starring:</h4> <p style='display: inline;'><a href='http://www.relay.fm/people/Jasonsnell'>Jason Snell</a></p>
+<h4>Links and Show Notes:</h4>  <h5><a href='https://relay.fm/connected/join'>Get Connected Pro: Preshow, postshow, no ads.</a></h5> <h5><a href='https://relay.fm/connected/feedback'>Submit Feedback</a></h5> <h5><a href="https://relay.fm/upgrade/631" target="_blank">Upgrade #631: Nessie Beneath the Waves - Relay</a></h5> <h5><a href="https://512pixels.net/2026/08/google-health-now-syncs-with-apple-health/" target="_blank">Google Health Now Syncs With Apple Health - 512 Pixels</a></h5> <h5><a href="https://www.theverge.com/tech/968551/garmin-cirqa-smart-band-fitness-tracker-wearables" target="_blank">Garmin’s new screen-free fitness tracker doesn’t require a subscription | The Verge</a></h5> <h5><a href="https://www.macrumors.com/2026/08/04/carplay-is-coming-to-pontoon-boats/" target="_blank">CarPlay is Coming to Pontoon Boats - MacRumors</a></h5> <h5><a href="https://www.caseyliss.com/2026/8/5/for-the-love-of-all-that-is-good-and-holy-rivian-what-are-you-doing" target="_blank">CarPlay is Coming to… Pontoon Boats — Liss is More</a></h5> <h5><a href="https://www.theincomparable.com/robot/357/" target="_blank">More Boats - Robot or Not? #357 - The Incomparable</a></h5> <h5><a href="https://www.savvy-navvy.com/" target="_blank">Savvy Navvy</a></h5> <h5><a href="https://tapbots.com/pastebot/" target="_blank">Pastebot 3 for Mac</a></h5> <h5><a href="https://www.macstories.net/reviews/pastebot-3-doubles-down-on-mac-clipboard-automation-and-introduces-two-new-business-models/" target="_blank">Pastebot 3 Doubles Down on Mac Clipboard Automation and Introduces Two New Business Models - MacStories</a></h5> <h5><a href="https://ambientweather.com/ws-2000-smart-weather-station" target="_blank">Ambient WS-2000</a></h5> <h5><a href="https://www.nytimes.com/wirecutter/reviews/best-home-weather-stations/" target="_blank">The 3 Best Home Weather Stations of 2026 | Reviews by Wirecutter</a></h5> <h5><a href="https://www.synology.com/en-uk/products/DS925+" target="_blank">DiskStation® DS925+ | Synology Inc.</a></h5> <h5><a href="https://www.broadbandbuyer.com/products/53806-synology-ds925-16tb-hat3300/#" target="_blank">Synology DS925+ 4-Bay 16TB NAS w/ 4x4TB HAT3300 Hard Drive Bundle</a></h5> <h5><a href="https://www.owc.com/solutions/thunderbay-4-thunderbolt-3" target="_blank">OWC ThunderBay 4: Thunderbolt 4-Bay RAID Storage</a></h5> <h5><a href="https://sixcolors.com/post/2017/10/a-new-mac-mini-i-want-to-believe/" target="_blank">A new Mac mini: I want to believe – Six Colors</a></h5>]]>
+      </content:encoded>
+      <itunes:image href="http://files.relay.fm/uploads/episode/image/16562/connected_artwork_417899d6-205b-42e9-989e-094150547f3a.png"/>
+    </item>
+    <item>
+      <title>614: Multitask on an Unfolded Square</title>
+      <description/>
+      <pubDate>Thu, 30 Jul 2026 20:00:00 GMT</pubDate>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/mgln.ai/e/613/pscrb.fm/rss/p/clrtpod.com/m/traffic.libsyn.com/connected/connected614.mp3" length="71596939" type="audio/mp3"/>
+      <link>http://relay.fm/connected/614</link>
+      <guid>http://relay.fm/connected/614</guid>
+      <itunes:title>Multitask on an Unfolded Square</itunes:title>
+      <itunes:episode>614</itunes:episode>
+      <itunes:author>Federico Viticci, Stephen Hackett, and Myke Hurley</itunes:author>
+      <itunes:subtitle>Future Fords are getting Apple Maps, future iPhones are getting leased, and future foldables may be less weird than expected.</itunes:subtitle>
+      <itunes:summary>Future Fords are getting Apple Maps, future iPhones are getting leased, and future foldables may be less weird than expected.</itunes:summary>
+      <itunes:explicit>clean</itunes:explicit>
+      <itunes:duration>3555</itunes:duration>
+      <content:encoded>
+        <![CDATA[<p>Future Fords are getting Apple Maps, future iPhones are getting leased, and future foldables may be less weird than expected.</p>
+ <h4>This episode of Connected is sponsored by:</h4> <ul>
+<li><a href="https://www.backblaze.com/cloud-backup/personal/landing/sponsor/connected">Backblaze</a>: Unlimited, easy data protection. Try it for free today and get 20% off with code connected20</li>
+<li><a href="https://elevenlabs.io/connected">ElevenLabs</a>: Conversational agents that sound human. Get started today.</li>
+</ul>
+<h4>Links and Show Notes:</h4>  <h5><a href='https://relay.fm/connected/join'>Get Connected Pro: Preshow, postshow, no ads.</a></h5> <h5><a href='https://relay.fm/connected/feedback'>Submit Feedback</a></h5> <h5><a href="https://www.weather.gov/skywarn/" target="_blank">SKYWARN - NWS</a></h5> <h5><a href="https://sixcolors.com/member/2022/01/seventeen-years-later-i-replace-my-weather-station/" target="_blank">Seventeen years later, my weather station is retired – Six Colors</a></h5> <h5><a href="https://www.macstories.net/npc/" target="_blank">NPC: Next Portable Console and NPC XL - MacStories</a></h5> <h5><a href="https://www.gl-inet.com/en-de/products/gl-rm10" target="_blank">Comet Pro (GL-RM10) | Wi-Fi 6 Remote KVM with Touchscreen — GL.iNet</a></h5> <h5><a href="https://docs.gl-inet.com/kvm/en/user_guide/gl-fgb-01/" target="_blank">GL-FGB-01 (Fingerbot) - GL.iNet KVM Docs</a></h5> <h5><a href="https://bazzite.gg/" target="_blank">Bazzite</a></h5> <h5><a href="https://ubuntu.com/" target="_blank">Ubuntu</a></h5> <h5><a href="https://store.steampowered.com/steamos/" target="_blank">SteamOS</a></h5> <h5><a href="https://www.theverge.com/tech/972387/samsung-galaxy-z-fold-8-review" target="_blank">Samsung’s Galaxy Z Fold 8 feels like the future | The Verge</a></h5> <h5><a href="https://www.engadget.com/2225231/samsung-galaxy-z-fold-8-review/" target="_blank">Samsung Galaxy Z Fold 8 Review: Wider Really Is Better - Engadget</a></h5> <h5><a href="https://www.macrumors.com/how-to/ios-hide-dictation-messages-button/" target="_blank">iOS 27 Lets You Hide the Messages Button Everyone Hits by Mistake - MacRumors</a></h5> <h5><a href="https://www.apple.com/newsroom/2026/07/apple-maps-to-power-navigation-experience-for-ford-uev-platform/" target="_blank">Apple Maps to power navigation experience for Ford UEV Platform - Apple</a></h5> <h5><a href="https://www.fromtheroad.ford.com/us/en/articles/2026/apple-maps-to-power-navigation-for-ford-universal-electric-vehicle" target="_blank">Apple Maps to Power the Navigation Experience for the Ford Universal Electric Vehicle Platform </a></h5> <h5><a href="https://www.fromtheroad.ford.com/us/en/articles/2025/ford-affordable-electric-vehicle-platform-midsize-electric-truck" target="_blank">Ford’s $5B Bet on America: Innovation Meets Efficiency in New EV Platform, Assembly Process and Midsize Truck</a></h5> <h5><a href="https://www.macstories.net/news/apple-upgrade-trades-ownership-for-lower-monthly-payments/" target="_blank">Apple Upgrade Trades Ownership for Lower Monthly Payments - MacStories</a></h5> <h5><a href="https://www.macrumors.com/2026/07/28/apple-upgrade-program-tidbits/" target="_blank">Apple Upgrade: 20 Things to Know Before Leasing an iPhone, iPad, or Mac - MacRumors</a></h5> <h5><a href="https://www.theverge.com/tech/972583/apple-upgrade-program-deal" target="_blank">What’s the catch with the Apple Upgrade program? | The Verge</a></h5> <h5><a href="https://daringfireball.net/linked/2026/07/30/looking-for-the-catch-in-apple-upgrade" target="_blank">Daring Fireball: Looking for the Catch in Apple Upgrade</a></h5>]]>
+      </content:encoded>
+    </item>
+    <item>
+      <title>613: Long-Distance Ethernet Cable</title>
+      <description/>
+      <pubDate>Thu, 23 Jul 2026 19:15:00 GMT</pubDate>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/mgln.ai/e/613/pscrb.fm/rss/p/clrtpod.com/m/traffic.libsyn.com/connected/connected613.mp3" length="87553138" type="audio/mp3"/>
+      <link>http://relay.fm/connected/613</link>
+      <guid>http://relay.fm/connected/613</guid>
+      <itunes:title>Long-Distance Ethernet Cable</itunes:title>
+      <itunes:episode>613</itunes:episode>
+      <itunes:author>Federico Viticci, Stephen Hackett, and Myke Hurley</itunes:author>
+      <itunes:subtitle>This week: App Store madness and TestFlight chaos, Federico has a new favorite app, and Myke is bringing news about a potential precursor to the folding iPhone.</itunes:subtitle>
+      <itunes:summary>This week: App Store madness and TestFlight chaos, Federico has a new favorite app, and Myke is bringing news about a potential precursor to the folding iPhone.</itunes:summary>
+      <itunes:explicit>clean</itunes:explicit>
+      <itunes:duration>4352</itunes:duration>
+      <content:encoded>
+        <![CDATA[<p>This week: App Store madness and TestFlight chaos, Federico has a new favorite app, and Myke is bringing news about a potential precursor to the folding iPhone.</p>
+ <h4>This episode of Connected is sponsored by:</h4> <ul>
+<li><a href="http://fitbod.me/connected">Fitbod</a>: Get stronger, faster with a fitness plan that fits you. Get 25% off your membership.</li>
+<li><a href="https://www.backblaze.com/cloud-backup/personal/landing/sponsor/connected">Backblaze</a>: Unlimited, easy data protection. Try it for free today and get 20% off with code connected20.</li>
+</ul>
+<h4>Links and Show Notes:</h4> <p>Get 15% off a new annual Connected Pro subscription (or reactivate an expired one!) <a href="https://relayfm.memberful.com/checkout?coupon=tinyheads15&plan=9623">with coupon code <strong>tinyheads15</strong> between now and July 31</a>.</p>
+ <h5><a href='https://relay.fm/connected/join'>Get Connected Pro: Preshow, postshow, no ads.</a></h5> <h5><a href='https://relay.fm/connected/feedback'>Submit Feedback</a></h5> <h5><a href="https://www.macstories.net/stories/testflight-one-step-forward-two-steps-back/" target="_blank">TestFlight: One Step Forward, Two Steps Back - MacStories</a></h5> <h5><a href="https://www.macstories.net/linked/app-store-chaos/" target="_blank">App Store Chaos - MacStories</a></h5> <h5><a href="https://www.macstories.net/reviews/open-minis-is-the-ios-agent-i-wish-siri-ai-could-be/" target="_blank">Open Minis Is the iOS Agent I Wish Siri AI Could Be - MacStories</a></h5> <h5><a href="https://openminis.app/" target="_blank">Open Minis — Your Private On-Device AI Agent</a></h5> <h5><a href="https://www.youtube.com/watch?v=8Hx2yvWSgs0" target="_blank">Samsung Z Fold 8 (Wide) Impressions: Better Than I Thought! - MKBHD - YouTube</a></h5> <h5><a href="https://www.theverge.com/tech/968663/samsung-galaxy-z-fold-8-wide-hands-on" target="_blank">Samsung’s Galaxy Z Fold 8 is a fun new shape for foldables | The Verge</a></h5> <h5><a href="https://www.youtube.com/watch?v=N_ZrjKeDcfw" target="_blank">The Short Samsung Fold 8 - First Look - Dave 2D - YouTube</a></h5>]]>
+      </content:encoded>
+    </item>
+    <item>
+      <title>612: MacBook Air (2)</title>
+      <description/>
+      <pubDate>Thu, 16 Jul 2026 19:45:00 GMT</pubDate>
+      <enclosure url="https://www.podtrac.com/pts/redirect.mp3/mgln.ai/e/613/pscrb.fm/rss/p/clrtpod.com/m/traffic.libsyn.com/connected/connected612.mp3" length="92693777" type="audio/mp3"/>
+      <link>http://relay.fm/connected/612</link>
+      <guid>http://relay.fm/connected/612</guid>
+      <itunes:title>MacBook Air (2)</itunes:title>
+      <itunes:episode>612</itunes:episode>
+      <itunes:author>Federico Viticci, Stephen Hackett, and Myke Hurley</itunes:author>
+      <itunes:subtitle>This week: Myke has a new laptop, Federico has thoughts on Siri AI, and Stephen has been graded. Also: Apple vs. OpenAI and a big day for Mario fans with feet.</itunes:subtitle>
+      <itunes:summary>This week: Myke has a new laptop, Federico has thoughts on Siri AI, and Stephen has been graded. Also: Apple vs. OpenAI and a big day for Mario fans with feet.</itunes:summary>
+      <itunes:explicit>clean</itunes:explicit>
+      <itunes:duration>4609</itunes:duration>
+      <content:encoded>
+        <![CDATA[<p>This week: Myke has a new laptop, Federico has thoughts on Siri AI, and Stephen has been graded. Also: Apple vs. OpenAI and a big day for Mario fans with feet.</p>
+ <h4>This episode of Connected is sponsored by:</h4> <ul>
+<li><a href="http://squarespace.com/connected">Squarespace</a>: Save 10% off your first purchase of a website or domain using code CONNECTED.</li>
+</ul>
+<h4>Links and Show Notes:</h4> <p>Get 15% off a new annual Connected Pro subscription (or reactivate an expired one!) <a href="https://relayfm.memberful.com/checkout?coupon=tinyheads15&plan=9623">with coupon code <strong>tinyheads15</strong> between now and July 31</a>.</p>
+ <h5><a href='https://relay.fm/connected/join'>Get Connected Pro: Preshow, postshow, no ads.</a></h5> <h5><a href='https://relay.fm/connected/feedback'>Submit Feedback</a></h5> <h5><a href="https://www.nintendo.com/us/store/merchandise/crocs-super-mario/?utm_campaign=20260715_Adhoc_CrocsLaunch&utm_id=CrocsLaunch&utm_source=Adhoc&utm_medium=email&crmid=#sort=df&p=0" target="_blank">Shop the Crocs x Super Mario™ collection – Nintendo Store</a></h5> <h5><a href="https://www.macrumors.com/2026/07/16/apple-vapor-chamber-orders-foldable-iphone/" target="_blank">Apple Reportedly Ramps Up Vapor Chamber Orders for Foldable iPhone - MacRumors</a></h5> <h5><a href="https://blip.net/" target="_blank">Blip</a></h5> <h5><a href="https://www.slickwraps.com/collections/macbook-air-13-m5-skins/products/macbook-air-13-m5-retro-series-skins" target="_blank">MacBook Air 13" (M5) Retro Series Skins/Wraps & Covers – Slickwraps</a></h5> <h5><a href="https://www.macrumors.com/2026/07/14/lego-imac-g3-set/" target="_blank">LEGO Considering Bondi Blue iMac G3 Set - MacRumors</a></h5> <h5><a href="https://mastodon.social/@stroughtonsmith/116924682454842392" target="_blank">Steve Troughton-Smith on the LEGO iMac</a></h5> <h5><a href="https://9to5mac.com/2026/07/10/apple-sues-openai-trade-secret-theft/" target="_blank">Apple sues OpenAI, accuses ex-employees of stealing trade secrets - 9to5Mac</a></h5> <h5><a href="https://relay.fm/upgrade/628" target="_blank">Upgrade #628: Conspiracy to Steal Trade Secrets - Relay</a></h5> <h5><a href="https://www.theverge.com/policy/965792/google-epic-withdraw-injunction-third-party-app-stores-coming-google-play" target="_blank">Google and Epic give up fighting — third-party Android app stores are coming next week | The Verge</a></h5> <h5><a href="https://www.bloomberg.com/news/articles/2026-07-16/apple-nears-launch-of-oled-ipad-mini-new-ipad-air-and-base-ipad-in-2027" target="_blank">Apple Nears Launch of OLED iPad Mini; New iPad Air and Base iPad in 2027 - Bloomberg</a></h5> <h5><a href="https://www.macrumors.com/2026/07/16/oled-ipad-mini-by-october-report/" target="_blank">New iPad Mini With Four Upgrades Reportedly Launching by October - MacRumors</a></h5> <h5><a href="https://www.macstories.net/stories/siri-ai-and-apples-trickle-up-strategy/" target="_blank">Siri AI and Apple’s Trickle-Up Strategy - MacStories</a></h5> <h5><a href="https://www.macstories.net/stories/visionos-27-the-macstories-beta-preview/" target="_blank">visionOS 27: The MacStories Beta Preview - MacStories</a></h5> <h5><a href="https://www.macstories.net/stories/watchos-27-the-macstories-public-beta-preview/" target="_blank">watchOS 27: The MacStories Public Beta Preview - MacStories</a></h5>]]>
+      </content:encoded>
+    </item>
+</channel>
+</rss>

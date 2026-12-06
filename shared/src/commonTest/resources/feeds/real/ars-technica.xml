@@ -1,0 +1,794 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:sy="http://purl.org/rss/1.0/modules/syndication/" xmlns:slash="http://purl.org/rss/1.0/modules/slash/" xmlns:media="http://search.yahoo.com/mrss/" >
+    <channel>
+        <title>Ars Technica</title>
+        <atom:link href="https://arstechnica.com/feed/" rel="self" type="application/rss+xml" />
+        <link>https://arstechnica.com</link>
+        <description>Serving the Technologist since 1998. News, reviews, and analysis.</description>
+        <lastBuildDate>Sat, 05 Dec 2026 17:46:55 +0000</lastBuildDate>
+        <language>en-US</language>
+        <sy:updatePeriod>
+            hourly        </sy:updatePeriod>
+        <sy:updateFrequency>
+            1        </sy:updateFrequency>
+        
+<image>
+	<url>https://cdn.arstechnica.net/wp-content/uploads/2016/10/cropped-ars-logo-512_480-60x60.png</url>
+	<title>Ars Technica</title>
+	<link>https://arstechnica.com</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+            <item>
+                <title>How TikTok turns teenage insecurity into an algorithmic rabbit hole</title>
+                <link>https://arstechnica.com/tech-policy/2026/12/tiktok-pushed-looksmaxxing-self-harm-videos-to-fake-teen-accounts/</link>
+                                    <comments>https://arstechnica.com/tech-policy/2026/12/tiktok-pushed-looksmaxxing-self-harm-videos-to-fake-teen-accounts/#comments</comments>
+                
+                <dc:creator>
+                    <![CDATA[Jason Parham, wired.com]]>
+                </dc:creator>
+                <pubDate>Sat, 05 Dec 2026 12:00:40 +0000</pubDate>
+                		<category><![CDATA[Policy]]></category>
+		<category><![CDATA[algorithms]]></category>
+		<category><![CDATA[looksmaxxing]]></category>
+		<category><![CDATA[self-harm video]]></category>
+		<category><![CDATA[teenagers]]></category>
+		<category><![CDATA[Tik-Tok]]></category>
+                <guid isPermaLink="true">https://arstechnica.com/tech-policy/2026/12/tiktok-pushed-looksmaxxing-self-harm-videos-to-fake-teen-accounts/</guid>
+
+                                    <description>
+                        <![CDATA[Researchers say one in four recommended videos violated TikTok's own safety policies.]]>
+                    </description>
+                                                                <content:encoded>
+                            <![CDATA[<p>TikTok’s algorithm is responding to teen boys’ <a href="https://www.wired.com/story/eating-disorder-content-is-infiltrating-tiktok-some-creators-are-going-viral-debunking-it/">body anxiety</a> by inundating their feeds with <a href="https://www.wired.com/story/hulu-doc-get-huge-shows-the-deadly-toll-of-looksmaxxing/">looksmaxxing</a> and self-harm content, according to researchers from the Center for Countering Digital Harm.</p>
+<p>Looksmaxxing, the online trend tied to young men’s extreme commitment to physical self-improvement, encourages men to undertake radical makeovers that include everything from injecting copper peptides and severe dieting to taking unregulated drugs. But these recommendations often come with serious physical and mental health risks and little benefit.</p>
+<p>A new report, <a href="https://a.storyblok.com/f/295440642966683/x/df61be2bca/the-looks-trap.pdf"><i>The Looks Trap</i></a>, places blame not on the trend’s most vocal figureheads, like Clavicular, but the platforms behind them. CCDH researchers suggest that TikTok, with its “relentless promotion of body image content,” has allowed harmful content to go unchecked among teen boys, leading to “new levels of intensity and risk.”</p><p><a href="https://arstechnica.com/tech-policy/2026/12/tiktok-pushed-looksmaxxing-self-harm-videos-to-fake-teen-accounts/">Read full article</a></p>
+<p><a href="https://arstechnica.com/tech-policy/2026/12/tiktok-pushed-looksmaxxing-self-harm-videos-to-fake-teen-accounts/#comments">Comments</a></p>
+]]>
+                        </content:encoded>
+                                    
+                                    <slash:comments>36</slash:comments>
+                
+                
+                <media:content url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/vanity-1152x648.jpg" type="image/jpeg" medium="image" width="1152" height="648">
+<media:thumbnail url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/vanity-500x500.jpg" width="500" height="500" />
+<media:credit>Peter Dazeley/Getty</media:credit></media:content>
+            </item>
+                    <item>
+                <title>California to chatbot-weary customers: Starting in 2027, you can demand a human agent</title>
+                <link>https://arstechnica.com/tech-policy/2026/12/california-to-chatbot-weary-customers-starting-in-2027-you-can-demand-a-human-agent/</link>
+                                    <comments>https://arstechnica.com/tech-policy/2026/12/california-to-chatbot-weary-customers-starting-in-2027-you-can-demand-a-human-agent/#comments</comments>
+                
+                <dc:creator>
+                    <![CDATA[Cyrus Farivar]]>
+                </dc:creator>
+                <pubDate>Fri, 04 Dec 2026 22:52:03 +0000</pubDate>
+                		<category><![CDATA[Policy]]></category>
+		<category><![CDATA[AI]]></category>
+		<category><![CDATA[California]]></category>
+		<category><![CDATA[chatbots]]></category>
+                <guid isPermaLink="true">https://arstechnica.com/tech-policy/2026/12/california-to-chatbot-weary-customers-starting-in-2027-you-can-demand-a-human-agent/</guid>
+
+                                    <description>
+                        <![CDATA[Large companies must offer a real person within 15 minutes or schedule a call.]]>
+                    </description>
+                                                                <content:encoded>
+                            <![CDATA[<p>Starting January 1, 2027, Californians will have the right to speak to a real, live, actual, embodied, <em>human</em> customer service agent. The request must be met within 15 minutes of requesting a human or it can be scheduled within one business day.</p>
+<p><a href="https://calmatters.digitaldemocracy.org/bills/b-29278?__cf_chl_tk=_0Y5zdejAYce.80lbMD7S7DKud1EQ9wNiQ5sd15vWeY-1796360050-1.0.1.1-ndAXU.9l655fZzc199b9h2JdAX.VKzX.PX3n7RXGfbE">The new law</a>, which only applies to large companies—defined as those that take in at least $500 million in annual revenue—allows residents of the Golden State to bypass AI-only chatbots.</p>
+<p>Additionally, the law says businesses operating in California may not “represent that a customer service chatbot is a human,” and chatbots must provide “a clear and conspicuous disclosure that the customer service chatbot is artificially generated.”</p><p><a href="https://arstechnica.com/tech-policy/2026/12/california-to-chatbot-weary-customers-starting-in-2027-you-can-demand-a-human-agent/">Read full article</a></p>
+<p><a href="https://arstechnica.com/tech-policy/2026/12/california-to-chatbot-weary-customers-starting-in-2027-you-can-demand-a-human-agent/#comments">Comments</a></p>
+]]>
+                        </content:encoded>
+                                    
+                                    <slash:comments>75</slash:comments>
+                
+                
+                <media:content url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/phone-agent-mannequin-1152x648.jpg" type="image/jpeg" medium="image" width="1152" height="648">
+<media:thumbnail url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/phone-agent-mannequin-500x500.jpg" width="500" height="500" />
+<media:credit>Aurich Lawson | Getty Images</media:credit></media:content>
+            </item>
+                    <item>
+                <title>Canadian moron enrages LA Fire Department, gets nabbed by ICE after social media stunt</title>
+                <link>https://arstechnica.com/tech-policy/2026/12/canadian-moron-enrages-la-fire-department-gets-nabbed-by-ice-after-social-media-stunt/</link>
+                                    <comments>https://arstechnica.com/tech-policy/2026/12/canadian-moron-enrages-la-fire-department-gets-nabbed-by-ice-after-social-media-stunt/#comments</comments>
+                
+                <dc:creator>
+                    <![CDATA[Nate Anderson]]>
+                </dc:creator>
+                <pubDate>Fri, 04 Dec 2026 22:14:15 +0000</pubDate>
+                		<category><![CDATA[Policy]]></category>
+		<category><![CDATA[ice]]></category>
+		<category><![CDATA[social media]]></category>
+                <guid isPermaLink="true">https://arstechnica.com/tech-policy/2026/12/canadian-moron-enrages-la-fire-department-gets-nabbed-by-ice-after-social-media-stunt/</guid>
+
+                                    <description>
+                        <![CDATA[LA used 100+ people and 2 helicopters in search for man.]]>
+                    </description>
+                                                                <content:encoded>
+                            <![CDATA[<p>The Los Angeles Fire Department does not typically trash social media creators in public, but after this week's massive flooding, the LAFD made an exception for Jacob Hillhouse. Hillhouse is a Canadian influencer who suggests that followers "r3tardmaxx your life." When rains overwhelmed Los Angeles this week, Hillhouse did what he does best—he put on a cap reading "I AM RETARDED," jumped into a raft, and filmed himself shooting down the roiling LA River.</p>
+<p>Spoiler alert: He fell out of, and then lost, the raft.</p>
+<p>The fire department was furious once Hillhouse posted the resulting video online and began racking up massive views.</p><p><a href="https://arstechnica.com/tech-policy/2026/12/canadian-moron-enrages-la-fire-department-gets-nabbed-by-ice-after-social-media-stunt/">Read full article</a></p>
+<p><a href="https://arstechnica.com/tech-policy/2026/12/canadian-moron-enrages-la-fire-department-gets-nabbed-by-ice-after-social-media-stunt/#comments">Comments</a></p>
+]]>
+                        </content:encoded>
+                                    
+                                    <slash:comments>163</slash:comments>
+                
+                
+                <media:content url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/influencer-la-river-1152x648-1796422261.jpg" type="image/jpeg" medium="image" width="1152" height="648">
+<media:thumbnail url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/influencer-la-river-500x500-1796420166.jpg" width="500" height="500" />
+<media:text>Canadian influencer Jacob Hillhouse.</media:text></media:content>
+            </item>
+                    <item>
+                <title>“Unbelievable”: Jensen Huang’s biggest stumbles at the Senate hearing</title>
+                <link>https://arstechnica.com/tech-policy/2026/12/10-times-nvidias-jensen-huang-looked-dumb-during-senate-hearing/</link>
+                                    <comments>https://arstechnica.com/tech-policy/2026/12/10-times-nvidias-jensen-huang-looked-dumb-during-senate-hearing/#comments</comments>
+                
+                <dc:creator>
+                    <![CDATA[Ashley Belanger]]>
+                </dc:creator>
+                <pubDate>Fri, 04 Dec 2026 21:12:07 +0000</pubDate>
+                		<category><![CDATA[Policy]]></category>
+		<category><![CDATA[AI chips]]></category>
+		<category><![CDATA[chip diversion]]></category>
+		<category><![CDATA[chip smuggling]]></category>
+		<category><![CDATA[national security]]></category>
+		<category><![CDATA[NVIDIA]]></category>
+		<category><![CDATA[spying]]></category>
+		<category><![CDATA[US-China relations]]></category>
+                <guid isPermaLink="true">https://arstechnica.com/tech-policy/2026/12/10-times-nvidias-jensen-huang-looked-dumb-during-senate-hearing/</guid>
+
+                                    <description>
+                        <![CDATA[Jensen Huang wants to believe Nvidia did nothing wrong.]]>
+                    </description>
+                                                                <content:encoded>
+                            <![CDATA[<p>It has not been the easiest week for Nvidia CEO Jensen Huang, whom senators accused of contradicting himself on the stand over a three-hour hearing before the Senate Banking, Housing, and Urban Affairs Committee yesterday.</p>
+<p>As Huang defended his <a href="https://arstechnica.com/ai/2026/11/jensen-huang-reinstated-as-nvidia-ceo-board-chair/">return as Nvidia's CEO</a>, he insisted that his leadership poses no risk to US national security despite emerging evidence of chip smuggling into China on his watch and US suspicions that he had an affair with a Chinese spy intent on funneling chips into China.</p>
+<p>Senators did not seem persuaded, repeatedly reminding Huang that he could be prosecuted for lying on the stand. Ars reviewed a lightly edited <a href="https://www.techpolicy.press/transcript-of-nvidia-ceo-jensen-huangs-testimony-before-the-senate-banking-committee/">transcript</a> from the hearing provided by Tech Policy Press and found that at least 10 times, Huang seemed to stumble when responding to senators' most stinging questions.</p><p><a href="https://arstechnica.com/tech-policy/2026/12/10-times-nvidias-jensen-huang-looked-dumb-during-senate-hearing/">Read full article</a></p>
+<p><a href="https://arstechnica.com/tech-policy/2026/12/10-times-nvidias-jensen-huang-looked-dumb-during-senate-hearing/#comments">Comments</a></p>
+]]>
+                        </content:encoded>
+                                    
+                                    <slash:comments>175</slash:comments>
+                
+                
+                <media:content url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/GettyImages-2308082820-1024x648.jpg" type="image/jpeg" medium="image" width="1024" height="648">
+<media:thumbnail url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/GettyImages-2308082820-500x500-1796413244.jpg" width="500" height="500" />
+<media:credit>Chip Somodevilla / Staff | Getty Images News</media:credit><media:text>Nvidia CEO Jensen Huang is sworn in to testify during a Senate Banking, Housing and Urban Affairs Committee hearing on December 3.</media:text></media:content>
+            </item>
+                    <item>
+                <title>Robo-soldier startup imploding after co-founder firing, missed payrolls</title>
+                <link>https://arstechnica.com/ai/2026/12/robo-soldier-startup-imploding-after-co-founder-firing-missed-payrolls/</link>
+                                    <comments>https://arstechnica.com/ai/2026/12/robo-soldier-startup-imploding-after-co-founder-firing-missed-payrolls/#comments</comments>
+                
+                <dc:creator>
+                    <![CDATA[Jeremy Hsu]]>
+                </dc:creator>
+                <pubDate>Fri, 04 Dec 2026 20:37:49 +0000</pubDate>
+                		<category><![CDATA[AI]]></category>
+		<category><![CDATA[Tech]]></category>
+		<category><![CDATA[Eric Trump]]></category>
+		<category><![CDATA[Foundation Future Industries]]></category>
+		<category><![CDATA[humanoid robots]]></category>
+		<category><![CDATA[military robots]]></category>
+		<category><![CDATA[Robotics]]></category>
+		<category><![CDATA[robots]]></category>
+                <guid isPermaLink="true">https://arstechnica.com/ai/2026/12/robo-soldier-startup-imploding-after-co-founder-firing-missed-payrolls/</guid>
+
+                                    <description>
+                        <![CDATA[Co-founder’s lawsuit accuses Foundation’s CEO of being a “serial fraudster.”]]>
+                    </description>
+                                                                <content:encoded>
+                            <![CDATA[<p>A cash crunch has led a humanoid robotics company to miss payroll periods and sparked a leadership dispute over a company loan used to purchase the CEO's luxury home. Such developments suggest an existential crisis for Foundation Future Industries, a Los Angeles startup backed by Eric Trump that claims to be developing robo-soldiers for modern battlefields.</p>
+<p>Foundation CEO Sankaet Pathak fired his co-founder, Mike LeBlanc, along with four other employees on November 25, <a href="https://www.cnbc.com/2026/12/03/foundation-mike-leblanc-loan-dispute.html">according to reporting by CNBC</a>. Anonymous sources told CNBC that LeBlanc had asked for repayment and documentation of a company loan taken by Pathak to buy a $4.6 million home in 2025.</p>
+<p>LeBlanc responded by filing a wrongful termination lawsuit with the Los Angeles Superior Court on December 3. In the lawsuit, he reportedly describes Pathak as a “serial fraudster” who misled investors about the loan.</p><p><a href="https://arstechnica.com/ai/2026/12/robo-soldier-startup-imploding-after-co-founder-firing-missed-payrolls/">Read full article</a></p>
+<p><a href="https://arstechnica.com/ai/2026/12/robo-soldier-startup-imploding-after-co-founder-firing-missed-payrolls/#comments">Comments</a></p>
+]]>
+                        </content:encoded>
+                                    
+                                    <slash:comments>36</slash:comments>
+                
+                
+                <media:content url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/Foundation-Future-Industries-founder-and-robot-with-flags-1152x648.jpg" type="image/jpeg" medium="image" width="1152" height="648">
+<media:thumbnail url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/Foundation-Future-Industries-founder-and-robot-with-flags-500x500.jpg" width="500" height="500" />
+<media:credit>Foundation Future Industries</media:credit><media:text>Foundation Future Industries CEO Sankaet Pathak as seen with a humanoid robot and the US and Ukrainian flags in a promo video.</media:text></media:content>
+            </item>
+                    <item>
+                <title>Chrome will stop trusting popular HTTPS certificates in March</title>
+                <link>https://arstechnica.com/security/2026/12/chrome-will-stop-trusting-popular-https-certificates-in-march/</link>
+                                    <comments>https://arstechnica.com/security/2026/12/chrome-will-stop-trusting-popular-https-certificates-in-march/#comments</comments>
+                
+                <dc:creator>
+                    <![CDATA[Ryan Whitwam]]>
+                </dc:creator>
+                <pubDate>Fri, 04 Dec 2026 20:09:20 +0000</pubDate>
+                		<category><![CDATA[Google]]></category>
+		<category><![CDATA[Security]]></category>
+		<category><![CDATA[google]]></category>
+		<category><![CDATA[security]]></category>
+                <guid isPermaLink="true">https://arstechnica.com/security/2026/12/chrome-will-stop-trusting-popular-https-certificates-in-march/</guid>
+
+                                    <description>
+                        <![CDATA[Google is suddenly hitting the gas on post-quantum HTTPS.]]>
+                    </description>
+                                                                <content:encoded>
+                            <![CDATA[<p>Google is preparing to shake up online security. The company has <a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/">announced</a> that its dominant Chrome browser will stop trusting Certification Authority (CA) keys using the popular ECDSA P-256 on March 15, 2027. Any site still using HTTPS certificate chains that include P-256 CA after the cutoff will produce a full-page warning in Chrome to inform users of the risks. The actual risks are still murky, though.</p>
+<p>Google advises certification authorities using the P-256 standard to immediately begin work on issuing new keys. The company recommends moving to one that is compliant with the Commercial National Security Algorithm Suite (CNSA) 1.0 system. This will be a significant undertaking—it is estimated that 27.5 percent of new TLS certificates issued in November 2026 were directly signed by issuing CAs using P-256 keys. Google notes that it has contacted all issuers that rely on P-256 to ensure they are aware of the changes.</p>
+<p>Separately, Google is strongly urging website operators to move their own server keys away from ECDSA P-256. The company also suggests using a hybrid ML-KEM key agreement setup, which will protect the site's traffic from future attacks. As for the future of certificate chains, Google is still moving toward Merkle Tree Certificates (MTCs). It announced support for this more secure "tree head" model of trust <a href="https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/">in February</a>.</p><p><a href="https://arstechnica.com/security/2026/12/chrome-will-stop-trusting-popular-https-certificates-in-march/">Read full article</a></p>
+<p><a href="https://arstechnica.com/security/2026/12/chrome-will-stop-trusting-popular-https-certificates-in-march/#comments">Comments</a></p>
+]]>
+                        </content:encoded>
+                                    
+                                    <slash:comments>70</slash:comments>
+                
+                
+                <media:content url="https://cdn.arstechnica.net/wp-content/uploads/2021/03/Chrome-Getty-1152x648.jpg" type="image/jpeg" medium="image" width="1152" height="648">
+<media:thumbnail url="https://cdn.arstechnica.net/wp-content/uploads/2021/03/Chrome-Getty-500x500.jpg" width="500" height="500" />
+<media:credit>Getty Images</media:credit></media:content>
+            </item>
+                    <item>
+                <title>Ars Live: How to make sure AI benefits society</title>
+                <link>https://arstechnica.com/staff/2026/12/ars-live-how-to-make-sure-ai-benefits-society/</link>
+                                    <comments>https://arstechnica.com/staff/2026/12/ars-live-how-to-make-sure-ai-benefits-society/#comments</comments>
+                
+                <dc:creator>
+                    <![CDATA[John Timmer]]>
+                </dc:creator>
+                <pubDate>Fri, 04 Dec 2026 19:48:39 +0000</pubDate>
+                		<category><![CDATA[AI]]></category>
+		<category><![CDATA[Staff]]></category>
+		<category><![CDATA[AI Bill of Rights]]></category>
+		<category><![CDATA[AI policy]]></category>
+		<category><![CDATA[AI regulation]]></category>
+		<category><![CDATA[Alondra Nelson]]></category>
+		<category><![CDATA[ars live]]></category>
+                <guid isPermaLink="true">https://arstechnica.com/staff/2026/12/ars-live-how-to-make-sure-ai-benefits-society/</guid>
+
+                                    <description>
+                        <![CDATA[Join us for a talk with Alondra Nelson, who helped develop an AI Bill of Rights.]]>
+                    </description>
+                                                                <content:encoded>
+                            <![CDATA[<p>The big AI companies are fierce competitors, and there's not a whole lot they necessarily agree on. But they've been unanimous on one thing: that society will be upended by the technology they're developing. But so far, society has been remarkably slow when it comes to responding with specific plans or policies, a lack of action that fits in well with the governing philosophy of the generally anti-regulatory Trump administration.</p>
+<p>It doesn't necessarily have to be that way. The Biden administration laid out a roadmap for an <a href="https://bidenwhitehouse.archives.gov/ostp/ai-bill-of-rights/">AI Bill of Rights</a>, and later issued <a href="https://www.govinfo.gov/content/pkg/DCPD-202300949/pdf/DCPD-202300949.pdf">an executive order</a> based on it that would govern its regulatory approach to the rapidly developing industry. Those documents sought to promote the idea that (among other things) users of these systems would be protected from discrimination and other harms and have their privacy protected.</p>
+<p>Trump rescinded this order on his first day back in office. But developments since then have, for many people, driven home the need for some sort of regulatory framework addressing AI and the disruptions it's creating. On December 8, Ars will be fortunate to have <a href="https://www.ias.edu/sss/faculty/nelson">Alondra Nelson</a> share her thoughts on what might be done to better align AI developments with the needs of society.</p><p><a href="https://arstechnica.com/staff/2026/12/ars-live-how-to-make-sure-ai-benefits-society/">Read full article</a></p>
+<p><a href="https://arstechnica.com/staff/2026/12/ars-live-how-to-make-sure-ai-benefits-society/#comments">Comments</a></p>
+]]>
+                        </content:encoded>
+                                    
+                                    <slash:comments>35</slash:comments>
+                
+                
+                <media:content url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/GettyImages-1296738401-1024x648.jpg" type="image/jpeg" medium="image" width="1024" height="648">
+<media:thumbnail url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/GettyImages-1296738401-500x500.jpg" width="500" height="500" />
+<media:credit>Alex Wong</media:credit><media:text>Alondra Nelson speaking after being named to then President-elect Biden's science team.</media:text></media:content>
+            </item>
+                    <item>
+                <title>Trump bafflingly wants MMR vaccine split; FDA is bafflingly pursuing it: Report</title>
+                <link>https://arstechnica.com/health/2026/12/report-fda-actually-discussing-trumps-bonkers-idea-to-split-mmr-vaccine/</link>
+                                    <comments>https://arstechnica.com/health/2026/12/report-fda-actually-discussing-trumps-bonkers-idea-to-split-mmr-vaccine/#comments</comments>
+                
+                <dc:creator>
+                    <![CDATA[Beth Mole]]>
+                </dc:creator>
+                <pubDate>Fri, 04 Dec 2026 19:39:23 +0000</pubDate>
+                		<category><![CDATA[Health]]></category>
+		<category><![CDATA[anti-vaccine]]></category>
+		<category><![CDATA[fda]]></category>
+		<category><![CDATA[measles]]></category>
+		<category><![CDATA[MMR]]></category>
+		<category><![CDATA[mumps]]></category>
+		<category><![CDATA[robert f kennedy jr]]></category>
+		<category><![CDATA[rubella]]></category>
+		<category><![CDATA[Trump]]></category>
+		<category><![CDATA[vaccine]]></category>
+                <guid isPermaLink="true">https://arstechnica.com/health/2026/12/report-fda-actually-discussing-trumps-bonkers-idea-to-split-mmr-vaccine/</guid>
+
+                                    <description>
+                        <![CDATA[The idea of splitting the MMR into separate shots is based on anti-vaccine misinformation.]]>
+                    </description>
+                                                                <content:encoded>
+                            <![CDATA[<p>The Trump administration is actively pursuing ways to split the measles, mumps, and rubella (MMR) combination vaccine into individual shots for each of the three diseases—an idea <a href="https://arstechnica.com/health/2026/08/trump-signs-bonkers-order-that-cuts-vaccines-promotes-ones-that-dont-exist/">pushed by President Trump</a> that is based entirely on anti-vaccine misinformation and faces such significant obstacles that experts consider it nonsensical.</p>
+<p>According to <a href="https://www.politico.com/news/2026/12/03/trump-officials-weigh-single-shot-alternatives-to-childhood-measles-mumps-and-rubella-vaccine-01192467">reporting by Politico</a>, which cited former administration officials granted anonymity, the Trump administration is in active discussions on how to obtain or manufacture the separate immunizations. To date, no such vaccines are available in the US, and no such vaccines have approval from the US Food and Drug Administration.</p>
+<p>Trump announced the idea during a press event in August. At the time, Trump made a slew of false statements about the MMR vaccine, calling the safe, effective combination shot "quite lethal" and comparing vaccine doses to "the size of a bottle of soda." (A dose of MMR vaccine is a tenth of a teaspoon, or <a href="https://www.merckvaccines.com/mmr/dosing-administration/">0.5 mL</a>.) The event was to tout <a href="https://www.whitehouse.gov/presidential-actions/2026/08/delivering-gold-standard-childhood-vaccine-recommendations-for-americans/">an executive order</a>, which paradoxically calls for children to get fewer vaccines while also seeking to split the MMR vaccine into three shots. Children are recommended to get two doses of MMR, so the change would mean six shots given at six separate medical appointments, increasing the number of injections and medical appointments.</p><p><a href="https://arstechnica.com/health/2026/12/report-fda-actually-discussing-trumps-bonkers-idea-to-split-mmr-vaccine/">Read full article</a></p>
+<p><a href="https://arstechnica.com/health/2026/12/report-fda-actually-discussing-trumps-bonkers-idea-to-split-mmr-vaccine/#comments">Comments</a></p>
+]]>
+                        </content:encoded>
+                                    
+                                    <slash:comments>96</slash:comments>
+                
+                
+                <media:content url="https://cdn.arstechnica.net/wp-content/uploads/2026/08/GettyImages-2289379931-1152x648.jpg" type="image/jpeg" medium="image" width="1152" height="648">
+<media:thumbnail url="https://cdn.arstechnica.net/wp-content/uploads/2026/08/GettyImages-2289379931-500x500.jpg" width="500" height="500" />
+<media:credit>Getty | Bonnie Cash</media:credit><media:text>Robert F. Kennedy Jr., US secretary of Health and Human Services (HHS), center, speaks prior to US President Donald Trump, left, signing an executive order in the Oval Office of the White House in Washington, DC, US, on Monday, Aug. 10, 2026. </media:text></media:content>
+            </item>
+                    <item>
+                <title>The European Space Agency is seeking its own human spaceflight program</title>
+                <link>https://arstechnica.com/space/2026/12/the-european-space-agency-is-seeking-its-own-human-spaceflight-program/</link>
+                                    <comments>https://arstechnica.com/space/2026/12/the-european-space-agency-is-seeking-its-own-human-spaceflight-program/#comments</comments>
+                
+                <dc:creator>
+                    <![CDATA[Stephen Clark]]>
+                </dc:creator>
+                <pubDate>Fri, 04 Dec 2026 18:27:06 +0000</pubDate>
+                		<category><![CDATA[Space]]></category>
+		<category><![CDATA[crew transport vehicle]]></category>
+		<category><![CDATA[ESA]]></category>
+		<category><![CDATA[european space agency]]></category>
+                <guid isPermaLink="true">https://arstechnica.com/space/2026/12/the-european-space-agency-is-seeking-its-own-human-spaceflight-program/</guid>
+
+                                    <description>
+                        <![CDATA["There's a huge uncertainty for Europe if we want to continue exploring space with humans."]]>
+                    </description>
+                                                                <content:encoded>
+                            <![CDATA[<p>The European Space Agency will convene government ministers from its 23 member states in Rome later this month and ask for approval to take the first steps toward developing the continent's first independent human spaceflight program.</p>
+<p>The head of ESA's exploration department, Daniel Neuenschwander, said the agency will seek the go-ahead to redirect some $108 million (100 million euros) already in ESA's budget toward studies and early technology development for a future European crew vehicle. ESA will ask for permission to shift the same amount into a public-private partnership for a robotic lunar lander and move $65 million (60 million euros) into an account for constructing additional service modules for NASA's Orion crew spacecraft for Moon missions.</p>
+<p>A favorable outcome from the December 15 meeting would give ESA the green light to begin revamping how Europe explores space. The $110 million would be only the first tranche of funding for a European human spaceflight program estimated to cost around $10 billion over 10 years.</p><p><a href="https://arstechnica.com/space/2026/12/the-european-space-agency-is-seeking-its-own-human-spaceflight-program/">Read full article</a></p>
+<p><a href="https://arstechnica.com/space/2026/12/the-european-space-agency-is-seeking-its-own-human-spaceflight-program/#comments">Comments</a></p>
+]]>
+                        </content:encoded>
+                                    
+                                    <slash:comments>38</slash:comments>
+                
+                
+                <media:content url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/GettyImages-2304012313-1152x648.jpg" type="image/jpeg" medium="image" width="1152" height="648">
+<media:thumbnail url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/GettyImages-2304012313-500x500.jpg" width="500" height="500" />
+<media:credit>Krisztian Bocsi/Bloomberg via Getty Images</media:credit><media:text>Josef Aschbacher, director general of the European Space Agency, at the Sueddeutsche Zeitung Economic Summit in Berlin, Germany, on Tuesday, November 10, 2026.</media:text></media:content>
+            </item>
+                    <item>
+                <title>Robot dogs and drones win DARPA&#039;s disaster triage challenge</title>
+                <link>https://arstechnica.com/science/2026/12/robot-dogs-and-drones-win-darpas-disaster-triage-challenge/</link>
+                                    <comments>https://arstechnica.com/science/2026/12/robot-dogs-and-drones-win-darpas-disaster-triage-challenge/#comments</comments>
+                
+                <dc:creator>
+                    <![CDATA[Jacek Krywko]]>
+                </dc:creator>
+                <pubDate>Fri, 04 Dec 2026 17:37:42 +0000</pubDate>
+                		<category><![CDATA[Science]]></category>
+		<category><![CDATA[AI]]></category>
+		<category><![CDATA[casualties]]></category>
+		<category><![CDATA[darpa]]></category>
+		<category><![CDATA[drones]]></category>
+		<category><![CDATA[robots]]></category>
+		<category><![CDATA[triage]]></category>
+                <guid isPermaLink="true">https://arstechnica.com/science/2026/12/robot-dogs-and-drones-win-darpas-disaster-triage-challenge/</guid>
+
+                                    <description>
+                        <![CDATA[How a university team mixed people and tech to decide who needs treatment fast.]]>
+                    </description>
+                                                                <content:encoded>
+                            <![CDATA[<p>The finals of the DARPA Triage Challenge saw human medics supported by robots working in a scenario where a tornado had just ripped through an open-air market, leaving 54 casualties behind. Some were trapped in collapsed buildings and basements, some were slumped in cars, some were lying out in the open, and some were walking around asking for help.</p>
+<p>The challenge asked teams to build drones and ground robots that could find casualties, assess their injuries, and help human medics decide who to save first. The $1.5 million grand prize went to RoboScout, a University of Maryland team that paired custom drones with three Boston Dynamics Spot robot dogs.</p>
+<h2>Disasters on demand</h2>
+<p>Triage is a standard part of emergency response, but improving it is a challenge, since real disasters can't be studied like lab experiments. “All mass casualty or disaster scenarios are unique because you can't predict them,” said Jeremy Pamplin, a physician, retired US Army colonel, and the DARPA program manager who ran the challenge.</p><p><a href="https://arstechnica.com/science/2026/12/robot-dogs-and-drones-win-darpas-disaster-triage-challenge/">Read full article</a></p>
+<p><a href="https://arstechnica.com/science/2026/12/robot-dogs-and-drones-win-darpas-disaster-triage-challenge/#comments">Comments</a></p>
+]]>
+                        </content:encoded>
+                                    
+                                    <slash:comments>19</slash:comments>
+                
+                
+                <media:content url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/dtc-finals-systems-competition-roboscout-cairo-ugv-smoke-high-res-Large-1152x648.jpeg" type="image/jpeg" medium="image" width="1152" height="648">
+<media:thumbnail url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/dtc-finals-systems-competition-roboscout-cairo-ugv-smoke-high-res-Large-500x500.jpeg" width="500" height="500" />
+<media:credit>DARPA | Paul Flacks</media:credit></media:content>
+            </item>
+                    <item>
+                <title>Research roundup: 6 cool science stories we almost missed</title>
+                <link>https://arstechnica.com/science/2026/12/research-roundup-6-cool-science-stories-we-almost-missed-8/</link>
+                                    <comments>https://arstechnica.com/science/2026/12/research-roundup-6-cool-science-stories-we-almost-missed-8/#comments</comments>
+                
+                <dc:creator>
+                    <![CDATA[Jennifer Ouellette]]>
+                </dc:creator>
+                <pubDate>Fri, 04 Dec 2026 17:10:18 +0000</pubDate>
+                		<category><![CDATA[Science]]></category>
+		<category><![CDATA[Archaeology]]></category>
+                <guid isPermaLink="true">https://arstechnica.com/science/2026/12/research-roundup-6-cool-science-stories-we-almost-missed-8/</guid>
+
+                                    <description>
+                        <![CDATA[Plus: a bull and a donkey find forbidden love, Iron Age king was really a queen, and more.]]>
+                    </description>
+                                                                <content:encoded>
+                            <![CDATA[<p>It’s a regrettable reality that there is never enough time to cover all the interesting scientific stories we come across. So every month, we highlight a handful of the best stories that nearly slipped through the cracks. November’s list includes making a xylophone from 3D-printed metamaterial blocks, the unlikely love between a bull and a male donkey, an Iron Age king who was probably really a queen, and the mystery of why cats meow more at humans than at other cats.</p>
+<h2>Metamaterial xylophone</h2>
+<figure class="video ars-wp-video ars-wp-video--horizontal">
+  <div class="" style="">
+    <div class="wrapper ars-wp-video-wrapper relative" style="aspect-ratio: 4.4086021505376;">
+      <video class="wp-video-shortcode absolute w-full h-full object-contain left-0 top-0" id="video-2182028-1" width="820" height="186" preload="metadata" controls="controls"><source type="video/mp4" src="https://cdn.arstechnica.net/wp-content/uploads/2026/11/Xylophone_Demo_NP10588.mp4?_=1"></source>Credit: King Mongkut's Institute of Technology Ladkrabang (Thailand)</video>
+    </div>
+
+    <figcaption>
+      <span class="icon caption-arrow icon-drop-indicator"></span>
+      <div class="caption font-impact dusk:text-gray-300 mb-4 mt-2 inline-flex flex-row items-stretch gap-1 text-base leading-tight text-gray-400 dark:text-gray-300">
+    <div class="caption-icon bg-[left_top_5px] w-[10px] shrink-0"></div>
+    <div class="caption-content">
+      Credit: King Mongkut's Institute of Technology Ladkrabang (Thailand)
+
+          </div>
+  </div>
+    </figcaption>
+  </div>
+</figure>
+
+<p>Many people no doubt recall playing with simple toy xylophones as children or encountering them in grade school classrooms. It's an ancient instrument with many variations, but the basic form consists of wooden bars of varying lengths—which determine the pitch—arranged in a musical scale, played by striking the bars with a wooden mallet. Some versions incorporate built-in resonators to enhance and sustain the tone.</p>
+<p>Scientists at King Mongkut's Institute of Technology Ladkrabang in Thailand have figured out how to build a simple xylophone made up entirely of blocks of the same length. The secret, according to <a href="https://journals.aps.org/prapplied/abstract/10.1103/vnl2-6twc">a paper</a> published in the journal Physical Review Applied, is that the blocks are made of 3D-printed <a href="https://en.wikipedia.org/wiki/Metamaterial">metamaterials</a> whose internal design determines the different pitches. You can watch a video (above) of the researchers testing their prototype xylophone blocks with a rousing rendition of "Do Re Mi" from <em>The Sound of Music</em>.</p><p><a href="https://arstechnica.com/science/2026/12/research-roundup-6-cool-science-stories-we-almost-missed-8/">Read full article</a></p>
+<p><a href="https://arstechnica.com/science/2026/12/research-roundup-6-cool-science-stories-we-almost-missed-8/#comments">Comments</a></p>
+]]>
+                        </content:encoded>
+                                    
+                                    <slash:comments>48</slash:comments>
+                
+                
+                <media:content url="https://cdn.arstechnica.net/wp-content/uploads/2026/11/xylophone-1152x648.jpg" type="image/jpeg" medium="image" width="1152" height="648">
+<media:thumbnail url="https://cdn.arstechnica.net/wp-content/uploads/2026/11/xylophone-500x500.jpg" width="500" height="500" />
+<media:credit>King Mongkut's Institute of Technology Ladkrabang (Thailand)</media:credit></media:content>
+            </item>
+                    <item>
+                <title>Rocket Report: Iran phones a friend for ICBMs; Amazon shores up launch capacity</title>
+                <link>https://arstechnica.com/space/2026/12/rocket-report-iran-phones-a-friend-for-icbms-amazon-shores-up-launch-capacity/</link>
+                                    <comments>https://arstechnica.com/space/2026/12/rocket-report-iran-phones-a-friend-for-icbms-amazon-shores-up-launch-capacity/#comments</comments>
+                
+                <dc:creator>
+                    <![CDATA[Stephen Clark]]>
+                </dc:creator>
+                <pubDate>Fri, 04 Dec 2026 16:16:49 +0000</pubDate>
+                		<category><![CDATA[Space]]></category>
+		<category><![CDATA[Amazon]]></category>
+		<category><![CDATA[blue origin]]></category>
+		<category><![CDATA[china]]></category>
+		<category><![CDATA[falcon 9]]></category>
+		<category><![CDATA[india]]></category>
+		<category><![CDATA[isar aerospace]]></category>
+		<category><![CDATA[launch]]></category>
+		<category><![CDATA[long march 2f]]></category>
+		<category><![CDATA[new glenn]]></category>
+		<category><![CDATA[PSLV]]></category>
+		<category><![CDATA[rocket report]]></category>
+		<category><![CDATA[russia]]></category>
+		<category><![CDATA[shenzhou]]></category>
+		<category><![CDATA[soyuz]]></category>
+		<category><![CDATA[spacex]]></category>
+                <guid isPermaLink="true">https://arstechnica.com/space/2026/12/rocket-report-iran-phones-a-friend-for-icbms-amazon-shores-up-launch-capacity/</guid>
+
+                                    <description>
+                        <![CDATA[Northrop Grumman continues relying on SpaceX to launch its Cygnus cargo ship to the ISS.]]>
+                    </description>
+                                                                <content:encoded>
+                            <![CDATA[<p>Welcome to Edition 9.21 of the Rocket Report! We're back with plenty of news after a hearty Thanksgiving.</p>
+<p>Amazon is moving to shore up launch capacity for its satellite broadband network after United Launch Alliance's Vulcan rocket failed last month. Germany's Isar Aerospace is chasing higher ambitions with a new launch pad and a new rocket. And there's news on the intersection of Russian rockets and Russia's role in two wars.</p>
+<p>We also note one of the <a href="https://x.com/astro_anil/status/2127078004064940254?a=flb0DGFWgsMbPhd6_X4&amp;s=20">most unique launch photos</a> ever taken. NASA astronaut Anil Menon caught a glimpse from the International Space Station of a SpaceX Falcon 9 rocket shortly after liftoff from Cape Canaveral, Florida, on the way to the complex with a Cygnus cargo ship.</p><p><a href="https://arstechnica.com/space/2026/12/rocket-report-iran-phones-a-friend-for-icbms-amazon-shores-up-launch-capacity/">Read full article</a></p>
+<p><a href="https://arstechnica.com/space/2026/12/rocket-report-iran-phones-a-friend-for-icbms-amazon-shores-up-launch-capacity/#comments">Comments</a></p>
+]]>
+                        </content:encoded>
+                                    
+                                    <slash:comments>71</slash:comments>
+                
+                
+                <media:content url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/aniil_f9-1152x648-1796399244.jpg" type="image/jpeg" medium="image" width="1152" height="648">
+<media:thumbnail url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/aniil_f9-500x500.jpg" width="500" height="500" />
+<media:credit>NASA/Anil Menon</media:credit><media:text>This photograph from NASA astronaut Anil Menon shows SpaceX's Falcon 9 rocket shortly after liftoff from Cape Canaveral, Florida, with a Cygnus supply ship. Menon took the photo from a perch on the International Space Station, the mission's destination, as it flew more than 200 miles overhead.</media:text></media:content>
+            </item>
+                    <item>
+                <title>An unprecedented El Niño is making a bad climate situation worse</title>
+                <link>https://arstechnica.com/science/2026/12/record-breaking-el-nino-could-wreak-havoc-well-into-2027/</link>
+                                    <comments>https://arstechnica.com/science/2026/12/record-breaking-el-nino-could-wreak-havoc-well-into-2027/#comments</comments>
+                
+                <dc:creator>
+                    <![CDATA[Georgina Gustin, Inside Climate News]]>
+                </dc:creator>
+                <pubDate>Fri, 04 Dec 2026 14:59:01 +0000</pubDate>
+                		<category><![CDATA[Science]]></category>
+		<category><![CDATA[climate change]]></category>
+		<category><![CDATA[El Niño]]></category>
+		<category><![CDATA[global warming]]></category>
+		<category><![CDATA[syndication]]></category>
+		<category><![CDATA[WMO]]></category>
+                <guid isPermaLink="true">https://arstechnica.com/science/2026/12/record-breaking-el-nino-could-wreak-havoc-well-into-2027/</guid>
+
+                                    <description>
+                        <![CDATA[The weather pattern could push nearly 50 million more people into food insecurity.]]>
+                    </description>
+                                                                <content:encoded>
+                            <![CDATA[<p>The World Meteorological Organization said Thursday that the record-breaking “super” El Niño, which has already stoked temperatures and natural disasters around the world, will continue well into next year, longer than previously projected.</p>
+<p>The weather phenomenon has already ushered extreme drought to parts of South America, fanned wildfires across a huge swath of Indonesia’s peatlands, and unleashed flooding and <a href="https://insideclimatenews.org/news/26112026/california-endures-historic-coastal-flooding-waves-thanksgiving/">dangerously elevated seas</a> from California to Peru. Its impacts will peak over the next month, but will likely continue well into May of 2027.</p>
+<p>“There is nothing higher in WMO classifications than ‘very strong’ but it is quite clear that we are running out of superlatives for this event,” said WMO Secretary-General Celeste Saulo in a <a href="https://wmo.int/news/media-centre/record-breaking-el-nino-set-continue-until-least-march-2027">statement released</a> Thursday.</p><p><a href="https://arstechnica.com/science/2026/12/record-breaking-el-nino-could-wreak-havoc-well-into-2027/">Read full article</a></p>
+<p><a href="https://arstechnica.com/science/2026/12/record-breaking-el-nino-could-wreak-havoc-well-into-2027/#comments">Comments</a></p>
+]]>
+                        </content:encoded>
+                                    
+                                    <slash:comments>84</slash:comments>
+                
+                
+                <media:content url="https://cdn.arstechnica.net/wp-content/uploads/2017/10/12308593123_9123082aa1_k-1152x648.jpg" type="image/jpeg" medium="image" width="1152" height="648">
+<media:thumbnail url="https://cdn.arstechnica.net/wp-content/uploads/2017/10/12308593123_9123082aa1_k-500x500.jpg" width="500" height="500" />
+<media:credit>Bob Nichols, USDA</media:credit></media:content>
+            </item>
+                    <item>
+                <title>Win hardware, collectibles, and more in the 2026 Ars Technica Charity Drive</title>
+                <link>https://arstechnica.com/gaming/2026/12/win-hardware-collectibles-and-more-in-the-2026-ars-technica-charity-drive/</link>
+                                    <comments>https://arstechnica.com/gaming/2026/12/win-hardware-collectibles-and-more-in-the-2026-ars-technica-charity-drive/#comments</comments>
+                
+                <dc:creator>
+                    <![CDATA[Kyle Orland]]>
+                </dc:creator>
+                <pubDate>Fri, 04 Dec 2026 12:00:10 +0000</pubDate>
+                		<category><![CDATA[Features]]></category>
+		<category><![CDATA[Gaming]]></category>
+		<category><![CDATA[charity drive]]></category>
+                <guid isPermaLink="true">https://arstechnica.com/gaming/2026/12/win-hardware-collectibles-and-more-in-the-2026-ars-technica-charity-drive/</guid>
+
+                                    <description>
+                        <![CDATA[Help yourself to prizes by helping us raise money for good causes.]]>
+                    </description>
+                                                                <content:encoded>
+                            <![CDATA[<p>It's once again that special time of year when we give you a chance to do well by doing good. That's right—it's the 2026 edition of our annual Charity Drive.</p>
+<p>Every year <a href="http://arstechnica.com/gaming/2007/11/the-opposable-thumbs-childs-play-giveaway-you-donate-we-give-you-stuff/">since 2007</a>, we've encouraged readers to give to <a href="https://childsplaycharity.org/">Penny Arcade's Child's Play charity</a>, which provides toys and games to kids being treated in hospitals around the world. In recent years, we've added the <a href="https://supporters.eff.org/donate/">Electronic Frontier Foundation</a> to our charity push, aiding in their efforts to defend Internet freedom. This year, as always, we're providing some extra incentive for those donations by offering donors a chance to win pieces of our big pile of vendor-provided swag. We can't keep it, and we don't want it clogging up our offices, so it's now yours to win.</p>
+<p>This year's swag pile is full of high-value geek goodies. <strong>We have dozens of prizes valued at nearly $4,000 total</strong>, including gaming hardware and collectibles, apparel, and more. In 2025, Ars readers <a href="https://arstechnica.com/gaming/2026/01/ars-readers-gave-over-42000-in-our-2025-charity-drive/">raised over $42,000 for charity</a>, contributing to a total haul of <strong>nearly $600,000 since 2007.</strong> We want to raise even more this year, and we can do it if readers dig deep.</p><p><a href="https://arstechnica.com/gaming/2026/12/win-hardware-collectibles-and-more-in-the-2026-ars-technica-charity-drive/">Read full article</a></p>
+<p><a href="https://arstechnica.com/gaming/2026/12/win-hardware-collectibles-and-more-in-the-2026-ars-technica-charity-drive/#comments">Comments</a></p>
+]]>
+                        </content:encoded>
+                                    
+                                    <slash:comments>33</slash:comments>
+                
+                
+                <media:content url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/charity-1152x648.jpg" type="image/jpeg" medium="image" width="1152" height="648">
+<media:thumbnail url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/charity-500x500.jpg" width="500" height="500" />
+<media:credit>Kyle Orland</media:credit><media:text>Just some of the prizes you can win if you enter our charity drive sweepstakes.</media:text></media:content>
+            </item>
+                    <item>
+                <title>The NSA&#039;s six steps to prepare for post-quantum cryptography</title>
+                <link>https://arstechnica.com/gadgets/2026/12/the-nsas-six-steps-to-prepare-for-post-quantum-cryptography/</link>
+                                    <comments>https://arstechnica.com/gadgets/2026/12/the-nsas-six-steps-to-prepare-for-post-quantum-cryptography/#comments</comments>
+                
+                <dc:creator>
+                    <![CDATA[Nick Indge]]>
+                </dc:creator>
+                <pubDate>Thu, 03 Dec 2026 22:46:16 +0000</pubDate>
+                		<category><![CDATA[Security]]></category>
+		<category><![CDATA[Tech]]></category>
+		<category><![CDATA[cnsa]]></category>
+		<category><![CDATA[Executive Order 14412]]></category>
+		<category><![CDATA[National Security Agency]]></category>
+		<category><![CDATA[post quantum cryptography]]></category>
+                <guid isPermaLink="true">https://arstechnica.com/gadgets/2026/12/the-nsas-six-steps-to-prepare-for-post-quantum-cryptography/</guid>
+
+                                    <description>
+                        <![CDATA[Preparing for quantum-safe encryption means securing today's systems. ]]>
+                    </description>
+                                                                <content:encoded>
+                            <![CDATA[<p>The National Security Agency has urged National Security Systems operators to accelerate their move to post-quantum cryptography immediately. Ars' <a href="https://arstechnica.com/security/2026/12/nsa-advises-immediate-transition-to-quantum-safe-crypto-what-you-should-know/">Dan Goodin covered</a> what's behind the announcement, what remains unclear, and whether there's cause for alarm. For administrators on the front lines who need to act, a helpful document is available.</p>
+<p>The NSA released the advisory memo "<a href="https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF">Immediate Actions to Push Toward Post-Quantum</a>" to provide guidance “to be shared broadly to reach all appropriate stakeholders.” The memo serves as a checklist of best practices to ensure what the NSA calls “quick wins with the broadest reach first” and aligns with planned transitions as outlined in <a href="https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/">Executive Order 14412</a>. The memo lists six ordered steps to prepare organizations for post-quantum cryptography (PQC), with an emphasis on National Security Systems.</p>
+<h2>Inventory</h2>
+<p>The guidance starts by identifying systems that currently use cryptographic algorithms that need updating. Organizations should then harden or replace any vulnerable systems. The guidance covers TLS (Transport Layer Security), IPsec, SSH, PKI (public key infrastructure), Wi-Fi, credentials, and code signing. By creating an inventory of vulnerable systems and dependencies, the NSA says items flagged as mission-critical can be prioritized over more isolated systems. Admins are advised to prioritize any system using algorithms not approved by <a href="https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0__FAQ_v2.2.PDFA_2.0_FAQ_.PDF">CNSA 2.0</a> or CNSA 1.0 (Commercial National Security Algorithm Suite). The memo advises CNSA 1.0 as a baseline for systems that cannot support post-quantum algorithms. Anything that can’t be upgraded even to CNSA 1.0 goes into a mitigation plan, where the memo suggests a hardware refresh as the eventual fix.</p><p><a href="https://arstechnica.com/gadgets/2026/12/the-nsas-six-steps-to-prepare-for-post-quantum-cryptography/">Read full article</a></p>
+<p><a href="https://arstechnica.com/gadgets/2026/12/the-nsas-six-steps-to-prepare-for-post-quantum-cryptography/#comments">Comments</a></p>
+]]>
+                        </content:encoded>
+                                    
+                                    <slash:comments>109</slash:comments>
+                
+                
+                <media:content url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/NSA_Ops_1_Building-1152x648.jpg" type="image/jpeg" medium="image" width="1152" height="648">
+<media:thumbnail url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/NSA_Ops_1_Building-500x500.jpg" width="500" height="500" />
+<media:credit>National Security Agency</media:credit></media:content>
+            </item>
+                    <item>
+                <title>Man dies after eating cheesesteak, deepening mystery of tick-linked allergy</title>
+                <link>https://arstechnica.com/health/2026/12/killed-by-a-cheesesteak-man-dies-from-mysterious-tick-linked-allergy/</link>
+                                    <comments>https://arstechnica.com/health/2026/12/killed-by-a-cheesesteak-man-dies-from-mysterious-tick-linked-allergy/#comments</comments>
+                
+                <dc:creator>
+                    <![CDATA[Beth Mole]]>
+                </dc:creator>
+                <pubDate>Thu, 03 Dec 2026 22:27:30 +0000</pubDate>
+                		<category><![CDATA[Health]]></category>
+		<category><![CDATA[allergy]]></category>
+		<category><![CDATA[alpha-gal]]></category>
+		<category><![CDATA[anaphylaxis]]></category>
+		<category><![CDATA[case report]]></category>
+                <guid isPermaLink="true">https://arstechnica.com/health/2026/12/killed-by-a-cheesesteak-man-dies-from-mysterious-tick-linked-allergy/</guid>
+
+                                    <description>
+                        <![CDATA[Researchers still don't know why tick bites sometimes spark deadly allergic reactions.]]>
+                    </description>
+                                                                <content:encoded>
+                            <![CDATA[<p>One evening in central Missouri, a man in his mid-30s had a cheesesteak sandwich for dinner. The man was in good health generally, and, with nothing amiss, later that evening, he headed to bed. But in the middle of the night—approximately six hours after his meal—he awoke in such severe pain he needed help from his wife to get to the bathroom. There, he died on the floor.</p>
+<p>Medical experts can't say with absolute certainty what led to the man's tragic, untimely death. But all the evidence points to a mysterious meat allergy linked to bites from the lone star tick.</p>
+<p>The allergy is called <a href="https://arstechnica.com/health/2023/07/tick-bites-can-cause-meat-allergies-up-to-450000-people-in-us-may-be-affected/">alpha-gal syndrome</a> (AGS), which refers to a double-sugar molecule called galactose-α-1,3-galactose. This disaccharide is found in the saliva of certain ticks, including lone star ticks. But it's far from unique to ticks; alpha-gal also decorates the cells of most nonprimate mammals, including those eaten by humans, such as pigs and cows.</p><p><a href="https://arstechnica.com/health/2026/12/killed-by-a-cheesesteak-man-dies-from-mysterious-tick-linked-allergy/">Read full article</a></p>
+<p><a href="https://arstechnica.com/health/2026/12/killed-by-a-cheesesteak-man-dies-from-mysterious-tick-linked-allergy/#comments">Comments</a></p>
+]]>
+                        </content:encoded>
+                                    
+                                    <slash:comments>188</slash:comments>
+                
+                
+                <media:content url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/GettyImages-1230557923-1024x648.jpg" type="image/jpeg" medium="image" width="1024" height="648">
+<media:thumbnail url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/GettyImages-1230557923-500x500.jpg" width="500" height="500" />
+<media:credit>Getty | Deb Lindsey</media:credit><media:text>A Philly Cheesesteak sandwich </media:text></media:content>
+            </item>
+                    <item>
+                <title>Amazon tightens safety rules after AI toys teach kids about knives and sex</title>
+                <link>https://arstechnica.com/ai/2026/12/amazon-tightens-safety-rules-after-ai-toys-teach-kids-about-knives-and-sex/</link>
+                                    <comments>https://arstechnica.com/ai/2026/12/amazon-tightens-safety-rules-after-ai-toys-teach-kids-about-knives-and-sex/#comments</comments>
+                
+                <dc:creator>
+                    <![CDATA[Kyle Orland]]>
+                </dc:creator>
+                <pubDate>Thu, 03 Dec 2026 21:38:30 +0000</pubDate>
+                		<category><![CDATA[AI]]></category>
+		<category><![CDATA[Amazon]]></category>
+		<category><![CDATA[safety]]></category>
+		<category><![CDATA[Toys]]></category>
+                <guid isPermaLink="true">https://arstechnica.com/ai/2026/12/amazon-tightens-safety-rules-after-ai-toys-teach-kids-about-knives-and-sex/</guid>
+
+                                    <description>
+                        <![CDATA[Chatbot-powered toys need "pre-approval," content filtering before being sold.]]>
+                    </description>
+                                                                <content:encoded>
+                            <![CDATA[<p>Amazon has begun requiring that AI-enabled children's toys go through an "enhanced safety listing compliance" pre-approval process before they can be sold on the platform. The move comes after a number of investigations found many of these toys sharing dangerous and/or sexually explicit information with their young target audiences, often despite guardrails meant to prevent just that.</p>
+<p>Amazon's <a href="https://sellercentral.amazon.com/help/hub/reference/external/GKJRA3FRPRKVBJJS?locale=en-US">Seller Central page on children's toys</a> now notes that sellers of AI-enabled products in the category must first provide "evidence that the toy (1) complies with applicable privacy laws and age-appropriate design codes, and (2) includes child safety and privacy features such as content filtering designed for children, parental controls over activity, limits, and content, and parental review and deletion of their child's data."</p>
+<p>The new policy applies to products that are intended for children under 14 years of age and which "use generative artificial intelligence (AI) to create new, non-repeating responses or content based on a child's voice, text, drawings, photos, or gestures," Amazon writes. That includes toys that "require a companion app with AI functionality" but excludes AI-enabled products designed for adults or products with optional AI features that can be turned off.</p><p><a href="https://arstechnica.com/ai/2026/12/amazon-tightens-safety-rules-after-ai-toys-teach-kids-about-knives-and-sex/">Read full article</a></p>
+<p><a href="https://arstechnica.com/ai/2026/12/amazon-tightens-safety-rules-after-ai-toys-teach-kids-about-knives-and-sex/#comments">Comments</a></p>
+]]>
+                        </content:encoded>
+                                    
+                                    <slash:comments>114</slash:comments>
+                
+                
+                <media:content url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/aitoys-1152x648.webp" type="image/webp" medium="image" width="1152" height="648">
+<media:thumbnail url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/aitoys-500x500.webp" width="500" height="500" />
+<media:credit>US PIRG</media:credit><media:text>Some of the innocuous-looking AI-powered toys that PIRG found could give inappropriate responses to children.</media:text></media:content>
+            </item>
+                    <item>
+                <title>Two intact royal tombs discovered in Guatemalan jungle</title>
+                <link>https://arstechnica.com/science/2026/12/two-intact-royal-tombs-discovered-in-guatemalan-jungle/</link>
+                                    <comments>https://arstechnica.com/science/2026/12/two-intact-royal-tombs-discovered-in-guatemalan-jungle/#comments</comments>
+                
+                <dc:creator>
+                    <![CDATA[Jennifer Ouellette]]>
+                </dc:creator>
+                <pubDate>Thu, 03 Dec 2026 20:35:00 +0000</pubDate>
+                		<category><![CDATA[Science]]></category>
+		<category><![CDATA[Archaeology]]></category>
+		<category><![CDATA[National Geographic]]></category>
+                <guid isPermaLink="true">https://arstechnica.com/science/2026/12/two-intact-royal-tombs-discovered-in-guatemalan-jungle/</guid>
+
+                                    <description>
+                        <![CDATA[The find could help resolve a longstanding debate about a crucial period in Maya history.]]>
+                    </description>
+                                                                <content:encoded>
+                            <![CDATA[<figure class="video ars-wp-video ars-wp-video--horizontal">
+  <div class="" style="">
+    <div class="wrapper ars-wp-video-wrapper relative" style="aspect-ratio: 1.5;">
+      <video class="wp-video-shortcode absolute w-full h-full object-contain left-0 top-0" id="video-2184525-2" width="1080" height="720" preload="metadata" controls="controls"><source type="video/mp4" src="https://cdn.arstechnica.net/wp-content/uploads/2026/12/ND001671_LaHonradez_GMA-opt.mp4?_=2"></source>Credit: National Geographic</video>
+    </div>
+
+    <figcaption>
+      <span class="icon caption-arrow icon-drop-indicator"></span>
+      <div class="caption font-impact dusk:text-gray-300 mb-4 mt-2 inline-flex flex-row items-stretch gap-1 text-base leading-tight text-gray-400 dark:text-gray-300">
+    <div class="caption-icon bg-[left_top_5px] w-[10px] shrink-0"></div>
+    <div class="caption-content">
+      Credit: National Geographic
+
+          </div>
+  </div>
+    </figcaption>
+  </div>
+</figure>
+
+<p>Archaeologists have discovered two 1,650-year-old royal tombs in the Guatemalan jungle that could help resolve a long-standing debate about a crucial period in Maya history, according to a <a href="https://www.nationalgeographic.com/history/article/maya-royal-tomb-discovery-cremation-pit">new article</a> in National Geographic. While looters ransacked the area between the 1970s and the 1990s, these tombs remained undisturbed, enabling the team to retrieve several cultural treasures.</p>
+<p>The debate centers on an event around 378 CE known as the "entrada," when an army from a rival civilization called <a href="https://en.wikipedia.org/wiki/Teotihuacan">Teotihuacan</a> attacked La Honradez, an ancient Maya city, and replaced their rulers with new ones who answered to Teotihuacan. Some archaeologists believe that even after this violent attack, relations between the two groups remained largely peaceful and based on trade and diplomacy. For example, evidence suggests the Maya incorporated Teotihuacan iconography into their pottery and painted murals.</p>
+<p>Another faction thinks that this is incorrect and that the Teotihuacan people repeatedly brutalized the Maya in order to force their culture onto them. Archaeologist and National Geographic Explorer Francisco Estrada-Belli supports this counterview, and his team's latest discovery could provide new evidence for that hypothesis.</p><p><a href="https://arstechnica.com/science/2026/12/two-intact-royal-tombs-discovered-in-guatemalan-jungle/">Read full article</a></p>
+<p><a href="https://arstechnica.com/science/2026/12/two-intact-royal-tombs-discovered-in-guatemalan-jungle/#comments">Comments</a></p>
+]]>
+                        </content:encoded>
+                                    
+                                    <slash:comments>36</slash:comments>
+                
+                
+                <media:content url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/tombs1-1152x648-1796248048.jpg" type="image/jpeg" medium="image" width="1152" height="648">
+<media:thumbnail url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/tombs1-500x500.jpg" width="500" height="500" />
+<media:credit>Ruben Salgado Escudero/National Geographic</media:credit><media:text>This looters' tunnel runs through the Pyramid of the Sun God K'inich at the ancient city of La Honradez</media:text></media:content>
+            </item>
+                    <item>
+                <title>The Apollo 11 memorabilia hiding in Rocky for 50 years</title>
+                <link>https://arstechnica.com/space/2026/12/the-apollo-11-memorabilia-hiding-in-rocky-for-50-years/</link>
+                                    <comments>https://arstechnica.com/space/2026/12/the-apollo-11-memorabilia-hiding-in-rocky-for-50-years/#comments</comments>
+                
+                <dc:creator>
+                    <![CDATA[Robert Pearlman]]>
+                </dc:creator>
+                <pubDate>Thu, 03 Dec 2026 20:22:32 +0000</pubDate>
+                		<category><![CDATA[Space]]></category>
+		<category><![CDATA[1970s glassware]]></category>
+		<category><![CDATA[Apollo 11 drinkware]]></category>
+		<category><![CDATA[Apollo 11 glass]]></category>
+		<category><![CDATA[Apollo 11 mission patch]]></category>
+		<category><![CDATA[Apollo 11 promotional glass]]></category>
+		<category><![CDATA[Apollo 11 tumbler]]></category>
+		<category><![CDATA[Apollo Creed]]></category>
+		<category><![CDATA[Apollo missions collectibles]]></category>
+		<category><![CDATA[buzz aldrin]]></category>
+		<category><![CDATA[Libbey Glass]]></category>
+		<category><![CDATA[Libbey Inc.]]></category>
+		<category><![CDATA[Man on the Moon July 20 1969]]></category>
+		<category><![CDATA[Marathon Oil]]></category>
+		<category><![CDATA[michael collins]]></category>
+		<category><![CDATA[moon landing in Rocky]]></category>
+		<category><![CDATA[NASA wake-up calls]]></category>
+		<category><![CDATA[neil armstrong]]></category>
+		<category><![CDATA[Owens-Illinois]]></category>
+		<category><![CDATA[period-accurate props]]></category>
+		<category><![CDATA[prop]]></category>
+		<category><![CDATA[Rocky 50th anniversary]]></category>
+		<category><![CDATA[Rocky Balboa secretary desk]]></category>
+		<category><![CDATA[Rocky movie]]></category>
+		<category><![CDATA[Rocky prequel]]></category>
+		<category><![CDATA[set dressing]]></category>
+		<category><![CDATA[Shirley O'Hara]]></category>
+		<category><![CDATA[Space Hipsters]]></category>
+		<category><![CDATA[space memorabilia]]></category>
+		<category><![CDATA[space shuttle theme song]]></category>
+		<category><![CDATA[Steve Kristal]]></category>
+		<category><![CDATA[STS-41C]]></category>
+		<category><![CDATA[Sylvester Stallone]]></category>
+		<category><![CDATA[Tranquility Base]]></category>
+                <guid isPermaLink="true">https://arstechnica.com/space/2026/12/the-apollo-11-memorabilia-hiding-in-rocky-for-50-years/</guid>
+
+                                    <description>
+                        <![CDATA[Happy Rocky Day!]]>
+                    </description>
+                                                                <content:encoded>
+                            <![CDATA[<p>What is red, white, and blue, a nod to the first Moon landing, and appears in the original <em>Rocky</em> movie released 50 years ago?</p>
+<p>If you answered "Apollo Creed in his boxing trunks," that is a good guess! It is also incorrect, but it would likely be the most popular answer if this were a poll. Rather, <a href="https://www.collectspace.com/news/news-120326a-rocky-movie-apollo-11-memorabilia-libbey-glass.html" target="_blank" rel="noopener">the answer is much more subtle</a>, so much so that you probably need to have lived through that era or be an avid space enthusiast—if not also a space memorabilia collector—to know what it is, let alone spot it on screen.</p>
+<p>Someone like Steve Kristal.</p><p><a href="https://arstechnica.com/space/2026/12/the-apollo-11-memorabilia-hiding-in-rocky-for-50-years/">Read full article</a></p>
+<p><a href="https://arstechnica.com/space/2026/12/the-apollo-11-memorabilia-hiding-in-rocky-for-50-years/#comments">Comments</a></p>
+]]>
+                        </content:encoded>
+                                    
+                                    <slash:comments>34</slash:comments>
+                
+                
+                <media:content url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/news-120326a-lg-1152x648.jpg" type="image/jpeg" medium="image" width="1152" height="648">
+<media:thumbnail url="https://cdn.arstechnica.net/wp-content/uploads/2026/12/news-120326a-lg-500x500.jpg" width="500" height="500" />
+<media:credit>Amazon MGM Studios</media:credit><media:text>A still from the 1976 movie &lt;em&gt;Rocky&lt;/em&gt; showing boxer Rocky Balboa (Sylvester Stallone), a secretary (Shirley O'Hara) and a long-overlooked bit of Apollo 11 memorabilia. </media:text></media:content>
+            </item>
+                    <item>
+                <title>Google gives Googlebook OS some much-needed attention in big December update</title>
+                <link>https://arstechnica.com/gadgets/2026/12/first-major-googlebook-update-improves-virtual-desktops-file-management-and-more/</link>
+                                    <comments>https://arstechnica.com/gadgets/2026/12/first-major-googlebook-update-improves-virtual-desktops-file-management-and-more/#comments</comments>
+                
+                <dc:creator>
+                    <![CDATA[Ryan Whitwam]]>
+                </dc:creator>
+                <pubDate>Thu, 03 Dec 2026 20:01:42 +0000</pubDate>
+                		<category><![CDATA[Google]]></category>
+		<category><![CDATA[Tech]]></category>
+		<category><![CDATA[android]]></category>
+		<category><![CDATA[google]]></category>
+		<category><![CDATA[googlebooks]]></category>
+		<category><![CDATA[laptops]]></category>
+                <guid isPermaLink="true">https://arstechnica.com/gadgets/2026/12/first-major-googlebook-update-improves-virtual-desktops-file-management-and-more/</guid>
+
+                                    <description>
+                        <![CDATA[Google is addressing several notable pain points in its new laptop OS. ]]>
+                    </description>
+                                                                <content:encoded>
+                            <![CDATA[<p>Googlebooks <a href="https://arstechnica.com/reviews/2026/10/googlebook-review-android-on-a-laptop-is-still-android/">launched in October</a>, turning Android into a proper desktop operating system. However, it was still missing a lot compared to more established operating systems. Google hasn't made up all the ground, but the new <a href="https://blog.google/products-and-platforms/devices/googlebook/december-2026-update/">December Googlebook update</a> includes some noteworthy improvements. Keyboard remaping, file management, media and gaming, and virtual desktops are all getting some attention in the first major Googlebook update.</p>
+<p>While Googlebooks are Android under the hood, Google recognized that a desktop environment calls for real file management. The Files app did the job at launch, but it was missing some basic features. In this update, Google is getting with the program to add two highly requested features: pinned folders and network shares.</p>
+<img width="1624" height="1082" src="https://cdn.arstechnica.net/wp-content/uploads/2026/12/bokc5nc7kd5i1.webp" class="fullwidth full" alt="" decoding="async" loading="lazy" srcset="https://cdn.arstechnica.net/wp-content/uploads/2026/12/bokc5nc7kd5i1.webp 1624w, https://cdn.arstechnica.net/wp-content/uploads/2026/12/bokc5nc7kd5i1-640x426.webp 640w, https://cdn.arstechnica.net/wp-content/uploads/2026/12/bokc5nc7kd5i1-1024x682.webp 1024w, https://cdn.arstechnica.net/wp-content/uploads/2026/12/bokc5nc7kd5i1-768x512.webp 768w, https://cdn.arstechnica.net/wp-content/uploads/2026/12/bokc5nc7kd5i1-1536x1023.webp 1536w, https://cdn.arstechnica.net/wp-content/uploads/2026/12/bokc5nc7kd5i1-980x653.webp 980w, https://cdn.arstechnica.net/wp-content/uploads/2026/12/bokc5nc7kd5i1-1440x959.webp 1440w" sizes="auto, (max-width: 1624px) 100vw, 1624px">
+      SMB storage settings in Googlebook OS.
+        Credit:
+          Google
+      
+<p>Now, you can pin any folder to the sidebar, allowing you to access it alongside the pre-populated links to downloads, screenshots, and so on. This works with both local and cloud storage platforms like Google Drive. To add network shares, you will have to do a little legwork. The option is under Storage in the main system settings, but you have to manually enter the SMB URL—there's no network scanning. Hey, it's better than nothing.</p><p><a href="https://arstechnica.com/gadgets/2026/12/first-major-googlebook-update-improves-virtual-desktops-file-management-and-more/">Read full article</a></p>
+<p><a href="https://arstechnica.com/gadgets/2026/12/first-major-googlebook-update-improves-virtual-desktops-file-management-and-more/#comments">Comments</a></p>
+]]>
+                        </content:encoded>
+                                    
+                                    <slash:comments>44</slash:comments>
+                
+                
+                <media:content url="https://cdn.arstechnica.net/wp-content/uploads/2026/10/Googlebooks-8-1152x648.jpg" type="image/jpeg" medium="image" width="1152" height="648">
+<media:thumbnail url="https://cdn.arstechnica.net/wp-content/uploads/2026/10/Googlebooks-8-500x500.jpg" width="500" height="500" />
+<media:credit>Ryan Whitwam</media:credit><media:text>The Glowbar gets a little more fun with the December update.</media:text></media:content>
+            </item>
+            </channel>
+</rss>

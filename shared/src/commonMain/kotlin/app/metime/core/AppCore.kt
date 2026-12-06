@@ -17,6 +17,7 @@ import app.metime.core.library.DefaultLibrarySchema
 import app.metime.core.library.LibraryConnection
 import app.metime.core.library.LibraryOpener
 import app.metime.core.library.LibrarySchema
+import app.metime.core.listen.Listening
 import app.metime.core.logging.coreLog
 import app.metime.core.lookup.DetailsLookupService
 import app.metime.core.navigation.NavigationStateStore
@@ -24,10 +25,16 @@ import app.metime.core.open.ItemOpener
 import app.metime.core.open.OpenContext
 import app.metime.core.open.PlayerDataExpiry
 import app.metime.core.open.sources.SourceProfiles
+import app.metime.core.platform.CredentialStoreUnavailable
 import app.metime.core.platform.PlatformServices
 import app.metime.core.platform.isSqliteBusy
 import app.metime.core.platform.isStorageFailure
 import app.metime.core.settings.SettingsRepository
+import app.metime.core.shows.AppleLookup
+import app.metime.core.shows.FeedChecks
+import app.metime.core.shows.FeedUrls
+import app.metime.core.shows.Shows
+import app.metime.core.shows.TestFeedAddresses
 import app.metime.core.storage.StorageUsageService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -112,6 +119,23 @@ class AppCore(
         }
 
     /**
+     * Feature 005: feed and episode addresses kept as given, http included, so UI tests can use a
+     * local feed server. Only debug builds and tests set it; release builds never do.
+     */
+    var testFeedAddresses: TestFeedAddresses?
+        get() = FeedUrls.testAddresses
+        set(value) {
+            FeedUrls.testAddresses = value
+        }
+
+    /** Feature 005: a local stand-in for Apple's podcast lookup (UI tests); debug builds and tests only. */
+    var testAppleLookup: String?
+        get() = AppleLookup.testBase
+        set(value) {
+            AppleLookup.testBase = value
+        }
+
+    /**
      * Saving shares from other apps (feature 003, contracts/capture-api.md). Usable before [start]:
      * a share arriving before the library is open waits in the inbox and is applied once it opens.
      */
@@ -119,6 +143,18 @@ class AppCore(
 
     /** Looking up saved items' details (feature 003, contracts/capture-api.md). Idle until the library opens. */
     val lookups: DetailsLookupService = DetailsLookupService(platform, libraryDispatcher, { library }, { testPictures })
+
+    /** Feed requests the apps make for shows (feature 005, contracts/shows-api.md). Idle until the library opens. */
+    val feedChecks: FeedChecks = FeedChecks(platform, libraryDispatcher, { library })
+
+    /** Playing episodes in MeTime's own player (feature 005, research R8). */
+    val listening: Listening = Listening(platform, libraryDispatcher, { library })
+
+    /** Podcasts and blogs followed through their feeds (feature 005). Usable once the library is open. */
+    val shows: Shows = Shows(platform, libraryDispatcher, { library }, feedChecks, listening::closeIfLive)
+
+    /** Whether this app offers podcasts and blogs yet (feature 005, research R15). */
+    val supportsShows: Boolean get() = platform.supportsShows
 
     /** Library export, and "export what can be read" after a failed migration or a repair (T096). */
     val export: ExportService = ExportService(platform, libraryDispatcher, { library }, { state })
@@ -291,7 +327,13 @@ class AppCore(
                     FeedItemMapper(testPictures, platform.locations.picturesDir),
                 )
             itemStore =
-                LibraryItems(connection, libraryDispatcher, platform.clock, platform.databaseDrivers::isCorruption)
+                LibraryItems(
+                    connection,
+                    libraryDispatcher,
+                    platform.clock,
+                    platform.databaseDrivers::isCorruption,
+                    platform.credentials,
+                )
             itemOpener =
                 ItemOpener(
                     connection,
@@ -360,7 +402,10 @@ class AppCore(
     @Throws(Exception::class)
     suspend fun shutdown() =
         mutex.withLock {
-            withContext(libraryDispatcher + NonCancellable) { close() }
+            withContext(libraryDispatcher + NonCancellable) {
+                feedChecks.reset()
+                close()
+            }
         }
 
     /**
@@ -373,7 +418,9 @@ class AppCore(
         mutex.withLock {
             withContext(libraryDispatcher + NonCancellable) {
                 diagnostics.stopAll()
+                feedChecks.reset()
                 close()
+                forgetAllCredentials()
                 // Remembered colours go with the cache folder (FR-009a).
                 cardColors.clear()
                 try {
@@ -387,9 +434,19 @@ class AppCore(
             }
         }
 
+    /** Erase removes every show's username and password too (research R5). */
+    private fun forgetAllCredentials() {
+        try {
+            platform.credentials.removeAll()
+        } catch (e: CredentialStoreUnavailable) {
+            coreLog.w { "Credentials not erased: ${e::class.simpleName}" }
+        }
+    }
+
     override fun close() {
         // Sessions a viewer still holds must not write to a closed connection (batch 1 review).
         itemOpener?.closeAll()
+        listening.abandon()
         library?.close()
         library = null
         settingsRepository = null

@@ -12,6 +12,7 @@ import okio.Path.Companion.toOkioPath
 import kotlin.time.Clock as KotlinClock
 
 /** Android adapters for the shared core (T031). */
+@Suppress("LongParameterList") // Each default is a seam tests replace; callers name what they pass.
 fun androidPlatformServices(
     context: Context,
     version: String,
@@ -20,6 +21,10 @@ fun androidPlatformServices(
     diagnostics: DiagnosticsBridge = NoDiagnostics,
     databaseDrivers: DatabaseDriverFactory = AndroidDatabaseDriverFactory(context.applicationContext),
     root: java.io.File = java.io.File(context.filesDir, "metime"),
+    // Feature 005: the app passes its Keystore-sealed store (research R5); others (tests) get none,
+    // so they never share, or erase, the device's real sign-ins (US6 review).
+    credentials: CredentialStore = UnavailableCredentialStore,
+    supportsShows: Boolean = false,
 ): PlatformServices {
     val storageRoot = root.toOkioPath()
     return PlatformServices(
@@ -39,6 +44,8 @@ fun androidPlatformServices(
         diagnostics = diagnostics,
         // Android has no system link-preview service (research.md R6b).
         lookup = LookupPlatform(AndroidPictureProcessor(), hasSystemLinkPreview = false),
+        credentials = credentials,
+        supportsShows = supportsShows,
     )
 }
 

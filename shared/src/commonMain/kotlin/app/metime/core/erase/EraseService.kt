@@ -1,5 +1,7 @@
 package app.metime.core.erase
 
+import app.metime.core.logging.coreLog
+import app.metime.core.platform.CredentialStoreUnavailable
 import app.metime.core.platform.PlatformServices
 
 sealed interface EraseResult {
@@ -42,6 +44,14 @@ internal class EraseService(
                 root,
             ).filter { it != marker && it.name != LOCK_FILE }
             .forEach { fs.deleteRecursively(it, mustExist = false) }
+        // Shows' usernames and passwords (feature 005 research R5). A locked store keeps the marker,
+        // so the next start finishes the erase.
+        try {
+            platform.credentials.removeAll()
+        } catch (e: CredentialStoreUnavailable) {
+            coreLog.w { "Erase: credentials not removed yet: ${e::class.simpleName}" }
+            return
+        }
         fs.delete(marker, mustExist = false)
     }
 

@@ -18,7 +18,8 @@ struct LibraryChangedNotificationTests {
                 clock: IosPlatformServicesKt.offsetSystemClock(offsetMillis: 0),
                 diagnostics: NoDiagnostics.shared,
                 databaseDrivers: NativeDatabaseDriverFactory(),
-                lookup: LookupPlatform(pictures: ImageIOPictureProcessor(), hasSystemLinkPreview: false)
+                lookup: LookupPlatform(pictures: ImageIOPictureProcessor(), hasSystemLinkPreview: false),
+                keychain: nil
             )
         }
         let app = AppCore(platform: platform(), schema: DefaultLibrarySchema.shared)

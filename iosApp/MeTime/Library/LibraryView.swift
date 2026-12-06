@@ -63,7 +63,13 @@ struct LibraryView: View {
                             onOpen: { [opener] item in Task { await opener?.open(item) } },
                             onMarkFinished: { [opener] item, finished in
                                 Task { await opener?.markFinished(item, finished) }
-                            }
+                            },
+                            onMarkAllSeen: { [opener] item in Task { await opener?.markAllSeen(item) } },
+                            onSignIn: { [opener] item in opener?.openShow(item.id, signIn: true) },
+                            onFollow: { [opener] item in
+                                opener?.followFeed = item.followableFeed.map(FollowFeed.init(address:))
+                            },
+                            checkShows: { [app] ids in app.core.feedChecks.libraryShowing(visibleItemIds: ids) }
                         )
                         ForEach(model.items, id: \.id) { @Sendable item in
                             FeedCell(item: item, context: cell)
@@ -92,6 +98,7 @@ struct LibraryView: View {
         .task(id: ObjectIdentifier(model)) { await tickClock() }
         .task { if deletes == nil { deletes = DeleteUndo(items: app.core.items) } }
         .task { if opener == nil { opener = OpenCoordinator(core: app.core) } }
+        .modifier(LibraryShows(model: model, opener: opener))
         .fullScreenCover(
             item: Binding(get: { opener?.presented }, set: { opener?.presented = $0 }),
             onDismiss: {},
@@ -179,6 +186,11 @@ private struct FeedCell: View {
         let onDelete: @MainActor (FeedItem) -> Void
         let onOpen: @MainActor (FeedItem) -> Void
         let onMarkFinished: @MainActor (FeedItem, Bool) -> Void
+        let onMarkAllSeen: @MainActor (FeedItem) -> Void
+        let onSignIn: @MainActor (FeedItem) -> Void
+        let onFollow: @MainActor (FeedItem) -> Void
+        /// Shows on or near the screen: the core checks the stale ones (research R11).
+        let checkShows: @MainActor (Set<String>) -> Void
     }
 
     nonisolated(unsafe) let item: FeedItem
@@ -199,8 +211,55 @@ private struct FeedCell: View {
             onPictureNotKept: { context.onPictureNotKept(item) },
             onDelete: { context.onDelete(item) },
             onOpen: { context.onOpen(item) },
-            onMarkFinished: { context.onMarkFinished(item, $0) }
+            onMarkFinished: { context.onMarkFinished(item, $0) },
+            onMarkAllSeen: { context.onMarkAllSeen(item) },
+            onSignIn: { context.onSignIn(item) },
+            onFollow: { context.onFollow(item) }
         )
         .task { await context.model.loadMore(after: item) }
+        .onAppear {
+            guard item.show != nil else { return }
+            context.model.visibleShows.insert(item.id)
+            context.checkShows([item.id])
+        }
+        .onDisappear { context.model.visibleShows.remove(item.id) }
+    }
+}
+
+/// Feature 005 in the Library: "Add podcast or blog", a show's screen, and checking shows on screen
+/// when they're stale (research R11, the 4-hour rule).
+private struct LibraryShows: ViewModifier {
+    @Environment(AppModel.self) private var app
+    let model: LibraryFeedModel
+    let opener: OpenCoordinator?
+    @State private var addingShow = false
+
+    @Environment(\.scenePhase) private var scenePhase
+
+    func body(content: Content) -> some View {
+        content
+            // Back in the foreground: the shows on screen may have gone stale (FR-060).
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active, !model.visibleShows.isEmpty {
+                    app.core.feedChecks.libraryShowing(visibleItemIds: model.visibleShows)
+                }
+            }
+            .navigationDestination(item: Binding(get: { opener?.openedShow }, set: { opener?.openedShow = $0 })) { itemId in
+                ShowView(itemId: itemId, signIn: opener?.takeSignIn(itemId) ?? false)
+            }
+            .toolbar {
+                if app.core.supportsShows {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button(String(localized: "Add podcast or blog"), systemImage: "plus") { addingShow = true }
+                            .accessibilityIdentifier("add_show")
+                    }
+                }
+            }
+            .sheet(isPresented: $addingShow) {
+                AddShowSheet { [opener] itemId in opener?.openedShow = itemId }
+            }
+            .sheet(item: Binding(get: { opener?.followFeed }, set: { opener?.followFeed = $0 })) { follow in
+                AddShowSheet(onShow: { [opener] itemId in opener?.openedShow = itemId }, initialAddress: follow.address)
+            }
     }
 }

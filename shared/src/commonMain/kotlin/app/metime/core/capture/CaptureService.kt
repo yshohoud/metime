@@ -6,6 +6,7 @@ import app.metime.core.library.model.DetailsLookup
 import app.metime.core.library.model.EngagementEvent
 import app.metime.core.library.model.EnrichmentStatus
 import app.metime.core.library.model.EventType
+import app.metime.core.library.model.ItemKind
 import app.metime.core.library.model.LookupPurpose
 import app.metime.core.library.model.Validation
 import app.metime.core.library.model.ValidationException
@@ -17,6 +18,8 @@ import app.metime.core.lookup.Metadata
 import app.metime.core.platform.PlatformServices
 import app.metime.core.platform.isSqliteBusy
 import app.metime.core.platform.isStorageFailure
+import app.metime.core.shows.AppleLookup
+import app.metime.core.shows.ShowsRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -272,7 +275,7 @@ class CaptureService internal constructor(
     ): CaptureOutcome {
         val db = library.database
         val now = platform.clock.now().toEpochMilliseconds()
-        val recognition = SourceRecognizer.recognize(link.url)
+        val recognition = SourceRecognizer.recognize(link.url, platform.supportsShows).let(SharedShow::keyed)
         // Worked out with the save, from what's already in hand (FR-027b).
         val sharingApp = SharingAppDetector.detect(entry.reportedApp, entry.text, recognition.source)
         return db.transactionWithResult {
@@ -286,17 +289,19 @@ class CaptureService internal constructor(
             if (existing != null) {
                 bump(library, existing, entry, link, now)
             } else {
+                val isShow = recognition.kind == ItemKind.Show
                 val item =
                     ContentItem(
                         id = itemId,
                         kind = recognition.kind,
                         source = recognition.source,
-                        url = link.url,
+                        url = if (isShow) SharedShow.address(recognition, link.url) else link.url,
                         localRef = null,
                         title = link.title,
                         thumbnailUrl = null,
                         durationSeconds = null,
-                        enrichmentStatus = EnrichmentStatus.Pending,
+                        // A show is filled by its first check, not by a page lookup (spec US5).
+                        enrichmentStatus = if (isShow) EnrichmentStatus.Done else EnrichmentStatus.Pending,
                         savedAt = entry.receivedAt,
                         createdAt = now,
                         updatedAt = now,
@@ -305,9 +310,16 @@ class CaptureService internal constructor(
                         sharedFromApp = sharingApp.key,
                         sharedFromBasis = sharingApp.basis,
                     )
-                db.contentItemQueries.insert(Validation.validate(item).toRow())
-                val lookup = DetailsLookup(itemId, LookupPurpose.Details, 0, now, null, now, now)
-                db.detailsLookupQueries.insert(Validation.validate(lookup).toRow())
+                val valid = Validation.validate(item)
+                db.contentItemQueries.insert(valid.toRow())
+                if (isShow) {
+                    // Saved at once, nothing sent; the first check reads it (Constitution II, research R6).
+                    val pending = SourceRecognizer.appleShowId(recognition.identityKey)?.let(AppleLookup::pending)
+                    ShowsRepository(library).insertPending(itemId, requireNotNull(valid.url), pending, now)
+                } else {
+                    val lookup = DetailsLookup(itemId, LookupPurpose.Details, 0, now, null, now, now)
+                    db.detailsLookupQueries.insert(Validation.validate(lookup).toRow())
+                }
             }
             val saved = EngagementEvent(entry.id, itemId, EventType.Saved, entry.receivedAt, null, false, now)
             db.engagementEventQueries.insert(Validation.validate(saved).toRow())

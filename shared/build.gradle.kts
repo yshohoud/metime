@@ -48,6 +48,8 @@ kotlin {
             implementation(libs.material.color.utilities)
             api(libs.sqldelight.runtime)
             implementation(libs.sqldelight.coroutines)
+            // Feed reading (feature 005, research R2): a pure-Kotlin pull parser, no DTDs or entities.
+            implementation(libs.xmlutil.core)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))

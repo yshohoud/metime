@@ -66,6 +66,8 @@ class LibrarySchemaTest {
                     "setting",
                     "library_meta",
                     "details_lookup",
+                    "feed_show",
+                    "feed_episode",
                 )
             assertTrue(tables.containsAll(expected), "missing tables: ${expected - tables}")
         }
@@ -172,7 +174,16 @@ class LibrarySchemaTest {
             assertEquals(2, entry.getValue("item_id").primaryKey)
             val event = driver.columns("engagement_event")
             assertEquals(
-                setOf("id", "item_id", "type", "occurred_at", "duration_seconds", "is_estimated", "created_at"),
+                setOf(
+                    "id",
+                    "item_id",
+                    "type",
+                    "occurred_at",
+                    "duration_seconds",
+                    "is_estimated",
+                    "created_at",
+                    "episode_id",
+                ),
                 event.keys,
             )
             assertEquals("0", event.getValue("is_estimated").default)
@@ -181,7 +192,12 @@ class LibrarySchemaTest {
             val indexes = driver.strings("SELECT name FROM sqlite_master WHERE type = 'index'").toSet()
             assertTrue(
                 indexes.containsAll(
-                    setOf("note_item_created", "engagement_event_item_occurred", "engagement_event_occurred"),
+                    setOf(
+                        "note_item_created",
+                        "engagement_event_item_occurred",
+                        "engagement_event_occurred",
+                        "engagement_event_episode",
+                    ),
                 ),
             )
             val entrySql = driver.strings("SELECT sql FROM sqlite_master WHERE name = 'playlist_entry'").single()
@@ -213,16 +229,23 @@ class LibrarySchemaTest {
         runTest {
             val driver = driver()
             assertEquals("1", driver.strings("PRAGMA foreign_keys").single())
-            listOf("note", "playlist_entry", "engagement_event").forEach { table ->
+            listOf("note", "playlist_entry", "feed_show", "feed_episode").forEach { table ->
                 val onDelete = driver.strings("PRAGMA foreign_key_list($table)", column = 6)
                 assertTrue(onDelete.isNotEmpty() && onDelete.all { it == "CASCADE" }, "$table must cascade")
             }
+            // Events cascade with their item; an episode's removal only clears episode_id (feature 005).
+            val events =
+                driver
+                    .strings("PRAGMA foreign_key_list(engagement_event)", column = 2)
+                    .zip(driver.strings("PRAGMA foreign_key_list(engagement_event)", column = 6))
+                    .toMap()
+            assertEquals(mapOf("content_item" to "CASCADE", "feed_episode" to "SET NULL"), events)
         }
 
     @Test
-    fun schemaVersionIsTwo() =
+    fun schemaVersionIsThree() =
         runTest {
             val driver = driver()
-            assertEquals(2L, LibraryConnection.schemaVersion(driver))
+            assertEquals(3L, LibraryConnection.schemaVersion(driver))
         }
 }

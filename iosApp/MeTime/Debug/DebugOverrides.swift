@@ -18,6 +18,7 @@ enum DebugOverrides {
         static let pictureTestLibrary = "metime-picture-test-library"
         static let simulateFeedError = "metime-simulate-feed-error"
         static let shareLink = "metime-share-link"
+        static let appleLookup = "metime-apple-lookup"
         static let setAsideShare = "metime-set-aside-share"
         static let undoSeconds = "metime-undo-seconds"
         static let fakeInstalledApps = "metime-fake-installed-apps"
@@ -226,7 +227,9 @@ enum DebugOverrides {
             notice: notice(for: simulated),
             progress: simulated == "repairing" ? (1_200, 4_000) : nil,
             needsSpace: simulated == "needs-space" ? 120 * 1_024 * 1_024 : nil,
-            testPictures: DebugTestPictures()
+            testPictures: DebugTestPictures(),
+            testFeedAddresses: DebugTestFeeds(),
+            testAppleLookup: defaults.string(forKey: Key.appleLookup)
         )
     }
 
@@ -253,6 +256,13 @@ enum DebugOverrides {
         }
     }
 }
+/// Debug builds keep the UI tests' local feed server's addresses as they are (feature 005).
+final class DebugTestFeeds: TestFeedAddresses {
+    func allows(address: String) -> Bool {
+        address.wholeMatch(of: /http:\/\/(127\.0\.0\.1|localhost)(:[0-9]+)?\/.*/) != nil
+    }
+}
+
 /// Debug builds keep the bundled sample pictures and the picture tests' local server as they are.
 final class DebugTestPictures: TestPictureAddresses {
     func allows(address: String) -> Bool {

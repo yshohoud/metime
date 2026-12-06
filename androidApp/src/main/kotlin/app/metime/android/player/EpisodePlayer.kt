@@ -1,0 +1,510 @@
+package app.metime.android.player
+
+import android.content.ComponentName
+import android.content.Context
+import android.net.Uri
+import android.util.Log
+import androidx.annotation.OptIn
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ProcessLifecycleOwner
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.okhttp.OkHttpDataSource
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
+import app.metime.android.R
+import app.metime.android.lookup.OkHttpDetailsFetcher
+import app.metime.core.AppCore
+import app.metime.core.listen.ListeningSession
+import app.metime.core.listen.PlayPlan
+import app.metime.core.platform.CredentialStore
+import app.metime.core.platform.CredentialStoreUnavailable
+import app.metime.core.shows.MediaKind
+import app.metime.core.shows.NotPlayableReason
+import app.metime.core.shows.PlaybackFailure
+import com.google.common.util.concurrent.ListenableFuture
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.net.ConnectException
+import java.net.UnknownHostException
+
+/** What the player tells the core about one episode (the core's `ListeningSession`); tests record them. */
+interface EpisodeFacts {
+    fun started(atSeconds: Long)
+
+    fun position(
+        seconds: Long,
+        durationSeconds: Long?,
+    )
+
+    fun paused(atSeconds: Long)
+
+    fun ended()
+
+    fun failed(kind: PlaybackFailure)
+
+    fun stopped(atSeconds: Long)
+
+    fun markFinished()
+}
+
+private class SessionFacts(
+    val session: ListeningSession,
+) : EpisodeFacts {
+    override fun started(atSeconds: Long) = session.started(atSeconds)
+
+    override fun position(
+        seconds: Long,
+        durationSeconds: Long?,
+    ) = session.position(seconds, durationSeconds)
+
+    override fun paused(atSeconds: Long) = session.paused(atSeconds)
+
+    override fun ended() = session.ended()
+
+    override fun failed(kind: PlaybackFailure) = session.failed(kind)
+
+    override fun stopped(atSeconds: Long) = session.stopped(atSeconds)
+
+    override fun markFinished() = session.markFinished()
+}
+
+/** What the player screens show about the episode loaded. */
+data class PlayerDisplay(
+    val episodeId: String,
+    val title: String,
+    val showTitle: String,
+    val artworkUrl: String?,
+    val kind: MediaKind,
+)
+
+/**
+ * MeTime's own player for episodes on Android (feature 005 T085, research R8, R9): one ExoPlayer for
+ * the app, which [PlaybackService] puts in a media session for the notification, the lock screen and
+ * playing in the background. It reports facts to the episode's `ListeningSession`; the core decides
+ * what they mean (progress, finished, time spent).
+ *
+ * Two kinds of "playing", as on iOS: [isPlaying] is what the user asked for (play when ready); the
+ * facts follow what ExoPlayer actually does, so a long stall isn't counted as listening. Audio focus
+ * (calls, other apps) and headphones coming out are ExoPlayer's own handling (scenario 1.11).
+ *
+ * Everything here runs on the main thread.
+ */
+@OptIn(UnstableApi::class)
+@Suppress("TooManyFunctions") // The contract's controls and the facts they drive, in one owner (as ListeningSession).
+class EpisodePlayer(
+    private val context: Context,
+    private val credentials: () -> CredentialStore,
+    private val allowLocalAddresses: Boolean,
+) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    val player: ExoPlayer by lazy {
+        ExoPlayer
+            .Builder(context)
+            .setAudioAttributes(
+                AudioAttributes
+                    .Builder()
+                    .setUsage(C.USAGE_MEDIA)
+                    .setContentType(C.AUDIO_CONTENT_TYPE_SPEECH)
+                    .build(),
+                // Calls and other apps take the audio; it comes back after a short interruption.
+                true,
+            ).setHandleAudioBecomingNoisy(true) // Headphones out: pause.
+            .setWakeMode(C.WAKE_MODE_NETWORK)
+            .build()
+            .also { it.addListener(listener) }
+    }
+
+    private val display = MutableStateFlow<PlayerDisplay?>(null)
+    private val playing = MutableStateFlow(false)
+    private val positionSeconds = MutableStateFlow(0.0)
+    private val durationSeconds = MutableStateFlow<Double?>(null)
+    private val speed = MutableStateFlow(1f)
+    private val note = MutableStateFlow<String?>(null)
+    private val video = MutableStateFlow(false)
+
+    /** The episode loaded, playing or paused. */
+    val current: StateFlow<PlayerDisplay?> = display.asStateFlow()
+
+    /** The user wants it playing (the Play/Pause buttons show this). */
+    val isPlaying: StateFlow<Boolean> = playing.asStateFlow()
+    val position: StateFlow<Double> = positionSeconds.asStateFlow()
+    val duration: StateFlow<Double?> = durationSeconds.asStateFlow()
+    val rate: StateFlow<Float> = speed.asStateFlow()
+
+    /** Something to tell the user: an episode that can't play, a failed stream. */
+    val message: StateFlow<String?> = note.asStateFlow()
+
+    /** A video episode shows full screen (scenario 1.10). */
+    val showsVideo: StateFlow<Boolean> = video.asStateFlow()
+
+    private var facts: EpisodeFacts? = null
+
+    /** Whether the session was last told it's playing. */
+    private var reportedPlaying = false
+    private var ticker: Job? = null
+    private var stall: Job? = null
+    private var controller: ListenableFuture<MediaController>? = null
+
+    init {
+        // MeTime leaving the screen, not an activity stopping (a rotation does that): video pauses
+        // as the user's own pause, and audio goes on (research R9, T099 review).
+        scope.launch {
+            ProcessLifecycleOwner.get().lifecycle.addObserver(
+                object : DefaultLifecycleObserver {
+                    override fun onStop(owner: LifecycleOwner) {
+                        if (isVideo()) pause()
+                    }
+                },
+            )
+        }
+    }
+
+    private fun isVideo(): Boolean = display.value?.kind == MediaKind.VIDEO
+
+    private fun onScreen(): Boolean =
+        ProcessLifecycleOwner
+            .get()
+            .lifecycle.currentState
+            .isAtLeast(Lifecycle.State.STARTED)
+
+    fun dismissMessage() {
+        note.value = null
+    }
+
+    fun showVideo(shown: Boolean) {
+        video.value = shown && display.value?.kind == MediaKind.VIDEO
+    }
+
+    /** Plays [episodeId] from its saved place; another episode playing stops first (FR-044). */
+    fun play(
+        episodeId: String,
+        core: AppCore,
+    ) {
+        stopCurrent()
+        // Only the last tap plays: an earlier one still starting stops here (US6 review).
+        starting?.cancel()
+        starting =
+            scope.launch {
+                val plan =
+                    try {
+                        core.listening.play(episodeId)
+                    } catch (e: CancellationException) {
+                        throw e // Not a library error: the caller went.
+                    } catch (e: IllegalStateException) {
+                        // The library closed meanwhile (a restart or an erase).
+                        Log.w(TAG, "Play failed: ${e::class.simpleName}")
+                        note.value = context.getString(R.string.player_failed_play)
+                        return@launch
+                    }
+                when (plan) {
+                    is PlayPlan.NotPlayable -> note.value = text(plan.reason)
+                    is PlayPlan.Stream -> {
+                        // The sealed file and the Keystore are read off the main thread.
+                        val signIn = withContext(Dispatchers.IO) { signIn(plan) }
+                        ensureActive()
+                        start(plan, signIn)
+                    }
+                }
+            }
+    }
+
+    private var starting: Job? = null
+
+    private fun start(
+        stream: PlayPlan.Stream,
+        signIn: FeedHostAuthenticator?,
+    ) {
+        val uri = Uri.parse(stream.mediaUrl)
+        if (uri.scheme == null) {
+            note.value = context.getString(R.string.player_cant_play_file)
+            return
+        }
+        val display =
+            PlayerDisplay(stream.session.episodeId, stream.title, stream.showTitle, stream.artworkUrl, stream.kind)
+        load(stream.mediaUrl, SessionFacts(stream.session), stream.startAtSeconds, display, signIn)
+    }
+
+    /** The show's credentials for its feed host, when it has any (R5, R9); never for another host. */
+    private fun signIn(stream: PlayPlan.Stream): FeedHostAuthenticator? {
+        val host = stream.signInHost ?: return null
+        val stored =
+            try {
+                credentials().get(stream.showId)
+            } catch (e: CredentialStoreUnavailable) {
+                Log.w(TAG, "Credentials unavailable: ${e::class.simpleName}")
+                null
+            } ?: return null
+        return FeedHostAuthenticator(host, stored.credentials, allowLocalAddresses)
+    }
+
+    /** Loads and plays [url], reporting to [facts]. Tests call it directly, with recorded facts. */
+    fun load(
+        url: String,
+        facts: EpisodeFacts,
+        startAtSeconds: Long,
+        display: PlayerDisplay,
+        signIn: FeedHostAuthenticator? = null,
+    ) {
+        stopCurrent()
+        this.facts = facts
+        this.display.value = display
+        positionSeconds.value = startAtSeconds.toDouble()
+        durationSeconds.value = null
+        val source =
+            DefaultMediaSourceFactory(OkHttpDataSource.Factory(MediaHttp.client(signIn, allowLocalAddresses)))
+                .createMediaSource(mediaItem(url, display))
+        player.setMediaSource(source, startAtSeconds * MILLIS)
+        player.playbackParameters = player.playbackParameters.withSpeed(speed.value)
+        player.prepare()
+        player.playWhenReady = true
+        playing.value = true
+        video.value = display.kind == MediaKind.VIDEO
+        connectSession()
+        startTicking()
+    }
+
+    private fun mediaItem(
+        url: String,
+        display: PlayerDisplay,
+    ): MediaItem =
+        MediaItem
+            .Builder()
+            .setUri(url)
+            .setMediaId(display.episodeId)
+            .setMediaMetadata(
+                MediaMetadata
+                    .Builder()
+                    .setTitle(display.title)
+                    .setArtist(display.showTitle)
+                    // No artwork address: Media3 would fetch it itself, outside the picture rules
+                    // (its own user agent, no size cap or public-host check; invariant 20).
+                    .build(),
+            ).build()
+
+    /** The media session's service, for the notification and playing in the background. */
+    private fun connectSession() {
+        if (controller != null) return
+        val token = SessionToken(context, ComponentName(context, PlaybackService::class.java))
+        controller = MediaController.Builder(context, token).buildAsync()
+    }
+
+    private fun releaseSession() {
+        controller?.let(MediaController::releaseFuture)
+        controller = null
+    }
+
+    val isLoaded: Boolean get() = facts != null
+
+    fun isLoaded(episodeId: String): Boolean = display.value?.episodeId == episodeId
+
+    fun togglePlay() {
+        if (!isLoaded) return
+        if (playing.value) pause() else resume()
+    }
+
+    fun pause() {
+        if (!isLoaded) return
+        playing.value = false
+        player.playWhenReady = false
+    }
+
+    fun resume() {
+        if (!isLoaded) return
+        playing.value = true
+        player.playWhenReady = true
+    }
+
+    fun seek(toSeconds: Double) {
+        if (!isLoaded) return
+        val target = toSeconds.coerceIn(0.0, durationSeconds.value ?: toSeconds.coerceAtLeast(0.0))
+        positionSeconds.value = target
+        player.seekTo((target * MILLIS).toLong())
+    }
+
+    fun skip(bySeconds: Double) = seek(positionSeconds.value + bySeconds)
+
+    fun setRate(newRate: Float) {
+        speed.value = newRate
+        player.playbackParameters = player.playbackParameters.withSpeed(newRate)
+    }
+
+    /** The user closed the player: the place is saved; near the end it counts as finished. */
+    fun stop() {
+        stopCurrent()
+        releaseSession()
+    }
+
+    /** "Mark as finished" in the player or on the playing episode's row (FR-032). */
+    fun markFinished() {
+        facts?.markFinished()
+        unload()
+        releaseSession()
+    }
+
+    private fun stopCurrent() {
+        val facts = facts ?: return
+        facts.stopped(currentSeconds())
+        unload()
+    }
+
+    private fun unload() {
+        facts = null
+        display.value = null
+        playing.value = false
+        video.value = false
+        reportedPlaying = false
+        ticker?.cancel()
+        ticker = null
+        stall?.cancel()
+        stall = null
+        player.stop()
+        player.clearMediaItems()
+    }
+
+    private fun currentSeconds(): Long = player.currentPosition.coerceAtLeast(0) / MILLIS
+
+    /** About once a second: the place for the screens and the session (contract `position`). */
+    private fun startTicking() {
+        ticker?.cancel()
+        ticker =
+            scope.launch {
+                while (isActive) {
+                    delay(TICK_MILLIS)
+                    tick()
+                }
+            }
+    }
+
+    private fun tick() {
+        val facts = facts ?: return
+        if (player.playbackState == Player.STATE_IDLE) return
+        positionSeconds.value = player.currentPosition.coerceAtLeast(0) / MILLIS.toDouble()
+        player.duration.takeIf { it != C.TIME_UNSET && it > 0 }?.let { durationSeconds.value = it / MILLIS.toDouble() }
+        if (reportedPlaying) facts.position(currentSeconds(), durationSeconds.value?.toLong())
+    }
+
+    private val listener =
+        object : Player.Listener {
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                if (facts == null) return
+                if (isPlaying) {
+                    stall?.cancel()
+                    stall = null
+                    report(playing = true)
+                } else if (player.playWhenReady && player.playbackState == Player.STATE_BUFFERING) {
+                    // Buffering: still playing for the user; after a while, not for listening time.
+                    if (reportedPlaying && stall == null) {
+                        stall =
+                            scope.launch {
+                                delay(STALL_MILLIS)
+                                report(playing = false)
+                            }
+                    }
+                } else {
+                    stall?.cancel()
+                    stall = null
+                    report(playing = false)
+                }
+            }
+
+            override fun onPlayWhenReadyChanged(
+                playWhenReady: Boolean,
+                reason: Int,
+            ) {
+                // Video plays only while MeTime is on screen (research R9): the notification, a
+                // headset or a car can't start it in the background (T099 review).
+                if (playWhenReady && isVideo() && !onScreen()) {
+                    player.playWhenReady = false
+                    return
+                }
+                // The notification, headphones or a call changed it: the buttons follow.
+                if (facts != null) playing.value = playWhenReady
+            }
+
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                if (playbackState == Player.STATE_ENDED && facts != null) ended()
+            }
+
+            override fun onPlayerError(error: PlaybackException) = failed(error)
+        }
+
+    private fun report(playing: Boolean) {
+        val facts = facts ?: return
+        if (playing == reportedPlaying) return
+        reportedPlaying = playing
+        if (playing) facts.started(currentSeconds()) else facts.paused(currentSeconds())
+    }
+
+    private fun ended() {
+        facts?.ended()
+        unload()
+        releaseSession()
+    }
+
+    private fun failed(error: PlaybackException) {
+        val facts = facts ?: return
+        val offline = isOffline(error)
+        Log.w(TAG, "Playback failed: ${error.errorCodeName}")
+        report(playing = false)
+        facts.failed(if (offline) PlaybackFailure.NETWORK else PlaybackFailure.UNSUPPORTED)
+        unload()
+        releaseSession()
+        note.value = context.getString(if (offline) R.string.player_offline else R.string.player_failed)
+    }
+
+    private fun text(reason: NotPlayableReason): String =
+        context.getString(
+            when (reason) {
+                NotPlayableReason.NO_FILE -> R.string.player_no_file
+                NotPlayableReason.UNSUPPORTED -> R.string.player_unsupported
+                NotPlayableReason.NOT_FOUND -> R.string.player_not_found
+                NotPlayableReason.STORAGE -> R.string.player_failed_play
+            },
+        )
+
+    companion object {
+        val rates = listOf(0.8f, 1.0f, 1.2f, 1.5f, 1.75f, 2.0f)
+        private const val MILLIS = 1_000L
+        private const val TICK_MILLIS = 1_000L
+
+        /** Waiting for data this long counts as a pause: no listening time while stalled (FR-045). */
+        private const val STALL_MILLIS = 10_000L
+        private const val TAG = "MeTime"
+
+        /** Offline: no route to the host, or none to any. */
+        internal fun isOffline(error: PlaybackException): Boolean {
+            if (error.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED) {
+                var cause: Throwable? = error.cause
+                while (cause != null) {
+                    // A refused private address isn't being offline.
+                    if (cause is OkHttpDetailsFetcher.BlockedAddress) return false
+                    if (cause is UnknownHostException || cause is ConnectException) return true
+                    cause = cause.cause
+                }
+            }
+            return false
+        }
+    }
+}

@@ -105,7 +105,7 @@ Low findings from the Phase 10 review (T157):
 - [ ] `LibraryFeed.changes` never completes when the library closes (erase, restart): collectors must re-read `core.libraryFeed` after each start (contract says so). Consider completing the flow on close.
 - [ ] `CardColors.known` checks the disk on every miss (no negative memo) and a memory hit doesn't refresh recency; leftover `.tmp` files after a crash are only removed by Erase.
 - [ ] `scripts/convert-illustrations.py` never removes outputs for renamed or deleted icons.
-- [ ] Once capture exists, reject private, link-local and `.local` picture hosts in release (LAN requests; iOS Local Network prompt).
+- [x] Once capture exists, reject private, link-local and `.local` picture hosts in release (LAN requests; iOS Local Network prompt). (Fixed in feature 005 T074: the core hands out only public picture addresses, feed artwork included, and both loaders refuse every hop to anything else.)
 - [ ] iOS audit (intermittent, local and CI since 2026-11-29): "Settings (end)" fails contrast on the Erase row's explanation ("Delete your library and settings from this device."), light and dark. Fails the same on the commit before feature 002's UI (checked 2026-11-29); CI passed. Same colours as the Export row, which passes, and it passes on some runs: likely the row still coasting under a bar's soft edge. The logged frames (CI, 2026-12-03) showed the row partly above the screen, under the status bar above the navigation bar; `isUnderBars` now covers that strip. Close after a few green CI runs.
 
 ### Feature 002 batch 2 review (lows)
@@ -131,9 +131,9 @@ Low findings from the Phase 10 review (T157):
 - [ ] Android reloads on every return to STARTED, including configuration changes (rotation, window resize); skip it when nothing changed while stopped (a dirty flag).
 - [ ] `CardColors.learn` takes its erase generation when called, not when the picture arrived: a picture finishing just before erase can still write one palette file. Pass a token taken at load time.
 - [ ] Android animates five colours per card (`animateColorAsState` ×5); one 0→1 animation with `lerp`, or animating only when the source changes, would be cheaper while scrolling (T038).
-- [ ] Picture requests follow https redirects to other hosts (both platforms); the policy text now says so. Consider refusing cross-host redirects.
+- [x] Picture requests follow https redirects to other hosts (both platforms); the policy text now says so. Consider refusing cross-host redirects. (Feature 005 T074: redirects stay allowed to other public https hosts, since picture CDNs depend on them, but never to http or the user's own network.)
 - [ ] `LibraryAccessibilityTest` runs the Android checks in light mode only (iOS runs light and dark).
-- [ ] The "playable" rule (available video, episode or media file) is written in both apps' `CardText` with no test; move it into the shared core or add a table test on each platform.
+- [x] The "playable" rule (available video, episode or media file) is written in both apps' `CardText` with no test; move it into the shared core or add a table test on each platform. (Fixed in feature 005 T022: `FeedItem.playable` in the core, with a table test.)
 - [ ] The Library accessibility audit is skipped on iPad (the simulator's audit misreads the three-column lazy grid: off-screen frames, white-on-black badges failing contrast (likely the badge false positive below), titles flagged clipped). Check the iPad Library by hand with Accessibility Inspector and VoiceOver on a real iPad, and re-enable it when the audit is reliable.
 
 - [ ] iOS audits skip contrast on card badges (`card_badge`, `AppLauncher.isCardBadge`): the audit intermittently reports the white duration text "nearly passed", judging it against the picture at the scrim's rounded corners (white on 70 % black is at least 8:1 over any picture; seen on CI and locally, 2026-12-04). Drop the skip when the audit stops misreading it; with it, the iPad Library audit may be worth re-enabling.
@@ -143,10 +143,10 @@ Low findings from the Phase 10 review (T157):
 
 - [ ] Debug builds now have their own bundle id and App Group (`com.shohoud.metime.debug`, feature 003): a debug install made before this change keeps its library in the old `group.com.shohoud.metime` container. Developers who need it can move `metime/` across once by hand; no user data is affected (no store or TestFlight release yet).
 - [ ] The release check (`scripts/check-release-ios.sh`) scans only `MeTime.app/MeTime`; add `PlugIns/MeTimeShare.appex/MeTimeShare` once the extension links the core (feature 003 T056), and give the extension its own `PrivacyInfo.xcprivacy` (the core uses the disk-space API).
-- [ ] `ContentItem.identityKey` defaults to `url`, so `item.copy(url = …)` leaves the key stale; make it required or derive it only in capture.
+- [x] `ContentItem.identityKey` defaults to `url`, so `item.copy(url = …)` leaves the key stale; make it required or derive it only in capture.
 - [ ] `content_item_local_ref_unique` still covers deleted items: re-adding a deleted local file will collide once local folders arrive (the URL index had the same problem, fixed by `content_item_identity_live`).
 - [ ] `DataSafetyTest` / `FollowUpSafetyTest` damage the last pages; assert the integrity check really fails before startup, in case those pages are free after a table rebuild.
-- [ ] `MigrationFixturesTest` and `FixtureFilesTest` open committed fixtures read-write in WAL mode (pre-existing); copy them first so a crash can't leave `-wal`/`-shm` files in `resources/`.
+- [x] `MigrationFixturesTest` and `FixtureFilesTest` open committed fixtures read-write in WAL mode (pre-existing); copy them first so a crash can't leave `-wal`/`-shm` files in `resources/`. (Fixed in feature 005 T006: both tests read copies.)
 - [ ] `BusyTimeoutTest` checks the setting, not two writers colliding; SQLiter's default was 5 s, now 2 s on iOS (intended: a share waits at most 0.7 s anyway).
 - [ ] `AppGroupTests` checks the missing-container driver directly, not `AppModel.makeCore`'s path to the "couldn't start" screen; inject the storage-root lookup to test it end to end.
 
@@ -270,3 +270,103 @@ Low findings from the code review of PR #14 (2026-12-03); the medium-or-higher o
   failure, so a rise in iPad timeouts goes unseen on green runs. Upload the iPad bundle always, or
   count the retries in a step.
 - The iOS job has no `timeout-minutes`, so a stuck simulator runs to GitHub's 6-hour default.
+
+## Feature 005 US1 review (lows not fixed in the stage)
+
+- [ ] iOS full player scrubber: check VoiceOver's adjust gesture calls `onEditingChanged`; if not, add an `accessibilityAdjustableAction` that seeks directly (FullPlayerSheet).
+- [ ] iOS pull to refresh on a show's screen can end at once: the status flow first replays the last `Done` before `refresh` sets Checking (ShowView `waitForCheck`).
+- [ ] iOS on iPad with two windows, one going to the background stops feed checks for the other (ShellView scene phase is per window).
+- [ ] iOS ShowView `reload` and `loadMore` can overlap and duplicate rows or leave a stale `nextOffset`.
+- [ ] Core: the test feed hook (`FeedUrls.testAddresses`) is process-wide, not per core; it's limited to loopback hosts and never set in release.
+- [ ] Core: Digest answers compare the host only, not the port, with the stored credentials' host.
+
+## Feature 005 stage 1 review (lows not fixed in stage 1)
+
+- [ ] Contract F2 caps an HTML page at 2 MB, but an add probe always asks for up to 20 MB (`FeedChecks.probeFetch`). Let the fetcher stop at 2 MB once `Content-Type` is `text/html`, or carry a page cap in `FeedFetch`.
+- [ ] `FeedFetcher` splits `WWW-Authenticate` on newlines, but `HTTPURLResponse` joins repeated headers with `", "` and Digest challenges contain commas. Parse challenges properly with the sign-in work (US2, `AuthChallenge`).
+- [ ] Declared encodings other than UTF-8, UTF-16, Latin-1 and windows-1252 (windows-1251, Shift_JIS, …) fall back to UTF-8 and give mojibake (`FeedText.decode`).
+- [ ] `FeedChecks.applyFeed` reports `GONE` for a show deleted in the app while it was being checked; the UI may word that as "feed gone". Give it its own outcome or drop the answer silently.
+- [ ] Until sign-in lands (US2), credentials typed with an address are never sent, so a private feed answers `SIGN_IN_FAILED`; the message should say sign-in isn't supported yet.
+- [ ] Contract feed-fetch.md names an "invariant 23 (new)" that `docs/REVIEW_INVARIANTS.md` doesn't have yet (Phase 8 docs).
+- [ ] Salvage export (`SalvageSource`) leaves shows and episodes out, as the regular export did before T030.
+
+## Feature 005 US2 review (lows not fixed in the stage)
+
+- `KeychainCredentialStore`: no test maps each `KeychainStatus.UNAVAILABLE` to `CredentialStoreUnavailable` (put/get/remove/removeAll); add one with a fake `KeychainAccess`.
+- Erase: if the Keychain can't be emptied, `eraseAll` still reports Completed (the marker retries at the next start). Report it, or document the retry.
+- The player reads the Keychain itself (`AudioPlayerController.signIn(for:)`), on the main actor, not through the core's `CredentialStore`. Consider a core call.
+- Keychain items survive an uninstall; consider `removeAll` when a fresh, empty library is created.
+- `OpenCoordinator.takeSignIn` changes state inside the destination's view builder; carry the intent in the navigation value instead (`ShowRoute { id, signIn }`).
+- The sign-in banner appearing after a refresh isn't announced to VoiceOver; "Show settings" reads like a verb.
+- `ShowView` reloads the whole loaded episode list on every finished check; reloading the show alone would do.
+- UI test gaps: a redirect to another host for a private episode file (no credentials there), Digest playback.
+- `SignInSheet` and `ShowView.removeSignIn` use a bare `catch` (logs the type and shows a message, as the rest of the file).
+- AirPlay: a private video's address is fetched by the receiver without credentials (401). Turn off external playback while signed in, or document it.
+- "Change sign-in…" doesn't fill in the username.
+
+## Feature 005 US5 review (lows not fixed in the stage)
+
+- The card's VoiceOver actions and its long-press menu list the same items in different orders (older than US5).
+- "Follow blog or podcast" is still offered after the show is followed; a second tap opens the show (`alreadyThere`). Offer "Open show" instead.
+- `FeedItem.followableFeed` isn't gated on `supportsShows`: gate it when Android gets the menu (US6).
+- Export of a show still waiting for Apple's lookup writes the Apple page as `feedUrl` with type `pending`; export `pendingLookup`, or leave `feedUrl` empty while it waits.
+- A share whose Apple id was already resolved is saved as a new pending show first and merged on its first check; recording the Apple id on the show would make it "Already saved" at once.
+
+## Feature 005 US4 review (lows not fixed in the stage)
+
+- Credentials are scoped by host only in `StoredCredentials`, `AuthChallenge.answer` and `FeedFetcher.sameHost`, while adding a show and a feed's move compare origins (host and port). Store and compare an origin everywhere.
+- "Offline makes no request" lives in the iOS `FeedCheckRunner` and has no unit test there.
+
+## Feature 005 US3 review (lows not fixed in the stage)
+
+- spec FR-050 says a file-less episode with a web page opens in the reader; the edge case, T051 and the code open the page in the in-app browser. Reword FR-050.
+- A blog (typed so by its newest 20 items) whose older post has an audio file: the post opens in the reader and its file can't be played.
+- `ReadingSession` mirrors feature 004's rules instead of extending `ViewingSession` (research R8, contracts/shows-api.md say otherwise; update them). It isn't abandoned by `AppCore.close()`; it relies on the episode lookup.
+- Reading time is recorded at close only (as feature 004): lost if iOS ends the app in the background.
+- The script canary UI test exercises the sanitiser; a unit test should load script into `ReaderWebView` directly and check it never runs.
+- The reader uses `Date.now`, not the core's clock (debug clock overrides don't move it).
+- The summary banner is cramped at accessibility text sizes; use `ViewThatFits`.
+- `InAppBrowserPresenter` drops feature 004's share-sheet actions ("Open in <app>").
+- ReaderTemplate colours are hand-picked, not generated from tokens; Android needs its own text size rule (US6).
+
+## Feature 005 US6 review (Android; lows not fixed in the stage)
+
+- The media notification shows no artwork: Media3's own loader would fetch it outside the picture rules, so it's left unset. Load it through the session's picture loader (or the kept show picture) and pass `artworkData`.
+- The exported `PlaybackService` accepts every media controller (Media3's default): any installed app can read the current episode and show title. Usual for media apps; consider limiting what untrusted controllers see.
+- Digest sign-in with a non-ASCII username can't be sent (its header would carry raw UTF-8): the request goes without it and reads as "Sign-in failed". Use `username*` (RFC 7616 §3.4.4) in `AuthChallenge`.
+- The core stores a feed's ETag and Last-Modified as sent; the Android fetcher drops values OkHttp can't send. Store only visible ASCII in the core so both apps behave the same.
+- A rotation re-asks the core for a check (`showOpened`) and closes the reader (its reading is recorded); the show screen and the add sheet aren't restored after the process is killed. Keep them in saved state.
+- "Already in your Library" isn't said when an add finds the show is there; its screen just opens (iOS the same; the spec's edge case says MeTime says so).
+- ShowsAccessibilityTest doesn't cover the sign-in dialog or the reader, and ShowsScreenshotTest covers cards and episode rows only, not the show screen, add sheet, sign-in, reader or players (T092/T093 list them).
+- `ShowsTest.newEpisodesComeInOnRefreshAndAFailedCheckIsSaid`: the second pull can come while the first refresh is still on and be ignored; wait for the refresh to end.
+
+## Feature 005 phase review, T076 (lows not fixed in the stage)
+
+- iOS, iPad with two MeTime windows: the video cover and the player's alert show in every window (one `AVPlayer`, two `AVPlayerViewController`s). Present them only in the window where playback started.
+- Core `FeedChecks.pick()`: a loop cancelled during the `fetchInfo` read drops the queued show, which stays "Checking" until asked again. Take it off the queue only after the read, or restore it in a `finally`.
+- iOS `FeedCheckRunner` loop catches every `NSError` (invariant 11): justify it in the comment or name the core's exception types.
+- iOS player artwork (`NowPlayingInfo`, `MiniPlayer`, `FullPlayerSheet`) uses the remote picture, not the kept one in `pictures/` (invariant 20): pass the kept path through `PlayPlanStream`.
+- iOS full player has no "Show notes" (T036 lists them); they're on the episode row only.
+- iOS add sheet: after choosing one of several feeds that then asks for a sign-in, "Add" adds the page address again instead of the chosen feed.
+- iOS `FeedFetcher`: Apple's lookup (F3) uses a 10 s idle timeout, not the 10 s overall limit the contract states.
+- iOS `FeedFetcher.sameHost` with an IPv6 literal: Swift's host has no brackets, the core's origin may; it fails closed (no credentials sent).
+- iOS Keychain sign-ins survive deleting the app; remove them on a fresh install with no library.
+- iOS `ShowView` opens the in-app browser with no anchor: on iPad it may appear in another window. `LibraryView` takes the sign-in flag inside the `navigationDestination` builder, which SwiftUI may run twice; pass it in the destination value.
+- iOS reader: in-page `#anchor` links do nothing (every navigation but `about:blank` is cancelled).
+- iOS player: an interruption that never ends leaves `isPlaying` true while silent; a failed stream doesn't deactivate the audio session, so other apps' audio isn't told to resume.
+- Core: a signed-in shared show that turns out to be a repeat leaves its credentials behind (`mergeRepeat`); forget or move them.
+- Core: a cross-origin move forgets the credentials before `moveTo` may still refuse the address; forget them only once the move happened.
+- Core: a sign-in retry re-armed after `FeedChecks.reset()` can send one authorized request after Erase starts; check a reset generation before re-arming.
+- Core `FeedChecks.complete` catches every `IllegalStateException` as "library closed", hiding bugs as network failures; narrow it.
+- Core: after an `itunes:new-feed-url` move the old server's ETag and Last-Modified are stored for the new address (costs one full read).
+- Core: `MAX_ITEMS` keeps the first 5,000 items in document order; an oldest-first feed with more loses its newest. Keep the newest by date.
+- Core: `ShowType.from` maps a newer version's type to PENDING and the next merge overwrites it (invariant 5); note it in data-model.md.
+
+## Feature 005 final Android review, T099 (lows not fixed in the stage)
+
+- `EpisodePlayer.stop()` doesn't cancel an episode still starting, and `closeAndWait` calls it only when one is loaded: a `play()` returning just after Erase can start an episode from the closed library. Cancel `starting` in `stop()`/`markFinished()` and stop unconditionally on close.
+- `EpisodePlayer`: pausing during a stall reports the pause only when the 10 s stall timer fires (up to 10 s counted as listening). Report it in `onPlayWhenReadyChanged(false)`.
+- `MediaHttp` builds a new OkHttpClient (pool and dispatcher) for every episode load; derive from one shared client with `newBuilder()`.
+- Tests: nothing covers `FeedHostAuthenticator` (other host, port, http, a second 401), `EpisodePlayer`'s facts (stall, end, failure), or the video path (rotation, background, Show video; `FakeFeedServer` serves no video). `FakeFeedServer.CANARY` is never asserted.
+- `SignInFields` says neither field is offered to autofill, but nothing turns autofill off; set it or fix the comment.
+- Show screen paging stops after one failed page read until the next reload: key the paging effect on `nextOffset` too.

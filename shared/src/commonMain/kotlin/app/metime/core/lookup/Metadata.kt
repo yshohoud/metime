@@ -1,5 +1,6 @@
 package app.metime.core.lookup
 
+import app.metime.core.shows.FeedUrls
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
@@ -31,6 +32,13 @@ internal object Metadata {
 
     fun isPictureKept(metadata: String): Boolean =
         (read(metadata)["picture_kept"] as? JsonPrimitive)?.booleanOrNull == true
+
+    /** The https feed a saved page announced (feature 005 scenario 5.3), or null. */
+    fun followableFeed(metadata: String): String? =
+        (read(metadata)["followable_feed"] as? JsonPrimitive)
+            ?.takeIf { it.isString }
+            ?.content
+            ?.takeIf(FeedUrls::isSecure)
 
     /** The poster or author a lookup found, or null. */
     fun author(metadata: String): String? =

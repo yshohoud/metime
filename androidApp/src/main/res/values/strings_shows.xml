@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Feature 005: podcasts and blogs on Android (US6). The same words as the iOS app. -->
+<resources>
+    <!-- Cards (research R12) -->
+    <string name="show_kind_podcast">Podcast</string>
+    <string name="show_kind_blog">Blog</string>
+    <string name="show_kind_show">Show</string>
+    <plurals name="show_episodes">
+        <item quantity="one">%d episode</item>
+        <item quantity="other">%d episodes</item>
+    </plurals>
+    <plurals name="show_posts">
+        <item quantity="one">%d post</item>
+        <item quantity="other">%d posts</item>
+    </plurals>
+    <string name="show_new">%d new</string>
+    <string name="show_needs_sign_in">Needs sign-in</string>
+    <string name="show_sign_in_failed">Sign-in failed</string>
+    <string name="show_couldnt_update">Couldn\'t update</string>
+    <string name="show_badge_sign_in">Sign in</string>
+    <string name="menu_mark_all_seen">Mark all as seen</string>
+    <string name="menu_sign_in">Sign in…</string>
+    <string name="menu_follow">Follow blog or podcast</string>
+    <string name="mark_all_seen_failed">Couldn\'t mark the episodes as seen. Try again.</string>
+
+    <!-- Adding (FR-010–FR-014) -->
+    <string name="add_show">Add podcast or blog</string>
+    <string name="add_show_address">Feed or website address</string>
+    <string name="add_show_address_help">Paste a podcast\'s feed address, or a blog\'s website.</string>
+    <string name="add_show_needs_sign_in">This feed needs a sign-in</string>
+    <string name="add_show_sign_in_help">Kept only on this device, and sent only to the feed\'s own site.</string>
+    <string name="add_show_sign_in_host">%s asks for a username and password. They\'re kept only on this device.</string>
+    <string name="add_show_reading">Reading the address…</string>
+    <string name="add_show_choose">This page offers more than one feed</string>
+    <string name="add_show_asked">This feed needs a sign-in. Enter the username and password for %s.</string>
+    <string name="add_show_confirm">Add</string>
+    <string name="add_show_failed">Couldn\'t add it. Try again.</string>
+    <string name="add_failure_not_a_feed">There\'s no podcast or blog feed at this address. Check it, or try the site\'s home page.</string>
+    <string name="add_failure_insecure">This address isn\'t secure (https), so MeTime can\'t use it.</string>
+    <string name="add_failure_offline">You\'re offline. Try again when you\'re connected.</string>
+    <string name="add_failure_server">The site didn\'t answer properly. Try again later.</string>
+    <string name="add_failure_too_large">This feed is too large for MeTime to read.</string>
+    <string name="add_failure_sign_in">The username or password wasn\'t accepted.</string>
+    <string name="add_failure_not_web">That doesn\'t look like a web address. It should look like example.com/feed.</string>
+    <string name="add_failure_storage">Couldn\'t save the show. Your device may be out of space.</string>
+    <string name="add_failure_gone">There\'s nothing at this address any more.</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- Signing in (FR-020–FR-022) -->
+    <string name="sign_in">Sign in</string>
+    <string name="sign_in_to">Sign in to %s</string>
+    <string name="sign_in_kept">Kept only on this device, and sent only to %s.</string>
+    <string name="sign_in_username">Username</string>
+    <string name="sign_in_password">Password</string>
+    <string name="sign_in_checking">Checking…</string>
+    <string name="sign_in_failed_try">Couldn\'t sign in. Try again.</string>
+    <string name="sign_in_change">Change sign-in…</string>
+    <string name="sign_in_remove">Remove sign-in</string>
+    <string name="sign_in_remove_title">Remove the sign-in?</string>
+    <string name="sign_in_remove_text">MeTime forgets the username and password, and stops updating this show.</string>
+    <string name="sign_in_remove_failed">Couldn\'t remove the sign-in. Try again.</string>
+    <string name="sign_in_update">Update sign-in</string>
+    <string name="sign_in_banner_needs">This show needs a sign-in</string>
+    <string name="sign_in_banner_rejected">%s didn\'t accept the username and password. They may have changed.</string>
+    <string name="sign_in_banner_asks">%s asks for a username and password.</string>
+
+    <!-- A show's screen (FR-030–FR-033, FR-062) -->
+    <string name="show_settings">Show settings</string>
+    <string name="show_gone">This show is no longer in your library</string>
+    <string name="show_read_failed">Couldn\'t read this show. Try again.</string>
+    <string name="show_updating">Updating…</string>
+    <string name="show_updated">Updated %s</string>
+    <string name="show_couldnt_update_because">Couldn\'t update: %s</string>
+    <string name="show_reason_sign_in">the sign-in wasn\'t accepted</string>
+    <string name="show_reason_not_a_feed">the address no longer has a feed</string>
+    <string name="show_reason_gone">the feed is gone</string>
+    <string name="show_reason_server">the site had a problem</string>
+    <string name="show_reason_network">couldn\'t reach the site</string>
+    <string name="show_reason_too_large">the feed is too large</string>
+    <string name="show_reason_insecure">the feed isn\'t secure</string>
+    <string name="show_older_not_kept">Older episodes aren\'t kept. MeTime keeps the newest 1,000.</string>
+    <string name="show_more_description">Shows the whole description</string>
+    <string name="episode_open_failed">Couldn\'t open this. Try again.</string>
+    <string name="episode_change_failed">Couldn\'t change the episode. Try again.</string>
+
+    <!-- Episodes -->
+    <string name="episode_new">New</string>
+    <string name="episode_finished">Finished</string>
+    <string name="episode_left">%s left</string>
+    <string name="episode_not_in_feed">No longer in the feed</string>
+    <string name="episode_post">Post</string>
+    <string name="episode_no_file">No audio file</string>
+    <string name="episode_notes">Show notes</string>
+    <string name="episode_open_browser">Open in browser</string>
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="duration_minutes">%d min</string>
+
+    <!-- The reader (FR-050, FR-051) -->
+    <string name="reader_done">Done</string>
+    <string name="reader_summary">This is a summary. Read the full post on the web.</string>
+
+    <!-- The player (FR-040–FR-045) -->
+    <string name="player_play">Play</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_back_15">Back 15 seconds</string>
+    <string name="player_forward_30">Forward 30 seconds</string>
+    <string name="player_stop">Stop</string>
+    <string name="player_open">Opens the player</string>
+    <string name="player_position">Position</string>
+    <string name="player_speed">Playback speed</string>
+    <string name="player_rate">%s×</string>
+    <string name="player_mark_finished">Mark as finished</string>
+    <string name="player_failed_play">Couldn\'t play the episode. Try again.</string>
+    <string name="player_cant_play_file">This episode\'s file can\'t be played.</string>
+    <string name="player_offline">You\'re offline. Try again when you\'re connected.</string>
+    <string name="player_show_video">Show video</string>
+    <string name="player_failed">This episode couldn\'t be played.</string>
+    <string name="player_no_file">This episode has no file to play.</string>
+    <string name="player_unsupported">MeTime can\'t play this kind of file.</string>
+    <string name="player_not_found">This episode is no longer in the show.</string>
+    <string name="show_refresh">Check for new episodes</string>
+</resources>

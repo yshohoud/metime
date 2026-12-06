@@ -17,6 +17,10 @@ struct MeTimeApp: App {
         .onChange(of: scenePhase) { _, phase in
             // Shares saved while MeTime was away, and lookups that came due (feature 003).
             if phase == .active { Task { await model.libraryChangedElsewhere() } }
+            // Feed checks never run in the background (contracts/feed-fetch.md). The app's phase,
+            // not a window's: one iPad window going away mustn't stop another's (T076 review).
+            if phase == .background { model.feedRunner?.stop() }
+            if phase == .active { model.feedRunner?.start() }
         }
     }
 }

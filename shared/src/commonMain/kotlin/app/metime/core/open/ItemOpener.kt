@@ -71,6 +71,7 @@ class ItemOpener internal constructor(
         item: ContentItem,
         at: Long,
     ): OpenResult {
+        if (item.kind == ItemKind.Show) return OpenResult.Show(item.id)
         val plan = planFor(item)
         if (plan is ViewerPlan.NotOpenable) return OpenResult.NotOpenable(plan.reason)
         val profile = SourceProfiles.forSource(item.source)

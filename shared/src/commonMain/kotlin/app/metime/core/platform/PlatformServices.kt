@@ -24,6 +24,13 @@ class PlatformServices(
     val lookup: LookupPlatform = LookupPlatform(),
     /** Keeps another process (the iOS Share Extension) out while the app opens or erases the library. */
     val libraryLock: LibraryLock = NoLibraryLock,
+    /** Shows' usernames and passwords (feature 005, research R5). */
+    val credentials: CredentialStore = UnavailableCredentialStore,
+    /**
+     * Whether this platform's app offers podcasts and blogs yet (feature 005, research R15). While
+     * false, shared feed addresses are saved as links and no show UI is shown.
+     */
+    val supportsShows: Boolean = false,
 )
 
 /**

@@ -24,7 +24,7 @@ class ShareFixturesTest {
         runTest {
             assertIs<StartupState.Ready>(core.start())
             assertTrue(ShareFixtures.all.size >= 10, "fixtures cover the apps")
-            for (fixture in ShareFixtures.all) {
+            for (fixture in ShareFixtures.all + ShareFixtures.shows) {
                 val outcome = core.capture.capture(fixture.payload)
                 val id =
                     when (outcome) {

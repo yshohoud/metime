@@ -26,6 +26,7 @@ import app.metime.core.library.model.toRow
 import app.metime.core.logging.coreLog
 import app.metime.core.platform.PlatformServices
 import app.metime.core.settings.SettingsRegistry
+import app.metime.core.shows.ShowsRepository
 import okio.Path
 import kotlin.time.Duration.Companion.seconds
 
@@ -144,7 +145,7 @@ class LibraryRepairer(
         fun skipped() = toCounts(skipped)
 
         private fun toCounts(a: IntArray) =
-            TableCounts(a[ITEMS], a[NOTES], a[PLAYLISTS], a[ENTRIES], a[EVENTS], a[SETTINGS])
+            TableCounts(a[ITEMS], a[NOTES], a[PLAYLISTS], a[ENTRIES], a[EVENTS], a[SETTINGS], a[SHOWS], a[EPISODES])
     }
 
     private class Copier(
@@ -161,14 +162,27 @@ class LibraryRepairer(
         /** Live items still waiting for their details (feature 003): their lookups are queued again. */
         private val waitingForDetails = mutableListOf<String>()
         private val playlistIds = HashSet<String>()
+        private val showIds = HashSet<String>()
+        private val episodeIds = HashSet<String>()
         private var processed = 0
         private val estimate: Int? =
-            listOf("content_item", "note", "playlist", "playlist_entry", "engagement_event", "setting")
+            listOf(
+                "content_item",
+                "note",
+                "playlist",
+                "playlist_entry",
+                "engagement_event",
+                "setting",
+                "feed_show",
+                "feed_episode",
+            ).filter { reader.hasTable(it) != false }
                 .map { reader.countRows(it) }
                 .let { counts -> if (counts.all { it != null }) counts.sumOf { it!! } else null }
 
         fun copyAll() {
             copyItems()
+            copyShows()
+            copyEpisodes()
             copyNotes()
             copyPlaylists()
             copyEntries()
@@ -215,6 +229,58 @@ class LibraryRepairer(
             }
         }
 
+        /**
+         * Feature 005: a show's feed details, kept when its item was copied. A library from before
+         * schema v3 has no such table: nothing to copy, nothing lost.
+         */
+        private fun copyShows() {
+            if (reader.hasTable("feed_show") == false) return
+            copy(SHOWS, "feed_show", SHOW_COLUMNS.map { it.name }, raw(SHOW_COLUMNS)) { row ->
+                val itemId = row[0] as String
+                // Marked copied only once the insert succeeded, so a rejected row doesn't block a valid duplicate.
+                (itemId in itemIds && itemId !in showIds).also {
+                    if (it) {
+                        insertRaw("feed_show", SHOW_COLUMNS, row)
+                        showIds += itemId
+                    }
+                }
+            }
+        }
+
+        /** Episodes with their played state, kept when their show was; counts are worked out again. */
+        private fun copyEpisodes() {
+            if (reader.hasTable("feed_episode") == false) return
+            val keys = HashSet<Pair<String, String>>()
+            copy(EPISODES, "feed_episode", EPISODE_COLUMNS.map { it.name }, raw(EPISODE_COLUMNS)) { row ->
+                val id = row[0] as String
+                val showId = row[1] as String
+                val key = showId to row[2] as String
+                val ok = showId in showIds && id !in episodeIds && key !in keys
+                if (ok) {
+                    insertRaw("feed_episode", EPISODE_COLUMNS, row)
+                    episodeIds += id
+                    keys += key
+                }
+                ok
+            }
+            db.transaction { showIds.forEach { ShowsRepository(target).recount(it) } }
+        }
+
+        private fun insertRaw(
+            table: String,
+            columns: List<RawColumn>,
+            row: List<Any?>,
+        ) {
+            val sql = "INSERT INTO $table (${columns.joinToString {
+                it.name
+            }}) VALUES (${columns.joinToString { "?" }})"
+            target.driver.execute(null, sql, columns.size) {
+                row.forEachIndexed { i, value ->
+                    if (columns[i].isLong) bindLong(i, value as Long?) else bindString(i, value as String?)
+                }
+            }
+        }
+
         private fun copyNotes() {
             val noteIds = HashSet<String>()
             copy(NOTES, "note", NOTE_COLUMNS, ::readNote) { note ->
@@ -250,7 +316,9 @@ class LibraryRepairer(
             val eventIds = HashSet<String>()
             copy(EVENTS, "engagement_event", EVENT_COLUMNS, ::readEvent) { event ->
                 (event.itemId in itemIds && eventIds.add(event.id)).also {
-                    if (it) db.engagementEventQueries.insert(event.toRow())
+                    // An event keeps its episode when the episode was copied (feature 005).
+                    val kept = event.copy(episodeId = event.episodeId?.takeIf { id -> id in episodeIds })
+                    if (it) db.engagementEventQueries.insert(kept.toRow())
                 }
             }
         }
@@ -317,18 +385,21 @@ class LibraryRepairer(
                 ITEMS -> RecoveredKind.ITEMS
                 NOTES -> RecoveredKind.NOTES
                 PLAYLISTS, ENTRIES -> RecoveredKind.PLAYLISTS
-                EVENTS -> RecoveredKind.HISTORY
+                EVENTS, EPISODES -> RecoveredKind.HISTORY
+                SHOWS -> RecoveredKind.ITEMS
                 else -> null
             }
 
         val BUDGET = 30.seconds
-        const val TABLES = 6
+        const val TABLES = 8
         const val ITEMS = 0
         const val NOTES = 1
         const val PLAYLISTS = 2
         const val ENTRIES = 3
         const val EVENTS = 4
         const val SETTINGS = 5
+        const val SHOWS = 6
+        const val EPISODES = 7
 
         val ITEM_COLUMNS =
             listOf(
@@ -359,8 +430,86 @@ class LibraryRepairer(
         val PLAYLIST_COLUMNS = listOf("id", "name", "sort_index", "created_at", "updated_at")
         val ENTRY_COLUMNS = listOf("playlist_id", "item_id", "position", "added_at")
         val EVENT_COLUMNS =
-            listOf("id", "item_id", "type", "occurred_at", "duration_seconds", "is_estimated", "created_at")
+            listOf(
+                "id",
+                "item_id",
+                "type",
+                "occurred_at",
+                "duration_seconds",
+                "is_estimated",
+                "created_at",
+                "episode_id",
+            )
         val SETTING_COLUMNS = listOf("key", "value", "updated_at")
+
+        /** A column copied as it is (feature 005's tables): text or a number, and whether it may be null. */
+        class RawColumn(
+            val name: String,
+            val isLong: Boolean = false,
+            val required: Boolean = false,
+        )
+
+        /**
+         * Reads a row of [columns] as values, or null (skip) when a required one is missing. Feed rows
+         * are validated when they're read from the feed (data-model.md "Validation"); the schema's
+         * checks catch anything damaged into an impossible value, and such a row is skipped.
+         */
+        fun raw(columns: List<RawColumn>): (SqlCursor) -> List<Any?>? =
+            { c ->
+                val row = columns.mapIndexed { i, column -> if (column.isLong) c.getLong(i) else c.getString(i) }
+                row.takeIf { columns.indices.all { i -> !columns[i].required || row[i] != null } }
+            }
+
+        val SHOW_COLUMNS =
+            listOf(
+                RawColumn("item_id", required = true),
+                RawColumn("show_type", required = true),
+                RawColumn("feed_url", required = true),
+                RawColumn("pending_lookup"),
+                RawColumn("author"),
+                RawColumn("description"),
+                RawColumn("web_url"),
+                RawColumn("artwork_url"),
+                RawColumn("etag"),
+                RawColumn("last_modified"),
+                RawColumn("last_checked_at", isLong = true),
+                RawColumn("last_success_at", isLong = true),
+                RawColumn("last_outcome"),
+                RawColumn("needs_sign_in", isLong = true, required = true),
+                RawColumn("has_credentials", isLong = true, required = true),
+                RawColumn("episode_count", isLong = true, required = true),
+                RawColumn("new_count", isLong = true, required = true),
+                RawColumn("first_filled", isLong = true, required = true),
+                RawColumn("older_not_kept", isLong = true, required = true),
+                RawColumn("created_at", isLong = true, required = true),
+                RawColumn("updated_at", isLong = true, required = true),
+            )
+
+        val EPISODE_COLUMNS =
+            listOf(
+                RawColumn("id", required = true),
+                RawColumn("show_id", required = true),
+                RawColumn("episode_key", required = true),
+                RawColumn("title", required = true),
+                RawColumn("summary"),
+                RawColumn("content"),
+                RawColumn("content_hash"),
+                RawColumn("content_is_full", isLong = true, required = true),
+                RawColumn("published_at", isLong = true),
+                RawColumn("feed_order", isLong = true, required = true),
+                RawColumn("duration_seconds", isLong = true),
+                RawColumn("media_url"),
+                RawColumn("media_type"),
+                RawColumn("media_mime"),
+                RawColumn("web_url"),
+                RawColumn("artwork_url"),
+                RawColumn("state", required = true),
+                RawColumn("progress_seconds", isLong = true, required = true),
+                RawColumn("is_new", isLong = true, required = true),
+                RawColumn("in_feed", isLong = true, required = true),
+                RawColumn("first_seen_at", isLong = true, required = true),
+                RawColumn("updated_at", isLong = true, required = true),
+            )
 
         /** Returns null (skip) when a row can't form a valid domain object. */
         inline fun <T> valid(block: () -> T?): T? =
@@ -449,6 +598,7 @@ class LibraryRepairer(
                         durationSeconds = c.getLong(4),
                         isEstimated = (c.getLong(5) ?: 0L) != 0L,
                         createdAt = c.getLong(6) ?: return null,
+                        episodeId = c.getString(7),
                     ),
                 )
             }

@@ -10,10 +10,15 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -37,6 +42,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -48,14 +56,20 @@ import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import app.metime.android.R
 import app.metime.android.shell.AppSession
+import app.metime.android.shows.AddShowRequest
+import app.metime.android.shows.ShowRoute
 import app.metime.android.theme.Tokens
 import app.metime.core.capture.CaptureFailure
+import app.metime.core.feed.ChangeResult
 import app.metime.core.feed.DeleteResult
 import app.metime.core.feed.FeedAvailability
 import app.metime.core.feed.FeedItem
 import app.metime.core.feed.UndoResult
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -76,7 +90,10 @@ fun LibraryScreen(session: AppSession) {
     val states = items.loadState
     val loaded = states.refresh is LoadState.NotLoading
     if (loaded && items.itemCount == 0 && states.append.endOfPaginationReached) {
-        LibraryEmptyState()
+        Box(Modifier.fillMaxSize()) {
+            LibraryEmptyState()
+            AddShowButton(session, Modifier.align(Alignment.BottomEnd))
+        }
         return
     }
     // Errors are shown, never a blank or silently short list (research.md R11, Constitution XI).
@@ -91,14 +108,24 @@ fun LibraryScreen(session: AppSession) {
             onDelete = rememberDelete(session, snackbars),
             onOpen = rememberOpen(session),
             onMarkFinished = rememberMarkFinished(session, snackbars),
+            shows = rememberShowActions(session, snackbars),
         )
+    ShowsOnScreen(session, state, items)
     OpenMessages(session, snackbars)
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             if (partlyFailed) FeedErrorBanner(onRetry = items::retry)
             FeedGrid(session, state, items, now, actions) { unavailableId = it }
         }
-        SnackbarHost(snackbars, Modifier.align(Alignment.BottomCenter).testTag("library_snackbars"))
+        AddShowButton(session, Modifier.align(Alignment.BottomEnd))
+        // Above the add button, so it never covers a delete's Undo (US6 review); drawn last, on top.
+        SnackbarHost(
+            snackbars,
+            Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = if (session.core.supportsShows) ADD_BUTTON_CLEARANCE else 0.dp)
+                .testTag("library_snackbars"),
+        )
     }
     UnavailableDialog(unavailableId, items) { unavailableId = null }
 }
@@ -260,7 +287,8 @@ private fun FeedGrid(
                 start = Tokens.Spacing.m,
                 top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + Tokens.Spacing.m,
                 end = Tokens.Spacing.m,
-                bottom = Tokens.Spacing.m,
+                // The last card can scroll clear of the add button.
+                bottom = Tokens.Spacing.m + if (session.core.supportsShows) ADD_BUTTON_CLEARANCE else 0.dp,
             ),
         horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.m),
         verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.m),
@@ -282,6 +310,7 @@ private fun FeedGrid(
                     onDelete = actions.onDelete,
                     onOpen = actions.onOpen,
                     onMarkFinished = actions.onMarkFinished,
+                    shows = actions.shows,
                 )
             }
         }
@@ -314,9 +343,100 @@ private class CardActions(
     val onDelete: (FeedItem) -> Unit,
     val onOpen: ((FeedItem) -> Unit)?,
     val onMarkFinished: (FeedItem, Boolean) -> Unit,
+    val shows: ShowCardActions?,
 )
 
+/** Feature 005: "Add podcast or blog" (FR-010), on the Library whether or not it's empty. */
+@Composable
+private fun AddShowButton(
+    session: AppSession,
+    modifier: Modifier,
+) {
+    if (!session.core.supportsShows) return
+    val label = stringResource(R.string.add_show)
+    ExtendedFloatingActionButton(
+        onClick = { session.addShow.value = AddShowRequest() },
+        icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+        // The label is the button's own: this button doesn't merge its text (invariant 18).
+        text = { Text(label, Modifier.clearAndSetSemantics {}) },
+        modifier = modifier.padding(Tokens.Spacing.m).semantics { contentDescription = label }.testTag("add_show"),
+    )
+}
+
+/** Feature 005: a show card's "Mark all as seen" and "Sign in…", and "Follow blog or podcast" on a page. */
+@Composable
+private fun rememberShowActions(
+    session: AppSession,
+    snackbars: SnackbarHostState,
+): ShowCardActions? {
+    if (!session.core.supportsShows) return null
+    val res = LocalResources.current
+    val scope = rememberCoroutineScope()
+    return remember(session) {
+        ShowCardActions(
+            onMarkAllSeen = { item ->
+                scope.launch {
+                    val result =
+                        try {
+                            session.core.shows.markAllSeen(item.id)
+                        } catch (_: IllegalStateException) {
+                            null // The library closed meanwhile (a restart or erase).
+                        }
+                    if (result == null || result is ChangeResult.Failed) {
+                        snackbars.showSnackbar(res.getString(R.string.mark_all_seen_failed))
+                    }
+                }
+            },
+            onSignIn = { item -> session.showRoute.value = ShowRoute(item.id, signIn = true) },
+            onFollow = { item -> item.followableFeed?.let { session.addShow.value = AddShowRequest(it) } },
+        )
+    }
+}
+
+/**
+ * Feature 005 (T088, research R11): the shows on screen or near it are checked when they're due,
+ * and their new counts update in place as the checks save.
+ */
+@OptIn(FlowPreview::class)
+@Composable
+private fun ShowsOnScreen(
+    session: AppSession,
+    state: LibraryState,
+    items: LazyPagingItems<FeedItem>,
+) {
+    if (!session.core.supportsShows) return
+    // Restarted each time MeTime comes back: the same cards may be due by now (scenario 4.2).
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(state, items, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { reportShowing(session, state, items) }
+    }
+}
+
+private suspend fun reportShowing(
+    session: AppSession,
+    state: LibraryState,
+    items: LazyPagingItems<FeedItem>,
+) {
+    snapshotFlow {
+        val visible = state.grid.layoutInfo.visibleItemsInfo
+        val first = (visible.minOfOrNull { it.index } ?: 0) - NEAR_ITEMS
+        val last = (visible.maxOfOrNull { it.index } ?: -1) + NEAR_ITEMS
+        (first.coerceAtLeast(0)..last.coerceAtMost(items.itemCount - 1))
+            .mapNotNull { index -> items.peek(index)?.takeIf { it.show != null }?.id }
+            .toSet()
+    }.distinctUntilChanged()
+        .debounce(SHOWING_DEBOUNCE_MS)
+        .collect { session.core.feedChecks.libraryShowing(it) }
+}
+
 private const val LABEL_TICK_MS = 60_000L
+
+/** The add button's height and margins: content and messages stay clear of it. */
+private val ADD_BUTTON_CLEARANCE = 88.dp
+
+/** Shows this many cards past the screen's edges count as near (research R11). */
+private const val NEAR_ITEMS = 4
+private const val SHOWING_DEBOUNCE_MS = 300L
 
 /** Undo is offered for 10 s, longer when accessibility settings ask for more time (research.md R10). */
 private const val UNDO_MILLIS = 10_000

@@ -158,6 +158,11 @@ sealed interface OpenResult {
         val reason: NotOpenableReason,
     ) : OpenResult
 
+    /** A podcast or blog (feature 005): the app shows its screen; nothing is recorded until an episode plays. */
+    data class Show(
+        val itemId: String,
+    ) : OpenResult
+
     /** Deleted, or never existed. */
     data object NotFound : OpenResult
 

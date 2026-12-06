@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Notes &amp; Things</title>
+  <link rel="self" href="https://notes.example.org/atom.xml"/>
+  <link href="https://notes.example.org/"/>
+  <author><name>Lin</name></author>
+  <id>urn:uuid:posts</id>
+  <updated>2025-12-02T10:00:00Z</updated>
+  <entry>
+    <title>Second post</title>
+    <id>tag:notes.example.org,2025:2</id>
+    <link rel="alternate" href="/posts/2"/>
+    <updated>2025-12-02T10:00:00Z</updated>
+    <content type="html">&lt;p&gt;Hello &lt;em&gt;world&lt;/em&gt; &amp;amp; friends.&lt;/p&gt;&lt;script&gt;document.title = "ran"&lt;/script&gt;&lt;p onclick="x()"&gt;Tap&lt;/p&gt;</content>
+    <summary>Hello world summary</summary>
+  </entry>
+  <entry>
+    <title type="text">First &lt;post&gt;</title>
+    <id>tag:notes.example.org,2025:1</id>
+    <link href="https://notes.example.org/posts/1"/>
+    <updated>2025-11-30T00:00:00Z</updated>
+    <summary type="html">&lt;p&gt;Only a summary here.&lt;/p&gt;</summary>
+  </entry>
+</feed>

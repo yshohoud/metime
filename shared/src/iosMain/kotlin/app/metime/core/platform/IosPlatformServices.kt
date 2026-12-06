@@ -43,6 +43,7 @@ class MissingAppGroupDriverFactory : DatabaseDriverFactory {
 fun offsetSystemClock(offsetMillis: Long): Clock = Clock { KotlinClock.System.now() + offsetMillis.milliseconds }
 
 /** iOS adapters for the shared core, rooted at [root] (see [iosStorageRoot]). */
+@Suppress("LongParameterList") // One parameter per platform adapter, given by the app or the Share Extension.
 fun iosPlatformServices(
     root: String,
     version: String,
@@ -51,6 +52,7 @@ fun iosPlatformServices(
     diagnostics: DiagnosticsBridge,
     databaseDrivers: DatabaseDriverFactory,
     lookup: LookupPlatform,
+    keychain: KeychainAccess? = null,
 ): PlatformServices =
     iosPlatformServicesAt(
         root.toPath(),
@@ -60,6 +62,7 @@ fun iosPlatformServices(
         clock,
         databaseDrivers = databaseDrivers,
         lookup = lookup,
+        credentials = keychain?.let(::KeychainCredentialStore) ?: UnavailableCredentialStore,
     )
 
 /** Same as [iosPlatformServices] with an okio path (used by tests). */
@@ -73,6 +76,7 @@ fun iosPlatformServicesAt(
     imagePixels: ImagePixelSource = ImagePixelSource { _, _ -> null },
     databaseDrivers: DatabaseDriverFactory = NativeDatabaseDriverFactory(),
     lookup: LookupPlatform = LookupPlatform(),
+    credentials: CredentialStore = UnavailableCredentialStore,
 ): PlatformServices =
     PlatformServices(
         fileSystem = FileSystem.SYSTEM,
@@ -93,6 +97,9 @@ fun iosPlatformServicesAt(
         lookup = lookup,
         // Shared with the Share Extension, which runs in its own process (feature 003 review M6).
         libraryLock = FileLibraryLock(root / "library.lock"),
+        credentials = credentials,
+        // iOS offers podcasts and blogs first (feature 005, research R15).
+        supportsShows = true,
     )
 
 /** Sets `isExcludedFromBackup` on [dir] (iCloud and computer backups, Quick Start). */

@@ -25,7 +25,8 @@ struct AppGroupTests {
             clock: IosPlatformServicesKt.offsetSystemClock(offsetMillis: 0),
             diagnostics: NoDiagnostics.shared,
             databaseDrivers: MissingAppGroupDriverFactory(),
-            lookup: LookupPlatform(pictures: ImageIOPictureProcessor(), hasSystemLinkPreview: true)
+            lookup: LookupPlatform(pictures: ImageIOPictureProcessor(), hasSystemLinkPreview: true),
+            keychain: nil
         )
         let core = AppCore(platform: platform, schema: DefaultLibrarySchema.shared)
         defer { core.close() }

@@ -36,18 +36,6 @@ final class AppModel {
     /// On-device logging only. Never log titles, URLs, paths, notes or account IDs (Constitution X).
     nonisolated static let log = Logger(subsystem: "com.shohoud.metime", category: "app")
 
-    /// The App Group from the build configuration; never a default, so a misconfigured debug build
-    /// can't open the release library (feature 003 T018).
-    static var appGroupId: String? {
-        (Bundle.main.object(forInfoDictionaryKey: "MeTimeAppGroup") as? String).flatMap { $0.isEmpty ? nil : $0 }
-    }
-
-    /// The App Group container shared with the Share Extension, or nil when it's missing (a signing
-    /// problem). Startup then fails visibly rather than using another folder (feature 003 T018).
-    static var storageRoot: String? {
-        appGroupId.flatMap { IosPlatformServicesKt.iosStorageRoot(appGroupId: $0) }
-    }
-
     /// What one core session is made of: the core, its overrides and its picture pipeline.
     private struct CoreSession {
         let core: AppCore
@@ -60,6 +48,8 @@ final class AppModel {
 
     /// Runs this session's details lookups; set once the library is open (feature 003).
     var lookupRunner: DetailsLookupRunner?
+    var feedRunner: FeedCheckRunner? // Feature 005: feed checks while the library is open.
+    let player = AudioPlayerController() // Feature 005: the one player for episodes (research R9).
 
     /// Items whose shown picture was already handed over this session, so each is read once.
     var keepRequested = Set<String>()
@@ -106,10 +96,11 @@ final class AppModel {
             clock: IosPlatformServicesKt.offsetSystemClock(offsetMillis: overrides.clockOffsetMillis),
             diagnostics: SentryBridge.shared,
             databaseDrivers: drivers,
-            lookup: LookupPlatform(pictures: ImageIOPictureProcessor(), hasSystemLinkPreview: true)
+            lookup: LookupPlatform(pictures: ImageIOPictureProcessor(), hasSystemLinkPreview: true),
+            keychain: Keychain()
         )
         let core = AppCore(platform: platform, schema: DefaultLibrarySchema.shared)
-        core.testPictures = overrides.testPictures
+        overrides.applyTestAddresses(to: core)
         let imageCache = URL(fileURLWithPath: platform.locations.imageCacheDir.description())
         return CoreSession(core: core, overrides: overrides, pictures: Pictures.pipeline(cacheDirectory: imageCache))
     }
@@ -181,6 +172,8 @@ final class AppModel {
             fetcher: URLSessionDetailsFetcher(version: version, allowLocal: BuildOverrides.lookupAllowsLocalAddresses),
             nowMillis: { core.nowMillis() }
         )
+        feedRunner?.stop()
+        feedRunner = FeedCheckRunner.started(for: core, version: version)
         await BuildOverrides.afterCoreStarted(core)
         ConnectionMonitor.shared.start { Task { await AppModel.current?.runDueLookups() } } // Started at launch; tests start here.
         Task { await runDueLookups() }
@@ -230,6 +223,8 @@ final class AppModel {
         phase = .loading
         // Downloads stop before the core closes, so none outlives this session; the cache is kept.
         Pictures.stop(pictures)
+        // The episode stops with its session (US1 review): its place is saved before the core closes.
+        player.stop()
         library = nil
         do {
             try await core.shutdown()
@@ -261,6 +256,8 @@ final class AppModel {
             phase = .loading
             // No download may land in the picture cache once the erase has started (FR-009a).
             await Pictures.stopAndClear(pictures)
+            // Nothing erased keeps playing, on screen or on the lock screen (US1 review).
+            player.stop()
             // What the YouTube player kept (cookies, storage; feature 004, research R11).
             await WKWebsiteDataStore.default().removeData(
                 ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast
@@ -361,5 +358,20 @@ enum LostKind: Equatable, CaseIterable {
         case .playlists: .playlists
         case .history: .history
         }
+    }
+}
+
+/// Where the library lives.
+extension AppModel {
+    /// The App Group from the build configuration; never a default, so a misconfigured debug build
+    /// can't open the release library (feature 003 T018).
+    static var appGroupId: String? {
+        (Bundle.main.object(forInfoDictionaryKey: "MeTimeAppGroup") as? String).flatMap { $0.isEmpty ? nil : $0 }
+    }
+
+    /// The App Group container shared with the Share Extension, or nil when it's missing (a signing
+    /// problem). Startup then fails visibly rather than using another folder (feature 003 T018).
+    static var storageRoot: String? {
+        appGroupId.flatMap { IosPlatformServicesKt.iosStorageRoot(appGroupId: $0) }
     }
 }

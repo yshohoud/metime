@@ -66,7 +66,9 @@ final class ShareModel {
             clock: IosPlatformServicesKt.offsetSystemClock(offsetMillis: 0),
             diagnostics: NoDiagnostics.shared,
             databaseDrivers: NativeDatabaseDriverFactory(),
-            lookup: LookupPlatform(pictures: ImageIOPictureProcessor(), hasSystemLinkPreview: true)
+            lookup: LookupPlatform(pictures: ImageIOPictureProcessor(), hasSystemLinkPreview: true),
+            // The Share Extension never needs the Keychain (research R5).
+            keychain: nil
         )
         return CaptureCore(platform: platform, testAddresses: testAddresses)
     }

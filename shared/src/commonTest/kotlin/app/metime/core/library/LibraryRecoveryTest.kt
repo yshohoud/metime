@@ -34,6 +34,14 @@ class LibraryRecoveryTest {
 
     private fun core(services: TestPlatformServices = platform) = AppCore(services.services).also { cores += it }
 
+    private companion object {
+        /**
+         * Rows of every table are interleaved across the file, so a window this wide in the middle
+         * hits item pages whatever the schema's size (feature 005 added tables, shifting the layout).
+         */
+        const val DAMAGED_PAGES = 9
+    }
+
     private suspend fun createLibrary(items: Int) {
         val c = core()
         assertIs<StartupState.Ready>(c.start())
@@ -51,7 +59,7 @@ class LibraryRecoveryTest {
             createLibrary(items = 300)
             val original = platform.locations.libraryDb
             val pages = (fs.metadata(original).size!! / 4096).toInt()
-            LibraryFixtures.damagePages(fs, original, fromPage = pages / 2, toPage = pages / 2 + 3)
+            LibraryFixtures.damagePages(fs, original, fromPage = pages / 2, toPage = pages / 2 + DAMAGED_PAGES)
             val damagedHash = hash(original)
 
             val repaired = core()
@@ -162,6 +170,52 @@ class LibraryRecoveryTest {
             assertEquals(1, report.skipped.engagementEvents, "orphan event is skipped")
         }
 
+    /** Stage 1 review: shows keep their feed details, episodes their played state, events their episode. */
+    @Test
+    fun showsAndTheirEpisodesSurviveARepair() =
+        runTest {
+            val shows =
+                app.metime.core.shows
+                    .ShowsTestSupport(platform)
+            cores += shows.core
+            shows.start().runFetcher(backgroundScope)
+            val feed = "https://slow.example.com/feed.xml"
+            shows.serve(feed, "cases/rss-podcast.xml")
+            val showId = assertIs<app.metime.core.shows.AddResult.Added>(shows.core.shows.add(feed)).itemId
+            val episodes =
+                shows.core.shows
+                    .episodes(showId)
+                    .episodes
+            val played = episodes.first { it.isPlayable }
+            shows.core.shows.setEpisodeFinished(played.id, finished = true)
+            shows.core.shutdown()
+
+            val target = core(TestPlatformServices())
+            assertIs<StartupState.Ready>(target.start())
+            val report = LibraryRepairer(platform.services).repair(platform.locations.libraryDb, target.connection) { }
+
+            val db = target.connection.database
+            assertEquals(1, report.recovered.shows)
+            assertEquals(episodes.size, report.recovered.episodes)
+            assertEquals(0, report.skipped.shows + report.skipped.episodes)
+            val show = db.feedShowQueries.selectById(showId).executeAsOne()
+            assertEquals(feed, show.feed_url)
+            assertEquals(episodes.size.toLong(), show.episode_count)
+            assertEquals(
+                "finished",
+                db.feedEpisodeQueries
+                    .selectById(played.id)
+                    .executeAsOne()
+                    .state,
+            )
+            val event =
+                db.engagementEventQueries
+                    .listByItem(showId)
+                    .executeAsList()
+                    .single()
+            assertEquals(played.id, event.episode_id)
+        }
+
     @Test
     fun progressIsReportedWhileRepairing() =
         runTest {
@@ -185,7 +239,7 @@ class LibraryRecoveryTest {
             createLibrary(items = 300)
             val original = platform.locations.libraryDb
             val pages = (fs.metadata(original).size!! / 4096).toInt()
-            LibraryFixtures.damagePages(fs, original, fromPage = pages / 2, toPage = pages / 2 + 3)
+            LibraryFixtures.damagePages(fs, original, fromPage = pages / 2, toPage = pages / 2 + DAMAGED_PAGES)
             // Every clock read moves time forward 1 s. Splitting the damaged ranges takes far more than
             // 30 reads, so the 30 s budget runs out part-way through.
             platform.clock.autoAdvance = 1.seconds
