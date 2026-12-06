@@ -1,5 +1,6 @@
 package app.metime.android.shell
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
@@ -11,13 +12,17 @@ import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.VideoLibrary
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -28,13 +33,21 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.LifecycleStartEffect
 import app.metime.android.R
 import app.metime.android.insights.InsightsEmptyState
 import app.metime.android.library.LibraryScreen
+import app.metime.android.player.FullPlayerSheet
+import app.metime.android.player.LocalPictureLoader
+import app.metime.android.player.MiniPlayer
+import app.metime.android.player.VideoPlayer
 import app.metime.android.playlists.PlaylistsEmptyState
 import app.metime.android.settings.ExportDialog
 import app.metime.android.settings.SettingsRoute
 import app.metime.android.share.SetAsideSharesNotice
+import app.metime.android.shows.AddShowSheet
+import app.metime.android.shows.ShowRoute
+import app.metime.android.shows.ShowScreen
 import app.metime.core.StartupState
 import app.metime.core.navigation.Area
 
@@ -52,6 +65,7 @@ fun MeTimeShell(
     var showLowStorage by rememberSaveable { mutableStateOf(startup is StartupState.ReadyLowStorage) }
     var showRecovered by rememberSaveable { mutableStateOf(startup is StartupState.LibraryRecovered) }
     var salvaging by rememberSaveable { mutableStateOf(false) }
+    RunFeedChecks(session)
 
     // The app records leaving and re-checks on return at app level (MeTimeApplication, T135), so
     // it works even after this screen is gone. The shell publishes what is on screen and applies
@@ -90,17 +104,11 @@ fun MeTimeShell(
             }
         },
     ) {
-        Column(Modifier.fillMaxSize()) {
-            if (showLowStorage) LowStorageBanner(onDismiss = { showLowStorage = false })
-            if (area == Area.LIBRARY) SetAsideSharesNotice(session)
-            when (area) {
-                Area.LIBRARY -> LibraryScreen(session)
-                Area.PLAYLISTS -> PlaylistsEmptyState()
-                Area.INSIGHTS -> InsightsEmptyState()
-                Area.SETTINGS -> SettingsRoute(session)
-            }
+        CompositionLocalProvider(LocalPictureLoader provides session.pictures.imageLoader) {
+            AreaContent(session, area, showLowStorage, onDismissLowStorage = { showLowStorage = false })
         }
     }
+    ShowsOverlays(session)
 
     if (showRecovered && startup is StartupState.LibraryRecovered) {
         LibraryRecoveredDialog(
@@ -170,3 +178,82 @@ private fun Area.spec(): AreaSpec =
         Area.INSIGHTS -> AreaSpec(R.string.area_insights, Icons.Outlined.Insights, Icons.Filled.Insights)
         Area.SETTINGS -> AreaSpec(R.string.area_settings, Icons.Outlined.Settings, Icons.Filled.Settings)
     }
+
+/** The area's screen, or a show's over the Library (feature 005), with the mini player below. */
+@Composable
+private fun AreaContent(
+    session: AppSession,
+    area: Area,
+    showLowStorage: Boolean,
+    onDismissLowStorage: () -> Unit,
+) {
+    val showRoute by session.showRoute.collectAsState()
+    Column(Modifier.fillMaxSize()) {
+        if (showLowStorage) LowStorageBanner(onDismiss = onDismissLowStorage)
+        if (area == Area.LIBRARY && showRoute == null) SetAsideSharesNotice(session)
+        Box(Modifier.weight(1f)) {
+            val route = showRoute
+            when {
+                // Back returns to the Library.
+                route != null && area == Area.LIBRARY ->
+                    ShowScreen(session, route, onBack = {
+                        session.showRoute.value =
+                            null
+                    })
+                area == Area.LIBRARY -> LibraryScreen(session)
+                area == Area.PLAYLISTS -> PlaylistsEmptyState()
+                area == Area.INSIGHTS -> InsightsEmptyState()
+                else -> SettingsRoute(session)
+            }
+        }
+        ShowsPlayer(session)
+    }
+}
+
+/** Feature 005: shows are checked only while MeTime is on screen (research R11). */
+@Composable
+private fun RunFeedChecks(session: AppSession) {
+    val runner = session.feedChecks ?: return
+    LifecycleStartEffect(runner) {
+        runner.start()
+        onStopOrDispose { runner.stop() }
+    }
+}
+
+/** Feature 005: the episode playing, above the navigation, and its full player and video. */
+@Composable
+private fun ShowsPlayer(session: AppSession) {
+    val player = session.episodes ?: return
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val video by player.showsVideo.collectAsState()
+    val message by player.message.collectAsState()
+    // Every kind opens the full player, with Stop; a video's picture is a button there (T099 review).
+    MiniPlayer(player, onExpand = { expanded = true })
+    if (expanded) FullPlayerSheet(player, onDismiss = { expanded = false })
+    if (video) VideoPlayer(player, onClose = { player.showVideo(false) })
+    message?.let { text ->
+        AlertDialog(
+            onDismissRequest = player::dismissMessage,
+            confirmButton = { TextButton(onClick = player::dismissMessage) { Text(stringResource(R.string.ok)) } },
+            text = { Text(text) },
+            modifier = Modifier.testTag("player_message"),
+        )
+    }
+}
+
+/** Feature 005: "Add podcast or blog", opening the show it added. */
+@Composable
+private fun ShowsOverlays(session: AppSession) {
+    val adding by session.addShow.collectAsState()
+    adding?.let { request ->
+        AddShowSheet(
+            core = session.core,
+            request = request,
+            onShow = { itemId ->
+                session.addShow.value = null
+                session.showRoute.value = ShowRoute(itemId)
+            },
+            onDismiss = { session.addShow.value = null },
+        )
+    }
+}

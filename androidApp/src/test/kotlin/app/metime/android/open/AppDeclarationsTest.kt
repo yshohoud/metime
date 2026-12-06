@@ -40,6 +40,24 @@ class AppDeclarationsTest {
         assertTrue(CUSTOM_TABS in queried("action"))
     }
 
+    /** Feature 005 T077: the player's service may play in the background, and only as media playback. */
+    @Test
+    fun thePlaybackServiceIsAMediaPlaybackService() {
+        val services = manifest.getElementsByTagName("service")
+        val service =
+            (0 until services.length)
+                .map { services.item(it) as org.w3c.dom.Element }
+                .single { it.getAttributeNS(ANDROID, "name") == ".player.PlaybackService" }
+        assertTrue(service.getAttributeNS(ANDROID, "foregroundServiceType") == "mediaPlayback")
+        val permissions = manifest.getElementsByTagName("uses-permission")
+        val granted =
+            (0 until permissions.length).map {
+                (permissions.item(it) as org.w3c.dom.Element).getAttributeNS(ANDROID, "name")
+            }
+        assertTrue("android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" in granted)
+        assertTrue("android.permission.FOREGROUND_SERVICE" in granted)
+    }
+
     private companion object {
         const val ANDROID = "http://schemas.android.com/apk/res/android"
         const val CUSTOM_TABS = "android.support.customtabs.action.CustomTabsService"

@@ -120,6 +120,19 @@ class FeedContentSanitizerTest {
     }
 
     @Test
+    fun unclosedDroppedTagsAreLinear() {
+        // T076 review: each unclosed <script> used to search the rest of the text for its closer.
+        val time =
+            measureTime {
+                FeedContentSanitizer.plainText("<script>".repeat(125_000))
+                FeedContentSanitizer.plainText("<style></p>".repeat(90_000))
+            }
+        assertTrue(time < 2.seconds, "took $time")
+        assertEquals("Why <script> blocks", FeedContentSanitizer.plainText("Why &lt;script&gt; blocks"))
+        assertEquals("a b", FeedContentSanitizer.plainText("a <style>x</style> b"))
+    }
+
+    @Test
     fun adversarialNestingIsLinear() {
         val nested = "<b>".repeat(100_000) + "x" + "</b>".repeat(100_000)
         val unclosed = "<a href=\"".repeat(50_000)

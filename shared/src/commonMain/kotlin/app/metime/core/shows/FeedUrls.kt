@@ -72,6 +72,9 @@ internal object FeedUrls {
     }
 
     private const val HTTP_PORT = 80
+    private const val HTTPS_PORT = 443
+
+    private fun defaultPort(scheme: String) = if (scheme == "https") HTTPS_PORT else HTTP_PORT
 
     /** Host and port, for credentials: `a.com:8443` isn't `a.com` (US1 review). */
     fun origin(url: String): String? =
@@ -79,7 +82,7 @@ internal object FeedUrls {
             parts.host
                 .lowercase()
                 .takeIf { it.isNotEmpty() }
-                ?.let { host -> host + (parts.port?.let { ":$it" } ?: "") }
+                ?.let { host -> host + (parts.port?.takeIf { it != defaultPort(parts.scheme) }?.let { ":$it" } ?: "") }
         }
 
     /** The lower-case host of [url], or null. */

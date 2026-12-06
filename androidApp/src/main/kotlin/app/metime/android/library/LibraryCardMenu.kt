@@ -6,7 +6,10 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.DoneAll
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
+import androidx.compose.material.icons.outlined.RssFeed
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -61,6 +64,7 @@ internal class CardInteraction(
  * A card's interaction: a tap explains why an unavailable item can't open ([onUnavailable] is set
  * only then), otherwise opens it (FR-001); a long press opens the menu.
  */
+@Suppress("LongParameterList") // Each is one of the card's actions, any of which may be missing.
 internal fun cardInteraction(
     item: FeedItem,
     res: Resources,
@@ -69,6 +73,7 @@ internal fun cardInteraction(
     onMarkFinished: ((FeedItem, Boolean) -> Unit)?,
     onDelete: ((FeedItem) -> Unit)?,
     onLongPress: () -> Unit,
+    shows: ShowCardActions? = null,
 ): CardInteraction {
     val labels =
         CardMenuLabels(
@@ -76,7 +81,15 @@ internal fun cardInteraction(
             res.getString(R.string.mark_not_finished),
             res.getString(R.string.delete_item),
         )
-    val menu = cardMenuActions(item, labels, onMarkFinished, onDelete)
+    // A show isn't finished as a whole: its episodes are (FR-004).
+    val menu =
+        cardMenuActions(
+            item,
+            labels,
+            onMarkFinished.takeIf { item.show == null },
+            onDelete,
+            showMenuActions(item, res, shows),
+        )
     val tapLabel = res.getString(if (onUnavailable != null) R.string.unavailable_action else R.string.open_item)
     val onTap: (() -> Unit)? =
         when {
@@ -126,6 +139,8 @@ internal fun cardMenuActions(
     labels: CardMenuLabels,
     onMarkFinished: ((FeedItem, Boolean) -> Unit)?,
     onDelete: ((FeedItem) -> Unit)?,
+    /** Feature 005's actions, before Delete. */
+    extra: List<CardMenuAction> = emptyList(),
 ): List<CardMenuAction> =
     buildList {
         if (onMarkFinished != null) {
@@ -149,12 +164,44 @@ internal fun cardMenuActions(
                 is ItemState.Unknown -> Unit
             }
         }
+        addAll(extra)
         if (onDelete !=
             null
         ) {
             add(CardMenuAction(labels.delete, Icons.Outlined.Delete, "menu_delete") { onDelete(item) })
         }
     }
+
+/** Feature 005: what a card does for shows and for pages that announce a feed. */
+class ShowCardActions(
+    val onMarkAllSeen: (FeedItem) -> Unit,
+    val onSignIn: (FeedItem) -> Unit,
+    val onFollow: (FeedItem) -> Unit,
+)
+
+/**
+ * "Mark all as seen" on a show with new episodes (FR-004), "Sign in…" on one that needs it (FR-022),
+ * and "Follow blog or podcast" on a saved page that announces a feed (scenario 5.3).
+ */
+private fun showMenuActions(
+    item: FeedItem,
+    res: Resources,
+    shows: ShowCardActions?,
+): List<CardMenuAction> {
+    shows ?: return emptyList()
+    val show = item.show
+    return listOfNotNull(
+        CardMenuAction(res.getString(R.string.menu_mark_all_seen), Icons.Outlined.DoneAll, "menu_mark_all_seen") {
+            shows.onMarkAllSeen(item)
+        }.takeIf { show != null && show.newCount > 0 },
+        CardMenuAction(res.getString(R.string.menu_sign_in), Icons.Outlined.Lock, "menu_sign_in") {
+            shows.onSignIn(item)
+        }.takeIf { show?.needsSignIn == true },
+        CardMenuAction(res.getString(R.string.menu_follow), Icons.Outlined.RssFeed, "menu_follow") {
+            shows.onFollow(item)
+        }.takeIf { show == null && item.followableFeed != null },
+    )
+}
 
 internal class CardMenuLabels(
     val markFinished: String,

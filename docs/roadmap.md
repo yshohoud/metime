@@ -149,6 +149,21 @@ Details: `specs/004-open-library-item/research.md` R11 verification.
 - **Terms of use.** MeTime's terms must say that using MeTime means agreeing to YouTube's Terms of
   Service (III.A.1), alongside the in-app links feature 004 adds.
 
+### Podcasts and blogs: what feature 005 left for later
+
+Feature 005 follows whole podcasts and blogs from their feeds, plays episodes in MeTime's own
+player and reads posts in its reader. Left for later, in rough order of value:
+
+- **Episode downloads** for offline listening (with storage limits and clean-up).
+- **Up next and autoplay**: a queue across shows, and the next episode when one ends.
+- **Background refresh**: checks while MeTime is closed (BGAppRefreshTask, WorkManager), with
+  optional new-episode notifications. Today a show is checked when it's on screen or due.
+- **Paged feeds** (RFC 5005 archives) for shows whose feed lists only recent episodes.
+- **Chapters and transcripts** (Podcasting 2.0 tags).
+- **http-only feeds** (plan Open Decision 1): https only for now. Decide after the 50-feed run
+  (T075) between leaving them unsupported and an ATS media exception for http feed files.
+- **Digest sign-in** for private feed files on Android (Basic only today; iOS uses the system's).
+
 ### Other agreed later features
 
 - **Product analytics and experiments** with PostHog (EU cloud), behind its own opt-in setting

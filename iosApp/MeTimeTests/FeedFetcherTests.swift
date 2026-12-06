@@ -24,6 +24,39 @@ struct FeedFetcherTests {
     }
 
     @Test
+    func credentialsGoOnlyToTheirOwnHostAndPort() throws {
+        // T076 review: the host the core kept is an origin, host[:port], with https's 443 left out.
+        func same(_ url: String, _ host: String?) throws -> Bool { FeedFetcher.sameHost(try #require(URL(string: url)), host) }
+        #expect(try same("https://a.com/feed", "a.com"))
+        #expect(try same("https://a.com:443/feed", "a.com"))
+        #expect(try same("https://A.COM/feed", "a.com"))
+        #expect(try same("https://a.com:8443/feed", "a.com:8443"))
+        #expect(try !same("https://a.com:8443/feed", "a.com"))
+        #expect(try !same("https://a.com/feed", "a.com:8443"))
+        #expect(try !same("https://b.a.com/feed", "a.com"))
+        #expect(try !same("https://a.com/feed", nil))
+    }
+
+    @Test
+    func aPrivateFilesChallengeIsAnsweredOnlyForItsOwnHostAndPort() {
+        let loader = AuthenticatingLoader(host: "a.com", username: "u", password: "p")
+        func space(
+            _ host: String, _ port: Int, _ scheme: String = "https", _ method: String = NSURLAuthenticationMethodHTTPBasic
+        ) -> URLProtectionSpace {
+            URLProtectionSpace(host: host, port: port, protocol: scheme, realm: "r", authenticationMethod: method)
+        }
+        #expect(loader.accepts(space("a.com", 443)))
+        #expect(loader.accepts(space("A.com", 443, "https", NSURLAuthenticationMethodHTTPDigest)))
+        #expect(!loader.accepts(space("a.com", 8443)))
+        #expect(!loader.accepts(space("cdn.com", 443)))
+        #expect(!loader.accepts(space("a.com", 80, "http")))
+        #expect(!loader.accepts(space("a.com", 443, "https", NSURLAuthenticationMethodServerTrust)))
+        let onPort = AuthenticatingLoader(host: "a.com:8443", username: "u", password: "p")
+        #expect(onPort.accepts(space("a.com", 8443)))
+        #expect(!onPort.accepts(space("a.com", 443)))
+    }
+
+    @Test
     func sendsThePlannedHeadersAndReturnsTheValidators() async throws {
         StubProtocol.reset { _ in
             StubProtocol.Stub(

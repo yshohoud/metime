@@ -151,7 +151,7 @@ class OkHttpDetailsFetcher(
             .let { "$it,*;q=0.5" }
 
     /** Resolves only to public addresses (contracts/details-lookup.md), except a local test server in debug builds. */
-    private class PublicOnlyDns(
+    internal class PublicOnlyDns(
         private val allowLocal: Boolean,
     ) : Dns {
         override fun lookup(hostname: String): List<InetAddress> {
@@ -177,11 +177,11 @@ class OkHttpDetailsFetcher(
     }
 
     /** A host that resolves only to non-public addresses. */
-    private class BlockedAddress(
+    internal class BlockedAddress(
         host: String,
     ) : UnknownHostException("Not a public address (${host.length} characters)")
 
-    private companion object {
+    internal companion object {
         const val TIMEOUT_SECONDS = 10L
         const val MAX_REDIRECTS = 5
         const val CHUNK = 8_192L

@@ -131,7 +131,7 @@ class Shows internal constructor(
         challenged: FeedResponse.Body,
         credentials: Credentials,
     ): Fetched {
-        val host = FeedUrls.host(url)
+        val host = FeedUrls.origin(url)
         val header =
             host?.let {
                 AuthChallenge.answer(
@@ -162,7 +162,7 @@ class Shows internal constructor(
     ): SignInResult {
         val info =
             withContext(dispatcher) { repository()?.fetchInfo(itemId) } ?: return SignInResult.Failed(AddFailure.GONE)
-        val host = FeedUrls.host(info.feedUrl) ?: return SignInResult.Failed(AddFailure.GONE)
+        val host = FeedUrls.origin(info.feedUrl) ?: return SignInResult.Failed(AddFailure.GONE)
         when (val fetched = fetch(info.feedUrl, credentials)) {
             is Fetched.Refused -> {
                 val failure = (fetched.result as? AddResult.Failed)?.reason ?: AddFailure.SIGN_IN_FAILED
@@ -377,7 +377,7 @@ class Shows internal constructor(
         credentials: Credentials,
     ) {
         try {
-            platform.credentials.put(itemId, FeedUrls.host(feedUrl).orEmpty(), credentials)
+            platform.credentials.put(itemId, FeedUrls.origin(feedUrl).orEmpty(), credentials)
         } catch (e: CredentialStoreUnavailable) {
             // The show stays; it asks for a sign-in rather than going on without one (research R5).
             coreLog.w { "Credentials not kept: ${e::class.simpleName}" }

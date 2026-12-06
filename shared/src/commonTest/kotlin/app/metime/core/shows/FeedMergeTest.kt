@@ -64,9 +64,11 @@ class FeedMergeTest {
         firstFill: Boolean = stored.isEmpty(),
         olderNotKept: Boolean = false,
         limit: Int = FeedMerge.EPISODES_MAX,
+        partial: Boolean = false,
     ) = FeedMerge.plan(
         stored = stored,
         items = items,
+        partial = partial,
         firstFill = firstFill,
         wasOlderNotKept = olderNotKept,
         limit = limit,
@@ -178,6 +180,20 @@ class FeedMergeTest {
             )
         assertEquals(listOf("id-u"), plan.deletes)
         assertEquals(listOf("id-p", "id-g", "id-h", "id-f"), plan.notInFeed)
+    }
+
+    @Test
+    fun aPartialOrEmptyReadRemovesNothing() {
+        // T076 review: a feed cut short deleted unplayed seen episodes, which then came back as new.
+        val one = item("a", 300)
+        val two = item("b", 200)
+        val played = item("p", 100)
+        val stored = listOf(stored(one, 0), stored(two, 1), stored(played, 2, state = "finished"))
+        val partial = merge(listOf(one), stored = stored, partial = true)
+        assertTrue(partial.deletes.isEmpty() && partial.notInFeed.isEmpty(), partial.toString())
+        val empty = merge(emptyList(), stored = stored)
+        assertTrue(empty.deletes.isEmpty() && empty.notInFeed.isEmpty(), empty.toString())
+        assertEquals(listOf("id-b"), merge(listOf(one, played), stored = stored).deletes)
     }
 
     @Test

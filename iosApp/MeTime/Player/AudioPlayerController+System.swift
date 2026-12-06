@@ -1,6 +1,7 @@
 @preconcurrency import AVFoundation
 @preconcurrency import MeTimeCore
 import Foundation
+import UIKit
 
 /// The player and the system: the audio session, calls and headphones (scenario 1.11), and what to
 /// tell the user when an episode can't play.
@@ -81,6 +82,16 @@ extension AudioPlayerController {
                 .flatMap(AVAudioSession.RouteChangeReason.init)
             // Headphones out: pause, as every player does (scenario 1.11).
             if reason == .oldDeviceUnavailable { MainActor.assumeIsolated { self?.pause() } }
+        }
+        // Video is foreground only (research R9): paused as the user's own pause, so the buttons
+        // and the lock screen say so (T076 review). Audio goes on.
+        backgroundObserver = center.addObserver(
+            forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, self.isVideo else { return }
+                self.pause()
+            }
         }
     }
 

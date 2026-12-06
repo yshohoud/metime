@@ -124,6 +124,16 @@ class AuthChallengeTest {
         assertTrue(answer(basic, url = "https://WWW.Example.org/feed") != null, "hosts compare without case")
     }
 
+    /** Invariant 23: "never to another host or port" (US6 review). */
+    @Test
+    fun onlyTheFeedsOwnPortIsAnswered() {
+        val basic = listOf("Basic realm=x")
+        assertNull(answer(basic, url = "https://www.example.org:8443/feed"), "never to another port")
+        assertNull(answer(basic, url = "https://www.example.org/feed", host = "www.example.org:8443"))
+        assertTrue(answer(basic, url = "https://www.example.org:8443/feed", host = "www.example.org:8443") != null)
+        assertTrue(answer(basic, url = "https://www.example.org:443/feed") != null, "https's own port is no port")
+    }
+
     @Test
     fun theUriKeepsTheQuery() {
         val header = answer(listOf("Digest $rfcDigest"), url = "https://www.example.org/feed.xml?page=2#top")!!

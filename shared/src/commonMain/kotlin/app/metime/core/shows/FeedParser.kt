@@ -61,7 +61,7 @@ object FeedParser {
                 "feed" -> Atom.read(root, url)
                 else -> null
             }
-        return feed?.let(Result::Feed) ?: Result.NotAFeed
+        return feed?.let { Result.Feed(if (root.isPartial()) it.copy(partial = true) else it) } ?: Result.NotAFeed
     }
 
     private fun looksLikeHtml(

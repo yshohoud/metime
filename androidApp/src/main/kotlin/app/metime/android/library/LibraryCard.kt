@@ -52,6 +52,7 @@ import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.metime.android.R
+import app.metime.android.shows.ShowText
 import app.metime.android.theme.LocalDarkTheme
 import app.metime.android.theme.LocalReduceMotion
 import app.metime.android.theme.Tokens
@@ -100,6 +101,8 @@ fun LibraryCard(
     onOpen: ((FeedItem) -> Unit)? = null,
     /** Feature 004: Mark as finished (true) or not finished (false) from the menu (FR-040). */
     onMarkFinished: ((FeedItem, Boolean) -> Unit)? = null,
+    /** Feature 005: a show's and a followable page's menu items. */
+    shows: ShowCardActions? = null,
 ) {
     val res = LocalResources.current
     val picture = rememberCardPicture(item)
@@ -120,31 +123,75 @@ fun LibraryCard(
             onMarkFinished,
             onDelete,
             onLongPress = { menuOpen = true },
+            shows = shows,
         )
-    Box {
-        Column(
-            modifier
-                .clip(RoundedCornerShape(Tokens.Radius.m))
-                .background(palette.container)
-                // A hairline edge on top, so a white picture doesn't run into the feed's background.
-                .border(
-                    0.5.dp,
-                    MaterialTheme.colorScheme.onBackground.copy(alpha = CARD_EDGE_ALPHA),
-                    RoundedCornerShape(Tokens.Radius.m),
-                ).then(interaction.taps)
-                .clearAndSetSemantics {
-                    contentDescription = label
-                    testTag = "feed_item_${item.id}"
-                    pictureShown = shown
-                    cardActions(interaction)
-                },
-        ) {
-            CardPicture(item, picture, palette, pictures, colors, colours, onShown = { shown = it }, onPictureNotKept)
-            CardDetails(item, saved, palette)
+    Column(modifier) {
+        // A show reads as a collection at a glance (research R12).
+        if (item.show != null) ShowStack(palette.primary)
+        Box {
+            Column(
+                Modifier
+                    .clip(RoundedCornerShape(Tokens.Radius.m))
+                    .background(palette.container)
+                    // A hairline edge on top, so a white picture doesn't run into the feed's background.
+                    .border(
+                        0.5.dp,
+                        MaterialTheme.colorScheme.onBackground.copy(alpha = CARD_EDGE_ALPHA),
+                        RoundedCornerShape(Tokens.Radius.m),
+                    ).then(interaction.taps)
+                    .clearAndSetSemantics {
+                        contentDescription = label
+                        testTag = "feed_item_${item.id}"
+                        pictureShown = shown
+                        cardActions(interaction)
+                    },
+            ) {
+                CardPicture(
+                    item,
+                    picture,
+                    palette,
+                    pictures,
+                    colors,
+                    colours,
+                    onShown = { shown = it },
+                    onPictureNotKept,
+                )
+                CardDetails(item, saved, palette)
+            }
+            if (interaction.menu.isNotEmpty()) CardMenu(menuOpen, interaction.menu, onDismiss = { menuOpen = false })
         }
-        if (interaction.menu.isNotEmpty()) CardMenu(menuOpen, interaction.menu, onDismiss = { menuOpen = false })
     }
 }
+
+/** Two thin layers above a show's card, as a stack of episodes (research R12). Decorative. */
+@Composable
+private fun ShowStack(primary: Color) {
+    Column(
+        Modifier.fillMaxWidth().padding(bottom = 2.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            Modifier
+                .padding(horizontal = Tokens.Spacing.l)
+                .fillMaxWidth()
+                .height(4.dp)
+                .clip(RoundedCornerShape(topStart = 2.dp, topEnd = 2.dp))
+                .background(primary.copy(alpha = STACK_BACK_ALPHA)),
+        )
+        Box(
+            Modifier
+                .padding(horizontal = Tokens.Spacing.s)
+                .fillMaxWidth()
+                .height(4.dp)
+                .clip(RoundedCornerShape(topStart = 2.dp, topEnd = 2.dp))
+                .background(primary.copy(alpha = STACK_FRONT_ALPHA)),
+        )
+    }
+}
+
+private const val STACK_BACK_ALPHA = 0.45f
+private const val STACK_FRONT_ALPHA = 0.7f
 
 private const val CARD_EDGE_ALPHA = 0.12f
 
@@ -319,6 +366,19 @@ private fun BoxScope.PictureMarks(
     if (item.availability is FeedAvailability.Unavailable) {
         Badge(res.getString(R.string.unavailable), Modifier.align(Alignment.TopStart).padding(Tokens.Spacing.xs))
     }
+    // A show's sign-in problem, else its new episodes (research R12).
+    item.show?.let { show ->
+        val text =
+            when {
+                show.needsSignIn ->
+                    res.getString(
+                        if (show.hasCredentials) R.string.show_sign_in_failed else R.string.show_badge_sign_in,
+                    )
+                show.newCount > 0 -> res.getString(R.string.show_new, show.newCount)
+                else -> null
+            }
+        text?.let { Badge(it, Modifier.align(Alignment.TopEnd).padding(Tokens.Spacing.xs)) }
+    }
 }
 
 /** Source icon beside the title, then "Kind · Saved …", and the notes mark. */
@@ -350,7 +410,10 @@ private fun CardDetails(
                 overflow = TextOverflow.Ellipsis,
             )
             val details =
-                res.getString(
+                item.show?.let { show ->
+                    // "Podcast · 12 episodes".
+                    res.getString(R.string.card_details, ShowText.kind(res, show), ShowText.count(res, show))
+                } ?: res.getString(
                     R.string.card_details,
                     CardText.kind(res, item.kind),
                     CardText.saved(res, saved),

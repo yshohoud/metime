@@ -22,8 +22,11 @@ import app.metime.android.open.OpenTestItems
 import app.metime.android.share.LibraryRows
 import app.metime.android.share.ShareTestServer
 import app.metime.android.shell.TestApp
+import app.metime.android.support.FakeFeedServer
 import app.metime.core.capture.SharePayload
 import app.metime.core.library.model.ItemKind
+import app.metime.core.shows.AddResult
+import app.metime.core.shows.TestFeedAddresses
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -183,6 +186,58 @@ class NoNetworkTrafficTest {
             assertFalse("the diagnostics SDK was asked to start", TestApp.app.diagnostics.wasStartRequested)
         } finally {
             site.close()
+        }
+    }
+
+    /**
+     * Feature 005 T094 (FR-070, SC-008, contracts/feed-fetch.md): with every setting off, a Library
+     * with a show checked moments ago asks nothing; opening the show asks its own feed once, a
+     * conditional F1 with no cookies or referrer, and nothing else: no episode file, picture or page
+     * loads until the person plays or opens something, and the diagnostics SDK never starts.
+     */
+    @Test
+    fun aShowAsksOnlyItsOwnFeedAndOnlyWhenDue() {
+        val feeds = FakeFeedServer()
+        feeds.start()
+        try {
+            runBlocking {
+                TestApp.app.session.value.core.settings.run {
+                    setCrashReports(false, null)
+                    setUsageDiagnostics(false, null)
+                }
+                TestApp.app.restartCore().await()
+            }
+            TestApp.app.session.value.core.testFeedAddresses =
+                TestFeedAddresses { it.startsWith("http://127.0.0.1:") }
+            // An add is fetched by the shell's check loops: the Library is on screen first.
+            scenario = ActivityScenario.launch(MainActivity::class.java)
+            compose.waitUntil(TIMEOUT_MS) {
+                compose.onAllNodes(hasTestTag("add_show")).fetchSemanticsNodes().isNotEmpty()
+            }
+            val showId =
+                runBlocking {
+                    val added =
+                        TestApp.app.session.value.core.shows
+                            .add(feeds.url("/podcast.xml"))
+                    (added as AddResult.Added).itemId
+                }
+            compose.waitUntil(TIMEOUT_MS) {
+                compose.onAllNodes(hasTestTag("feed_item_$showId")).fetchSemanticsNodes().isNotEmpty()
+            }
+            Thread.sleep(SETTLE_MS)
+            assertEquals("the Library asked again before a check was due", 1, feeds.requests.size)
+
+            compose.onNodeWithTag("feed_item_$showId").performClick()
+            compose.waitUntil(TIMEOUT_MS) { feeds.requests.size >= 2 }
+            Thread.sleep(SETTLE_MS)
+            assertEquals("only the feed, once per opening (F1)", listOf("/podcast.xml", "/podcast.xml"), feeds.paths())
+            val check = feeds.requests.last()
+            assertTrue("conditional (R7)", check.headers["If-None-Match"] != null)
+            assertTrue(feeds.requests.all { it.headers["Cookie"] == null && it.headers["Referer"] == null })
+            assertFalse("the diagnostics SDK was asked to start", TestApp.app.diagnostics.wasStartRequested)
+        } finally {
+            TestApp.app.session.value.core.testFeedAddresses = null
+            feeds.close()
         }
     }
 

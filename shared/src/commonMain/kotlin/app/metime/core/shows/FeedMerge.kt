@@ -76,7 +76,8 @@ object FeedMerge {
     /**
      * The changes [items] (in feed order) make to [stored]. On the show's first fill only the
      * newest episode is new (FR-033); later, every inserted one is. The newest [limit] items by
-     * display order are kept, plus every older one the user used; [wasOlderNotKept] stays set.
+     * display order are kept, plus every older one the user used; [wasOlderNotKept] stays set. A
+     * [partial] or empty read only adds and updates.
      */
     @Suppress("LongParameterList") // Each input is named at the one call site.
     fun plan(
@@ -85,6 +86,7 @@ object FeedMerge {
         firstFill: Boolean,
         wasOlderNotKept: Boolean,
         limit: Int = EPISODES_MAX,
+        partial: Boolean = false,
         newId: () -> String,
     ): Plan {
         val byKey = stored.associateBy { it.key }
@@ -108,7 +110,9 @@ object FeedMerge {
             }
         }
         val inFeed = items.mapTo(HashSet()) { it.key }
-        val leaving = stored.filter { it.key !in kept }
+        // A read cut short, or one with no items (a maintenance page), says nothing about what left
+        // the feed: nothing is removed, or it would come back as new (FR-033, FR-062; T076 review).
+        val leaving = if (partial || items.isEmpty()) emptyList() else stored.filter { it.key !in kept }
         return Plan(
             inserts = inserts,
             updates = updates,

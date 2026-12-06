@@ -68,6 +68,9 @@ class OpenCoordinator(
     /** Whether the browser reports the tab shown and hidden; until it does, the screen is watched. */
     private var tabReports = false
 
+    /** Feature 005: a show's card opens its screen. */
+    var onShow: ((String) -> Unit)? = null
+
     fun dismissMessage() {
         message.value = null
     }
@@ -88,7 +91,7 @@ class OpenCoordinator(
                     is OpenResult.NotOpenable -> message.value = OpenMessage.NotOpenable(result.reason)
                     is OpenResult.Failed -> message.value = OpenMessage.Failed(result.reason)
                     OpenResult.NotFound -> Unit // Deleted meanwhile; the card is already gone.
-                    is OpenResult.Show -> Unit // Shows come to Android with feature 005's US6 (supportsShows is off).
+                    is OpenResult.Show -> onShow?.invoke(result.itemId) // Its screen, not a viewer (feature 005).
                 }
             } finally {
                 opening = false

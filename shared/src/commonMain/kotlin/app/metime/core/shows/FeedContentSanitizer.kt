@@ -131,6 +131,9 @@ internal object FeedContentSanitizer {
     @Suppress("LoopWithTooManyJumpStatements")
     fun plainText(html: String): String {
         val out = StringBuilder(minOf(html.length, CONTENT_MAX))
+        // A tag whose closer wasn't found from some place has none further on either: it's never
+        // searched for again, so unclosed tags stay linear (T076 review).
+        val neverClosed = HashSet<String>()
         var i = 0
         val n = html.length
         while (i < n) {
@@ -149,7 +152,9 @@ internal object FeedContentSanitizer {
             if (tag.name in dropped && !tag.closing && !selfClosed(tag)) {
                 // Text that names a tag ("Why <script> blocks rendering") keeps its words when nothing
                 // closes it: only the tag goes (stage 1 review).
-                i = closeOrNull(html, tag.end, tag.name) ?: tag.end
+                val close = if (tag.name in neverClosed) null else closeOrNull(html, tag.end, tag.name)
+                if (close == null) neverClosed += tag.name
+                i = close ?: tag.end
                 continue
             }
             if (tag.name in blocks) out.append(' ')

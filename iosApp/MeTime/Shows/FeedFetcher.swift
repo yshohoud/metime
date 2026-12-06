@@ -88,9 +88,13 @@ final class FeedFetcher: NSObject, URLSessionDataDelegate, @unchecked Sendable {
         }.joined(separator: ", ")
     }
 
+    /// Whether [url] is on the host and port credentials were kept for ([host] is an origin:
+    /// "a.com", or "a.com:8443" off https's own port). Never another port (invariant 23, US6 review).
     static func sameHost(_ url: URL, _ host: String?) -> Bool {
         guard let host, let urlHost = url.host(percentEncoded: false)?.lowercased() else { return false }
-        return urlHost == host.lowercased()
+        let defaultPort = url.scheme?.lowercased() == "https" ? 443 : 80
+        let origin = url.port.flatMap { $0 == defaultPort ? nil : "\(urlHost):\($0)" } ?? urlHost
+        return origin == host.lowercased()
     }
 
     func isAllowed(_ url: URL) -> Bool { LookupHTTP.isAllowed(url, allowLocal: allowLocal) }

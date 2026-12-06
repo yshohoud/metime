@@ -24,6 +24,12 @@ struct AddShowSheet: View {
     @State private var password = ""
     @FocusState private var focused: Bool
 
+    /// An address, nothing in progress, and both sign-in fields when a sign-in is asked for.
+    private var canAdd: Bool {
+        !adding && !address.trimmingCharacters(in: .whitespaces).isEmpty
+            && !(needsSignIn && (username.isEmpty || password.isEmpty))
+    }
+
     var body: some View {
         NavigationStack {
             Form {
@@ -35,7 +41,7 @@ struct AddShowSheet: View {
                         .autocorrectionDisabled()
                         .submitLabel(.go)
                         .focused($focused)
-                        .onSubmit { add(address) }
+                        .onSubmit { if canAdd { add(address) } }
                         .accessibilityIdentifier("add_show_address")
                 } footer: {
                     Text(String(localized: "Paste a podcast's feed address, or a blog's website."))
@@ -94,8 +100,7 @@ struct AddShowSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(String(localized: "Add")) { add(address) }
-                        .disabled(adding || address.trimmingCharacters(in: .whitespaces).isEmpty
-                            || (needsSignIn && (username.isEmpty || password.isEmpty)))
+                        .disabled(!canAdd)
                         .accessibilityIdentifier("add_show_confirm")
                 }
             }

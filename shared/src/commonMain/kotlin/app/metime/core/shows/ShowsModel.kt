@@ -354,6 +354,8 @@ data class ParsedFeed(
     /** `itunes:new-feed-url`: the feed moved (FR-063). */
     val newFeedUrl: String?,
     val items: List<ParsedItem>,
+    /** The XML broke after some items: what's missing may still be in the feed (T076 review). */
+    val partial: Boolean = false,
 )
 
 /** One item of a feed, validated and sanitised (data-model.md feed_episode). */

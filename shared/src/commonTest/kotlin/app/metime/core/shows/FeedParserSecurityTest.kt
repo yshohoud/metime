@@ -104,6 +104,31 @@ class FeedParserSecurityTest {
     }
 
     @Test
+    fun countlessElementsAndAttributesAreBounded() {
+        // T076 review: a 20 MB feed of empty elements made millions of nodes and ran out of memory.
+        val many =
+            "<rss><channel><title>Many</title>" + "<x/>".repeat(2_000_000) +
+                "<item><guid>1</guid><title>One</title></item></channel></rss>"
+        val result = FeedParser.read(many.encodeToByteArray(), "https://evil.example/feed")
+        assertTrue(result is FeedParser.Result.Feed || result is FeedParser.Result.NotAFeed, "$result")
+        val attributes =
+            "<rss><channel><title>Attrs</title><x " + (1..200_000).joinToString(" ") { "a$it=\"\"" } +
+                "/><item><guid>1</guid></item></channel></rss>"
+        val read = FeedParser.read(attributes.encodeToByteArray(), "https://evil.example/feed")
+        assertTrue(read is FeedParser.Result.Feed || read is FeedParser.Result.NotAFeed, "$read")
+    }
+
+    @Test
+    fun aFeedCutShortIsMarkedPartial() {
+        val whole =
+            "<rss><channel><title>T</title><item><guid>1</guid></item>" +
+                "<item><guid>2</guid></item></channel></rss>"
+        assertFalse(feed(whole.encodeToByteArray()).partial)
+        val cut = whole.substringBefore("<item><guid>2") + "<item><guid>2</guid><title>Bro"
+        assertTrue(feed(cut.encodeToByteArray()).partial)
+    }
+
+    @Test
     fun deepNestingIsBounded() {
         val deep =
             "<rss><channel><title>Deep</title><item><guid>1</guid><description>" + "&lt;div&gt;".repeat(20_000) +

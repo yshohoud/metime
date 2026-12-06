@@ -11,12 +11,17 @@ import app.metime.android.lookup.LookupScheduler
 import app.metime.android.open.CustomTabsBrowser
 import app.metime.android.open.ExternalApps
 import app.metime.android.open.OpenCoordinator
+import app.metime.android.player.EpisodePlayer
 import app.metime.android.share.ShareShortcut
 import app.metime.android.share.drainShares
 import app.metime.android.shell.AppSession
+import app.metime.android.shell.SessionShows
+import app.metime.android.shows.FeedCheckRunner
+import app.metime.android.shows.OkHttpFeedFetcher
 import app.metime.core.AppCore
 import app.metime.core.erase.EraseResult
 import app.metime.core.platform.AndroidDatabaseDriverFactory
+import app.metime.core.platform.KeystoreCredentialStore
 import app.metime.core.platform.androidPlatformServices
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -48,8 +53,19 @@ class MeTimeApplication : Application() {
     /** True while [restartCore] is closing the old session and starting a new one. */
     val restarting: StateFlow<Boolean> = restartingState.asStateFlow()
 
+    /** Media3 logs playback errors with their causes (host names among them): not in release (Constitution X). */
+    @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+    private fun quietMedia3() {
+        if (!BuildConfig.DEBUG) {
+            androidx.media3.common.util.Log.setLogLevel(
+                androidx.media3.common.util.Log.LOG_LEVEL_OFF,
+            )
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
+        quietMedia3()
         sessions = MutableStateFlow(newSession())
         session = sessions.asStateFlow()
         ProcessLifecycleOwner.get().lifecycle.addObserver(AppLifecycle())
@@ -210,6 +226,9 @@ class MeTimeApplication : Application() {
                 clock = overrides.clock,
                 databaseDrivers = overrides.databaseDrivers(AndroidDatabaseDriverFactory(this)),
                 diagnostics = diagnostics,
+                credentials = credentials,
+                // Feature 005 US6 (T090): podcasts and blogs on Android.
+                supportsShows = true,
             )
         val core = AppCore(platform, overrides.schema)
         core.testPictures = overrides.testPictures
@@ -226,7 +245,27 @@ class MeTimeApplication : Application() {
             simulatedProgress = overrides.simulatedProgress,
             feedReadFailure = overrides.feedReadFailure,
             openings = { core, scope -> OpenCoordinator(this, core, scope, externalApps, CustomTabsBrowser(this)) },
+            shows =
+                SessionShows(
+                    player = { episodePlayer },
+                    fetcher =
+                        OkHttpFeedFetcher(
+                            BuildConfig.VERSION_NAME,
+                            BuildVariantHooks.LOOKUP_ALLOWS_LOCAL_ADDRESSES,
+                        ),
+                    isOnline = FeedCheckRunner.online(this),
+                ),
         )
+    }
+
+    /** Feed sign-ins, sealed by a Keystore key, outside backups (feature 005 research R5). One for the process. */
+    val credentials: KeystoreCredentialStore by lazy {
+        KeystoreCredentialStore(java.io.File(noBackupFilesDir, KeystoreCredentialStore.FILE_NAME))
+    }
+
+    /** The one episode player (feature 005 T085); outlives core restarts, which stop what it plays. */
+    val episodePlayer: EpisodePlayer by lazy {
+        EpisodePlayer(this, { credentials }, BuildVariantHooks.LOOKUP_ALLOWS_LOCAL_ADDRESSES)
     }
 
     /** The sources' own apps on this device (feature 004, FR-012). */

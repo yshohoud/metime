@@ -328,3 +328,45 @@ Low findings from the code review of PR #14 (2026-12-03); the medium-or-higher o
 - The summary banner is cramped at accessibility text sizes; use `ViewThatFits`.
 - `InAppBrowserPresenter` drops feature 004's share-sheet actions ("Open in <app>").
 - ReaderTemplate colours are hand-picked, not generated from tokens; Android needs its own text size rule (US6).
+
+## Feature 005 US6 review (Android; lows not fixed in the stage)
+
+- The media notification shows no artwork: Media3's own loader would fetch it outside the picture rules, so it's left unset. Load it through the session's picture loader (or the kept show picture) and pass `artworkData`.
+- The exported `PlaybackService` accepts every media controller (Media3's default): any installed app can read the current episode and show title. Usual for media apps; consider limiting what untrusted controllers see.
+- Digest sign-in with a non-ASCII username can't be sent (its header would carry raw UTF-8): the request goes without it and reads as "Sign-in failed". Use `username*` (RFC 7616 §3.4.4) in `AuthChallenge`.
+- The core stores a feed's ETag and Last-Modified as sent; the Android fetcher drops values OkHttp can't send. Store only visible ASCII in the core so both apps behave the same.
+- A rotation re-asks the core for a check (`showOpened`) and closes the reader (its reading is recorded); the show screen and the add sheet aren't restored after the process is killed. Keep them in saved state.
+- "Already in your Library" isn't said when an add finds the show is there; its screen just opens (iOS the same; the spec's edge case says MeTime says so).
+- ShowsAccessibilityTest doesn't cover the sign-in dialog or the reader, and ShowsScreenshotTest covers cards and episode rows only, not the show screen, add sheet, sign-in, reader or players (T092/T093 list them).
+- `ShowsTest.newEpisodesComeInOnRefreshAndAFailedCheckIsSaid`: the second pull can come while the first refresh is still on and be ignored; wait for the refresh to end.
+
+## Feature 005 phase review, T076 (lows not fixed in the stage)
+
+- iOS, iPad with two MeTime windows: the video cover and the player's alert show in every window (one `AVPlayer`, two `AVPlayerViewController`s). Present them only in the window where playback started.
+- Core `FeedChecks.pick()`: a loop cancelled during the `fetchInfo` read drops the queued show, which stays "Checking" until asked again. Take it off the queue only after the read, or restore it in a `finally`.
+- iOS `FeedCheckRunner` loop catches every `NSError` (invariant 11): justify it in the comment or name the core's exception types.
+- iOS player artwork (`NowPlayingInfo`, `MiniPlayer`, `FullPlayerSheet`) uses the remote picture, not the kept one in `pictures/` (invariant 20): pass the kept path through `PlayPlanStream`.
+- iOS full player has no "Show notes" (T036 lists them); they're on the episode row only.
+- iOS add sheet: after choosing one of several feeds that then asks for a sign-in, "Add" adds the page address again instead of the chosen feed.
+- iOS `FeedFetcher`: Apple's lookup (F3) uses a 10 s idle timeout, not the 10 s overall limit the contract states.
+- iOS `FeedFetcher.sameHost` with an IPv6 literal: Swift's host has no brackets, the core's origin may; it fails closed (no credentials sent).
+- iOS Keychain sign-ins survive deleting the app; remove them on a fresh install with no library.
+- iOS `ShowView` opens the in-app browser with no anchor: on iPad it may appear in another window. `LibraryView` takes the sign-in flag inside the `navigationDestination` builder, which SwiftUI may run twice; pass it in the destination value.
+- iOS reader: in-page `#anchor` links do nothing (every navigation but `about:blank` is cancelled).
+- iOS player: an interruption that never ends leaves `isPlaying` true while silent; a failed stream doesn't deactivate the audio session, so other apps' audio isn't told to resume.
+- Core: a signed-in shared show that turns out to be a repeat leaves its credentials behind (`mergeRepeat`); forget or move them.
+- Core: a cross-origin move forgets the credentials before `moveTo` may still refuse the address; forget them only once the move happened.
+- Core: a sign-in retry re-armed after `FeedChecks.reset()` can send one authorized request after Erase starts; check a reset generation before re-arming.
+- Core `FeedChecks.complete` catches every `IllegalStateException` as "library closed", hiding bugs as network failures; narrow it.
+- Core: after an `itunes:new-feed-url` move the old server's ETag and Last-Modified are stored for the new address (costs one full read).
+- Core: `MAX_ITEMS` keeps the first 5,000 items in document order; an oldest-first feed with more loses its newest. Keep the newest by date.
+- Core: `ShowType.from` maps a newer version's type to PENDING and the next merge overwrites it (invariant 5); note it in data-model.md.
+
+## Feature 005 final Android review, T099 (lows not fixed in the stage)
+
+- `EpisodePlayer.stop()` doesn't cancel an episode still starting, and `closeAndWait` calls it only when one is loaded: a `play()` returning just after Erase can start an episode from the closed library. Cancel `starting` in `stop()`/`markFinished()` and stop unconditionally on close.
+- `EpisodePlayer`: pausing during a stall reports the pause only when the 10 s stall timer fires (up to 10 s counted as listening). Report it in `onPlayWhenReadyChanged(false)`.
+- `MediaHttp` builds a new OkHttpClient (pool and dispatcher) for every episode load; derive from one shared client with `newBuilder()`.
+- Tests: nothing covers `FeedHostAuthenticator` (other host, port, http, a second 401), `EpisodePlayer`'s facts (stall, end, failure), or the video path (rotation, background, Show video; `FakeFeedServer` serves no video). `FakeFeedServer.CANARY` is never asserted.
+- `SignInFields` says neither field is offered to autofill, but nothing turns autofill off; set it or fix the comment.
+- Show screen paging stops after one failed page read until the next reload: key the paging effect on `nextOffset` too.

@@ -8,6 +8,12 @@ import nl.adaptivity.xmlutil.core.KtXmlReader
 /** Elements nested deeper than this are skipped with their content (Constitution X). */
 private const val MAX_DEPTH = 64
 
+/** Elements in one document: five thousand items of a few dozen fields each, with room to spare. */
+private const val MAX_ELEMENTS = 500_000
+
+/** Attributes on one element: real feeds use a handful. */
+private const val MAX_ATTRIBUTES = 64
+
 /** The most text one element keeps. */
 private const val TEXT_CAP = 1_024 * 1_024
 
@@ -132,11 +138,22 @@ internal class FeedTree private constructor() {
             val tree = FeedTree()
             val stack = ArrayList<Node>()
             var skipDepth = -1
+            var partial = false
+            var elements = 0
             val reader = KtXmlReader(text, false, true)
             try {
                 while (reader.hasNext()) {
                     when (reader.next()) {
                         EventType.START_ELEMENT -> {
+                            // A budget for the whole document: millions of empty elements or
+                            // attributes would run out of memory (T076 review). What was read stays.
+                            elements++
+                            if (elements > MAX_ELEMENTS || reader.attributeCount > MAX_ATTRIBUTES) {
+                                coreLog.w { "Feed XML has too many elements or attributes; read stops" }
+                                if (!keepPartial(tree, null)) return null
+                                partial = true
+                                break
+                            }
                             if (skipDepth >= 0 || stack.size >= MAX_DEPTH) {
                                 if (skipDepth < 0) skipDepth = stack.size
                                 stack.add(Node("", "", emptyMap(), stack.size))
@@ -184,23 +201,28 @@ internal class FeedTree private constructor() {
             } catch (e: XmlException) {
                 // Broken: what was read before is kept when it holds an item.
                 if (!keepPartial(tree, e)) return null
+                partial = true
             } catch (e: IllegalStateException) {
                 // xmlutil reports a document that ends mid-element ("Unexpected EOF") this way.
                 if (!keepPartial(tree, e)) return null
+                partial = true
             } catch (e: IllegalArgumentException) {
                 // xmlutil's "Unknown entity": prepare leaves none, but a hostile document isn't trusted.
                 if (!keepPartial(tree, e)) return null
+                partial = true
             }
             val root = tree.root ?: return null
-            root.parts.add(ItemList(tree.items))
+            root.parts.add(ItemList(tree.items, partial))
             return root
         }
 
         private fun keepPartial(
             tree: FeedTree,
-            e: Exception,
+            e: Exception?,
         ): Boolean {
-            coreLog.i { "Feed XML ended early (${e::class.simpleName}); ${tree.items.size} items read" }
+            coreLog.i {
+                "Feed XML ended early (${e?.let { it::class.simpleName } ?: "budget"}); ${tree.items.size} items read"
+            }
             return tree.items.isNotEmpty()
         }
 
@@ -232,6 +254,11 @@ internal class FeedTree private constructor() {
 /** The items of a document, in order, attached to its root once read. */
 internal class ItemList(
     val items: List<Node>,
+    /** The document broke after these items. */
+    val partial: Boolean = false,
 )
 
 internal fun Node.items(): List<Node> = (parts.lastOrNull() as? ItemList)?.items.orEmpty()
+
+/** Whether the document broke after the items read. */
+internal fun Node.isPartial(): Boolean = (parts.lastOrNull() as? ItemList)?.partial == true

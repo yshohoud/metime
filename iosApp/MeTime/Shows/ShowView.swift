@@ -10,6 +10,8 @@ struct ShowView: View {
     @State private var show: Show?
     @State private var episodes: [Episode] = []
     @State private var nextOffset: Int32?
+    /// Bumped by every reload, so a page read before it isn't added after it (T076 review).
+    @State private var generation = 0
     @State private var loaded = false
     @State private var status: CheckStatus = CheckStatusIdle.shared
     @State private var message: String?
@@ -24,13 +26,14 @@ struct ShowView: View {
     /// The reader being shown: its session closes when the sheet goes (US3 review).
     @State private var readingNow: ReaderTarget?
     @State private var opening = false
-    /// Opened from the card's "Sign in…": the sheet comes up once the show is read (US2 review).
-    private let opensSignIn: Bool
+    /// Opened from the card's "Sign in…": the sheet comes up once the show is read (US2 review),
+    /// by whichever reload's result stands.
+    @State private var opensSignIn: Bool
 
     init(itemId: String, signIn: Bool = false) {
         self.itemId = itemId
         isPreview = false
-        opensSignIn = signIn
+        _opensSignIn = State(initialValue: signIn)
     }
 
     /// A fixed show for the snapshot tests (T040).
@@ -40,7 +43,7 @@ struct ShowView: View {
         _episodes = State(initialValue: episodes)
         _loaded = State(initialValue: true)
         isPreview = true
-        opensSignIn = false
+        _opensSignIn = State(initialValue: false)
     }
 
     var body: some View {
@@ -80,14 +83,14 @@ struct ShowView: View {
         .navigationTitle(show?.title ?? "")
         .navigationBarTitleDisplayMode(.inline)
         .refreshable {
+            let asked = app.core.nowMillis()
             app.core.feedChecks.refresh(itemId: itemId)
-            await waitForCheck()
+            await waitForCheck(since: asked)
         }
         .task(id: itemId) {
             if isPreview { return }
             app.core.feedChecks.showOpened(itemId: itemId)
             await reload()
-            if opensSignIn, show?.needsSignIn == true { signingIn = true }
             for await _ in app.core.shows.changes(itemId: itemId) { await reload() }
         }
         .task(id: itemId) {
@@ -153,8 +156,10 @@ struct ShowView: View {
 
     /// Reads the show and as many episodes as are on screen again, so the place in the list stays.
     private func reload() async {
+        generation += 1
+        let reloaded = generation
         do {
-            show = try await app.core.shows.show(itemId: itemId)
+            let read = try await app.core.shows.show(itemId: itemId)
             var fresh: [Episode] = []
             var offset: Int32? = 0
             let wanted = max(episodes.count, Int(Shows.companion.EPISODE_PAGE))
@@ -163,8 +168,16 @@ struct ShowView: View {
                 fresh += page.episodes
                 offset = page.nextOffset?.int32Value
             }
-            episodes = fresh
-            nextOffset = offset
+            // A newer reload's list stands.
+            if reloaded == generation {
+                show = read
+                if opensSignIn {
+                    opensSignIn = false
+                    if read?.needsSignIn == true { signingIn = true }
+                }
+                episodes = ShowChecks.unique(fresh)
+                nextOffset = offset
+            }
         } catch {
             AppModel.log.error("Show screen read failed: \(String(describing: type(of: error)), privacy: .public)")
             message = String(localized: "Couldn't read this show. Try again.")
@@ -174,10 +187,13 @@ struct ShowView: View {
 
     private func loadMore() async {
         guard let from = nextOffset else { return }
+        let before = generation
         nextOffset = nil
         do {
             let page = try await app.core.shows.episodes(itemId: itemId, offset: from, limit: Shows.companion.EPISODE_PAGE)
-            episodes += page.episodes
+            // A reload ran meanwhile (a check added episodes): its list stands, offsets have moved.
+            guard before == generation else { return }
+            episodes = ShowChecks.unique(episodes + page.episodes)
             nextOffset = page.nextOffset?.int32Value
         } catch {
             AppModel.log.error("Show screen page failed: \(String(describing: type(of: error)), privacy: .public)")
@@ -185,22 +201,9 @@ struct ShowView: View {
         }
     }
 
-    /// Pull to refresh ends when the check does (or after 30 s, the request's own limit).
-    private func waitForCheck() async {
-        let statuses = app.core.feedChecks.status(itemId: itemId)
-        await withTaskGroup(of: Void.self) { group in
-            group.addTask {
-                // The flow still holds the opening's result at first: wait for this check to start (US4 review).
-                var started = false
-                for await next in statuses {
-                    if next is CheckStatusChecking { started = true }
-                    if started, next is CheckStatusDone { return }
-                }
-            }
-            group.addTask { try? await Task.sleep(for: .seconds(30)) }
-            await group.next()
-            group.cancelAll()
-        }
+    /// Pull to refresh ends when the check asked for at [since] does (or after 30 s).
+    private func waitForCheck(since asked: Int64) async {
+        await ShowChecks.wait(for: app.core.feedChecks.status(itemId: itemId), since: asked)
     }
 
     private func play(_ episode: Episode, isBlog: Bool) {

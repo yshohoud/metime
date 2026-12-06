@@ -6,6 +6,11 @@ import app.metime.android.library.FeedReadFailure
 import app.metime.android.library.LibraryState
 import app.metime.android.library.PictureLoader
 import app.metime.android.open.OpenCoordinator
+import app.metime.android.player.EpisodePlayer
+import app.metime.android.shows.AddShowRequest
+import app.metime.android.shows.FeedCheckRunner
+import app.metime.android.shows.OkHttpFeedFetcher
+import app.metime.android.shows.ShowRoute
 import app.metime.core.AppCore
 import app.metime.core.StartupProgress
 import app.metime.core.StartupState
@@ -41,7 +46,11 @@ class AppSession(
     simulatedProgress: StartupProgress?,
     private val feedReadFailure: FeedReadFailure? = null,
     openings: ((AppCore, CoroutineScope) -> OpenCoordinator)? = null,
+    /** Feature 005: what playing and checking shows need; null in tests that don't use them. */
+    shows: SessionShows? = null,
 ) {
+    private val player: (() -> EpisodePlayer)? = shows?.player
+
     /** This session's work; completing it lets [closeAndWait] wait for writes already queued. */
     private val sessionJob = SupervisorJob(scope.coroutineContext[Job])
     private val sessionScope = scope + sessionJob
@@ -61,6 +70,23 @@ class AppSession(
 
     /** True when startup failed unexpectedly. */
     val failed: StateFlow<Boolean> = failure.asStateFlow()
+
+    /** Feature 005: the episode player, when this session can play. */
+    val episodes: EpisodePlayer? get() = player?.invoke()
+
+    /** Feature 005: the core's feed checks, run while MeTime is on screen (null without shows). */
+    val feedChecks: FeedCheckRunner? =
+        shows?.takeIf { core.supportsShows }?.let { FeedCheckRunner(core.feedChecks, it.fetcher::fetch, it.isOnline) }
+
+    /** Feature 005: the show screen over the Library, or null. */
+    val showRoute = MutableStateFlow<ShowRoute?>(null)
+
+    /** Feature 005: "Add podcast or blog" is open, or null. */
+    val addShow = MutableStateFlow<AddShowRequest?>(null)
+
+    init {
+        opening?.onShow = { showRoute.value = ShowRoute(it) }
+    }
 
     /** The area on screen, published by the shell; the app records it when the user leaves (T135). */
     val shownArea = MutableStateFlow<Area?>(null)
@@ -153,7 +179,12 @@ class AppSession(
         // Cancels every picture download first, so none lands in the cache after an erase; before
         // an erase the picture cache is emptied too (contract, Erase).
         pictures.shutdown(clear = clearPictures)
-        withContext(Dispatchers.Main) { opening?.shutdown() }
+        withContext(Dispatchers.Main) {
+            opening?.shutdown()
+            feedChecks?.stop()
+            // The episode playing keeps its place before the library closes (feature 005).
+            player?.invoke()?.takeIf { it.isLoaded }?.stop()
+        }
         libraryScope.cancel()
         sessionJob.complete()
         sessionJob.join()
@@ -164,3 +195,10 @@ class AppSession(
         const val TAG = "MeTime"
     }
 }
+
+/** What a session needs for feature 005: the app's one player, the feed requests, and whether it's online. */
+class SessionShows(
+    val player: () -> EpisodePlayer,
+    val fetcher: OkHttpFeedFetcher,
+    val isOnline: () -> Boolean,
+)

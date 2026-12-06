@@ -29,3 +29,22 @@ First cards are well inside the target. Frame drops can't be judged on the emula
 `./gradlew :benchmark:connectedBenchmarkAndroidTest` and the iOS performance tests on reference
 devices before release (T038). Likely tuning, if real devices miss: a baseline profile (CLEANUP.md),
 less work per new picture (colour sampling, see CLEANUP.md), smaller decode sizes.
+
+## Podcasts and blogs (feature 005: plan Performance Goals, SC-003)
+
+| Measure | Target | How |
+|---------|--------|-----|
+| Read and save a 15 MB feed (3,000 episodes; the show keeps the newest 1,000) | ≤ 2 s on a mid-range phone | `FeedPerformanceTest` (shared, JVM): times `FeedParser.read`, `Shows.add` and a later check that merges 10 new episodes |
+| Scrolling a 1,000-episode show | no visible stutter (SC-003) | by hand on reference devices (T075): the episode list is a lazy list paged 50 at a time on both apps |
+
+### 2026-12-05, JVM on an Apple-silicon Mac (not a reference device)
+
+| Step | Time |
+|------|------|
+| Parse the 15 MB feed | 444 ms |
+| Add (fetch from the test table, parse, save 1,000 episodes) | 423 ms |
+| Later check (parse, merge, 10 added, 10 dropped) | 346 ms |
+
+A mid-range phone is several times slower than this machine, so the 2 s budget needs checking on
+one; the test fails above 10 s so a regression shows on CI. The largest real feed in the fixtures
+(`feeds/real/substack-noahpinion.xml`, 784 KB) is well inside both.

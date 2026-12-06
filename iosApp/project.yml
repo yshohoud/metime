@@ -3,7 +3,7 @@ name: MeTime
 options:
   bundleIdPrefix: com.shohoud
   deploymentTarget:
-    iOS: "26.0"
+    iOS: "26.1"
   developmentLanguage: en
   createIntermediateGroups: true
 packages:

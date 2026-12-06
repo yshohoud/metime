@@ -1,6 +1,7 @@
 import AVFoundation
 @preconcurrency import MeTimeCore
 import Foundation
+import UIKit
 import Testing
 @testable import MeTime
 
@@ -65,6 +66,22 @@ struct AudioPlayerControllerTests {
         #expect(controller.isPlaying == false)
         controller.stop()
         #expect(facts.facts.last == .stopped)
+    }
+
+    @Test
+    func aVideoPausesInTheBackgroundAndAudioGoesOn() async throws {
+        // T076 review (research R9): video plays only on screen, and the controls say it's paused.
+        let video = RecordedFacts()
+        controller.load(try Self.silence(seconds: 20), facts: video, startAt: 0, video: true)
+        #expect(try await eventually { video.count(.started) == 1 }, "\(video.facts)")
+        NotificationCenter.default.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
+        #expect(controller.isPlaying == false)
+        #expect(try await eventually { video.count(.paused) == 1 }, "\(video.facts)")
+        let audio = try await playing(seconds: 20)
+        NotificationCenter.default.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
+        #expect(controller.isPlaying == true)
+        #expect(audio.count(.paused) == 0)
+        controller.stop()
     }
 
     @Test

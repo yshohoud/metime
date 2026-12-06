@@ -56,9 +56,6 @@ struct ShellView: View {
         .onChange(of: scenePhase) { _, phase in
             let isReturn = returns.phaseChanged(to: phase)
             if phase == .background { model.recordBackgrounded(area) }
-            // Feed checks never run in the background (contracts/feed-fetch.md, stage 1 review).
-            if phase == .background { model.feedRunner?.stop() }
-            if phase == .active { model.feedRunner?.start() }
             guard isReturn else { return }
             let onScreen = area
             Task {
@@ -105,16 +102,10 @@ private struct PlayerAccessory: ViewModifier {
             }
     }
 
-    @ViewBuilder
+    /// Only while an episode is loaded (FR-042): `isEnabled` is why the app needs iOS 26.1 (T076 review).
     private func accessory(_ content: Content) -> some View {
-        if #available(iOS 26.1, *) {
-            content.tabViewBottomAccessory(isEnabled: player.current != nil) {
-                MiniPlayer(player: player) { expanded = true }
-            }
-        } else {
-            content.tabViewBottomAccessory {
-                MiniPlayer(player: player) { expanded = true }
-            }
+        content.tabViewBottomAccessory(isEnabled: player.current != nil) {
+            MiniPlayer(player: player) { expanded = true }
         }
     }
 }

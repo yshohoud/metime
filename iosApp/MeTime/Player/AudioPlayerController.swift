@@ -2,6 +2,7 @@
 @preconcurrency import MeTimeCore
 import Observation
 import os
+import UIKit
 
 /// What the player tells the core about one episode (the core's `ListeningSession`); tests record them.
 @MainActor
@@ -55,6 +56,9 @@ final class AudioPlayerController {
     @ObservationIgnored private var itemObservers: [NSObjectProtocol] = []
     @ObservationIgnored var interruptionObserver: NSObjectProtocol?
     @ObservationIgnored var routeObserver: NSObjectProtocol?
+    @ObservationIgnored var backgroundObserver: NSObjectProtocol?
+    /// The loaded episode is a video: it plays only while MeTime is on screen (research R9).
+    @ObservationIgnored private(set) var isVideo = false
     @ObservationIgnored private let lockScreen = NowPlayingInfo()
     /// Whether the session was last told it's playing.
     @ObservationIgnored private var reportedPlaying = false
@@ -121,14 +125,8 @@ final class AudioPlayerController {
         // From the start, play at once; a saved place is sought once the item is ready.
         if !seeking { player.playImmediately(atRate: rate) }
         showsVideo = video
+        isVideo = video
         lockScreen.update(from: self)
-    }
-
-    /// Snapshots (T040): the player screens as if [display] were loaded at [position] of [duration].
-    func preview(_ display: Display, position: Double, duration: Double) {
-        self.display = display
-        self.position = position
-        self.duration = duration
     }
 
     /// Whether an episode is loaded, playing or paused.
@@ -147,7 +145,9 @@ final class AudioPlayerController {
     }
 
     func resume() {
-        guard isLoaded else { return }
+        // Video plays only while MeTime is on screen (research R9): the lock screen or a headset
+        // can't start it in the background (T099 review).
+        guard isLoaded, !(isVideo && UIApplication.shared.applicationState == .background) else { return }
         isPlaying = true
         if !seeking { player.playImmediately(atRate: rate) }
         lockScreen.update(from: self)
@@ -326,7 +326,16 @@ final class AudioPlayerController {
         unload()
         lockScreen.clear()
         message = offline
-            ? String(localized: "You're offline. The episode will play when you're back online.")
+            ? String(localized: "You're offline. Try again when you're connected.")
             : String(localized: "This episode couldn't be played.")
+    }
+}
+
+extension AudioPlayerController {
+    /// Snapshots (T040): the player screens as if [display] were loaded at [position] of [duration].
+    func preview(_ display: Display, position: Double, duration: Double) {
+        self.display = display
+        self.position = position
+        self.duration = duration
     }
 }

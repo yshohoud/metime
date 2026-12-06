@@ -4,6 +4,11 @@
 
     <!-- Used only by opt-in diagnostics (T078); nothing is sent until the user turns it on (FR-024). -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Feature 005: an episode keeps playing with MeTime in the background (PlaybackService). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- The player's media notification; playback works without it. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Feature 004: the in-app browser (Custom Tabs) and the sources' own apps for "Open in <app>"
          (research R2, R3). Every package a source profile names is listed; AppDeclarationsTest checks. -->
@@ -83,6 +88,16 @@
             android:noHistory="true"
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!-- Feature 005: the episode playing, in a media session (notification, lock screen, background). -->
+        <service
+            android:name=".player.PlaybackService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+        </service>
 
         <!-- Shares a finished export with the app the user picks (T098). Only cache/exports is exposed. -->
         <provider

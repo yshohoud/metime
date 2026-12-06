@@ -305,6 +305,7 @@ internal class ShowsRepository(
                 items = feed.items,
                 firstFill = show.first_filled == 0L,
                 wasOlderNotKept = show.older_not_kept == 1L,
+                partial = feed.partial,
                 newId = Validation::newId,
             )
         applyPlan(itemId, plan, now)

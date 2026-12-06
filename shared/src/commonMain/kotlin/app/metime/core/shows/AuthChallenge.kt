@@ -1,6 +1,5 @@
 package app.metime.core.shows
 
-import app.metime.core.capture.LinkNormalizer
 import okio.ByteString
 import okio.ByteString.Companion.encodeUtf8
 import kotlin.uuid.ExperimentalUuidApi
@@ -24,7 +23,8 @@ internal object AuthChallenge {
 
     /**
      * The `Authorization` header answering the strongest challenge MeTime supports in [headers],
-     * or null: nothing supported, not https, or [url]'s host isn't [credentialHost].
+     * or null: nothing supported, not https, or [url]'s host and port aren't [credentialHost]
+     * (an origin, [FeedUrls.origin]: `a.com:8443` isn't `a.com`).
      */
     fun answer(
         headers: List<String>,
@@ -33,9 +33,9 @@ internal object AuthChallenge {
         credentialHost: String,
         cnonce: () -> String = { Uuid.random().toHexString() },
     ): String? {
-        val parts = LinkNormalizer.parse(url) ?: return null
+        val origin = FeedUrls.origin(url) ?: return null
         if (!FeedUrls.isSecure(url)) return null
-        if (parts.host.lowercase() != credentialHost.lowercase()) return null
+        if (origin != credentialHost.lowercase()) return null
         val challenges = parse(headers)
         val digest =
             challenges

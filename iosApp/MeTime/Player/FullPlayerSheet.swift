@@ -23,6 +23,16 @@ struct FullPlayerSheet: View {
                         }
                         scrubber
                         controls
+                        if player.isVideo {
+                            // The video's picture again, after its full-screen view was closed.
+                            Button {
+                                dismiss()
+                                player.showsVideo = true
+                            } label: {
+                                Label(String(localized: "Show video"), systemImage: "play.rectangle")
+                            }
+                            .accessibilityIdentifier("player_show_video")
+                        }
                         HStack {
                             speed
                             Spacer()
@@ -74,6 +84,15 @@ struct FullPlayerSheet: View {
             .disabled(player.duration == nil)
             .accessibilityLabel(String(localized: "Position"))
             .accessibilityValue(Self.time(shown))
+            // VoiceOver's swipe up and down move by the skip buttons' steps and seek at once.
+            .accessibilityAdjustableAction { direction in
+                scrubbing = nil
+                switch direction {
+                case .increment: player.skip(by: 30)
+                case .decrement: player.skip(by: -15)
+                @unknown default: break
+                }
+            }
             HStack {
                 Text(Self.time(shown)).accessibilityHidden(true)
                 Spacer()

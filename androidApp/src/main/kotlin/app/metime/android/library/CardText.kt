@@ -3,6 +3,7 @@ package app.metime.android.library
 import android.content.res.Resources
 import androidx.annotation.DrawableRes
 import app.metime.android.R
+import app.metime.android.shows.ShowText
 import app.metime.core.feed.BylineKind
 import app.metime.core.feed.FeedAvailability
 import app.metime.core.feed.FeedItem
@@ -221,7 +222,7 @@ internal object CardText {
         item: FeedItem,
         saved: SavedAgo = item.savedAgo,
     ): String =
-        listOfNotNull(
+        item.show?.let { ShowText.label(res, title(res, item), it) } ?: listOfNotNull(
             title(res, item),
             kind(res, item.kind),
             source(res, item.source.icon),

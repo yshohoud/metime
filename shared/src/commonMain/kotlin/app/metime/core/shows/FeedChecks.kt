@@ -416,12 +416,20 @@ class FeedChecks internal constructor(
         attempt: Int = 0,
     ): FeedResponse {
         val answer = CompletableDeferred<FeedResponse>()
-        lock.withLock {
-            if (connection() == null) return FeedResponse.Offline
-            queue["add:${++lastCheckId}"] = Queued.Probe(url, authorization, authorizationHost, attempt, answer)
-        }
+        val key =
+            lock.withLock {
+                if (connection() == null) return FeedResponse.Offline
+                "add:${++lastCheckId}".also {
+                    queue[it] = Queued.Probe(url, authorization, authorizationHost, attempt, answer)
+                }
+            }
         wake.trySend(Unit)
-        return answer.await()
+        try {
+            return answer.await()
+        } finally {
+            // An add given up (the sheet closed) isn't fetched for nobody later (T076 review).
+            if (!answer.isCompleted) withContext(NonCancellable) { lock.withLock { queue.remove(key) } }
+        }
     }
 
     /**
