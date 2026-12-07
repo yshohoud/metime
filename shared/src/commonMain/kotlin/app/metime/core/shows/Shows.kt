@@ -2,6 +2,8 @@ package app.metime.core.shows
 
 import app.cash.sqldelight.coroutines.asFlow
 import app.metime.core.capture.CaptureFailure
+import app.metime.core.capture.LinkNormalizer
+import app.metime.core.capture.SourceRecognizer
 import app.metime.core.feed.ChangeResult
 import app.metime.core.feed.storageWrite
 import app.metime.core.library.LibraryConnection
@@ -53,7 +55,44 @@ class Shows internal constructor(
                 ShowAddress.Parsed.Insecure -> return AddResult.Failed(AddFailure.INSECURE)
                 is ShowAddress.Parsed.Ok -> result
             }
+        appleShow(parsed.url)?.let { return it }
         return addFeed(parsed.url, credentials ?: parsed.credentials, followPage = true)
+    }
+
+    /**
+     * An Apple Podcasts show link: its page announces no feed, so Apple's public lookup names it
+     * (research R6, contracts/feed-fetch.md F3), as when the link is shared. Only the show's id goes
+     * out. Null when [url] isn't an Apple show link.
+     */
+    private suspend fun appleShow(url: String): AddResult? {
+        val key = SourceRecognizer.recognize(LinkNormalizer.normalize(url), supportsShows = true).identityKey
+        val appleId = SourceRecognizer.appleShowId(key) ?: return null
+        // Shared earlier and still waiting for its lookup: that show.
+        withContext(
+            dispatcher,
+        ) {
+            connection()
+                ?.database
+                ?.contentItemQueries
+                ?.liveIdByIdentity(key)
+                ?.executeAsOneOrNull()
+        }?.let { return AddResult.AlreadyThere(it) }
+        return AppleLookup.url(AppleLookup.pending(appleId))?.let { appleFeed(it) }
+    }
+
+    /** Asks Apple's lookup at [lookup] for the feed, then adds it. */
+    private suspend fun appleFeed(lookup: String): AddResult {
+        val body =
+            when (val fetched = fetch(lookup, credentials = null, purpose = FetchPurpose.APPLE_LOOKUP)) {
+                is Fetched.Answer -> fetched.body
+                // Apple's lookup never takes a sign-in: a 401 there is the service's problem.
+                is Fetched.Refused ->
+                    return fetched.result.takeUnless { it is AddResult.NeedsSignIn }
+                        ?: AddResult.Failed(AddFailure.SERVER_ERROR)
+            }
+        val feedUrl = withContext(Dispatchers.Default) { AppleLookup.feedUrl(body.bytes) }
+        return feedUrl?.let { addFeed(it, credentials = null, followPage = false) }
+            ?: AddResult.Failed(AddFailure.NOT_A_FEED)
     }
 
     private suspend fun addFeed(
@@ -73,18 +112,40 @@ class Shows internal constructor(
                 val feedUrl = FeedUrls.https(body.finalUrl) ?: url
                 save(feedUrl, read.feed, body, sameHost(credentials, url, feedUrl))
             }
-            is FeedParser.Result.Page ->
-                when {
-                    read.feeds.isEmpty() -> AddResult.Failed(AddFailure.NOT_A_FEED)
-                    // One announced feed: followed straight away (research R6).
-                    read.feeds.size == 1 && followPage -> {
-                        val feedUrl = read.feeds.single().url
-                        addFeed(feedUrl, sameHost(credentials, url, feedUrl), followPage = false)
-                    }
-                    else -> AddResult.ChooseFeed(read.feeds)
-                }
+            is FeedParser.Result.Page -> fromPage(read.feeds, body, url, credentials, followPage)
             FeedParser.Result.TooLarge -> AddResult.Failed(AddFailure.TOO_LARGE)
             FeedParser.Result.NotAFeed -> AddResult.Failed(AddFailure.NOT_A_FEED)
+        }
+    }
+
+    /** A page instead of a feed: its announced feeds, or failing those the ones it links or names. */
+    private suspend fun fromPage(
+        announced: List<FoundFeed>,
+        body: FeedResponse.Body,
+        url: String,
+        credentials: Credentials?,
+        followPage: Boolean,
+    ): AddResult {
+        // None announced: the feeds the page links in its text or names in its data.
+        val linked =
+            if (announced.isEmpty() && followPage) {
+                withContext(Dispatchers.Default) {
+                    val scanned = body.bytes.copyOf(minOf(body.bytes.size, FeedDiscovery.PAGE_MAX))
+                    FeedDiscovery.linked(FeedText.decode(scanned), body.finalUrl)
+                }
+            } else {
+                null
+            }
+        val feeds = announced.ifEmpty { linked?.feeds.orEmpty() }
+        return when {
+            feeds.isEmpty() -> AddResult.Failed(AddFailure.NOT_A_FEED)
+            // One announced feed is followed straight away (research R6); a linked one only
+            // when it's clearly the page's own.
+            feeds.size == 1 && followPage && linked?.followOne != false -> {
+                val feedUrl = feeds.single().url
+                addFeed(feedUrl, sameHost(credentials, url, feedUrl), followPage = false)
+            }
+            else -> AddResult.ChooseFeed(feeds)
         }
     }
 
@@ -102,9 +163,10 @@ class Shows internal constructor(
     private suspend fun fetch(
         url: String,
         credentials: Credentials?,
+        purpose: FetchPurpose = FetchPurpose.FEED,
     ): Fetched {
         val body =
-            when (val response = checks.probe(url)) {
+            when (val response = checks.probe(url, purpose = purpose)) {
                 FeedResponse.Offline -> return Fetched.Refused(AddResult.Failed(AddFailure.OFFLINE))
                 is FeedResponse.Failure ->
                     return Fetched.Refused(AddResult.Failed(failureOf(FeedAnswers.outcomeOf(response))))

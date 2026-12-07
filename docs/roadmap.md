@@ -191,6 +191,24 @@ player and reads posts in its reader. Left for later, in rough order of value:
 - **http-only feeds** (plan Open Decision 1): https only for now. Decide after the 50-feed run
   (T075) between leaving them unsupported and an ATS media exception for http feed files.
 - **Digest sign-in** for private feed files on Android (Basic only today; iOS uses the system's).
+- **One "Add" button for any link** (agreed 2026-12-07). Rename "Add podcast or blog" to "Add"
+  and accept any link. It tries the podcast and blog path first (`Shows.add`: a feed, a page's feeds,
+  an Apple Podcasts link, sign-in asked there and then, a choice when a site has several feeds).
+  When the link turns out not to be a podcast or blog, it saves it as sharing does
+  (`Capture.capture`) instead of answering "not a feed". Offline, it saves through capture as well.
+  This keeps what Add does well (immediate errors, the feed choice, sign-in up front) and lets a
+  video, article or anything else be added from inside the app. It needs a spec change (FR-010),
+  new wording on both apps, and tests.
+- **Better podcast and blog support when sharing.** Sharing saves first and looks things up later
+  (Constitution II), and an article page announces its blog's feed, so a shared page stays a link.
+  To improve, after the lookup:
+  - Offer "Follow as a blog" or "Follow podcast" also for feeds a page links in its text or names
+    in its data (`FeedDiscovery.linked`), not only for announced ones.
+  - Turn a shared podcast or blog *home page* (the site's root, or a page whose only feed is a
+    podcast) into a show, with a way to keep it as a link.
+  - An Apple Podcasts *episode* link (`?i=`) offers its show.
+  - Recognise other podcast directories' show links (Pocket Casts, Castbox, Podcast Index and
+    similar), checking each one's link format and its terms first.
 
 ### Other agreed later features
 

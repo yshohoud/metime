@@ -127,7 +127,11 @@ header builder for parity; challenge-first avoids sending a password to a host t
    the show is created from it. If it's an HTML page, the core looks for
    `<link rel="alternate" type="application/rss+xml|atom+xml">` (linear scan with feature 003's
    `Html`) and offers the feeds it finds. If the server asks for a sign-in, the add screen asks for
-   it there and then.
+   it there and then. A page that announces none (many podcast directory and show pages) is
+   read again, with no new request, for feeds it links in its text (`<a href>` whose address looks
+   like a feed: `/rss`, `/feed`, `.rss`, `.atom`, `…feed….xml`) or names in its own data
+   (`"feedUrl":"…"`); one is followed, several are offered. An Apple Podcasts show link pasted here
+   asks Apple's lookup, as when it's shared (point 2), and isn't fetched itself.
 2. **From the share sheet** (FR-013): `SourceRecognizer` gains the show forms: a feed address
    (feature 003's existing `rss` rule, now kind `show`), and an Apple Podcasts show link
    (`podcasts.apple.com/…/id<digits>` without `?i=`, which is an episode). Capture saves the item at
