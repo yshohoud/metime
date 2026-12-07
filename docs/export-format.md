@@ -53,7 +53,7 @@ All times are UTC in ISO 8601 (`2026-11-28T09:30:00Z`). All IDs are lower-case U
 | Field | Type | Meaning |
 |-------|------|---------|
 | `id` | UUID | Item ID. |
-| `kind` | string | `video`, `podcast_episode`, `article`, `link` or `local_media` (others may appear). |
+| `kind` | string | `video`, `podcast_episode`, `article`, `link`, `local_media`, `show` or `playlist` (others may appear). |
 | `source` | string | Where it came from, e.g. `youtube`, `podcast`, `web`, `local_folder`. |
 | `url` | string or null | The item's web address. Null for items from your own folders. |
 | `title` | string, 1–500 characters | Title. |

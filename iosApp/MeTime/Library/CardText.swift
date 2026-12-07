@@ -11,6 +11,8 @@ enum CardText {
         case .link: String(localized: "Link")
         case .localMedia: String(localized: "Your file")
         case .show: String(localized: "Show")
+        // Only YouTube links are recognised as playlists today.
+        case .playlist: String(localized: "YouTube Playlist")
         case .unknown: String(localized: "Item")
         }
     }
@@ -47,7 +49,7 @@ enum CardText {
     /// The placeholder glyph for a card with no picture.
     static func kindAsset(_ kind: ItemKind) -> String {
         switch onEnum(of: kind) {
-        case .video: "Source-generic-video"
+        case .video, .playlist: "Source-generic-video"
         case .podcastEpisode, .show: "Source-generic-podcast"
         case .article, .link: "Source-generic-link"
         case .localMedia: "Source-generic-file"

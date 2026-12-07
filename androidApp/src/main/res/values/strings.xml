@@ -143,6 +143,7 @@ It never contains which features you use, your library, titles, links, notes, fi
     <string name="kind_link">Link</string>
     <string name="kind_local">Your file</string>
     <string name="kind_show">Show</string>
+    <string name="kind_youtube_playlist">YouTube Playlist</string>
     <string name="kind_unknown">Item</string>
     <string name="source_youtube">YouTube</string>
     <string name="source_tiktok">TikTok</string>

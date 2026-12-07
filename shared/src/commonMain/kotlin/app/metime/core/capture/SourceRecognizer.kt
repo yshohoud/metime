@@ -16,6 +16,9 @@ object SourceRecognizer {
     private val podcastHosts = setOf("overcast.fm", "pca.st", "castbox.fm", "pocketcasts.com")
 
     private val videoId = Regex("^[A-Za-z0-9_-]{6,}$")
+
+    /** YouTube list IDs: PL… playlists, OLAK5uy_… albums, RD… mixes, WL, LL and others. */
+    private val playlistId = Regex("^[A-Za-z0-9_-]{2,64}$")
     private val digits = Regex("^[0-9]+$")
     private val appleId = Regex("^[0-9]{1,20}$")
     private val code = Regex("^[A-Za-z0-9_-]+$")
@@ -112,7 +115,10 @@ object SourceRecognizer {
                 segments.firstOrNull() in setOf("shorts", "live", "embed") -> segments.getOrNull(1)
                 else -> null
             }
-        return id?.takeIf { videoId.matches(it) }?.let { Recognition("youtube", ItemKind.Video, "youtube:$it") }
+        id?.takeIf { videoId.matches(it) }?.let { return Recognition("youtube", ItemKind.Video, "youtube:$it") }
+        // A whole playlist; a video played from one (watch?v=…&list=…) is the video, above.
+        val list = params["list"]?.takeIf { segments.firstOrNull() == "playlist" && playlistId.matches(it) }
+        return list?.let { Recognition("youtube", ItemKind.Playlist, "youtube:playlist:$it") }
             ?: link("youtube", generic)
     }
 

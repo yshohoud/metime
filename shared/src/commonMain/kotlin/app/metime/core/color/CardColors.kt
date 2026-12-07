@@ -56,6 +56,7 @@ class CardColors internal constructor(
     private val kindPalettes: Map<ItemKind, ContentPalettes> =
         mapOf(
             ItemKind.Video to engine.paletteFromSeed(0xFFD13F45.toInt()),
+            ItemKind.Playlist to engine.paletteFromSeed(0xFFD13F45.toInt()),
             ItemKind.PodcastEpisode to engine.paletteFromSeed(0xFF8A4FC4.toInt()),
             ItemKind.Article to engine.paletteFromSeed(0xFF128C7E.toInt()),
             ItemKind.Link to engine.paletteFromSeed(0xFF1F78D1.toInt()),

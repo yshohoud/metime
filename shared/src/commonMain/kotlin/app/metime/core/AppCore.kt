@@ -3,6 +3,7 @@ package app.metime.core
 import app.metime.core.capture.CaptureService
 import app.metime.core.capture.DrainReport
 import app.metime.core.capture.IdentityBackfill
+import app.metime.core.capture.PlaylistUpgrade
 import app.metime.core.color.CardColors
 import app.metime.core.color.ContentColorEngine
 import app.metime.core.diagnostics.DiagnosticsController
@@ -259,6 +260,21 @@ class AppCore(
                 coreLog.w { "Identity backfill postponed (${e::class.simpleName}); it runs again next start" }
                 0
             }
+        upgradePlaylists(connection)
+    }
+
+    /**
+     * YouTube playlists saved as links become playlists, once (PlaylistUpgrade). Like the backfill, a
+     * full disk, a busy library or a damaged page leaves it for the next start.
+     */
+    @Suppress("TooGenericExceptionCaught") // Only the named conditions are handled; the rest propagate.
+    private fun upgradePlaylists(connection: LibraryConnection) {
+        try {
+            PlaylistUpgrade(connection) { platform.clock.now().toEpochMilliseconds() }.runIfNeeded()
+        } catch (e: Exception) {
+            if (!e.isStorageFailure() && !e.isSqliteBusy() && !platform.databaseDrivers.isCorruption(e)) throw e
+            coreLog.w { "Playlist upgrade postponed (${e::class.simpleName}); it runs again next start" }
+        }
     }
 
     /**

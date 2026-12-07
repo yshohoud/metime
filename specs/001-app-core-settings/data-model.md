@@ -42,7 +42,7 @@ Anything saved or added to the library.
 | Column | Type | Rules |
 |--------|------|-------|
 | `id` | TEXT PK | UUID |
-| `kind` | TEXT NOT NULL | `video`, `podcast_episode`, `article`, `link`, `local_media` |
+| `kind` | TEXT NOT NULL | `video`, `podcast_episode`, `article`, `link`, `local_media`; later `show` (feature 005) and `playlist` (a YouTube playlist, keyed `youtube:playlist:<list id>`) |
 | `source` | TEXT NOT NULL | Source key, e.g. `youtube`, `tiktok`, `facebook`, `spotify`, `podcast`, `rss`, `web`, `local_folder`, `unknown` |
 | `url` | TEXT NULL | Required unless `kind = local_media`. Validated as an absolute `http`/`https` URL (Constitution X) |
 | `local_ref` | TEXT NULL | Required when `kind = local_media`: an opaque platform reference (iOS bookmark data in base64, Android content URI). Never uploaded and never exported, because it can reveal file names and locations (Constitution III, FR-020) |

@@ -31,6 +31,8 @@ internal object CardText {
                 ItemKind.Link -> R.string.kind_link
                 ItemKind.LocalMedia -> R.string.kind_local
                 ItemKind.Show -> R.string.kind_show
+                // Only YouTube links are recognised as playlists today.
+                ItemKind.Playlist -> R.string.kind_youtube_playlist
                 is ItemKind.Unknown -> R.string.kind_unknown
             },
         )
@@ -90,7 +92,7 @@ internal object CardText {
     @DrawableRes
     fun kindIcon(kind: ItemKind): Int =
         when (kind) {
-            ItemKind.Video -> R.drawable.icon_source_generic_video
+            ItemKind.Video, ItemKind.Playlist -> R.drawable.icon_source_generic_video
             ItemKind.PodcastEpisode, ItemKind.Show -> R.drawable.icon_source_generic_podcast
             ItemKind.Article, ItemKind.Link -> R.drawable.icon_source_generic_link
             ItemKind.LocalMedia -> R.drawable.icon_source_generic_file

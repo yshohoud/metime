@@ -103,6 +103,7 @@ class ValidationTest {
         assertEquals("queued", assertIs<EnrichmentStatus.Unknown>(EnrichmentStatus.from("queued")).raw)
         assertEquals("shared", assertIs<EventType.Unknown>(EventType.from("shared")).raw)
         assertEquals(ItemKind.Video, ItemKind.from("video"))
+        assertEquals(ItemKind.Playlist, ItemKind.from("playlist"))
         assertEquals(EventType.TimeSpent, EventType.from("time_spent"))
     }
 
