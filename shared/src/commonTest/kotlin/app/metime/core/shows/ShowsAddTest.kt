@@ -53,6 +53,65 @@ class ShowsAddTest {
             assertEquals(1, show.newCount, "only the newest is new on the first fill (R7)")
         }
 
+    private val apple = "https://podcasts.apple.com/us/podcast/slow-mornings/id1234567890"
+    private val lookup = "https://itunes.apple.com/lookup?id=1234567890&entity=podcast"
+
+    private fun appleAnswers(json: String) {
+        t.responses[lookup] =
+            { ShowsTestSupport.body(lookup, json.encodeToByteArray(), contentType = "application/json") }
+    }
+
+    /** An Apple Podcasts page announces no feed; Apple's lookup names it (research R6, F3), as when shared. */
+    @Test
+    fun anAppleShowLinkPastedAsksApplesLookupThenAddsTheFeed() =
+        runTest {
+            t.start().runFetcher(backgroundScope)
+            appleAnswers("""{"resultCount":1,"results":[{"feedUrl":"http://slow.example.com/feed.xml"}]}""")
+            t.serve(feed, "cases/rss-podcast.xml")
+            val id = assertIs<AddResult.Added>(t.core.shows.add(apple)).itemId
+            assertEquals(listOf(lookup, feed), t.requests.map { it.url }, "Apple first, then the feed it names")
+            assertNull(t.requests.first().authorization)
+            // The lookup's own limits (contracts/feed-fetch.md F3), not a feed's.
+            assertEquals(FetchPurpose.APPLE_LOOKUP, t.requests.first().purpose)
+            assertEquals(AppleLookup.MAX_BYTES, t.requests.first().maxBytes)
+            assertEquals(AppleLookup.ACCEPT, t.requests.first().accept)
+            assertEquals(FetchPurpose.FEED, t.requests.last().purpose)
+            assertEquals(
+                feed,
+                db.feedShowQueries
+                    .selectById(id)
+                    .executeAsOne()
+                    .feed_url,
+            )
+            // The same show, pasted again either way, is already there.
+            assertEquals(AddResult.AlreadyThere(id), t.core.shows.add(feed))
+            assertEquals(AddResult.AlreadyThere(id), t.core.shows.add(apple))
+        }
+
+    @Test
+    fun anAppleShowSharedButNotYetLookedUpIsAlreadyThere() =
+        runTest {
+            t.start()
+            val id =
+                assertIs<app.metime.core.capture.CaptureOutcome.Saved>(
+                    t.core.capture.capture(
+                        app.metime.core.capture
+                            .SharePayload(url = apple),
+                    ),
+                ).itemId
+            assertEquals(AddResult.AlreadyThere(id), t.core.shows.add(apple))
+            assertTrue(t.requests.isEmpty(), "nothing sent")
+        }
+
+    @Test
+    fun anAppleShowLinkWhoseLookupNamesNoFeedIsNotAFeed() =
+        runTest {
+            t.start().runFetcher(backgroundScope)
+            appleAnswers("""{"resultCount":0,"results":[]}""")
+            assertEquals(AddResult.Failed(AddFailure.NOT_A_FEED), t.core.shows.add(apple))
+            assertEquals(listOf(lookup), t.requests.map { it.url }, "the Apple page itself isn't fetched")
+        }
+
     @Test
     fun theSameFeedAgainIsAlreadyThere() =
         runTest {
@@ -122,6 +181,105 @@ class ShowsAddTest {
             page(json, "cases/not-a-feed.json")
             assertEquals(AddResult.Failed(AddFailure.NOT_A_FEED), t.core.shows.add(json))
             assertEquals(0L, db.feedShowQueries.count().executeAsOne(), "nothing saved")
+        }
+
+    private fun html(
+        url: String,
+        body: String,
+    ) {
+        t.responses[url] = { ShowsTestSupport.body(url, body.encodeToByteArray(), contentType = "text/html") }
+    }
+
+    /** A page that announces no feed but links one in its text: that link is followed. */
+    @Test
+    fun aPageLinkingOneFeedInItsTextIsFollowed() =
+        runTest {
+            t.start().runFetcher(backgroundScope)
+            val page = "https://show.example.com/about"
+            html(
+                page,
+                """<html><body><a href="/">Home</a> <a href="/podcast/rss">RSS</a></body></html>""",
+            )
+            val own = "https://show.example.com/podcast/rss"
+            t.serve(own, "cases/rss-podcast.xml")
+            assertIs<AddResult.Added>(t.core.shows.add(page))
+            assertEquals(listOf(page, own), t.requests.map { it.url })
+        }
+
+    /** A podcast directory page that names its feed in its own data (Apple's `feedUrl`). */
+    @Test
+    fun aPageNamingItsFeedInItsDataIsFollowed() =
+        runTest {
+            t.start().runFetcher(backgroundScope)
+            val page = "https://directory.example.com/show/42"
+            val rss = "https://host.example.com/s/f7cac464/podcast/rss"
+            html(
+                page,
+                """<html><script type="application/json">{"d":{"feedUrl":"${rss.replace(
+                    "/",
+                    "\\/",
+                )}"}}</script></html>""",
+            )
+            t.serve(rss, "cases/rss-podcast.xml")
+            assertIs<AddResult.Added>(t.core.shows.add(page))
+            assertEquals(listOf(page, rss), t.requests.map { it.url })
+        }
+
+    /** A lone link to another site's feed may just be a recommendation: offered, never followed unasked. */
+    @Test
+    fun aPageLinkingOneFeedOnAnotherSiteOffersIt() =
+        runTest {
+            t.start().runFetcher(backgroundScope)
+            val page = "https://show.example.com/about"
+            html(page, """<a href="https://other.example.net/feed.xml">A show I like</a>""")
+            val choose = assertIs<AddResult.ChooseFeed>(t.core.shows.add(page))
+            assertEquals(listOf("https://other.example.net/feed.xml"), choose.feeds.map { it.url })
+            assertEquals(listOf(page), t.requests.map { it.url })
+        }
+
+    @Test
+    fun announcedFeedsWinOverLinkedOnes() =
+        runTest {
+            t.start().runFetcher(backgroundScope)
+            val page = "https://both.example.com/"
+            html(
+                page,
+                """<link rel="alternate" type="application/rss+xml" href="https://slow.example.com/feed.xml">""" +
+                    """<a href="https://both.example.com/other.rss">other</a>""",
+            )
+            t.serve(feed, "cases/rss-podcast.xml")
+            assertIs<AddResult.Added>(t.core.shows.add(page))
+            assertEquals(listOf(page, feed), t.requests.map { it.url })
+        }
+
+    @Test
+    fun aLongValueInPageDataIsScannedWithoutTrouble() =
+        runTest {
+            val long = "https://x.example.com/" + "a".repeat(2_000) + "/feed.xml"
+            val found =
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                    val escaped = """"feedUrl":"https:\/\/y.example.com\/rss?a=1\u0026b=2""""
+                    FeedDiscovery.linked(""""feedUrl":"$long" $escaped""", "https://p.example.com/")
+                }
+            assertEquals(listOf(long), found.feeds.map { it.url }, "a value with an escape it can't read is skipped")
+        }
+
+    @Test
+    fun severalLinkedFeedsAreOffered() =
+        runTest {
+            t.start().runFetcher(backgroundScope)
+            val page = "https://many.example.com/"
+            html(
+                page,
+                """<a href="https://a.example.com/podcast.rss">A</a> <a href="https://b.example.com/feed">B</a>""" +
+                    """<a href="https://a.example.com/podcast.rss">A again</a> """ +
+                    """<a href="https://c.example.com/page.html">no</a>""",
+            )
+            val choose = assertIs<AddResult.ChooseFeed>(t.core.shows.add(page))
+            assertEquals(
+                listOf("https://a.example.com/podcast.rss", "https://b.example.com/feed"),
+                choose.feeds.map { it.url },
+            )
         }
 
     @Test

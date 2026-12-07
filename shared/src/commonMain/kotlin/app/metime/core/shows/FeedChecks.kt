@@ -57,6 +57,8 @@ class FeedChecks internal constructor(
             val authorizationHost: String?,
             val attempt: Int,
             val answer: CompletableDeferred<FeedResponse>,
+            /** A feed, or Apple's lookup with its own limits (contracts/feed-fetch.md F3). */
+            val purpose: FetchPurpose = FetchPurpose.FEED,
         ) : Queued
     }
 
@@ -139,9 +141,9 @@ class FeedChecks internal constructor(
         return FeedFetch(
             showId = key,
             url = probe.url,
-            purpose = FetchPurpose.FEED,
-            maxBytes = FeedParser.MAX_BYTES,
-            accept = ACCEPT_FEED,
+            purpose = probe.purpose,
+            maxBytes = if (probe.purpose == FetchPurpose.APPLE_LOOKUP) AppleLookup.MAX_BYTES else FeedParser.MAX_BYTES,
+            accept = if (probe.purpose == FetchPurpose.APPLE_LOOKUP) AppleLookup.ACCEPT else ACCEPT_FEED,
             authorization = probe.authorization,
             authorizationHost = probe.authorizationHost,
             attempt = probe.attempt,
@@ -414,13 +416,14 @@ class FeedChecks internal constructor(
         authorization: String? = null,
         authorizationHost: String? = null,
         attempt: Int = 0,
+        purpose: FetchPurpose = FetchPurpose.FEED,
     ): FeedResponse {
         val answer = CompletableDeferred<FeedResponse>()
         val key =
             lock.withLock {
                 if (connection() == null) return FeedResponse.Offline
                 "add:${++lastCheckId}".also {
-                    queue[it] = Queued.Probe(url, authorization, authorizationHost, attempt, answer)
+                    queue[it] = Queued.Probe(url, authorization, authorizationHost, attempt, answer, purpose)
                 }
             }
         wake.trySend(Unit)
