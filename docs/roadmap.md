@@ -199,6 +199,16 @@ player and reads posts in its reader. Left for later, in rough order of value:
   This keeps what Add does well (immediate errors, the feed choice, sign-in up front) and lets a
   video, article or anything else be added from inside the app. It needs a spec change (FR-010),
   new wording on both apps, and tests.
+- **Choose the skip steps** (requested 2026-12-07). Back 15 s and forward 30 s are fixed today
+  (Apple Podcasts' defaults: a short replay back, a bigger jump forward past ads). A setting to pick
+  each step (for example 5, 10, 15, 30, 45, 60 s), used by the player's buttons, the lock screen and
+  headphone controls (`NowPlayingInfo` intervals, Media3 session commands) and the icons: iOS has
+  `gobackward.N`/`goforward.N` symbols for common steps; Android draws the number (`SkipBackIcon`).
+- **Better playback speed** (requested 2026-12-07). The full player already has a speed menu
+  (0.8× to 2×), but the choice is kept only until the app closes. To add: remember the speed,
+  overall and optionally per show (a show sets its own); finer steps (0.1× from 0.5× to 3×); the
+  speed shown and changeable from the mini player too; and the lock screen showing it. Details to
+  decide.
 - **Better podcast and blog support when sharing.** Sharing saves first and looks things up later
   (Constitution II), and an article page announces its blog's feed, so a shared page stays a link.
   To improve, after the lookup:
