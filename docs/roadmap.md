@@ -199,6 +199,19 @@ player and reads posts in its reader. Left for later, in rough order of value:
 - **Export links for other apps**: Atom feed, Netscape bookmarks HTML and CSV, alongside the full
   JSON export (spec Assumptions).
 - **App lock**: optional Face ID / Touch ID / fingerprint / passcode (spec Clarifications).
+- **Focus music and sounds while reading** (requested 2026-12-07, details to decide). Built-in
+  background audio for reading in MeTime's reader: for example rain, white, pink and brown noise,
+  café, and calm music. To decide:
+  - **Where the sounds come from:** noise generated on the device (no files, no licensing), and
+    music and recorded sounds bundled with royalty-free or CC0 licences, recorded in the licence
+    list. No streaming, so it works offline and sends nothing (Constitution III).
+  - **App size:** keep the bundled files small, or download extra packs on request.
+  - **Controls:** a sound picker and volume in the reader, an optional timer, and a remembered
+    last choice.
+  - **Other audio:** how it behaves alongside an episode or video playing (pause it, or mix
+    quietly), and with other apps' audio.
+  - **Background:** keep playing with the screen locked (iOS audio session, Android media
+    service).
 - **Casting and AirPlay to a TV** (proposed 2026-12-06, not yet agreed). iOS: AirPlay already
   works through AVPlayer; add a route picker in the full player, keep video playing during AirPlay
   (today video pauses in the background), and decide about private feeds. Android: Google Cast
