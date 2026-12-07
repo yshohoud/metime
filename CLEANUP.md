@@ -380,3 +380,17 @@ Low findings from the code review of PR #14 (2026-12-03); the medium-or-higher o
   `ShareFromSafariUITests.testSharingAPageFromSafari()` and
   `ShowsUpdatesUITests.testAFailedCheckSaysSoAndWhenItLastUpdated()` once each. Until fixed, the iOS check
   is red on every PR, so a real iPad regression would be hidden.
+
+## iOS CI: iPhone tests fail on slow runners (found 2026-12-07)
+
+- [ ] `iosApp/MeTimeTests`, `iosApp/MeTimeUITests` – on CI's iPhone simulator these tests failed
+  while passing locally on the same commit (iPhone 17 simulator):
+  - `AudioPlayerControllerTests.aVideoPausesInTheBackgroundAndAudioGoesOn()`: also failed on `main`
+    (run 47758295753) and PR #31.
+  - `DeleteItemUITests.testTheContextMenuDeletesAndUndoBringsItBack()` and
+    `ShareFromSafariUITests.testSharingAPageFromSafari()`: PR #31 (run 47860115367).
+
+  In that run the test step took 58 minutes, so the runner was very slow. The tests are probably
+  timing-sensitive: check their waits and timeouts against a slow simulator. GitHub's macOS runners
+  were also short of capacity that day: PR #32's iOS job never started ("not acquired by Runner").
+  Together with the iPad entry above, the iOS check is red on most PRs.
