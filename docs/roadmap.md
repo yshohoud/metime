@@ -149,6 +149,34 @@ Details: `specs/004-open-library-item/research.md` R11 verification.
 - **Terms of use.** MeTime's terms must say that using MeTime means agreeing to YouTube's Terms of
   Service (III.A.1), alongside the in-app links feature 004 adds.
 
+### Test builds and store readiness: TODO from the first TestFlight build
+
+Found while shipping 0.1.0 (1) to TestFlight on 2026-12-06. Before every upload, check the known
+store requirements first (app icon, IDs and app groups, store record, export compliance, build
+number, SDK minimums) rather than finding them through rejections.
+
+- **Export compliance key.** Add `ITSAppUsesNonExemptEncryption: false` to the MeTime target in
+  `iosApp/project.yml` (it uses only Apple's HTTPS), so builds stop waiting in "Missing
+  Compliance" for the question in App Store Connect.
+- **Privacy policy and support pages.** Publish real pages and replace the `example.com`
+  placeholders in `design/tokens.json` `links`. External TestFlight and the store want a privacy
+  policy URL (TestFlight Test Information has none yet); the text comes from
+  `docs/store-privacy.md`.
+- **Real app icon.** iOS has a placeholder (`design/app-icon.svg`, rendered by
+  `scripts/render-app-icon.swift`); Android still has the default launcher icon. Design one icon
+  and generate both, including Android's adaptive and themed icon.
+- **Android testing on Google Play.** Not started. Needs: the launcher icon above, an upload key
+  and Play App Signing (key kept out of the repo), a versionCode that goes up with each upload,
+  the target SDK Play requires, the Data safety form (from `docs/store-privacy.md`), the privacy
+  policy URL, and an internal or closed testing track. A new personal Play account needs 12
+  testers opted in for 14 days before production.
+- **New organization and app IDs before the public release.** TestFlight uses the interim team
+  Charity Qortoba (MWTSN66ZPZ), `com.shohoud.metime`, `com.shohoud.metime.share` and
+  `group.com.shohoud.metime`; the owner plans a new organization and IDs for the public release.
+  The store name "Me Time" was taken, so the interim record is "Me Time: Save for Later"; choose
+  the public name then. Changing the App Group needs the migration plan.md Open Decisions mention.
+- **iOS 27 SDK.** From April 2027 uploads must be built with Xcode 27 / the iOS 27 SDK.
+
 ### Podcasts and blogs: what feature 005 left for later
 
 Feature 005 follows whole podcasts and blogs from their feeds, plays episodes in MeTime's own
@@ -171,6 +199,11 @@ player and reads posts in its reader. Left for later, in rough order of value:
 - **Export links for other apps**: Atom feed, Netscape bookmarks HTML and CSV, alongside the full
   JSON export (spec Assumptions).
 - **App lock**: optional Face ID / Touch ID / fingerprint / passcode (spec Clarifications).
+- **Casting and AirPlay to a TV** (proposed 2026-12-06, not yet agreed). iOS: AirPlay already
+  works through AVPlayer; add a route picker in the full player, keep video playing during AirPlay
+  (today video pauses in the background), and decide about private feeds. Android: Google Cast
+  with Media3's CastPlayer and the Default Media Receiver, which sends media URLs to Google's
+  receiver and needs a Constitution III review. Would be its own feature (006).
 
 ## Suggested order
 
