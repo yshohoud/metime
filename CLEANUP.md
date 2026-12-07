@@ -412,3 +412,12 @@ Low findings from the code review of PR #14 (2026-12-03); the medium-or-higher o
     pass for an expected pause.
   - `ShareFromSafariUITests`: closes and reopens the share sheet, up to three times, when MeTime isn't
     listed yet.
+
+## iOS CI: accessibility audit passed only on a retry (found 2026-12-07)
+
+- [ ] `iosApp/MeTimeUITests/AccessibilityAuditUITests.swift:60` –
+  `testEveryAreaPassesTheAudit()` failed on CI's iPhone simulator, then passed on the retry
+  (PR #34, run 47884571375, reported by `scripts/report-retried-tests.py`). The failure: Settings
+  (end) in dark mode, Contrast audit on the "Usage diagnostics" row. Check whether the audit caught
+  the row mid-transition (a highlight or a switch animating) or a real contrast gap in dark mode
+  that shows only at some scroll position, then fix the cause, not the wait.
