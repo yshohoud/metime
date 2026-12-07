@@ -370,3 +370,13 @@ Low findings from the code review of PR #14 (2026-12-03); the medium-or-higher o
 - Tests: nothing covers `FeedHostAuthenticator` (other host, port, http, a second 401), `EpisodePlayer`'s facts (stall, end, failure), or the video path (rotation, background, Show video; `FakeFeedServer` serves no video). `FakeFeedServer.CANARY` is never asserted.
 - `SignInFields` says neither field is offered to autofill, but nothing turns autofill off; set it or fix the comment.
 - Show screen paging stops after one failed page read until the next reload: key the paging effect on `nextOffset` too.
+
+## iOS CI: iPad show UI tests fail on main (found 2026-12-07)
+
+- [ ] `iosApp/MeTimeUITests` – on the iPad simulator, `NoNetworkUITests.testAShowAsksOnlyItsOwnFeed()`
+  and `ShowsUpdatesUITests.testTheCardsCountUpdatesInPlace()` fail in every recent iOS workflow run on
+  `main` (runs 47700460026 and 47737026587, and PRs #27–#29), while the same tests pass on iPhone. The
+  log gives no assertion text; download the xcresult to see the failing step. Earlier runs also failed
+  `ShareFromSafariUITests.testSharingAPageFromSafari()` and
+  `ShowsUpdatesUITests.testAFailedCheckSaysSoAndWhenItLastUpdated()` once each. Until fixed, the iOS check
+  is red on every PR, so a real iPad regression would be hidden.
