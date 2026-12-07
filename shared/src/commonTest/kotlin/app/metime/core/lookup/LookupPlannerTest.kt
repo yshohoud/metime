@@ -36,6 +36,19 @@ class LookupPlannerTest {
         val yt = url(target("youtube", "https://youtu.be/dQw4w9WgXcQ", "youtube:dQw4w9WgXcQ", ItemKind.Video))
         assertEquals("https://www.youtube.com/oembed?url=https%3A%2F%2Fyoutu.be%2FdQw4w9WgXcQ&format=json", yt.url)
         assertEquals(256L * 1024, yt.maxBytes)
+        // A playlist asks YouTube's oEmbed too: its title, channel and first video's picture.
+        val playlist =
+            target(
+                "youtube",
+                "https://youtube.com/playlist?list=PLRqwX-V7Uu6ZiZxtDDRCi6uhfTH4FilpH",
+                "youtube:playlist:PLRqwX-V7Uu6ZiZxtDDRCi6uhfTH4FilpH",
+                ItemKind.Playlist,
+            )
+        assertEquals(
+            "https://www.youtube.com/oembed?url=https%3A%2F%2Fyoutube.com%2Fplaylist%3Flist%3D" +
+                "PLRqwX-V7Uu6ZiZxtDDRCi6uhfTH4FilpH&format=json",
+            url(playlist).url,
+        )
         assertEquals(
             "https://www.tiktok.com/oembed?url=https%3A%2F%2Fwww.tiktok.com%2F%40a%2Fvideo%2F1",
             url(target("tiktok", "https://www.tiktok.com/@a/video/1", "tiktok:1", ItemKind.Video)).url,

@@ -33,6 +33,33 @@ class SourceRecognizerTest {
     }
 
     @Test
+    fun youtubePlaylists() {
+        val key = "youtube:playlist:PLRqwX-V7Uu6ZiZxtDDRCi6uhfTH4FilpH"
+        listOf(
+            "https://www.youtube.com/playlist?list=PLRqwX-V7Uu6ZiZxtDDRCi6uhfTH4FilpH",
+            // How the YouTube app shares one.
+            "https://youtube.com/playlist?list=PLRqwX-V7Uu6ZiZxtDDRCi6uhfTH4FilpH&si=AbCdEf123",
+            "https://m.youtube.com/playlist?list=PLRqwX-V7Uu6ZiZxtDDRCi6uhfTH4FilpH",
+            "https://music.youtube.com/playlist?list=PLRqwX-V7Uu6ZiZxtDDRCi6uhfTH4FilpH",
+        ).forEach { check(it, "youtube", ItemKind.Playlist, key) }
+        // A video played from a playlist is the video.
+        check(
+            "https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PLRqwX-V7Uu6ZiZxtDDRCi6uhfTH4FilpH",
+            "youtube",
+            ItemKind.Video,
+            "youtube:dQw4w9WgXcQ",
+        )
+        // No list, or one that isn't a list ID, is a plain YouTube link.
+        check("https://www.youtube.com/playlist", "youtube", ItemKind.Link, "https://youtube.com/playlist")
+        check(
+            "https://www.youtube.com/playlist?list=a%3Cb",
+            "youtube",
+            ItemKind.Link,
+            "https://youtube.com/playlist?list=a%3Cb",
+        )
+    }
+
+    @Test
     fun tiktok() {
         check(
             "https://www.tiktok.com/@scout2015/video/6718335390845095173",

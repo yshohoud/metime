@@ -71,6 +71,16 @@ UPDATE content_item SET state = :state, progress_seconds = :progressSeconds, upd
 setIdentityKey:
 UPDATE content_item SET identity_key = :identityKey WHERE id = :id;
 
+-- YouTube links saved before playlists were recognised (PlaylistUpgrade).
+youtubeLinks:
+SELECT id, url, identity_key FROM content_item
+WHERE source = 'youtube' AND kind = 'link' AND url IS NOT NULL AND deleted_at IS NULL
+ORDER BY created_at, id;
+
+setKindAndIdentity:
+UPDATE content_item SET kind = :kind, identity_key = :identityKey, enrichment_status = 'pending', updated_at = :updatedAt
+WHERE id = :id;
+
 listBySavedAt:
 SELECT * FROM content_item ORDER BY saved_at DESC LIMIT :limit OFFSET :offset;
 

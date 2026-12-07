@@ -29,7 +29,7 @@ object SourceCatalog {
 
     private fun genericFor(kind: ItemKind): SourceIcon =
         when (kind) {
-            ItemKind.Video -> SourceIcon.GENERIC_VIDEO
+            ItemKind.Video, ItemKind.Playlist -> SourceIcon.GENERIC_VIDEO
             ItemKind.PodcastEpisode, ItemKind.Show -> SourceIcon.GENERIC_PODCAST
             ItemKind.Article, ItemKind.Link -> SourceIcon.GENERIC_LINK
             ItemKind.LocalMedia -> SourceIcon.GENERIC_FILE

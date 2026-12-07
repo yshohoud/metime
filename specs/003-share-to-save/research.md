@@ -107,6 +107,7 @@ decoded, `www.` dropped), trimmed to 500 characters (FR-009).
 | Source | Hosts | Kind | Identity key |
 |--------|-------|------|--------------|
 | YouTube | `youtube.com`, `m.`, `music.`, `youtu.be` | video | `youtube:<videoId>` from `watch?v=`, `youtu.be/`, `/shorts/`, `/live/`, `/embed/` |
+| YouTube playlist | same hosts, `/playlist?list=` (no `v=`) | playlist | `youtube:playlist:<listId>` (added after 005; `watch?v=…&list=…` stays a video) |
 | TikTok | `tiktok.com`, `m.`, `vm.`, `vt.` | video | `tiktok:<id>` from `/@user/video/<id>`; short links keep the normalised link until resolved |
 | Instagram | `instagram.com` | video for `/reel/`, `/reels/`; link for `/p/` | `instagram:<code>` |
 | Facebook | `facebook.com`, `m.`, `fb.watch` | video for `/watch`, `/reel/`, `/videos/`, `/share/r/`, `/share/v/`, `fb.watch`; link otherwise (including `/share/p/`) | `facebook:video:<id>` where present, else the normalised link (`/share/…` links resolve on lookup) |

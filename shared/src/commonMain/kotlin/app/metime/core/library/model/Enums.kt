@@ -34,10 +34,15 @@ sealed interface ItemKind : StoredEnum {
         override val raw = "show"
     }
 
+    /** A whole playlist on a video site, such as a YouTube playlist. It opens in the site's app. */
+    data object Playlist : ItemKind {
+        override val raw = "playlist"
+    }
+
     data class Unknown(override val raw: String) : ItemKind
 
     companion object {
-        private val known = listOf(Video, PodcastEpisode, Article, Link, LocalMedia, Show)
+        private val known = listOf(Video, PodcastEpisode, Article, Link, LocalMedia, Show, Playlist)
 
         fun from(raw: String): ItemKind = known.firstOrNull { it.raw == raw } ?: Unknown(raw)
     }

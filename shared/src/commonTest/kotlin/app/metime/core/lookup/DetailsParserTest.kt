@@ -56,6 +56,18 @@ class DetailsParserTest {
     }
 
     @Test
+    fun youtubePlaylistOEmbed() {
+        val playlist =
+            assertNotNull(
+                DetailsParser.parse(LookupStep.SOURCE_DETAILS, "youtube", body("youtube-playlist-oembed.json")),
+            )
+        assertEquals("Coding Challenges", playlist.title)
+        // The first video's picture: YouTube has no picture of its own for a playlist.
+        assertEquals("https://i.ytimg.com/vi/17WoOqgXsRM/hqdefault.jpg", playlist.pictureUrl)
+        assertEquals("The Coding Train", playlist.author)
+    }
+
+    @Test
     fun anOEmbedAnswerWithoutTitleOrPictureIsNothingUsable() {
         // TikTok's answer for this video carries neither.
         assertNull(DetailsParser.parse(LookupStep.SOURCE_DETAILS, "tiktok", body("tiktok-oembed.json")))

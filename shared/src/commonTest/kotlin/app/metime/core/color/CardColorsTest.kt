@@ -106,6 +106,8 @@ class CardColorsTest {
             assertTrue(c.forKind(kind).meetsAa(), kind.raw)
         }
         assertEquals(kinds.size, kinds.map { c.forKind(it) }.toSet().size)
+        // A YouTube playlist wears the video colours.
+        assertEquals(c.forKind(ItemKind.Video), c.forKind(ItemKind.Playlist))
         assertNotNull(c.forKind(ItemKind.Unknown("hologram")))
     }
 
