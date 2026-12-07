@@ -41,8 +41,14 @@ struct AudioPlayerControllerTests {
 
     private let controller = AudioPlayerController()
 
-    /// Waits up to [seconds] for [condition], checking every 50 ms.
-    private func eventually(_ seconds: Double = 5, _ condition: () -> Bool) async throws -> Bool {
+    /// Far longer than any wait below, so a clip ending by itself (which AVPlayer reports as a pause)
+    /// can never pass for the pause a test expects (review).
+    static let long = 120
+
+    /// Waits up to [seconds] for [condition], checking every 50 ms. Returns as soon as it holds, so the
+    /// limit only matters when something is wrong: generous, because a busy CI simulator can take
+    /// several seconds to start `AVPlayer` (CLEANUP.md, iOS CI flakiness).
+    private func eventually(_ seconds: Double = 30, _ condition: () -> Bool) async throws -> Bool {
         let deadline = Date().addingTimeInterval(seconds)
         while Date() < deadline {
             if condition() { return true }
@@ -60,7 +66,7 @@ struct AudioPlayerControllerTests {
 
     @Test
     func playThenPauseSendsStartedThenPaused() async throws {
-        let facts = try await playing(seconds: 20)
+        let facts = try await playing(seconds: Self.long)
         controller.togglePlay()
         #expect(try await eventually { facts.count(.paused) == 1 })
         #expect(controller.isPlaying == false)
@@ -72,12 +78,12 @@ struct AudioPlayerControllerTests {
     func aVideoPausesInTheBackgroundAndAudioGoesOn() async throws {
         // T076 review (research R9): video plays only on screen, and the controls say it's paused.
         let video = RecordedFacts()
-        controller.load(try Self.silence(seconds: 20), facts: video, startAt: 0, video: true)
+        controller.load(try Self.silence(seconds: Self.long), facts: video, startAt: 0, video: true)
         #expect(try await eventually { video.count(.started) == 1 }, "\(video.facts)")
         NotificationCenter.default.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
         #expect(controller.isPlaying == false)
         #expect(try await eventually { video.count(.paused) == 1 }, "\(video.facts)")
-        let audio = try await playing(seconds: 20)
+        let audio = try await playing(seconds: Self.long)
         NotificationCenter.default.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
         #expect(controller.isPlaying == true)
         #expect(audio.count(.paused) == 0)
@@ -86,8 +92,8 @@ struct AudioPlayerControllerTests {
 
     @Test
     func theProgressIsReportedWhilePlaying() async throws {
-        let facts = try await playing(seconds: 20)
-        #expect(try await eventually(4) { facts.count(.position) >= 1 })
+        let facts = try await playing(seconds: Self.long)
+        #expect(try await eventually(15) { facts.count(.position) >= 1 })
         controller.stop()
     }
 
@@ -101,8 +107,8 @@ struct AudioPlayerControllerTests {
 
     @Test
     func aSecondEpisodeStopsTheFirst() async throws {
-        let first = try await playing(seconds: 20)
-        let second = try await playing(seconds: 20)
+        let first = try await playing(seconds: Self.long)
+        let second = try await playing(seconds: Self.long)
         #expect(first.facts.last == .stopped)
         #expect(second.count(.stopped) == 0)
         controller.stop()
@@ -121,7 +127,7 @@ struct AudioPlayerControllerTests {
 
     @Test
     func headphonesComingOutPause() async throws {
-        let facts = try await playing(seconds: 20)
+        let facts = try await playing(seconds: Self.long)
         NotificationCenter.default.post(
             name: AVAudioSession.routeChangeNotification, object: nil,
             userInfo: [AVAudioSessionRouteChangeReasonKey: AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue]
@@ -132,7 +138,7 @@ struct AudioPlayerControllerTests {
 
     @Test
     func anInterruptionThatEndsWithResumePlaysAgain() async throws {
-        let facts = try await playing(seconds: 20)
+        let facts = try await playing(seconds: Self.long)
         let center = NotificationCenter.default
         center.post(
             name: AVAudioSession.interruptionNotification, object: nil,
@@ -183,7 +189,7 @@ struct AudioPlayerControllerTests {
 
     @Test
     func aPauseByTheSystemDuringACallStillResumes() async throws {
-        let facts = try await playing(seconds: 20)
+        let facts = try await playing(seconds: Self.long)
         // The system's pause arrives before the interruption's start (the order isn't guaranteed).
         controller.player.pause()
         #expect(try await eventually { facts.count(.paused) == 1 })

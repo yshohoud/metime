@@ -1,9 +1,12 @@
 name: iOS
 
+# Docs-only changes can't change what these jobs check, so they don't queue for a Mac.
 on:
   pull_request:
+    paths-ignore: ["**.md", "docs/**", "specs/**", ".specify/**"]
   push:
     branches: [main]
+    paths-ignore: ["**.md", "docs/**", "specs/**", ".specify/**"]
   workflow_dispatch:
     inputs:
       record_snapshots:
@@ -19,8 +22,10 @@ permissions:
   contents: read
 
 jobs:
-  ios:
+  # Project, core, lint and release checks: no simulator.
+  checks:
     runs-on: macos-26
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -28,6 +33,12 @@ jobs:
           distribution: temurin
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v6
+      - name: Kotlin/Native toolchain and dependencies
+        uses: actions/cache@v6
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: konan-${{ runner.os }}-${{ runner.arch }}-
       - name: Install tools
         run: brew install xcodegen swiftlint
       - name: Fetch the Sentry framework (checksum-verified)
@@ -46,35 +57,80 @@ jobs:
           xcodebuild build -project iosApp/MeTime.xcodeproj -scheme MeTime -configuration Release \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build/release -quiet
           ./scripts/check-release-ios.sh build/release/Build/Products/Release-iphonesimulator/MeTime.app
-      - name: iPhone tests
-        # Snapshot references are recorded on this runner, so comparisons run here (T057).
+
+  # iPhone and iPad side by side: each run is about half as long, so less exposed to a slow runner.
+  tests:
+    runs-on: macos-26
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        # Recording snapshot references needs only the iPhone (T057).
+        label: ${{ fromJSON(inputs.record_snapshots && '["iPhone"]' || '["iPhone", "iPad"]') }}
+    env:
+      DEVICE: ${{ matrix.label == 'iPhone' && 'iPhone 17' || 'iPad Pro 13-inch (M5)' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Kotlin/Native toolchain and dependencies
+        uses: actions/cache@v6
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: konan-${{ runner.os }}-${{ runner.arch }}-
+      - name: Fetch the Sentry framework (checksum-verified)
+        run: ./scripts/fetch-sentry.sh
+      - name: Boot the simulator
+        # Started now, so it's warm once the build is done and the first UI test doesn't wait for it.
+        # One simulator by id: with several iOS runtimes, a name alone could boot one and test another.
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          name = sys.argv[1]
+          runtimes = json.load(sys.stdin)["devices"]
+          ios = sorted((r for r in runtimes if ".iOS-" in r),
+                       key=lambda r: [int(p) for p in r.rsplit("iOS-", 1)[1].split("-")])
+          print(next(d["udid"] for r in reversed(ios) for d in runtimes[r] if d["name"] == name))
+          ' "$DEVICE")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID" || true
+      - name: Build for testing
+        run: >
+          xcodebuild build-for-testing -project iosApp/MeTime.xcodeproj -scheme MeTime
+          -destination "id=$UDID" -derivedDataPath build/dd -quiet
+      - name: Wait for the simulator
+        run: xcrun simctl bootstatus "$UDID" -b
+      - name: ${{ matrix.label }} tests
         env:
-          TEST_RUNNER_METIME_SNAPSHOTS: "1"
+          # Snapshot references are recorded on this runner's iPhone, so comparisons run there (T057).
+          TEST_RUNNER_METIME_SNAPSHOTS: ${{ matrix.label == 'iPhone' && '1' || '' }}
           TEST_RUNNER_METIME_CI: "1"
           TEST_RUNNER_SNAPSHOT_TESTING_RECORD: ${{ inputs.record_snapshots && 'all' || 'never' }}
+        # One retry, so a flaky test doesn't fail the check; a test that fails twice still does, and
+        # every retry is reported in the next step, to be fixed (CLEANUP.md). Recording runs no retry.
         run: >
-          xcodebuild test -project iosApp/MeTime.xcodeproj -scheme MeTime
-          -destination 'platform=iOS Simulator,name=iPhone 17' -quiet
-          -resultBundlePath build/results/iphone.xcresult
+          xcodebuild test-without-building -project iosApp/MeTime.xcodeproj -scheme MeTime
+          -destination "id=$UDID" -derivedDataPath build/dd -quiet
+          -resultBundlePath build/results/${{ matrix.label }}.xcresult
+          ${{ !inputs.record_snapshots && '-retry-tests-on-failure -test-iterations 2' || '' }}
           ${{ inputs.record_snapshots && '-only-testing:MeTimeTests/SnapshotTests' || '' }}
           ${{ inputs.record_snapshots && '|| true' || '' }}
+      - name: Tests that passed only on a retry
+        if: always()
+        run: python3 scripts/report-retried-tests.py build/results/${{ matrix.label }}.xcresult ${{ matrix.label }}
       - name: Recorded snapshot references
-        if: ${{ inputs.record_snapshots }}
+        if: ${{ !cancelled() && inputs.record_snapshots }}
         uses: actions/upload-artifact@v7
         with:
           name: ios-snapshots
           path: iosApp/MeTimeTests/__Snapshots__
-      - name: iPad tests
-        if: ${{ !inputs.record_snapshots }}
-        env:
-          TEST_RUNNER_METIME_CI: "1"
-        run: >
-          xcodebuild test -project iosApp/MeTime.xcodeproj -scheme MeTime
-          -destination 'platform=iOS Simulator,name=iPad Pro 13-inch (M5)' -quiet
-          -resultBundlePath build/results/ipad.xcresult
       - name: Test results (failures only)
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: ios-test-results
+          name: ios-test-results-${{ matrix.label }}
           path: build/results
