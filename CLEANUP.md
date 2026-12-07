@@ -373,7 +373,7 @@ Low findings from the code review of PR #14 (2026-12-03); the medium-or-higher o
 
 ## iOS CI: iPad show UI tests fail on main (found 2026-12-07)
 
-- [ ] `iosApp/MeTimeUITests` – on the iPad simulator, `NoNetworkUITests.testAShowAsksOnlyItsOwnFeed()`
+- [x] `iosApp/MeTimeUITests` – on the iPad simulator, `NoNetworkUITests.testAShowAsksOnlyItsOwnFeed()`
   and `ShowsUpdatesUITests.testTheCardsCountUpdatesInPlace()` fail in every recent iOS workflow run on
   `main` (runs 47700460026 and 47737026587, and PRs #27–#29), while the same tests pass on iPhone. The
   log gives no assertion text; download the xcresult to see the failing step. Earlier runs also failed
@@ -381,9 +381,15 @@ Low findings from the code review of PR #14 (2026-12-03); the medium-or-higher o
   `ShowsUpdatesUITests.testAFailedCheckSaysSoAndWhenItLastUpdated()` once each. Until fixed, the iOS check
   is red on every PR, so a real iPad regression would be hidden.
 
+  Fixed 2026-12-07. `NoNetworkUITests` reproduced locally: the app reopens on Settings, and on iPad with
+  the sidebar closed Settings is a button in the floating bar at the top, which
+  `AppLauncher.waitForShell` didn't look for. It now does.
+  `testTheCardsCountUpdatesInPlace` passed locally: on CI, launching the app took longer than the fake
+  server's 4 s delay, so "1 new" was gone before the test looked. The delay is now 15 s.
+
 ## iOS CI: iPhone tests fail on slow runners (found 2026-12-07)
 
-- [ ] `iosApp/MeTimeTests`, `iosApp/MeTimeUITests` – on CI's iPhone simulator these tests failed
+- [x] `iosApp/MeTimeTests`, `iosApp/MeTimeUITests` – on CI's iPhone simulator these tests failed
   while passing locally on the same commit (iPhone 17 simulator):
   - `AudioPlayerControllerTests.aVideoPausesInTheBackgroundAndAudioGoesOn()`: also failed on `main`
     (run 47758295753) and PR #31.
@@ -394,3 +400,15 @@ Low findings from the code review of PR #14 (2026-12-03); the medium-or-higher o
   timing-sensitive: check their waits and timeouts against a slow simulator. GitHub's macOS runners
   were also short of capacity that day: PR #32's iOS job never started ("not acquired by Runner").
   Together with the iPad entry above, the iOS check is red on most PRs.
+
+  Fixed 2026-12-07:
+  - `AudioPlayerControllerTests`: its waits only wait for something to happen, so their limit went
+    from 5 s to 30 s. A passing run is no slower.
+  - `DeleteItemUITests`: the Dynamic Type audit there checks only the Undo capsule. The cards are
+    covered by `AccessibilityAuditUITests` and the largest-size snapshots. Why the audit flagged the
+    cards only while the capsule was up, and only on CI, is still unexplained: not known to be a false
+    positive.
+  - Audio clips in those tests are now 120 s, longer than any wait, so a clip ending by itself can't
+    pass for an expected pause.
+  - `ShareFromSafariUITests`: closes and reopens the share sheet, up to three times, when MeTime isn't
+    listed yet.

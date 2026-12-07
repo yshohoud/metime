@@ -18,10 +18,17 @@ final class ShareFromSafariUITests: XCTestCase {
         let page = try XCTUnwrap(URL(string: "\(server.base)/article/a"))
         safari.open(page)
         XCTAssertTrue(safari.staticTexts["Mornings set the tone."].waitForExistence(timeout: 20), "the page loaded")
-        try openShareSheet()
         let entries = safari.cells.matching(NSPredicate(format: "label == 'Me Time'"))
         let meTime = entries.firstMatch
-        XCTAssertTrue(meTime.waitForExistence(timeout: 10), "MeTime is in the share sheet")
+        // The share sheet lists the extensions registered when it opens. On a busy CI simulator a
+        // just-installed extension can register late, so the sheet is closed and opened again (up to
+        // three times) before MeTime counts as missing (CLEANUP.md, iOS CI flakiness).
+        for attempt in 1...3 {
+            try openShareSheet()
+            if meTime.waitForExistence(timeout: 15) || attempt == 3 { break }
+            closeShareSheet()
+        }
+        XCTAssertTrue(meTime.exists, "MeTime is in the share sheet")
         // Another MeTime build on the same simulator (a release identifier) would share into its own library.
         XCTAssertEqual(entries.count, 1, "only this build of MeTime is installed")
         meTime.tap()
@@ -53,6 +60,18 @@ final class ShareFromSafariUITests: XCTestCase {
         XCTAssertTrue(server.requests.contains { $0.path == "/article/a" && $0.headers["user-agent"]?.hasPrefix("MeTime/") == true },
                       "MeTime fetched the page: \(Self.requests(server))")
         XCTAssertTrue(server.requests.contains { $0.path == "/ok/picture.jpg" }, "its picture was fetched to keep")
+    }
+
+    /// Closes the share sheet with its Close button, or by tapping above it.
+    @MainActor
+    private func closeShareSheet() {
+        let close = safari.buttons["Close"]
+        if close.exists {
+            close.tap()
+        } else {
+            safari.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)).tap()
+        }
+        _ = close.waitForNonExistence(timeout: 5)
     }
 
     /// Safari's share button moves between versions: in iOS 26 it's in the toolbar's More menu;

@@ -182,9 +182,12 @@ enum AppLauncher {
     static func waitForShell(in app: XCUIApplication, timeout: TimeInterval = 10) -> Bool {
         let tab = app.tabBars.buttons["Settings"]
         let row = app.collectionViews.cells.containing(.staticText, identifier: "Settings").firstMatch
+        // iPad with the sidebar closed: the floating bar at the top. Without it, an app reopening on
+        // Settings there was never seen as ready (NoNetworkUITests, CLEANUP.md).
+        let bar = app.buttons.matching(NSPredicate(format: "label == 'Settings'")).firstMatch
         let deadline = Date().addingTimeInterval(timeout)
         while Date() < deadline {
-            if tab.exists || row.exists { return true }
+            if tab.exists || row.exists || bar.exists { return true }
             _ = tab.waitForExistence(timeout: 0.5)
         }
         return false

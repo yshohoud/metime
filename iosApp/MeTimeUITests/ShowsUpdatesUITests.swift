@@ -108,13 +108,15 @@ final class ShowsUpdatesUITests: XCTestCase {
 
         // Five hours later, a new episode; the check is slow enough to watch the card change.
         server.episodes = [1, 2, 3, 4]
-        server.delay = 4
+        // Slow enough that the stored count is still showing once a busy CI simulator has launched
+        // the app and closed the iPad sidebar: at 4 s the new count was sometimes already in (CLEANUP.md).
+        server.delay = 15
         let later = AppLauncher.launch(clockOffsetHours: 5, keepSidebar: false)
         let before = card("1 new", in: later)
         XCTAssertTrue(before.waitForExistence(timeout: 10), "the stored count first")
         let frame = before.frame
         let after = card("2 new", in: later)
-        XCTAssertTrue(after.waitForExistence(timeout: 20), "then the new count, without leaving the Library")
+        XCTAssertTrue(after.waitForExistence(timeout: 40), "then the new count, without leaving the Library")
         XCTAssertEqual(after.frame, frame, "the card didn't move")
     }
 
