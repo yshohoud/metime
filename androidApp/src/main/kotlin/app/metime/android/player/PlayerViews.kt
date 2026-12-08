@@ -32,6 +32,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Slider
@@ -58,8 +60,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -302,7 +307,7 @@ private fun Controls(player: EpisodePlayer) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = { player.skip(-BACK_SECONDS) }) {
-            Icon(Icons.Filled.Replay, stringResource(R.string.player_back_15), Modifier.size(36.dp))
+            SkipBackIcon(36.dp)
         }
         IconButton(onClick = player::togglePlay, Modifier.size(72.dp).testTag("player_play")) {
             Icon(
@@ -315,6 +320,32 @@ private fun Controls(player: EpisodePlayer) {
         IconButton(onClick = { player.skip(FORWARD_SECONDS) }) {
             Icon(Icons.Filled.Forward30, stringResource(R.string.player_forward_30), Modifier.size(36.dp))
         }
+    }
+}
+
+/**
+ * The replay arrow with "15" in it, like the forward button's "30": Material has no 15-second icon.
+ * TalkBack reads only the label, not the number again.
+ */
+@Composable
+internal fun SkipBackIcon(size: Dp) {
+    Box(contentAlignment = Alignment.Center) {
+        Icon(Icons.Filled.Replay, stringResource(R.string.player_back_15), Modifier.size(size))
+        // Sized to the icon, not the user's text size, so it stays inside the arrow as the "30" does:
+        // the line height too, or a large font scale pushes the number down out of the circle.
+        val fontSize = with(LocalDensity.current) { (size * SKIP_LABEL_SCALE).toSp() }
+        Text(
+            BACK_SECONDS.toInt().toString(),
+            style =
+                LocalTextStyle.current.copy(
+                    fontSize = fontSize,
+                    lineHeight = fontSize,
+                    lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
+                    fontWeight = FontWeight.Bold,
+                ),
+            color = LocalContentColor.current,
+            modifier = Modifier.padding(top = size * SKIP_LABEL_DROP).semantics { hideFromAccessibility() },
+        )
     }
 }
 
@@ -378,4 +409,6 @@ fun VideoPlayer(
 
 private const val FORWARD_SECONDS = 30.0
 private const val BACK_SECONDS = 15.0
+private const val SKIP_LABEL_SCALE = 0.26f
+private const val SKIP_LABEL_DROP = 0.1f
 private const val LARGE_TEXT = 1.5f

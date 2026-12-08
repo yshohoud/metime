@@ -421,3 +421,11 @@ Low findings from the code review of PR #14 (2026-12-03); the medium-or-higher o
   (end) in dark mode, Contrast audit on the "Usage diagnostics" row. Check whether the audit caught
   the row mid-transition (a highlight or a switch animating) or a real contrast gap in dark mode
   that shows only at some scroll position, then fix the cause, not the wait.
+
+## Android player: skip buttons swap sides right-to-left (found 2026-12-07)
+
+- [ ] `androidApp/src/main/kotlin/app/metime/android/player/PlayerViews.kt` (`Controls`) – in a
+  right-to-left language the Row puts back-15 on the right and forward-30 on the left. Material's
+  guidance is that media controls keep their left-to-right order. Wrap the Row in
+  `CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr)` and check iOS does
+  the same. Found in review of the back-15 label change.
