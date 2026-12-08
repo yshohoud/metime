@@ -430,10 +430,19 @@ Low findings from the code review of PR #14 (2026-12-03); the medium-or-higher o
   `CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr)` and check iOS does
   the same. Found in review of the back-15 label change.
 
-## Dependencies: Kotlin 2.5 waits for SKIE (found 2026-12-08)
+## Dependencies held back (found 2026-12-08)
 
 - [ ] `gradle/libs.versions.toml` – Kotlin stays on 2.4.21: SKIE 0.10.16 (the newest, Oct 2026)
   refuses Kotlin 2.5.0 at configuration ("SKIE 0.10.16 does not support Kotlin 2.5.0"). Dependabot's
   #24 bundled Kotlin 2.5.0 with the Compose BOM; the BOM went in alone (2026.12.00) and #24 was
   closed. When a SKIE release lists 2.5.x, update SKIE and the three Kotlin plugins together and
   run the iOS checks (SKIE shapes the Swift API the iOS app uses).
+- [ ] `iosApp/project.yml` – Nuke stays on 13.2.3: Nuke 14.0.0 needs Swift tools 6.4, and Xcode 26.6
+  has Swift 6.3.3 ("is using Swift tools version 6.4.0 but the installed version is 6.3.3").
+  Dependabot's #23 was closed. When CI's Xcode has Swift 6.4, update `exactVersion` in
+  `project.yml`, regenerate, and check Nuke 14's migration notes (a major version: `ImagePipeline`,
+  `LazyImage` and the disk cache are what MeTime uses).
+- [ ] `.github/dependabot.yml` – Dependabot's Swift package PRs change only the generated
+  `MeTime.xcodeproj` and `Package.resolved`, not `project.yml`, the source of truth: the next
+  `xcodegen` run undoes them, and CI's "project matches project.yml" check fails. Either stop
+  Dependabot's swift updates and bump `project.yml` by hand, or have each such PR updated by hand.
