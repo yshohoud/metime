@@ -1477,7 +1477,7 @@
 			repositoryURL = "https://github.com/kean/Nuke";
 			requirement = {
 				kind = exactVersion;
-				version = 13.2.3;
+				version = 14.0.0;
 			};
 		};
 		C59BD2662C2928ED8DC46180 /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */ = {
