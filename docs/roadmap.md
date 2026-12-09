@@ -215,6 +215,13 @@ player and reads posts in its reader. Left for later, in rough order of value:
   add: read it from more places (the page's video metadata, oEmbed where it gives one, the embed
   player's reported duration once played, a feed's `itunes:duration`), keep it on the item, and show
   it the same way on both apps.
+- **Show what a Facebook post without a picture is about** (requested 2026-12-09). Today such a
+  card shows only its link (for example `facebook.com/groups/…/permalink/…`). Show, in order of
+  preference: the post's title, its first line of text (from the page's description, or the text
+  shared with the link, `shared_text`), or a short summary. A summary made by AI must be made on the
+  device (Constitution III; Apple Foundation Models, Gemini Nano), with a plain fallback where the
+  device has no model. Check what Facebook's pages give without signing in first; the same could
+  help other link-only cards (Instagram, TikTok).
 - **Better playback speed** (requested 2026-12-07). The full player already has a speed menu
   (0.8× to 2×), but the choice is kept only until the app closes. To add: remember the speed,
   overall and optionally per show (a show sets its own); finer steps (0.1× from 0.5× to 3×); the
