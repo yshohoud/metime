@@ -17,6 +17,15 @@
   playlist waits there until the user taps Next (Story 2, FR-045).
 - Q: What from a show (a podcast or blog) can go into a playlist? → A: Single episodes or posts,
   added from the show's screen; not a whole show (Story 1, FR-014).
+- Q: Which platform first? → A: Android first until it's right, then iOS; done only when both
+  work (Context, FR-052).
+- Q: What happens when a playlist reaches a saved YouTube playlist (a Library item that is a whole
+  YouTube playlist)? → A: For now, like an article: it opens as it does from the Library (in-app
+  browser or the YouTube app) and the playlist waits for Next (FR-045, Edge Cases).
+- Q: Where does Play start on a playlist already partly gone through? → A: Where the user left off
+  (the item they were on, or else the first unfinished item), and finished items are skipped when
+  playing through; they stay in the list, marked finished. "Play from the beginning" plays every
+  item, finished ones included (Story 2, FR-040, FR-042).
 
 ## Context
 
@@ -36,8 +45,10 @@ Playing a playlist plays its items one after another in MeTime's own players (fe
 YouTube player, feature 005's audio and video player). Items MeTime can't play itself (an article, a
 post) open in MeTime's viewer and the playlist waits there until the user moves on.
 
-Constitution IV (parity) applies: the feature is done when it works on both platforms. The rules
-(ordering, adding, removing, what plays next) are specified once and verified by shared tests.
+**Delivery order**: Android first, as the user chose, until it's right; then iOS. Constitution IV
+(parity) still applies: the feature is done only when it works on both platforms. The rules
+(ordering, adding, removing, what plays next) are specified once and verified by shared tests, so
+iOS follows the same behaviour.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -91,24 +102,34 @@ for explicitly. It shares P1 with Story 1 because a playlist that can't be playe
 
 **Independent Test**: Make a playlist of a short YouTube video and a short podcast episode; tap
 Play: the video plays in MeTime, and when it ends the episode starts by itself. "Next" during the
-video skips to the episode.
+video skips to the episode. Mark the episode finished and tap Play again: it continues with the
+first unfinished item and passes over the finished one.
 
 **Acceptance Scenarios**:
 
-1. **Given** a playlist with items, **When** the user taps Play, **Then** its first item plays in
-   MeTime's own player for its kind (YouTube video in the YouTube player, podcast episode in the
-   audio or video player).
+1. **Given** a playlist with items, **When** the user taps Play, **Then** it starts where they left
+   off: the item they were on when it last stopped, or else the first unfinished item, in MeTime's
+   own player for its kind (YouTube video in the YouTube player, podcast episode in the audio or
+   video player). A playlist never played starts with its first unfinished item.
+1a. **Given** a playlist, **When** the user chooses "Play from the beginning", **Then** it plays
+   from its first item and plays every item in order, finished ones included (each from its
+   start).
+1b. **Given** some items are finished (played to the end, or marked finished as in feature 004),
+   **When** the playlist plays through, **Then** they are passed over, and stay in the list with
+   their finished mark. Articles and posts count as finished only when the user marks them.
 2. **Given** an item of the playlist is playing, **When** it ends, **Then** the next item starts by
    itself, without a tap, within 3 seconds on a typical connection.
 3. **Given** a playlist is playing, **Then** the player shows the playlist's name, the position
    ("3 of 12") and offers Next and Previous; Previous in the first few seconds of an item goes to
    the item before, later it goes back to the start of this item.
 4. **Given** a playlist is open, **When** the user taps one of its items, **Then** the playlist
-   plays from that item, and continues with the items after it.
+   plays from that item (from its start if it was finished), and continues with the unfinished
+   items after it.
 5. **Given** an item was partly played before, **When** the playlist reaches it, **Then** it
-   resumes from where the user left off; a finished item plays from the start.
-6. **Given** the last item ends, **Then** playback stops, and the playlist shows it was played to
-   the end; nothing else starts.
+   resumes from where the user left off.
+6. **Given** the last unfinished item ends, **Then** playback stops; nothing else starts. **Given**
+   every item is finished, **Then** the playlist says so and offers "Play from the beginning"
+   instead of Play.
 7. **Given** a playlist item MeTime can't play itself (for example an article or an Instagram post)
    **When** the playlist reaches it, **Then** it opens in MeTime's viewer for that item (the
    reader, the in-app browser or the embedded post) with the playlist's position and a Next
@@ -229,6 +250,10 @@ items: it's gone from the Playlists tab, and its 3 items are still in the Librar
   show from the Library removes its episodes from playlists, restored if the removal is undone.
   An episode its feed no longer lists stays in playlists while MeTime still has it (feature 005
   keeps episodes it has seen).
+- **Saved YouTube playlists**: a Library item that is a whole YouTube playlist (feature 003, its own
+  kind) can be added like any item. When playback reaches it, it opens as from the Library and the
+  playlist waits for Next (FR-045); its videos are not played one by one in this feature. Where
+  both appear, MeTime's playlists and the item's "YouTube Playlist" label stay distinct in wording.
 - **Empty playlist**: shows its own empty state with how to add items; Play isn't offered.
 - **Names**: a name is required, up to 100 characters, trimmed; two playlists may not have the same
   name (ignoring case), and MeTime says so instead of creating a second.
@@ -307,20 +332,25 @@ items: it's gone from the Playlists tab, and its 3 items are still in the Librar
 
 **Playing**
 
-- **FR-040**: A playlist MUST offer Play (from its first item), and tapping an item MUST play the
-  playlist from that item.
+- **FR-040**: A playlist MUST offer Play, which starts where the user left off (the item they were
+  on when it last stopped, or else the first unfinished item), and "Play from the beginning",
+  which plays every item in order, finished ones included. Tapping an item MUST play the playlist
+  from that item. When every item is finished, Play is replaced by "Play from the beginning".
 - **FR-041**: Each item MUST play in MeTime's own player for its kind: YouTube videos in feature
   004's player, podcast episodes in feature 005's audio or video player.
-- **FR-042**: When an item ends, the next item MUST start by itself, within 3 seconds on a typical
-  connection. After the last item, playback MUST stop.
+- **FR-042**: When an item ends, the next unfinished item MUST start by itself, within 3 seconds on
+  a typical connection; finished items (played to the end, or marked finished) are passed over and
+  stay in the list, except under "Play from the beginning". Next skips finished items the same way;
+  Previous goes to the item just before, finished or not. After the last item to play, playback
+  MUST stop.
 - **FR-043**: While a playlist plays, the player MUST show the playlist's name and position (for
   example "3 of 12") and offer Next and Previous. Previous within the first few seconds of an item
   goes to the item before; later it restarts the current item.
-- **FR-044**: Items MUST resume from their saved place, and finished items play from the start
-  (feature 004 and 005 rules); progress and engagement events MUST be recorded per item exactly as
+- **FR-044**: Items MUST resume from their saved place, and a finished item that is played (tapped,
+  Previous, or "Play from the beginning") plays from its start (feature 004 and 005 rules); progress and engagement events MUST be recorded per item exactly as
   when played from the Library.
 - **FR-045**: Items MeTime can't play in its own players (articles, blog posts, links, social
-  posts) MUST open in MeTime's viewer for that item when the playlist reaches them, showing the
+  posts, saved YouTube playlists) MUST open in MeTime's viewer for that item when the playlist reaches them, showing the
   playlist's position and Next and Previous, and the playlist MUST wait there until the user moves
   on. In the background or with the screen locked, the playlist MUST pause at such an item and open
   it when the user returns to MeTime.
@@ -344,7 +374,8 @@ items: it's gone from the Playlists tab, and its 3 items are still in the Librar
   labels and actions, large text up to the largest size, contrast, dark mode, right-to-left
   layouts and tablets (Constitution, accessibility rules).
 - **FR-052**: The ordering, adding, removing and what-plays-next rules MUST be defined once and
-  shared by both platforms, with tests written first (Constitution V and IV).
+  shared by both platforms, with tests written first (Constitution V and IV). Android is delivered
+  first; iOS MUST then match it before the feature is done.
 - **FR-053**: Nothing in this feature sends data off the device; playlists hold no identifiers
   beyond the user's own items (Constitution III).
 
@@ -356,8 +387,8 @@ items: it's gone from the Playlists tab, and its 3 items are still in the Librar
 - **Playlist entry**: one Library item's, or one show episode's, place in one playlist. Each has at
   most one entry per playlist and may be in many playlists. Removed with undo; removed with its item when the item is
   deleted, and restored with it.
-- **Playback session** (while playing a playlist): which playlist, which entry is playing, and
-  where to continue; kept so the user can continue after stopping or starting something else.
+- **Playback session** (while playing a playlist): which playlist, which entry is playing, whether
+  it's playing from the beginning (finished items included), and where to continue; kept so the user can continue after stopping or starting something else.
 
 ## Success Criteria *(mandatory)*
 
@@ -384,7 +415,8 @@ items: it's gone from the Playlists tab, and its 3 items are still in the Librar
 
 - Modelled on YouTube playlists for what users expect (name, ordered items, play through, reorder,
   remove, delete), but local only: no sharing, privacy settings, collaborators or descriptions in
-  this feature. Shuffle, repeat and saving someone else's playlist are left for later.
+  this feature. Shuffle, repeat and saving someone else's playlist are left for later, as is
+  playing a saved YouTube playlist's videos one by one.
 - Playlists contain Library items and single show episodes or posts; items from outside MeTime are
   saved to the Library first (as the share flow does).
 - The order of the Playlists tab is most recently changed first; there is no manual ordering of
@@ -395,7 +427,6 @@ items: it's gone from the Playlists tab, and its 3 items are still in the Librar
 - The playlist's picture is its first item's picture; no custom covers.
 - One sharing shortcut per playlist in the share sheet (roadmap: "Share straight into a playlist")
   is not part of this feature; this feature provides what it needs.
-- Delivery on both platforms; no platform-first order was requested, so both follow the same plan
-  (Constitution IV).
+- Delivery is Android first, then iOS (Clarifications); both are required (Constitution IV).
 - The schema change adds playlists and entries; per the project's rules each release that changes
   the schema adds a fixture database for migration tests.
