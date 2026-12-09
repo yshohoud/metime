@@ -307,7 +307,7 @@ class Playlists internal constructor(
                 when (val outcome = repo.add(playlistId, target)) {
                     is PlaylistsRepository.Added -> PlaylistAddResult.Added(outcome.name)
                     is PlaylistsRepository.AlreadyThere -> PlaylistAddResult.AlreadyThere(outcome.name)
-                    PlaylistsRepository.Full -> PlaylistAddResult.Full(PlaylistRules.ENTRY_LIMIT)
+                    PlaylistsRepository.Full -> PlaylistAddResult.Full(PlaylistRules.PLAYLIST_ENTRY_LIMIT)
                     PlaylistsRepository.PlaylistGone -> PlaylistAddResult.NotFound
                     PlaylistsRepository.NotAddable -> PlaylistAddResult.NotAddable
                 }

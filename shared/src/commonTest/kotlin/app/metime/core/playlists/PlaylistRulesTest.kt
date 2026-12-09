@@ -39,7 +39,7 @@ class PlaylistRulesTest {
 
     @Test
     fun theLimitIsFiveThousandEntries() {
-        assertEquals(5_000, PlaylistRules.ENTRY_LIMIT)
+        assertEquals(5_000, PlaylistRules.PLAYLIST_ENTRY_LIMIT)
         assertEquals(true, PlaylistRules.hasRoom(4_999))
         assertEquals(false, PlaylistRules.hasRoom(5_000))
     }

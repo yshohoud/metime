@@ -94,9 +94,9 @@ class PlaylistsTest {
             val list = create("Big")
             val db = support.core.connection.database
             lateinit var episodes: List<String>
-            db.transaction { episodes = support.show(1, episodes = PlaylistRules.ENTRY_LIMIT + 1).second }
+            db.transaction { episodes = support.show(1, episodes = PlaylistRules.PLAYLIST_ENTRY_LIMIT + 1).second }
             db.transaction {
-                episodes.take(PlaylistRules.ENTRY_LIMIT).forEachIndexed { i, id ->
+                episodes.take(PlaylistRules.PLAYLIST_ENTRY_LIMIT).forEachIndexed { i, id ->
                     db.playlistQueries.insertEntryAt(
                         "00000000-0000-4000-8000-${i.toString().padStart(12, '0')}",
                         list,
@@ -108,7 +108,7 @@ class PlaylistsTest {
                 }
             }
             assertEquals(
-                PlaylistAddResult.Full(PlaylistRules.ENTRY_LIMIT),
+                PlaylistAddResult.Full(PlaylistRules.PLAYLIST_ENTRY_LIMIT),
                 playlists.add(list, PlaylistTarget.Episode(episodes.last())),
             )
         }
@@ -346,9 +346,9 @@ class PlaylistsTest {
             val list = create("Full")
             val db = support.core.connection.database
             lateinit var episodes: List<String>
-            db.transaction { episodes = support.show(1, episodes = PlaylistRules.ENTRY_LIMIT).second }
+            db.transaction { episodes = support.show(1, episodes = PlaylistRules.PLAYLIST_ENTRY_LIMIT).second }
             db.transaction {
-                episodes.take(PlaylistRules.ENTRY_LIMIT - 1).forEachIndexed { i, id ->
+                episodes.take(PlaylistRules.PLAYLIST_ENTRY_LIMIT - 1).forEachIndexed { i, id ->
                     db.playlistQueries.insertEntryAt(
                         "00000000-0000-4000-8000-${i.toString().padStart(12, '0')}",
                         list,
@@ -361,7 +361,8 @@ class PlaylistsTest {
             }
             val item = support.item(1)
             playlists.add(list, PlaylistTarget.Item(item))
-            val last = playlists.entries(list, after = (PlaylistRules.ENTRY_LIMIT - 2).toLong()).entries.single()
+            val secondToLast = (PlaylistRules.PLAYLIST_ENTRY_LIMIT - 2).toLong()
+            val last = playlists.entries(list, after = secondToLast).entries.single()
             val removed = assertIs<PlaylistRemoveResult.Removed>(playlists.remove(list, last.id))
             assertIs<PlaylistAddResult.Added>(playlists.add(list, PlaylistTarget.Episode(episodes.last())))
             assertEquals(PlaylistUndoResult.Full, playlists.undoRemove(removed.token))
