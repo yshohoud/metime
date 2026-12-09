@@ -79,23 +79,23 @@ class PlaylistPlayback internal constructor(
     suspend fun next() = withContext(dispatcher) { advance() }
 
     /**
-     * The current item reached its end (005 ended, 004 `ViewerUpdate.Finished`). [target], when
-     * given, must be the current entry's: a late report about an item already left changes nothing.
+     * [target] reached its end (005 ended, 004 `ViewerUpdate.Finished`). It must be the current
+     * entry's: a late or repeated report about an item already left changes nothing.
      */
     @Throws(Exception::class)
-    suspend fun itemEnded(target: PlaylistTarget? = null) =
+    suspend fun itemEnded(target: PlaylistTarget) =
         withContext(dispatcher) {
             val step = live.value?.step ?: return@withContext
-            if (target != null && target != currentTarget) return@withContext
+            if (target != currentTarget) return@withContext
             // Only players report an end; a page waits for Next.
             if (step is PlayStep.Listen || step is PlayStep.Watch) advance()
         }
 
-    /** The current item can't be played (FR-046): passed over, never tried again in this play-through. */
+    /** [target], the current entry, can't be played (FR-046): the playlist passes over it to the next. */
     @Throws(Exception::class)
-    suspend fun itemFailed(target: PlaylistTarget? = null) =
+    suspend fun itemFailed(target: PlaylistTarget) =
         withContext(dispatcher) {
-            if (live.value == null || (target != null && target != currentTarget)) return@withContext
+            if (live.value == null || target != currentTarget) return@withContext
             coreLog.i { "Playlist item couldn't play; passed over" }
             advance()
         }
@@ -113,6 +113,8 @@ class PlaylistPlayback internal constructor(
                 val repo = repository() ?: return@storageWrite PlaylistBack.NONE
                 val rows = repo.queue(current.playlistId)
                 val entries = rows.map { PlaylistQueue.Entry(it.id, it.position, it.isFinished) }
+                // The current entry's place as it is now: a reorder while playing counts (FR-049).
+                rows.firstOrNull { it.id == current.entryId }?.let { currentPosition = it.position }
                 when (
                     val back =
                         PlaylistQueue.previous(

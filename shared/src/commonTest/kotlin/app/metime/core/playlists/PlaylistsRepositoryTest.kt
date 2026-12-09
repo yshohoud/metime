@@ -173,7 +173,7 @@ class PlaylistsRepositoryTest {
             assertTrue(repo.softDelete(list))
             assertEquals(emptyList(), repo.summaries(null))
             assertEquals(0, repo.purge())
-            assertTrue(repo.undelete(list))
+            assertEquals(PlaylistsRepository.UndoOutcome.RESTORED, repo.undelete(list))
             assertEquals(1, repo.summaries(null).size)
             assertTrue(repo.softDelete(list))
             support.platform.clock.advance(25.hours)
@@ -190,7 +190,7 @@ class PlaylistsRepositoryTest {
             (1..4).forEach { repo.add(list, PlaylistTarget.Item(support.item(it))) }
             val before = repo.visible(list)
             val token = assertNotNull(repo.remove(list, before[1]))
-            assertTrue(repo.undoRemove(token))
+            assertEquals(PlaylistsRepository.UndoOutcome.RESTORED, repo.undoRemove(token))
             assertEquals(before, repo.visible(list))
             assertEquals((0L..3L).toList(), positions(list))
         }

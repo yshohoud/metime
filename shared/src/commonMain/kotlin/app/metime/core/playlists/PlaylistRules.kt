@@ -33,7 +33,8 @@ object PlaylistRules {
         live: List<Pair<String, String>>,
         renaming: String? = null,
     ): Name {
-        val trimmed = name.trim()
+        // A NUL (pasted) is dropped: SQLite's length() stops at it, so it can't be stored (invariant 4).
+        val trimmed = name.replace("\u0000", "").trim()
         val length = Validation.codePoints(trimmed)
         return when {
             length == 0 -> Name.Empty

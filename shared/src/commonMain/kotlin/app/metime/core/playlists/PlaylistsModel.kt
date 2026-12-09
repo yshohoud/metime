@@ -156,6 +156,12 @@ sealed interface PlaylistUndoResult {
 
     data object NotFound : PlaylistUndoResult
 
+    /** A live playlist took the deleted one's name meanwhile (FR-001). */
+    data object NameTaken : PlaylistUndoResult
+
+    /** The playlist is at its limit again (FR-013). */
+    data object Full : PlaylistUndoResult
+
     data class Failed(
         val reason: CaptureFailure,
     ) : PlaylistUndoResult

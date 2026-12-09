@@ -184,6 +184,7 @@ class AppCore(
     init {
         // Something started outside the playlist stops it at its place (FR-048); its own starts pass.
         listening.beforePlay = { playlistPlayback.startingOutside(PlaylistTarget.Episode(it)) }
+        shows.beforeOpen = { playlistPlayback.startingOutside(PlaylistTarget.Episode(it)) }
     }
 
     /** Library export, and "export what can be read" after a failed migration or a repair (T096). */

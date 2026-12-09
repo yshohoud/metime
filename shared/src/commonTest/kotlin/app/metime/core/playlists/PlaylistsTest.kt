@@ -293,4 +293,57 @@ class PlaylistsTest {
             assertEquals(null, third.nextAfter)
             assertEquals(5, (first.entries + second.entries + third.entries).map { it.id }.toSet().size)
         }
+
+    /** Review (invariant 4): a NUL in a name (pasted) is dropped, never a crash. */
+    @Test
+    fun aNulInANameIsDropped() =
+        runTest {
+            support.start()
+            val created = assertIs<PlaylistCreateResult.Created>(playlists.create("\u0000Mix"))
+            assertEquals("Mix", created.name)
+            assertEquals(PlaylistRenameResult.Renamed, playlists.rename(created.playlistId, "Mix\u0000 2"))
+            assertEquals("Mix 2", playlists.get(created.playlistId).first()?.name)
+            assertEquals(PlaylistCreateResult.NameEmpty, playlists.create("\u0000"))
+        }
+
+    /** Review (FR-001): Undo can't bring back a name taken meanwhile. */
+    @Test
+    fun undoDeleteRefusesANameTakenMeanwhile() =
+        runTest {
+            support.start()
+            val old = create("Weekend")
+            playlists.delete(old)
+            create("weekend")
+            assertEquals(PlaylistUndoResult.NameTaken, playlists.undoDelete(old))
+            assertEquals(null, playlists.get(old).first())
+        }
+
+    /** Review (FR-013): Undo of a removal never takes a playlist past its limit. */
+    @Test
+    fun undoRemoveKeepsTheLimit() =
+        runTest {
+            support.start()
+            val list = create("Full")
+            val db = support.core.connection.database
+            lateinit var episodes: List<String>
+            db.transaction { episodes = support.show(1, episodes = PlaylistRules.ENTRY_LIMIT).second }
+            db.transaction {
+                episodes.take(PlaylistRules.ENTRY_LIMIT - 1).forEachIndexed { i, id ->
+                    db.playlistQueries.insertEntryAt(
+                        "00000000-0000-4000-8000-${i.toString().padStart(12, '0')}",
+                        list,
+                        null,
+                        id,
+                        i.toLong(),
+                        0,
+                    )
+                }
+            }
+            val item = support.item(1)
+            playlists.add(list, PlaylistTarget.Item(item))
+            val last = playlists.entries(list, after = (PlaylistRules.ENTRY_LIMIT - 2).toLong()).entries.single()
+            val removed = assertIs<PlaylistRemoveResult.Removed>(playlists.remove(list, last.id))
+            assertIs<PlaylistAddResult.Added>(playlists.add(list, PlaylistTarget.Episode(episodes.last())))
+            assertEquals(PlaylistUndoResult.Full, playlists.undoRemove(removed.token))
+        }
 }

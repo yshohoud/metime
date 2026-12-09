@@ -2,6 +2,8 @@ package app.metime.core.playlists
 
 import app.metime.core.library.LibraryConnection
 import app.metime.core.library.model.ItemKind
+import app.metime.core.library.model.Playlist
+import app.metime.core.library.model.PlaylistEntry
 import app.metime.core.library.model.Validation
 
 /**
@@ -22,17 +24,24 @@ internal class PlaylistsRepository(
     data class Added(
         val name: String,
         val entryId: String,
-    ) : AddOutcome
+    ) : AddOutcome {
+        override fun toString(): String = "Added"
+    }
 
     data class AlreadyThere(
         val name: String,
-    ) : AddOutcome
+    ) : AddOutcome {
+        override fun toString(): String = "AlreadyThere"
+    }
 
     data object Full : AddOutcome
 
     data object PlaylistGone : AddOutcome
 
     data object NotAddable : AddOutcome
+
+    /** What an Undo did. */
+    enum class UndoOutcome { RESTORED, GONE, NAME_TAKEN, FULL }
 
     /** An entry as the play-through sees it. */
     data class QueueRow(
@@ -61,19 +70,34 @@ internal class PlaylistsRepository(
 
     /** A new, empty playlist named [name] (already checked by [PlaylistRules]). */
     fun create(name: String): String {
-        val id = Validation.newId()
-        queries.createPlaylist(id, name, now())
-        return id
+        val at = now()
+        val playlist = Validation.validate(Playlist(Validation.newId(), name, 0, at, at))
+        queries.createPlaylist(playlist.id, playlist.name, at)
+        return playlist.id
     }
 
     fun rename(
         playlistId: String,
         name: String,
-    ): Boolean = queries.rename(name, now(), playlistId).value > 0
+    ): Boolean {
+        val at = now()
+        val playlist = Validation.validate(Playlist(playlistId, name, 0, at, at))
+        return queries.rename(playlist.name, at, playlistId).value > 0
+    }
 
     fun softDelete(playlistId: String): Boolean = queries.softDelete(now(), playlistId).value > 0
 
-    fun undelete(playlistId: String): Boolean = queries.undelete(playlistId).value > 0
+    /** Brings a deleted playlist back (FR-003), unless a live one took its name meanwhile (FR-001). */
+    fun undelete(playlistId: String): UndoOutcome =
+        db.transactionWithResult {
+            val row = queries.selectPlaylist(playlistId).executeAsOneOrNull()
+            when {
+                row == null || row.deleted_at == null -> UndoOutcome.GONE
+                liveNames().any { (_, other) -> PlaylistRules.sameName(other, row.name) } -> UndoOutcome.NAME_TAKEN
+                queries.undelete(playlistId).value > 0 -> UndoOutcome.RESTORED
+                else -> UndoOutcome.GONE
+            }
+        }
 
     /** Removes playlists deleted more than a day ago, entries with them (research R4). */
     fun purge(): Int = queries.purgeDeleted(now() - PURGE_AFTER_MILLIS).value.toInt()
@@ -151,14 +175,18 @@ internal class PlaylistsRepository(
         position: Long,
         addedAt: Long,
     ) {
-        queries.insertEntryAt(
-            id,
-            playlistId,
-            (target as? PlaylistTarget.Item)?.itemId,
-            (target as? PlaylistTarget.Episode)?.episodeId,
-            position,
-            addedAt,
-        )
+        val entry =
+            Validation.validate(
+                PlaylistEntry(
+                    id = id,
+                    playlistId = playlistId,
+                    itemId = (target as? PlaylistTarget.Item)?.itemId,
+                    episodeId = (target as? PlaylistTarget.Episode)?.episodeId,
+                    position = position,
+                    addedAt = addedAt,
+                ),
+            )
+        queries.insertEntryAt(entry.id, entry.playlistId, entry.itemId, entry.episodeId, entry.position, entry.addedAt)
     }
 
     /**
@@ -218,10 +246,15 @@ internal class PlaylistsRepository(
      * Puts a removed entry back at its place (FR-031). False when its playlist or its target is
      * gone; true (with nothing added) when the target was added again meanwhile.
      */
-    fun undoRemove(token: RemovedEntry): Boolean =
+    fun undoRemove(token: RemovedEntry): UndoOutcome =
         db.transactionWithResult {
-            if (liveName(token.playlistId) == null || !targetExists(token.target)) return@transactionWithResult false
-            if (entryFor(token.playlistId, token.target) != null) return@transactionWithResult true
+            if (liveName(token.playlistId) == null || !targetExists(token.target)) {
+                return@transactionWithResult UndoOutcome.GONE
+            }
+            if (entryFor(token.playlistId, token.target) != null) return@transactionWithResult UndoOutcome.RESTORED
+            if (!PlaylistRules.hasRoom(queries.entryCount(token.playlistId).executeAsOne())) {
+                return@transactionWithResult UndoOutcome.FULL
+            }
             val position = minOf(token.position, queries.nextPosition(token.playlistId).executeAsOne())
             queries.shiftRange(1, token.playlistId, position, Long.MAX_VALUE)
             val idFree = db.playlistQueries.selectEntry(token.entryId, token.playlistId).executeAsOneOrNull() == null
@@ -233,7 +266,7 @@ internal class PlaylistsRepository(
                 token.addedAt,
             )
             queries.touch(now(), token.playlistId)
-            true
+            UndoOutcome.RESTORED
         }
 
     /** The row still exists (live or deleted: a deleted item's entry is kept hidden). */

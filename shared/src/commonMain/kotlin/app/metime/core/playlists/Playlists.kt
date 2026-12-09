@@ -1,6 +1,7 @@
 package app.metime.core.playlists
 
 import app.cash.sqldelight.coroutines.asFlow
+import app.cash.sqldelight.coroutines.mapToOne
 import app.metime.core.capture.CaptureFailure
 import app.metime.core.feed.FeedItemMapper
 import app.metime.core.feed.storageWrite
@@ -14,6 +15,7 @@ import app.metime.core.shows.MediaKind
 import app.metime.db.EpisodesByIds
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -62,6 +64,8 @@ class Playlists internal constructor(
         return db.playlistQueries
             .changeProbe(playlistId)
             .asFlow()
+            .mapToOne(dispatcher)
+            .distinctUntilChanged()
             .map { }
     }
 
@@ -272,7 +276,12 @@ class Playlists internal constructor(
         withContext(dispatcher) {
             val repo = repository() ?: return@withContext PlaylistUndoResult.Failed(CaptureFailure.STORAGE_ERROR)
             storageWrite<PlaylistUndoResult>(::isCorruption, { PlaylistUndoResult.Failed(it) }) {
-                if (repo.undelete(playlistId)) PlaylistUndoResult.Restored else PlaylistUndoResult.NotFound
+                when (repo.undelete(playlistId)) {
+                    PlaylistsRepository.UndoOutcome.RESTORED -> PlaylistUndoResult.Restored
+                    PlaylistsRepository.UndoOutcome.NAME_TAKEN -> PlaylistUndoResult.NameTaken
+                    PlaylistsRepository.UndoOutcome.FULL -> PlaylistUndoResult.Full
+                    PlaylistsRepository.UndoOutcome.GONE -> PlaylistUndoResult.NotFound
+                }
             }
         }
 
@@ -333,7 +342,12 @@ class Playlists internal constructor(
         withContext(dispatcher) {
             val repo = repository() ?: return@withContext PlaylistUndoResult.Failed(CaptureFailure.STORAGE_ERROR)
             storageWrite<PlaylistUndoResult>(::isCorruption, { PlaylistUndoResult.Failed(it) }) {
-                if (repo.undoRemove(token)) PlaylistUndoResult.Restored else PlaylistUndoResult.NotFound
+                when (repo.undoRemove(token)) {
+                    PlaylistsRepository.UndoOutcome.RESTORED -> PlaylistUndoResult.Restored
+                    PlaylistsRepository.UndoOutcome.NAME_TAKEN -> PlaylistUndoResult.NameTaken
+                    PlaylistsRepository.UndoOutcome.FULL -> PlaylistUndoResult.Full
+                    PlaylistsRepository.UndoOutcome.GONE -> PlaylistUndoResult.NotFound
+                }
             }
         }
 

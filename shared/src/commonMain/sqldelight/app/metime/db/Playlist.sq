@@ -200,8 +200,13 @@ WHERE e.playlist_id = ? AND ((e.item_id IS NOT NULL AND i.deleted_at IS NULL)
 ORDER BY e.position;
 
 -- Change probe for the open playlist screen: any entry or target change re-emits.
+-- A fingerprint of what the playlist screen shows: order (positions by row), finished marks,
+-- availability and titles. Progress saves don't change it, so they don't re-read the screen.
 changeProbe:
-SELECT count(*), total(e.position), total(length(coalesce(i.state, ep.state)))
+SELECT count(*) || ':' || total(e.rowid * (e.position + 1)) || ':' ||
+    total(e.rowid * instr('|unplayed|in_progress|finished|', '|' || coalesce(i.state, ep.state) || '|')) || ':' ||
+    total(e.rowid * length(coalesce(i.availability, ''))) || ':' ||
+    total(length(coalesce(i.title, ep.title)))
 FROM playlist_entry e
 LEFT JOIN content_item i ON i.id = e.item_id
 LEFT JOIN feed_episode ep ON ep.id = e.episode_id

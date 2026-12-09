@@ -49,12 +49,12 @@ class PlaylistPlaybackTest {
             assertEquals(PlaylistPlayResult.Started, playback.play(list))
             assertEquals(PlayStep.Listen(episode), step())
             assertEquals(0 to 3, playback.state.value!!.index to playback.state.value!!.count)
-            playback.itemEnded()
+            playback.itemEnded(PlaylistTarget.Episode(episode))
             assertEquals(PlayStep.Watch(video), step())
             playback.itemEnded(PlaylistTarget.Item(video))
             assertEquals(PlayStep.OpenAndWait(PlaylistTarget.Item(article)), step())
             // A page never ends by itself: it waits for Next.
-            playback.itemEnded()
+            playback.itemEnded(PlaylistTarget.Item(article))
             assertEquals(PlayStep.OpenAndWait(PlaylistTarget.Item(article)), step())
             playback.next()
             assertEquals(PlayStep.Ended, step())
@@ -90,7 +90,7 @@ class PlaylistPlaybackTest {
             val list = mixed()
             playback.play(list)
             playback.foreground(false)
-            playback.itemEnded()
+            playback.itemEnded(PlaylistTarget.Episode(episode))
             val waiting = assertIs<PlayStep.WaitingInBackground>(step())
             assertEquals(PlaylistTarget.Item(video), waiting.target)
             playback.foreground(true)
@@ -203,5 +203,41 @@ class PlaylistPlaybackTest {
             playlists.remove(list, playlists.entries(list).entries[0].id)
             playback.next()
             assertEquals(PlayStep.Watch(video), step())
+        }
+
+    /** Review: a second end report (Next pressed as the episode ended) never skips the next entry. */
+    @Test
+    fun anEndReportAfterNextDoesNotSkip() =
+        runTest {
+            val list = mixed()
+            playback.play(list)
+            playback.next()
+            playback.itemEnded(PlaylistTarget.Episode(episode))
+            playback.itemFailed(PlaylistTarget.Episode(episode))
+            assertEquals(PlayStep.Watch(video), step())
+        }
+
+    /** Review (FR-043, FR-049): Previous goes by the order as it is now, after a reorder. */
+    @Test
+    fun previousFollowsAReorderWhilePlaying() =
+        runTest {
+            val list = mixed()
+            val entries = playlists.entries(list).entries
+            playback.play(list, fromEntryId = entries[2].id)
+            // The playing article moves to the top: nothing comes before it now.
+            playlists.move(list, entries[2].id, 0)
+            assertEquals(PlaylistBack.RESTART, playback.previous(2))
+            assertEquals(PlayStep.OpenAndWait(PlaylistTarget.Item(article)), step())
+        }
+
+    /** Review (FR-048): opening a show's post outside the playlist stops it, as a Library item does. */
+    @Test
+    fun openingAShowPostOutsideStopsThePlaylist() =
+        runTest {
+            val list = mixed()
+            val post = support.show(2, episodes = 1, media = null).second[0]
+            playback.play(list, fromEntryId = playlists.entries(list).entries[2].id)
+            support.core.shows.openEpisode(post)
+            assertNull(playback.state.value)
         }
 }

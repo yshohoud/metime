@@ -36,6 +36,9 @@ class Shows internal constructor(
 ) {
     private fun repository(): ShowsRepository? = connection()?.let(::ShowsRepository)
 
+    /** Feature 006: called on the library thread before a post or episode page opens (a playlist stops, FR-048). */
+    internal var beforeOpen: (episodeId: String) -> Unit = {}
+
     private fun now(): Long = platform.clock.now().toEpochMilliseconds()
 
     /**
@@ -386,6 +389,7 @@ class Shows internal constructor(
     suspend fun openEpisode(episodeId: String): EpisodeOpenResult =
         withContext(dispatcher) {
             val db = connection()?.database ?: return@withContext EpisodeOpenResult.NotFound
+            beforeOpen(episodeId)
             val episode =
                 db.feedEpisodeQueries.selectById(episodeId).executeAsOneOrNull()
                     ?: return@withContext EpisodeOpenResult.NotFound

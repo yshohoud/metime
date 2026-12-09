@@ -202,6 +202,14 @@ is `false` on iOS, and on Android it's on in debug builds only until T065 (plan 
 
 ## Phase 8: Android validation and merge point
 
+Core-stage review (9268677), low findings still open, to fix with the task named:
+
+- With T058: the salvage export (`SalvageSource.kt`) leaves out soft-deleted playlists and reads `episode_id`.
+- With T062: classify a page from the rows already loaded and a narrow episode query (no `content`), and test `move` across hidden entries.
+- With T063: say in `docs/architecture.md`'s migration how-to that a rebuild of `feed_episode` or `content_item` must create-copy-drop-rename (playlist_entry's foreign keys), and that positions may have gaps after a duplicate merge (ordered and unique is the rule, not dense).
+- Before T065: override `toString` on `PlaylistEntryInfo`, `EntryTarget` and `Entities.Playlist` (titles and names); make `hasResumePlace` false when the place is hidden; a blog post with an audio file opens as a post (mirror `type != BLOG`); give the v4 fixture's deleted playlist a far-future `deleted_at`.
+- Open question, no change yet: an episode only in a playlist deleted under a day ago can go with a feed check during the Undo window.
+
 - [ ] T058 Export: `playlists[].entries` (data-model.md "Export (additive)" `entries`; `{itemId}` or `{episodeId}` in order), `itemIds` kept, deleted playlists left out, in `shared/src/commonMain/kotlin/app/metime/core/export/ExportService.kt` and `ExportModel.kt`, with a test in `shared/src/commonTest/kotlin/app/metime/core/export/` against the JSON schema; update `docs/export-format.md` (research R10, FR-050)
 - [ ] T059 [P] Erase test: playlists and entries gone after "erase everything" (`shared/src/commonTest/kotlin/app/metime/core/erase/`)
 - [ ] T060 [P] Extend `androidApp/src/androidTest/kotlin/app/metime/android/privacy/NoNetworkTrafficTest.kt`: making, filling, reordering and deleting playlists sends nothing (FR-053, SC-007)

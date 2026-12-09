@@ -16,16 +16,16 @@ expected outcomes (Constitution XI).
 | `create(name): CreateResult` | `Created(playlist)` · `NameEmpty` · `NameTooLong` · `NameTaken` · `Failed(reason)` | FR-001 |
 | `rename(playlistId, name): RenameResult` | `Renamed` · `NameEmpty` · `NameTooLong` · `NameTaken` · `NotFound` · `Failed` | FR-003 |
 | `delete(playlistId): DeleteResult` | `Deleted` · `NotFound` · `Failed` | soft delete, stops a live play-through of it (FR-003, Story 5) |
-| `undoDelete(playlistId): UndoResult` | `Restored` · `NotFound` · `Failed` | |
+| `undoDelete(playlistId): UndoResult` | `Restored` · `NotFound` · `NameTaken` (a live playlist took the name meanwhile) · `Failed` | |
 | `choices(target): List<PlaylistChoice>` | playlists with `contains` for this target, most recent first | for the add sheet (FR-010) |
 | `add(playlistId, target): AddResult` | `Added(name)` · `AlreadyThere(name)` · `Full(limit)` · `NotFound` · `Failed` | at the end (FR-011, FR-013) |
 | `createAndAdd(name, target): CreateResult` | as `create`, with the target added | "New playlist" in the add sheet |
-| `move(playlistId, entryId, toPosition): MoveResult` | `Moved` · `NotFound` · `Failed` | drag and screen-reader moves (FR-030) |
+| `move(playlistId, entryId, toIndex): MoveResult` | `Moved` · `NotFound` · `Failed` | drag and screen-reader moves (FR-030) |
 | `remove(playlistId, entryId): RemoveResult` | `Removed(RemovedEntry)` · `NotFound` · `Failed` | FR-031 |
-| `undoRemove(token: RemovedEntry): UndoResult` | `Restored` · `NotFound` (playlist gone) · `Failed` | same position |
+| `undoRemove(token: RemovedEntry): UndoResult` | `Restored` · `NotFound` (playlist gone) · `Full` (at the limit again) · `Failed` | same position |
 
 `target` is `PlaylistTarget.Item(itemId)` or `PlaylistTarget.Episode(episodeId)`. Adding a show
-item returns `Failed(NOT_ADDABLE)`; the apps never offer it (FR-014).
+item returns `NotAddable`; the apps never offer it (FR-014).
 
 ## Play-through (`app.metime.core.playlists.PlaylistPlayback`)
 
@@ -36,8 +36,8 @@ One live play-through (research R6).
 | `state: StateFlow<PlayThrough?>` | null when idle; otherwise playlist, entry, `index`/`count`, `fromBeginning`, `step` |
 | `play(playlistId, fromEntryId? = null, fromBeginning = false): PlayResult` | `Started` · `Empty` · `AllFinished` · `NotFound` · `Failed`. Without `fromEntryId`, starts at the resume place or the first unfinished entry (FR-040) |
 | `next()` / `previous(positionSeconds)` | FR-042, FR-043 |
-| `itemEnded()` | from the player's or viewer's end of an item (005 ended, 004 `ViewerUpdate.Finished`) |
-| `itemFailed(kind)` | passes over with a message (FR-046); never retries the same entry |
+| `itemEnded(target)` | from the player's or viewer's end of an item (005 ended, 004 `ViewerUpdate.Finished`) |
+| `itemFailed(target)` | passes over with a message (FR-046); a report about an entry already left changes nothing |
 | `handedOff()` | the app opened the current entry in its source's app (`open.in_source_app`): the play-through waits on it until the user taps Next in MeTime (research R2) |
 | `foreground(isInFront)` | the app reports when MeTime comes to or leaves the front (R7) |
 | `stop()` | keeps the place (FR-048) |
