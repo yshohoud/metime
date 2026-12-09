@@ -50,6 +50,8 @@ Tools: JDK 21, Android SDK (compile SDK 37.2), Xcode 26+, `brew install gradle s
 - Bugs, security issues or stale config found outside the current task go in `CLEANUP.md`
   (never include secret values).
 - No catch-all error swallowing (Constitution XI). Catch specific exceptions only.
+- Prefix feature-specific constants with the feature's name or an abbreviation of it
+  (`PLAYLIST_NAME_LIMIT`, not `NAME_LIMIT`), even inside a feature object. Shared constants need none.
 - Never log titles, URLs, file paths, notes or account IDs (Constitution X).
 - Secrets (Sentry DSNs) come from CI secrets or local, untracked config. Never commit them.
 - Each release that changes the database schema MUST add a fixture database to
