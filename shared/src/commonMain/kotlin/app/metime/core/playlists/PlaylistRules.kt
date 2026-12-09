@@ -6,12 +6,13 @@ import app.metime.core.library.model.Validation
 object PlaylistRules {
     /**
      * data-model.md playlist.name: 1–100 characters after trimming, counted as the database does.
-     * Not NAME_MAX: that is a C macro (limits.h) in the iOS framework header, which then fails to build.
+     * Prefixed with the feature, like every playlist constant; a bare NAME_MAX would also collide with
+     * a C macro (limits.h) in the iOS framework header, which then fails to build.
      */
-    const val NAME_LIMIT = Validation.PLAYLIST_NAME_MAX
+    const val PLAYLIST_NAME_LIMIT = Validation.PLAYLIST_NAME_MAX
 
     /** FR-013. */
-    const val ENTRY_LIMIT = 5_000
+    const val PLAYLIST_ENTRY_LIMIT = 5_000
 
     sealed interface Name {
         data class Ok(
@@ -41,7 +42,7 @@ object PlaylistRules {
         val length = Validation.codePoints(trimmed)
         return when {
             length == 0 -> Name.Empty
-            length > NAME_LIMIT -> Name.TooLong
+            length > PLAYLIST_NAME_LIMIT -> Name.TooLong
             live.any { (id, other) -> id != renaming && sameName(other, trimmed) } -> Name.Taken
             else -> Name.Ok(trimmed)
         }
@@ -53,7 +54,7 @@ object PlaylistRules {
         b: String,
     ): Boolean = a.trim().lowercase() == b.trim().lowercase()
 
-    fun hasRoom(storedEntries: Long): Boolean = storedEntries < ENTRY_LIMIT
+    fun hasRoom(storedEntries: Long): Boolean = storedEntries < PLAYLIST_ENTRY_LIMIT
 
     fun hasRoom(storedEntries: Int): Boolean = hasRoom(storedEntries.toLong())
 }
