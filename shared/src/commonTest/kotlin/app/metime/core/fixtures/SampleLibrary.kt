@@ -87,7 +87,13 @@ object SampleLibrary {
                 listOf(
                     Playlist(id(0, 3), "Weekend", 0, newestSavedAt, newestSavedAt),
                     Playlist(id(1, 3), "Commute", 1, newestSavedAt, newestSavedAt),
-                )
+                    // Feature 006 (T062, SC-005): one long playlist, holding every item.
+                    Playlist(id(2, 3), "Everything", 2, newestSavedAt, newestSavedAt),
+                ) +
+                    // ...and enough small ones for 300 in the tab.
+                    (3 until PLAYLISTS).map { n ->
+                        Playlist(id(n, 3), "Playlist $n", n.toLong(), newestSavedAt - n * 60_000L, newestSavedAt)
+                    }
             playlists.forEach { db.playlistQueries.insertPlaylist(it.toRow()) }
             var previousSavedAt = newestSavedAt
             for (n in 0 until items) {
@@ -99,6 +105,14 @@ object SampleLibrary {
                 if (n % 11 == 0) {
                     db.noteQueries.insert(
                         Note(id(n, 2), item.id, "A thought about this one.", savedAt, savedAt).toRow(),
+                    )
+                }
+                db.playlistQueries.insertEntry(
+                    PlaylistEntry(Validation.newId(), playlists[2].id, item.id, null, n.toLong(), savedAt).toRow(),
+                )
+                if (n in 3 until PLAYLISTS) {
+                    db.playlistQueries.insertEntry(
+                        PlaylistEntry(Validation.newId(), playlists[n].id, item.id, null, 0, savedAt).toRow(),
                     )
                 }
                 if (n < 30) {
@@ -116,6 +130,9 @@ object SampleLibrary {
             }
         }
     }
+
+    /** Playlists in the sample (feature 006, T062). */
+    const val PLAYLISTS = 300
 
     private fun item(
         n: Int,

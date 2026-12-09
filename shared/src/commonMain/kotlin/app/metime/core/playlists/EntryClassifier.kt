@@ -37,15 +37,18 @@ internal class EntryClassifier(
                 .selectById(itemId)
                 .executeAsOneOrNull() ?: return Classified(PlaysAs.UNAVAILABLE, "")
         val item = row.toDomain()
-        if (item.deletedAt != null || item.kind == ItemKind.Show) return Classified(PlaysAs.UNAVAILABLE, item.title)
-        val playsAs =
-            when (val plan = opener?.planFor(item)) {
-                null -> PlaysAs.OPEN_AND_WAIT
-                is ViewerPlan.NotOpenable -> PlaysAs.UNAVAILABLE
-                is ViewerPlan.Embedded -> if (plan.tracksPlayback) PlaysAs.WATCH else PlaysAs.OPEN_AND_WAIT
-                is ViewerPlan.InAppBrowser -> PlaysAs.OPEN_AND_WAIT
-            }
-        return Classified(playsAs, item.title)
+        return Classified(item(item), item.title)
+    }
+
+    /** An item already read (a page of entries reads them together). */
+    fun item(item: app.metime.core.library.model.ContentItem): PlaysAs {
+        if (item.deletedAt != null || item.kind == ItemKind.Show) return PlaysAs.UNAVAILABLE
+        return when (val plan = opener?.planFor(item)) {
+            null -> PlaysAs.OPEN_AND_WAIT
+            is ViewerPlan.NotOpenable -> PlaysAs.UNAVAILABLE
+            is ViewerPlan.Embedded -> if (plan.tracksPlayback) PlaysAs.WATCH else PlaysAs.OPEN_AND_WAIT
+            is ViewerPlan.InAppBrowser -> PlaysAs.OPEN_AND_WAIT
+        }
     }
 
     private fun episode(episodeId: String): Classified {
@@ -60,13 +63,24 @@ internal class EntryClassifier(
                 .selectById(row.show_id)
                 .executeAsOneOrNull()
                 ?.show_type == ShowType.BLOG.raw
-        val playable = row.media_url != null && (media == MediaKind.AUDIO || media == MediaKind.VIDEO)
-        val playsAs =
-            when {
-                !blog && playable -> PlaysAs.LISTEN
-                row.content != null || row.web_url != null -> PlaysAs.OPEN_AND_WAIT
-                else -> PlaysAs.UNAVAILABLE
-            }
-        return Classified(playsAs, row.title)
+        return Classified(
+            episode(row.media_url != null, media, blog, row.content != null || row.web_url != null),
+            row.title,
+        )
+    }
+
+    /** An episode from what's already read: a blog's post opens as a post even with a file (Shows.openEpisode). */
+    fun episode(
+        hasMedia: Boolean,
+        media: MediaKind?,
+        blog: Boolean,
+        hasText: Boolean,
+    ): PlaysAs {
+        val playable = hasMedia && (media == MediaKind.AUDIO || media == MediaKind.VIDEO)
+        return when {
+            !blog && playable -> PlaysAs.LISTEN
+            hasText -> PlaysAs.OPEN_AND_WAIT
+            else -> PlaysAs.UNAVAILABLE
+        }
     }
 }

@@ -89,10 +89,9 @@ class Playlists internal constructor(
         conn: LibraryConnection,
         rows: List<PlaylistsRepository.EntryRow>,
     ): List<PlaylistEntryInfo> {
-        val targets = targets(conn, rows)
-        val classify = classifier()
+        val targets = targets(conn, rows, classifier())
         return rows.mapNotNull { row ->
-            val target = targets[row.id] ?: return@mapNotNull null
+            val (target, playsAs) = targets[row.id] ?: return@mapNotNull null
             val finished =
                 when (target) {
                     is EntryTarget.Item -> target.item.state == ItemState.Finished
@@ -103,16 +102,17 @@ class Playlists internal constructor(
                 position = row.position,
                 target = target,
                 isFinished = finished,
-                playsAs = classify?.classify(row.target)?.playsAs ?: PlaysAs.OPEN_AND_WAIT,
+                playsAs = playsAs,
             )
         }
     }
 
-    /** What each entry shows, read for the whole page at once. */
+    /** What each entry shows and how it plays, read for the whole page at once (no query per entry). */
     private fun targets(
         conn: LibraryConnection,
         rows: List<PlaylistsRepository.EntryRow>,
-    ): Map<String, EntryTarget> {
+        classify: EntryClassifier?,
+    ): Map<String, Pair<EntryTarget, PlaysAs>> {
         val db = conn.database
         val itemIds = rows.mapNotNull { (it.target as? PlaylistTarget.Item)?.itemId }
         val episodeIds = rows.mapNotNull { (it.target as? PlaylistTarget.Episode)?.episodeId }
@@ -145,15 +145,20 @@ class Playlists internal constructor(
                     when (val t = row.target) {
                         is PlaylistTarget.Item ->
                             itemsById[t.itemId]?.let {
-                                EntryTarget.Item(
-                                    mapper.map(
-                                        it,
-                                        it.id in notes,
-                                        now,
-                                    ),
-                                )
+                                EntryTarget.Item(mapper.map(it, it.id in notes, now)) to
+                                    (classify?.item(it) ?: PlaysAs.OPEN_AND_WAIT)
                             }
-                        is PlaylistTarget.Episode -> episodesById[t.episodeId]?.let { episodeTarget(it, mapper) }
+                        is PlaylistTarget.Episode ->
+                            episodesById[t.episodeId]?.let {
+                                val plays =
+                                    classify?.episode(
+                                        hasMedia = it.has_media,
+                                        media = MediaKind.from(it.media_type),
+                                        blog = it.show_type == app.metime.core.shows.ShowType.BLOG.raw,
+                                        hasText = it.has_content || it.web_url != null,
+                                    ) ?: PlaysAs.OPEN_AND_WAIT
+                                episodeTarget(it, mapper) to plays
+                            }
                     }
                 target?.let { row.id to it }
             }.toMap()

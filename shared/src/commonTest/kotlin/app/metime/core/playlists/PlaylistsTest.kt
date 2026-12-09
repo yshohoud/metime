@@ -142,6 +142,26 @@ class PlaylistsTest {
             assertEquals(listOf("Two", "One"), playlists.list().first().map { it.name })
         }
 
+    /** Core review (low, T062): a move counts visible entries only; a hidden one keeps its place. */
+    @Test
+    fun aMoveSkipsHiddenEntries() =
+        runTest {
+            support.start()
+            val list = create("Hidden")
+            val items = (1..4).map { support.item(it) }
+            items.forEach { playlists.add(list, PlaylistTarget.Item(it)) }
+            val ids = entryIds(list)
+            val (a, b, c) = ids
+            val d = ids[3]
+            support.core.items.delete(items[1])
+            assertEquals(listOf(a, c, d), entryIds(list))
+            assertEquals(PlaylistMoveResult.Moved, playlists.move(list, a, toIndex = 1))
+            assertEquals(listOf(c, a, d), entryIds(list))
+            support.core.items.undoDelete(items[1])
+            assertEquals(4, entryIds(list).size, "the hidden entry comes back")
+            assertEquals(listOf(c, a, d), entryIds(list).filter { it != b })
+        }
+
     /** T048: moves and removals; removing never touches the Library item (SC-006). */
     @Test
     fun moveRemoveAndUndo() =

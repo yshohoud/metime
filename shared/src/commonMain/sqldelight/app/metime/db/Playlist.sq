@@ -219,7 +219,9 @@ WHERE e.playlist_id = ? AND ((e.item_id IS NOT NULL AND i.deleted_at IS NULL)
 episodesByIds:
 SELECT e.id, e.show_id, e.title, e.summary, e.published_at, e.duration_seconds, e.media_type,
     e.web_url, e.artwork_url, e.state, e.progress_seconds, e.is_new, e.in_feed, e.content_is_full,
-    e.content IS NOT NULL AS has_content, s.title AS show_title, s.thumbnail_url AS show_picture
+    e.content IS NOT NULL AS has_content, s.title AS show_title, s.thumbnail_url AS show_picture,
+    e.media_url IS NOT NULL AS has_media, coalesce(f.show_type, '') AS show_type
 FROM feed_episode e
 JOIN content_item s ON s.id = e.show_id
+LEFT JOIN feed_show f ON f.item_id = e.show_id
 WHERE e.id IN ?;
