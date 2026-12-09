@@ -15,6 +15,7 @@ class ValidationException(
  * Validation rules from data-model.md. Every write, including recovery (research.md R4), goes
  * through these, so the same rules hold no matter how a row arrives.
  */
+@Suppress("TooManyFunctions") // One check per stored field, in the one place every write goes through.
 object Validation {
     const val TITLE_MAX = 500
     const val NOTE_BODY_MAX = 20_000
@@ -31,6 +32,9 @@ object Validation {
     private val uuidPattern = Regex("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 
     fun newId(): String = Uuid.random().toString()
+
+    /** A lowercase UUID, as every id in the library. */
+    fun isId(value: String): Boolean = uuidPattern.matches(value)
 
     fun requireId(
         field: String,
@@ -160,8 +164,11 @@ object Validation {
     }
 
     fun validate(entry: PlaylistEntry): PlaylistEntry {
+        requireId("playlist_entry.id", entry.id)
         requireId("playlist_entry.playlist_id", entry.playlistId)
-        requireId("playlist_entry.item_id", entry.itemId)
+        rule("playlist_entry.item_id", (entry.itemId == null) != (entry.episodeId == null), "exactly one target")
+        entry.itemId?.let { requireId("playlist_entry.item_id", it) }
+        entry.episodeId?.let { requireId("playlist_entry.episode_id", it) }
         rule("playlist_entry.position", entry.position >= 0, "must be ≥ 0")
         return entry
     }

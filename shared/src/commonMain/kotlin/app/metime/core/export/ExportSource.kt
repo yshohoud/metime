@@ -89,9 +89,9 @@ internal class DatabaseSource(
                 updatedAt = isoTime(p.updated_at),
                 itemIds =
                     db.playlistQueries
-                        .listEntries(p.id)
+                        .listItemIds(p.id)
                         .executeAsList()
-                        .map { it.item_id },
+                        .mapNotNull { it },
             )
         }
 

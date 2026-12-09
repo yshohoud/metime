@@ -1,0 +1,55 @@
+package app.metime.core.playlists
+
+import app.metime.core.library.model.Validation
+
+/** Feature 006 rules every app shares (data-model.md playlist.name, FR-001, FR-013). */
+object PlaylistRules {
+    /** data-model.md playlist.name: 1–100 characters after trimming, counted as the database does. */
+    const val NAME_MAX = Validation.PLAYLIST_NAME_MAX
+
+    /** FR-013. */
+    const val ENTRY_LIMIT = 5_000
+
+    sealed interface Name {
+        data class Ok(
+            val trimmed: String,
+        ) : Name {
+            override fun toString(): String = "Ok"
+        }
+
+        data object Empty : Name
+
+        data object TooLong : Name
+
+        data object Taken : Name
+    }
+
+    /**
+     * Checks [name] against the live playlists' `(id, name)` pairs: unique ignoring case (FR-001).
+     * [renaming] is the playlist being renamed, whose own name doesn't count.
+     */
+    fun checkName(
+        name: String,
+        live: List<Pair<String, String>>,
+        renaming: String? = null,
+    ): Name {
+        val trimmed = name.trim()
+        val length = Validation.codePoints(trimmed)
+        return when {
+            length == 0 -> Name.Empty
+            length > NAME_MAX -> Name.TooLong
+            live.any { (id, other) -> id != renaming && sameName(other, trimmed) } -> Name.Taken
+            else -> Name.Ok(trimmed)
+        }
+    }
+
+    /** Names match ignoring case and surrounding spaces. */
+    fun sameName(
+        a: String,
+        b: String,
+    ): Boolean = a.trim().lowercase() == b.trim().lowercase()
+
+    fun hasRoom(storedEntries: Long): Boolean = storedEntries < ENTRY_LIMIT
+
+    fun hasRoom(storedEntries: Int): Boolean = hasRoom(storedEntries.toLong())
+}

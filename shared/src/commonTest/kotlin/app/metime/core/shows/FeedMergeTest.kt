@@ -37,6 +37,7 @@ class FeedMergeTest {
         progress: Long = 0,
         events: Boolean = false,
         inFeed: Boolean = true,
+        inPlaylist: Boolean = false,
     ) = FeedMerge.StoredEpisode(
         id = "id-${item.key}",
         key = item.key,
@@ -56,7 +57,23 @@ class FeedMergeTest {
         inFeed = inFeed,
         contentHash = FeedMerge.contentHash(item.content),
         hasEvents = events,
+        inPlaylist = inPlaylist,
     )
+
+    /** Feature 006 T013 (research R5): an untouched episode in a live playlist stays when the feed drops it. */
+    @Test
+    fun anEpisodeInAPlaylistIsKeptWhenTheFeedDropsIt() {
+        val keep = item("k", 100)
+        val listed = item("l", 90)
+        val untouched = item("u", 80)
+        val plan =
+            merge(
+                listOf(keep),
+                stored = listOf(stored(keep, 0), stored(listed, 1, inPlaylist = true), stored(untouched, 2)),
+            )
+        assertEquals(listOf("id-u"), plan.deletes)
+        assertEquals(listOf("id-l"), plan.notInFeed)
+    }
 
     private fun merge(
         items: List<ParsedItem>,

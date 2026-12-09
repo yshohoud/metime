@@ -1,44 +1,219 @@
--- data-model.md, playlist and playlist_entry.
+-- data-model.md, playlist and playlist_entry (feature 006 rebuilt playlist_entry, 3.sqm).
+-- Comments stay outside CREATE statements (see ContentItem.sq).
 CREATE TABLE playlist (
     id TEXT NOT NULL PRIMARY KEY,
     name TEXT NOT NULL CHECK (length(trim(name)) BETWEEN 1 AND 100),
     sort_index INTEGER NOT NULL,
     created_at INTEGER NOT NULL,
-    updated_at INTEGER NOT NULL
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    resume_entry_id TEXT,
+    play_from_start INTEGER NOT NULL DEFAULT 0
 );
 
+CREATE INDEX playlist_live_updated ON playlist (updated_at DESC) WHERE deleted_at IS NULL;
+
+-- Positions are dense 0..n-1 per playlist, kept by PlaylistsRepository (no UNIQUE: moves shift ranges).
 CREATE TABLE playlist_entry (
+    id TEXT NOT NULL PRIMARY KEY,
     playlist_id TEXT NOT NULL REFERENCES playlist (id) ON DELETE CASCADE,
-    item_id TEXT NOT NULL REFERENCES content_item (id) ON DELETE CASCADE,
+    item_id TEXT REFERENCES content_item (id) ON DELETE CASCADE,
+    episode_id TEXT REFERENCES feed_episode (id) ON DELETE CASCADE,
     position INTEGER NOT NULL CHECK (position >= 0),
     added_at INTEGER NOT NULL,
-    PRIMARY KEY (playlist_id, item_id),
-    UNIQUE (playlist_id, position)
+    CHECK ((item_id IS NULL) <> (episode_id IS NULL)),
+    UNIQUE (playlist_id, item_id),
+    UNIQUE (playlist_id, episode_id)
 );
 
+CREATE INDEX playlist_entry_position ON playlist_entry (playlist_id, position);
+CREATE INDEX playlist_entry_item ON playlist_entry (item_id) WHERE item_id IS NOT NULL;
+CREATE INDEX playlist_entry_episode ON playlist_entry (episode_id) WHERE episode_id IS NOT NULL;
+
+-- Whole rows, for repair, fixtures and tests.
 insertPlaylist:
-INSERT INTO playlist (id, name, sort_index, created_at, updated_at) VALUES ?;
+INSERT INTO playlist VALUES ?;
 
 insertEntry:
-INSERT INTO playlist_entry (playlist_id, item_id, position, added_at) VALUES ?;
+INSERT INTO playlist_entry VALUES ?;
 
 -- Feature 003 (research.md R5): a duplicate's playlist places move to the item it's merged into;
 -- where both are in the same playlist the kept item's place stays.
 moveEntriesToItem:
 UPDATE OR IGNORE playlist_entry SET item_id = :toItem WHERE item_id = :fromItem;
 
+-- Live playlists in creation order, for the export (deleted ones aren't exported, R10).
 listPlaylists:
-SELECT * FROM playlist ORDER BY sort_index;
+SELECT * FROM playlist WHERE deleted_at IS NULL ORDER BY sort_index;
 
--- Items marked as deleted aren't shown in playlists (feature 003 research.md R10).
-listEntries:
-SELECT playlist_entry.* FROM playlist_entry
-JOIN content_item ON content_item.id = playlist_entry.item_id
-WHERE playlist_id = ? AND content_item.deleted_at IS NULL
-ORDER BY position;
+-- A playlist's visible Library items in order, for the export's itemIds.
+listItemIds:
+SELECT e.item_id
+FROM playlist_entry e
+LEFT JOIN content_item i ON i.id = e.item_id
+LEFT JOIN feed_episode ep ON ep.id = e.episode_id
+LEFT JOIN content_item s ON s.id = ep.show_id
+WHERE e.playlist_id = ? AND e.item_id IS NOT NULL AND ((e.item_id IS NOT NULL AND i.deleted_at IS NULL)
+    OR (e.episode_id IS NOT NULL AND s.id IS NOT NULL AND s.deleted_at IS NULL))
+ORDER BY e.position;
+
+-- A playlist's visible entries in order, for the export's entries.
+listTargets:
+SELECT e.item_id, e.episode_id
+FROM playlist_entry e
+LEFT JOIN content_item i ON i.id = e.item_id
+LEFT JOIN feed_episode ep ON ep.id = e.episode_id
+LEFT JOIN content_item s ON s.id = ep.show_id
+WHERE e.playlist_id = ? AND ((e.item_id IS NOT NULL AND i.deleted_at IS NULL)
+    OR (e.episode_id IS NOT NULL AND s.id IS NOT NULL AND s.deleted_at IS NULL))
+ORDER BY e.position;
 
 countPlaylists:
 SELECT count(*) FROM playlist;
 
 countEntries:
 SELECT count(*) FROM playlist_entry;
+
+-- Feature 006 -------------------------------------------------------------------------------
+
+-- Live playlists, most recently changed first (FR-002), with what the list shows. A null :id lists all.
+-- Every entry query below repeats the visibility rule (data-model.md "Visibility"): an item or show that
+-- is deleted hides its entries, which keep their places so undoing the delete restores them (FR-032). No
+-- view: one on content_item would break any later migration that rebuilds that table.
+summaries:
+SELECT p.id, p.name, p.updated_at, p.resume_entry_id,
+    count(v.id) AS entry_count,
+    total(v.duration_seconds) AS total_seconds,
+    count(v.id) - count(v.duration_seconds) AS unknown_lengths,
+    total(CASE WHEN v.id IS NULL OR v.state = 'finished' THEN 0 ELSE 1 END) AS unfinished,
+    (SELECT v2.picture FROM (
+        SELECT e.position, coalesce(i.thumbnail_url, ep.artwork_url, s.thumbnail_url) AS picture
+        FROM playlist_entry e
+        LEFT JOIN content_item i ON i.id = e.item_id
+        LEFT JOIN feed_episode ep ON ep.id = e.episode_id
+        LEFT JOIN content_item s ON s.id = ep.show_id
+        WHERE e.playlist_id = p.id AND ((e.item_id IS NOT NULL AND i.deleted_at IS NULL)
+            OR (e.episode_id IS NOT NULL AND s.id IS NOT NULL AND s.deleted_at IS NULL))
+    ) v2 ORDER BY v2.position LIMIT 1) AS picture
+FROM playlist p
+LEFT JOIN (
+    SELECT e.id, e.playlist_id,
+        nullif(coalesce(i.duration_seconds, ep.duration_seconds), 0) AS duration_seconds,
+        coalesce(i.state, ep.state) AS state
+    FROM playlist_entry e
+    LEFT JOIN content_item i ON i.id = e.item_id
+    LEFT JOIN feed_episode ep ON ep.id = e.episode_id
+    LEFT JOIN content_item s ON s.id = ep.show_id
+    WHERE ((e.item_id IS NOT NULL AND i.deleted_at IS NULL)
+        OR (e.episode_id IS NOT NULL AND s.id IS NOT NULL AND s.deleted_at IS NULL))
+) v ON v.playlist_id = p.id
+WHERE p.deleted_at IS NULL AND (:id IS NULL OR p.id = :id)
+GROUP BY p.id
+ORDER BY p.updated_at DESC, p.id;
+
+selectPlaylist:
+SELECT * FROM playlist WHERE id = ?;
+
+liveNames:
+SELECT id, name FROM playlist WHERE deleted_at IS NULL ORDER BY updated_at DESC, id;
+
+createPlaylist:
+INSERT INTO playlist (id, name, sort_index, created_at, updated_at)
+VALUES (:id, :name, (SELECT coalesce(max(sort_index), -1) + 1 FROM playlist), :now, :now);
+
+rename:
+UPDATE playlist SET name = :name, updated_at = :now WHERE id = :id AND deleted_at IS NULL;
+
+touch:
+UPDATE playlist SET updated_at = :now WHERE id = :id;
+
+softDelete:
+UPDATE playlist SET deleted_at = :now WHERE id = :id AND deleted_at IS NULL;
+
+undelete:
+UPDATE playlist SET deleted_at = NULL WHERE id = :id AND deleted_at IS NOT NULL;
+
+purgeDeleted:
+DELETE FROM playlist WHERE deleted_at IS NOT NULL AND deleted_at < :before;
+
+setResume:
+UPDATE playlist SET resume_entry_id = :entryId, play_from_start = :fromStart WHERE id = :id;
+
+-- Every stored entry (visible or not), for the limit (FR-013).
+entryCount:
+SELECT count(*) FROM playlist_entry WHERE playlist_id = ?;
+
+nextPosition:
+SELECT coalesce(max(position), -1) + 1 FROM playlist_entry WHERE playlist_id = ?;
+
+findItemEntry:
+SELECT id FROM playlist_entry WHERE playlist_id = ? AND item_id = ?;
+
+findEpisodeEntry:
+SELECT id FROM playlist_entry WHERE playlist_id = ? AND episode_id = ?;
+
+insertEntryAt:
+INSERT INTO playlist_entry (id, playlist_id, item_id, episode_id, position, added_at)
+VALUES (?, ?, ?, ?, ?, ?);
+
+selectEntry:
+SELECT * FROM playlist_entry WHERE id = ? AND playlist_id = ?;
+
+deleteEntry:
+DELETE FROM playlist_entry WHERE id = ?;
+
+-- Adds :delta to positions in [:fromPosition, :toPosition] of one playlist (moves, removals, undo).
+shiftRange:
+UPDATE playlist_entry SET position = position + :delta
+WHERE playlist_id = :playlistId AND position BETWEEN :fromPosition AND :toPosition;
+
+setPosition:
+UPDATE playlist_entry SET position = :position WHERE id = :id;
+
+playlistsWithItem:
+SELECT playlist_id FROM playlist_entry WHERE item_id = ?;
+
+playlistsWithEpisode:
+SELECT playlist_id FROM playlist_entry WHERE episode_id = ?;
+
+-- A page of visible entries after :after (a position), for the playlist screen (keyset, R11).
+entriesPage:
+SELECT e.id, e.position, e.item_id, e.episode_id
+FROM playlist_entry e
+LEFT JOIN content_item i ON i.id = e.item_id
+LEFT JOIN feed_episode ep ON ep.id = e.episode_id
+LEFT JOIN content_item s ON s.id = ep.show_id
+WHERE e.playlist_id = :playlistId AND e.position > :after AND ((e.item_id IS NOT NULL AND i.deleted_at IS NULL)
+    OR (e.episode_id IS NOT NULL AND s.id IS NOT NULL AND s.deleted_at IS NULL))
+ORDER BY e.position
+LIMIT :limit;
+
+-- Every visible entry in order, for the play-through (at most 5,000).
+queueEntries:
+SELECT e.id, e.position, e.item_id, e.episode_id, coalesce(i.state, ep.state) AS state
+FROM playlist_entry e
+LEFT JOIN content_item i ON i.id = e.item_id
+LEFT JOIN feed_episode ep ON ep.id = e.episode_id
+LEFT JOIN content_item s ON s.id = ep.show_id
+WHERE e.playlist_id = ? AND ((e.item_id IS NOT NULL AND i.deleted_at IS NULL)
+    OR (e.episode_id IS NOT NULL AND s.id IS NOT NULL AND s.deleted_at IS NULL))
+ORDER BY e.position;
+
+-- Change probe for the open playlist screen: any entry or target change re-emits.
+changeProbe:
+SELECT count(*), total(e.position), total(length(coalesce(i.state, ep.state)))
+FROM playlist_entry e
+LEFT JOIN content_item i ON i.id = e.item_id
+LEFT JOIN feed_episode ep ON ep.id = e.episode_id
+LEFT JOIN content_item s ON s.id = ep.show_id
+WHERE e.playlist_id = ? AND ((e.item_id IS NOT NULL AND i.deleted_at IS NULL)
+    OR (e.episode_id IS NOT NULL AND s.id IS NOT NULL AND s.deleted_at IS NULL))
+;
+
+episodesByIds:
+SELECT e.id, e.show_id, e.title, e.summary, e.published_at, e.duration_seconds, e.media_type,
+    e.web_url, e.artwork_url, e.state, e.progress_seconds, e.is_new, e.in_feed, e.content_is_full,
+    e.content IS NOT NULL AS has_content, s.title AS show_title, s.thumbnail_url AS show_picture
+FROM feed_episode e
+JOIN content_item s ON s.id = e.show_id
+WHERE e.id IN ?;

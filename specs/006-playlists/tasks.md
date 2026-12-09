@@ -28,7 +28,7 @@ is `false` on iOS, and on Android it's on in debug builds only until T065 (plan 
 ## Phase 1: Setup
 
 - [ ] T001 Add `supportsPlaylists: Boolean = false` to `shared/src/commonMain/kotlin/app/metime/core/platform/PlatformServices.kt` (next to `supportsShows`); Android passes `true` only in debug builds until T065 (so merged stages don't show unfinished playlists), iOS keeps `false` until T079 (plan Complexity Tracking)
-- [ ] T002 [P] Create the core package `shared/src/commonMain/kotlin/app/metime/core/playlists/` with `PlaylistsModel.kt`: `Playlist`, `PlaylistEntry`, `PlaylistTarget` (`Item`/`Episode`), `PlaysAs`, `RemovedEntry`, `PlayThrough`, steps and every result type from contracts/playlists-api.md (data only, no logic)
+- [X] T002 [P] Create the core package `shared/src/commonMain/kotlin/app/metime/core/playlists/` with `PlaylistsModel.kt`: `Playlist`, `PlaylistEntry`, `PlaylistTarget` (`Item`/`Episode`), `PlaysAs`, `RemovedEntry`, `PlayThrough`, steps and every result type from contracts/playlists-api.md (data only, no logic)
 
 ---
 
@@ -36,18 +36,18 @@ is `false` on iOS, and on Android it's on in debug builds only until T065 (plan 
 
 ### Tests first
 
-- [ ] T003 Migration test in `shared/src/jvmTest/kotlin/app/metime/core/library/MigrationFixturesTest.kt`: `library-v1..v3.db` migrate to schema 4 with every playlist and entry row kept (positions, added times), entries' new `id` filled, `episode_id` null (data-model.md `playlist_entry.id`, `playlist_entry.episode_id`)
-- [ ] T004 [P] `PlaylistsRepositoryTest` in `shared/src/commonTest/kotlin/app/metime/core/playlists/`: positions stay dense 0..n−1 after insert, move (up, down, to top, to bottom) and delete (data-model.md `playlist_entry.position`); exactly one target per entry and at most once per playlist are enforced (data-model.md `playlist_entry.item_id`, `playlist_entry.episode_id`); visibility hides entries of deleted items and of episodes whose show is deleted, and restores them on undelete (data-model.md "Visibility"); counts, total (null when any length is unknown) and first picture use visible entries only; `updated_at` changes on rename, add, remove and move (data-model.md `playlist.updated_at`); purge removes playlists deleted more than a day ago with their entries (data-model.md `playlist.deleted_at`)
-- [ ] T005 [P] `PlaylistRulesTest`: names trimmed, 1–100 characters, unique among live playlists ignoring case, a deleted playlist's name free again (data-model.md `playlist.name`); a show item is not addable; the 5,000-entry limit (FR-013)
+- [X] T003 Migration test in `shared/src/jvmTest/kotlin/app/metime/core/library/MigrationFixturesTest.kt`: `library-v1..v3.db` migrate to schema 4 with every playlist and entry row kept (positions, added times), entries' new `id` filled, `episode_id` null (data-model.md `playlist_entry.id`, `playlist_entry.episode_id`)
+- [X] T004 [P] `PlaylistsRepositoryTest` in `shared/src/commonTest/kotlin/app/metime/core/playlists/`: positions stay dense 0..n−1 after insert, move (up, down, to top, to bottom) and delete (data-model.md `playlist_entry.position`); exactly one target per entry and at most once per playlist are enforced (data-model.md `playlist_entry.item_id`, `playlist_entry.episode_id`); visibility hides entries of deleted items and of episodes whose show is deleted, and restores them on undelete (data-model.md "Visibility"); counts, total (null when any length is unknown) and first picture use visible entries only; `updated_at` changes on rename, add, remove and move (data-model.md `playlist.updated_at`); purge removes playlists deleted more than a day ago with their entries (data-model.md `playlist.deleted_at`)
+- [X] T005 [P] `PlaylistRulesTest`: names trimmed, 1–100 characters, unique among live playlists ignoring case, a deleted playlist's name free again (data-model.md `playlist.name`); a show item is not addable; the 5,000-entry limit (FR-013)
 
 ### Implementation
 
-- [ ] T006 Migration `shared/src/commonMain/sqldelight/app/metime/db/3.sqm` (schema 3 → 4): rebuild `playlist_entry` with `id`, `item_id`, `episode_id`, CHECK exactly one, the two UNIQUEs and indexes, copying rows (data-model.md `playlist_entry.id`, `playlist_entry.item_id`, `playlist_entry.episode_id`, `playlist_entry.position`, `playlist_entry.added_at`); add `playlist.deleted_at`, `playlist.resume_entry_id`, `playlist.play_from_start` and the `playlist_live_updated` index (data-model.md `playlist.deleted_at`, `playlist.resume_entry_id`, `playlist.play_from_start`); update `Playlist.sq` table definitions and keep `moveEntriesToItem` working (research R1) (T003 passes)
-- [ ] T007 Queries in `shared/src/commonMain/sqldelight/app/metime/db/Playlist.sq`: live playlists by `updated_at DESC` with count, total and first picture; visible entries page by position (keyset); "playlists containing target"; insert at end; shift ranges for move and delete; soft delete, undelete, purge; resume place read/write (data-model.md `playlist.sort_index` written as creation order for the export)
-- [ ] T008 `shared/src/commonMain/kotlin/app/metime/core/playlists/PlaylistsRepository.kt`: one transaction per change keeping positions dense; visibility joins through `content_item` and `feed_episode` → show (research R4) (T004 passes)
-- [ ] T009 `shared/src/commonMain/kotlin/app/metime/core/playlists/PlaylistRules.kt` (T005 passes)
-- [ ] T010 Generate `shared/src/commonTest/resources/fixtures/library-v4.db` with `./gradlew :shared:generateFixtures`, including two playlists with item and episode entries (CLAUDE.md fixture rule)
-- [ ] T011 `PlaylistsModule` wiring in `shared/src/commonMain/kotlin/app/metime/core/AppCore.kt`: `Playlists` and `PlaylistPlayback` instances; purge of deleted playlists at start-up (research R4)
+- [X] T006 Migration `shared/src/commonMain/sqldelight/app/metime/db/3.sqm` (schema 3 → 4): rebuild `playlist_entry` with `id`, `item_id`, `episode_id`, CHECK exactly one, the two UNIQUEs and indexes, copying rows (data-model.md `playlist_entry.id`, `playlist_entry.item_id`, `playlist_entry.episode_id`, `playlist_entry.position`, `playlist_entry.added_at`); add `playlist.deleted_at`, `playlist.resume_entry_id`, `playlist.play_from_start` and the `playlist_live_updated` index (data-model.md `playlist.deleted_at`, `playlist.resume_entry_id`, `playlist.play_from_start`); update `Playlist.sq` table definitions and keep `moveEntriesToItem` working (research R1) (T003 passes)
+- [X] T007 Queries in `shared/src/commonMain/sqldelight/app/metime/db/Playlist.sq`: live playlists by `updated_at DESC` with count, total and first picture; visible entries page by position (keyset); "playlists containing target"; insert at end; shift ranges for move and delete; soft delete, undelete, purge; resume place read/write (data-model.md `playlist.sort_index` written as creation order for the export)
+- [X] T008 `shared/src/commonMain/kotlin/app/metime/core/playlists/PlaylistsRepository.kt`: one transaction per change keeping positions dense; visibility joins through `content_item` and `feed_episode` → show (research R4) (T004 passes)
+- [X] T009 `shared/src/commonMain/kotlin/app/metime/core/playlists/PlaylistRules.kt` (T005 passes)
+- [X] T010 Generate `shared/src/commonTest/resources/fixtures/library-v4.db` with `./gradlew :shared:generateFixtures`, including two playlists with item and episode entries (CLAUDE.md fixture rule)
+- [X] T011 `PlaylistsModule` wiring in `shared/src/commonMain/kotlin/app/metime/core/AppCore.kt`: `Playlists` and `PlaylistPlayback` instances; purge of deleted playlists at start-up (research R4)
 
 **Checkpoint**: schema 4 in place; repository and rules tested.
 
@@ -61,14 +61,14 @@ is `false` on iOS, and on Android it's on in debug builds only until T065 (plan 
 
 ### Tests first – core
 
-- [ ] T012 [P] [US1] `PlaylistsTest` in `shared/src/commonTest/kotlin/app/metime/core/playlists/`: `create`, `createAndAdd`, `add` (end of list, `AlreadyThere`, `Full`, show refused with `NOT_ADDABLE`), `choices` (most recent first, `contains` marks), `list` emits on change, works with no network (contracts/playlists-api.md)
-- [ ] T013 [P] [US1] `FeedMergeTest` additions in `shared/src/commonTest/kotlin/app/metime/core/shows/FeedMergeTest.kt`: an episode in a live playlist counts as used and isn't deleted when the feed drops it; one only in a deleted playlist isn't kept for that reason (research R5)
+- [X] T012 [P] [US1] `PlaylistsTest` in `shared/src/commonTest/kotlin/app/metime/core/playlists/`: `create`, `createAndAdd`, `add` (end of list, `AlreadyThere`, `Full`, show refused with `NOT_ADDABLE`), `choices` (most recent first, `contains` marks), `list` emits on change, works with no network (contracts/playlists-api.md)
+- [X] T013 [P] [US1] `FeedMergeTest` additions in `shared/src/commonTest/kotlin/app/metime/core/shows/FeedMergeTest.kt`: an episode in a live playlist counts as used and isn't deleted when the feed drops it; one only in a deleted playlist isn't kept for that reason (research R5)
 
 ### Implementation – core
 
-- [ ] T014 [US1] `shared/src/commonMain/kotlin/app/metime/core/playlists/Playlists.kt`: `list`, `get`, `entries`, `entriesFlow`, `create`, `createAndAdd`, `choices`, `add` per contracts/playlists-api.md (data-model.md `playlist.name`, `playlist_entry.added_at`) (T012 passes)
-- [ ] T015 [US1] `shared/src/commonMain/kotlin/app/metime/core/shows/FeedMerge.kt` and `ShowsRepository.kt`: `isUsed` includes "in a live playlist" (T013 passes)
-- [ ] T016 [P] [US1] `PlaysAs` classification for an entry (research R2 table) in `shared/src/commonMain/kotlin/app/metime/core/playlists/PlaylistsRepository.kt`, from the item's viewer plan and the episode's media; test cases in `PlaylistsTest`
+- [X] T014 [US1] `shared/src/commonMain/kotlin/app/metime/core/playlists/Playlists.kt`: `list`, `get`, `entries`, `entriesFlow`, `create`, `createAndAdd`, `choices`, `add` per contracts/playlists-api.md (data-model.md `playlist.name`, `playlist_entry.added_at`) (T012 passes)
+- [X] T015 [US1] `shared/src/commonMain/kotlin/app/metime/core/shows/FeedMerge.kt` and `ShowsRepository.kt`: `isUsed` includes "in a live playlist" (T013 passes)
+- [X] T016 [P] [US1] `PlaysAs` classification for an entry (research R2 table) in `shared/src/commonMain/kotlin/app/metime/core/playlists/PlaylistsRepository.kt`, from the item's viewer plan and the episode's media; test cases in `PlaylistsTest`
 
 ### Implementation – Android
 
@@ -96,14 +96,14 @@ is `false` on iOS, and on Android it's on in debug builds only until T065 (plan 
 
 ### Tests first – core
 
-- [ ] T025 [P] [US2] `PlaylistQueueTest` in `shared/src/commonTest/kotlin/app/metime/core/playlists/`: start at the resume place, else the first unfinished; never played → first unfinished; skip finished on next and auto-advance; from-the-beginning includes finished; Previous ≤ 5 s goes back, later restarts; unplayable passed over; last entry ends; all finished → `AllFinished`; reorder and removal around the current entry; removing the current entry moves on; articles count as finished only when marked (research R3)
-- [ ] T026 [P] [US2] `PlaylistPlaybackTest` (fake players, test clock): steps for listen, watch, open and wait, `handedOff` waiting until `next()`, background waiting when the next step is watch or open and `foreground(false)`, `itemFailed` passes over once, `stop()` keeps the place, the place written to the playlist on every step (data-model.md `playlist.resume_entry_id`, `playlist.play_from_start`), starting something outside the playlist stops it, deleting the playing playlist stops it; items played through the playlist get the same progress, state and engagement events (opened, finished, time spent) as when played from the Library, and the play-through writes none of its own (FR-044, research R6)
+- [X] T025 [P] [US2] `PlaylistQueueTest` in `shared/src/commonTest/kotlin/app/metime/core/playlists/`: start at the resume place, else the first unfinished; never played → first unfinished; skip finished on next and auto-advance; from-the-beginning includes finished; Previous ≤ 5 s goes back, later restarts; unplayable passed over; last entry ends; all finished → `AllFinished`; reorder and removal around the current entry; removing the current entry moves on; articles count as finished only when marked (research R3)
+- [X] T026 [P] [US2] `PlaylistPlaybackTest` (fake players, test clock): steps for listen, watch, open and wait, `handedOff` waiting until `next()`, background waiting when the next step is watch or open and `foreground(false)`, `itemFailed` passes over once, `stop()` keeps the place, the place written to the playlist on every step (data-model.md `playlist.resume_entry_id`, `playlist.play_from_start`), starting something outside the playlist stops it, deleting the playing playlist stops it; items played through the playlist get the same progress, state and engagement events (opened, finished, time spent) as when played from the Library, and the play-through writes none of its own (FR-044, research R6)
 
 ### Implementation – core
 
-- [ ] T027 [US2] `shared/src/commonMain/kotlin/app/metime/core/playlists/PlaylistQueue.kt` (pure) (T025 passes)
-- [ ] T028 [US2] `shared/src/commonMain/kotlin/app/metime/core/playlists/PlaylistPlayback.kt`: one live play-through, `state`, `play`, `next`, `previous`, `itemEnded`, `itemFailed`, `handedOff`, `foreground`, `stop` per contracts/playlists-api.md (T026 passes)
-- [ ] T029 [US2] `Listening.play` (`listen/Listening.kt`) and `ItemOpener.open` (`open/ItemOpener.kt`) stop a live play-through when started from outside it; the playlist's own starts pass through (research R6)
+- [X] T027 [US2] `shared/src/commonMain/kotlin/app/metime/core/playlists/PlaylistQueue.kt` (pure) (T025 passes)
+- [X] T028 [US2] `shared/src/commonMain/kotlin/app/metime/core/playlists/PlaylistPlayback.kt`: one live play-through, `state`, `play`, `next`, `previous`, `itemEnded`, `itemFailed`, `handedOff`, `foreground`, `stop` per contracts/playlists-api.md (T026 passes)
+- [X] T029 [US2] `Listening.play` (`listen/Listening.kt`) and `ItemOpener.open` (`open/ItemOpener.kt`) stop a live play-through when started from outside it; the playlist's own starts pass through (research R6)
 
 ### Implementation – Android
 
@@ -160,11 +160,11 @@ is `false` on iOS, and on Android it's on in debug builds only until T065 (plan 
 
 ### Tests first
 
-- [ ] T048 [P] [US4] `PlaylistsTest` additions: `move` to any position, `remove` returns a `RemovedEntry`, `undoRemove` restores the same position, `undoRemove` after the playlist was deleted → `NotFound`; removing never touches the Library item or other playlists (SC-006); Library delete and undo keep entries' places (FR-032)
+- [X] T048 [P] [US4] `PlaylistsTest` additions: `move` to any position, `remove` returns a `RemovedEntry`, `undoRemove` restores the same position, `undoRemove` after the playlist was deleted → `NotFound`; removing never touches the Library item or other playlists (SC-006); Library delete and undo keep entries' places (FR-032)
 
 ### Implementation
 
-- [ ] T049 [US4] `move`, `remove`, `undoRemove` in `shared/src/commonMain/kotlin/app/metime/core/playlists/Playlists.kt` (data-model.md `playlist_entry.position`) (T048 passes)
+- [X] T049 [US4] `move`, `remove`, `undoRemove` in `shared/src/commonMain/kotlin/app/metime/core/playlists/Playlists.kt` (data-model.md `playlist_entry.position`) (T048 passes)
 - [ ] T050 [US4] Drag to reorder in `androidApp/src/main/kotlin/app/metime/android/playlists/PlaylistScreen.kt` (long-press drag; a small maintained Compose reorder helper only if permissively licensed, else in-house, research R9) and TalkBack custom actions: move up, move down, move to top, move to bottom (FR-030)
 - [ ] T051 [US4] Remove from the entry's menu and by swipe, with the Library's snackbar Undo (FR-031)
 - [ ] T052 [US4] While playing: reorder and removal update what plays next; removing the current entry goes on to the next (wired through `PlaylistPlayback`, FR-049)
@@ -185,11 +185,11 @@ is `false` on iOS, and on Android it's on in debug builds only until T065 (plan 
 
 ### Tests first
 
-- [ ] T054 [P] [US5] `PlaylistsTest` additions: `rename` with the name rules, `delete` hides it and stops its live play-through, `undoDelete` restores it with its order (no restart of playback), no Library item removed (SC-006) (data-model.md `playlist.name`, `playlist.deleted_at`)
+- [X] T054 [P] [US5] `PlaylistsTest` additions: `rename` with the name rules, `delete` hides it and stops its live play-through, `undoDelete` restores it with its order (no restart of playback), no Library item removed (SC-006) (data-model.md `playlist.name`, `playlist.deleted_at`)
 
 ### Implementation
 
-- [ ] T055 [US5] `rename`, `delete`, `undoDelete` in `shared/src/commonMain/kotlin/app/metime/core/playlists/Playlists.kt` (T054 passes)
+- [X] T055 [US5] `rename`, `delete`, `undoDelete` in `shared/src/commonMain/kotlin/app/metime/core/playlists/Playlists.kt` (T054 passes)
 - [ ] T056 [US5] Rename and Delete on each playlist row's menu, the playlist screen's menu, and as TalkBack actions; rename dialog with the core's name errors; snackbar Undo, in `PlaylistsScreen.kt` and `PlaylistScreen.kt`
 
 ### Tests – Android

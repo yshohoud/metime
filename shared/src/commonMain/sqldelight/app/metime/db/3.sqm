@@ -1,0 +1,42 @@
+-- Library schema 3 -> 4 (feature 006, data-model.md "Migration 3 → 4"). Runs inside LibraryMigrator's
+-- transaction, after a backup and with foreign keys off (invariant 2). playlist_entry is rebuilt so an
+-- entry can hold a show's episode as well as a Library item, and has its own id; every row is copied
+-- in order with its position and added time. Playlists gain soft delete and a resume place.
+-- Comments stay outside CREATE statements (the schema should fit the first page, see ContentItem.sq).
+
+ALTER TABLE playlist ADD COLUMN deleted_at INTEGER;
+ALTER TABLE playlist ADD COLUMN resume_entry_id TEXT;
+ALTER TABLE playlist ADD COLUMN play_from_start INTEGER NOT NULL DEFAULT 0;
+
+CREATE INDEX playlist_live_updated ON playlist (updated_at DESC) WHERE deleted_at IS NULL;
+
+ALTER TABLE playlist_entry RENAME TO playlist_entry_v3;
+
+CREATE TABLE playlist_entry (
+    id TEXT NOT NULL PRIMARY KEY,
+    playlist_id TEXT NOT NULL REFERENCES playlist (id) ON DELETE CASCADE,
+    item_id TEXT REFERENCES content_item (id) ON DELETE CASCADE,
+    episode_id TEXT REFERENCES feed_episode (id) ON DELETE CASCADE,
+    position INTEGER NOT NULL CHECK (position >= 0),
+    added_at INTEGER NOT NULL,
+    CHECK ((item_id IS NULL) <> (episode_id IS NULL)),
+    UNIQUE (playlist_id, item_id),
+    UNIQUE (playlist_id, episode_id)
+);
+
+-- A random lowercase version-4 UUID for each copied entry (Validation.requireId's format).
+INSERT INTO playlist_entry (id, playlist_id, item_id, episode_id, position, added_at)
+SELECT
+    lower(hex(randomblob(4))) || '-' || lower(hex(randomblob(2))) || '-4' ||
+        substr(lower(hex(randomblob(2))), 2) || '-' || substr('89ab', 1 + (abs(random()) % 4), 1) ||
+        substr(lower(hex(randomblob(2))), 2) || '-' || lower(hex(randomblob(6))),
+    playlist_id, item_id, NULL, position, added_at
+FROM playlist_entry_v3
+ORDER BY rowid;
+
+DROP TABLE playlist_entry_v3;
+
+CREATE INDEX playlist_entry_position ON playlist_entry (playlist_id, position);
+CREATE INDEX playlist_entry_item ON playlist_entry (item_id) WHERE item_id IS NOT NULL;
+CREATE INDEX playlist_entry_episode ON playlist_entry (episode_id) WHERE episode_id IS NOT NULL;
+

@@ -90,9 +90,9 @@ class ExportSchemaContractTest {
             for (playlist in json["playlists"]) {
                 val expected =
                     db.playlistQueries
-                        .listEntries(playlist["id"].asText())
+                        .listItemIds(playlist["id"].asText())
                         .executeAsList()
-                        .map { it.item_id }
+                        .mapNotNull { it }
                 // Jackson 3's JsonNode has its own map(); iterate it as a list of nodes.
                 val ids: Iterable<JsonNode> = playlist["itemIds"]
                 assertEquals(expected, ids.map { it.asString() })

@@ -37,9 +37,10 @@ class LibraryRecoveryTest {
     private companion object {
         /**
          * Rows of every table are interleaved across the file, so a window this wide in the middle
-         * hits item pages whatever the schema's size (feature 005 added tables, shifting the layout).
+         * hits item pages whatever the schema's size (feature 005 added tables, shifting the layout;
+         * feature 006's entry ids and indexes put ten index pages in a row in the middle, so 9 missed).
          */
-        const val DAMAGED_PAGES = 9
+        const val DAMAGED_PAGES = 13
     }
 
     private suspend fun createLibrary(items: Int) {

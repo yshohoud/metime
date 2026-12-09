@@ -134,7 +134,7 @@ internal class FeedItemMapper(
         }
 
     /** Only https pictures are loaded; http is upgraded, since both platforms block it (research.md R5). */
-    private fun pictureAddress(raw: String): String? {
+    internal fun pictureAddress(raw: String): String? {
         val address = raw.trim()
         if (testPictures?.allows(address) == true) return address
         val match = webPattern.matchEntire(address) ?: return null

@@ -27,6 +27,7 @@ object FixtureGenerator {
         LibraryFixtures.populate(core.connection, items, longTitles = false)
         addSharingRows(core)
         addShowRows(core)
+        addPlaylistRows(core)
         core.settings.setCrashReports(enabled = false, consentedAt = null)
         core.close()
         copyOut(platform, target)
@@ -94,6 +95,28 @@ object FixtureGenerator {
             "INSERT INTO engagement_event (id, item_id, type, occurred_at, duration_seconds, is_estimated, " +
                 "created_at, episode_id) VALUES ('5e0e0000-0000-4000-8000-0000000000e1', '$show', 'time_spent', " +
                 "1764500000000, 120, 0, 1764500000000, '$played')",
+        ).forEach { driver.execute(null, it, 0) }
+    }
+
+    /**
+     * Schema v4 data (feature 006): an episode in a playlist, a playlist stopped part-way (resume
+     * place, "from the beginning"), and a deleted playlist, so the next migration's fixture test
+     * covers them.
+     */
+    private fun addPlaylistRows(core: AppCore) {
+        val driver = core.connection.driver
+        val first = LibraryFixtures.playlist(1).id
+        val second = LibraryFixtures.playlist(2).id
+        val episode = "5e0e0000-0000-4000-8000-000000000001"
+        val entry = "5e0e0000-0000-4000-8000-0000000000f1"
+        listOf(
+            "INSERT INTO playlist_entry (id, playlist_id, item_id, episode_id, position, added_at) VALUES " +
+                "('$entry', '$first', NULL, '$episode', " +
+                "(SELECT max(position) + 1 FROM playlist_entry WHERE playlist_id = '$first'), 1764500000000)",
+            "UPDATE playlist SET resume_entry_id = '$entry', play_from_start = 1 WHERE id = '$first'",
+            "INSERT INTO playlist (id, name, sort_index, created_at, updated_at, deleted_at) VALUES " +
+                "('5e0e0000-0000-4000-8000-0000000000d1', 'Deleted', 3, 1764500000000, 1764500000000, 1764500000000)",
+            "UPDATE playlist SET name = 'Évening run 🎧' WHERE id = '$second'",
         ).forEach { driver.execute(null, it, 0) }
     }
 

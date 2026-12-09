@@ -294,21 +294,36 @@ class LibraryRepairer(
             }
         }
 
+        /**
+         * Entries whose playlist and target were kept, once per playlist and target. Positions are
+         * made dense again afterwards (feature 006 research R1), keeping the order they had.
+         */
         private fun copyEntries() {
+            val ids = HashSet<String>()
             val members = HashSet<Pair<String, String>>()
-            val positions = HashSet<Pair<String, Long>>()
+            val kept = HashMap<String, MutableList<Pair<Long, String>>>()
             copy(ENTRIES, "playlist_entry", ENTRY_COLUMNS, ::readEntry) { entry ->
+                val target = entry.itemId ?: entry.episodeId!!
+                val targetKept = entry.itemId?.let { it in itemIds } ?: (entry.episodeId in episodeIds)
                 val ok =
                     entry.playlistId in playlistIds &&
-                        entry.itemId in itemIds &&
-                        (entry.playlistId to entry.itemId) !in members &&
-                        (entry.playlistId to entry.position) !in positions
+                        targetKept &&
+                        entry.id !in ids &&
+                        (entry.playlistId to target) !in members
                 if (ok) {
                     db.playlistQueries.insertEntry(entry.toRow())
-                    members += entry.playlistId to entry.itemId
-                    positions += entry.playlistId to entry.position
+                    ids += entry.id
+                    members += entry.playlistId to target
+                    kept.getOrPut(entry.playlistId) { mutableListOf() } += entry.position to entry.id
                 }
                 ok
+            }
+            db.transaction {
+                kept.values.forEach { entries ->
+                    entries.sortedWith(compareBy({ it.first }, { it.second })).forEachIndexed { index, (_, id) ->
+                        db.playlistQueries.setPosition(index.toLong(), id)
+                    }
+                }
             }
         }
 
@@ -427,8 +442,21 @@ class LibraryRepairer(
                 "shared_from_basis",
             )
         val NOTE_COLUMNS = listOf("id", "item_id", "body", "created_at", "updated_at")
-        val PLAYLIST_COLUMNS = listOf("id", "name", "sort_index", "created_at", "updated_at")
-        val ENTRY_COLUMNS = listOf("playlist_id", "item_id", "position", "added_at")
+        val PLAYLIST_COLUMNS =
+            listOf(
+                "id",
+                "name",
+                "sort_index",
+                "created_at",
+                "updated_at",
+                // Schema v4 (feature 006); read as NULL from an older file.
+                "deleted_at",
+                "resume_entry_id",
+                "play_from_start",
+            )
+
+        // id and episode_id are schema v4's (feature 006); an older file's entries get a new id.
+        val ENTRY_COLUMNS = listOf("playlist_id", "item_id", "position", "added_at", "id", "episode_id")
         val EVENT_COLUMNS =
             listOf(
                 "id",
@@ -571,6 +599,9 @@ class LibraryRepairer(
                         sortIndex = c.getLong(2) ?: return null,
                         createdAt = c.getLong(3) ?: return null,
                         updatedAt = c.getLong(4) ?: return null,
+                        deletedAt = c.getLong(5),
+                        resumeEntryId = c.getString(6)?.takeIf(Validation::isId),
+                        playFromStart = c.getLong(7) == 1L,
                     ),
                 )
             }
@@ -579,8 +610,10 @@ class LibraryRepairer(
             valid {
                 Validation.validate(
                     PlaylistEntry(
+                        id = c.getString(4) ?: Validation.newId(),
                         playlistId = c.getString(0) ?: return null,
-                        itemId = c.getString(1) ?: return null,
+                        itemId = c.getString(1),
+                        episodeId = c.getString(5),
                         position = c.getLong(2) ?: return null,
                         addedAt = c.getLong(3) ?: return null,
                     ),

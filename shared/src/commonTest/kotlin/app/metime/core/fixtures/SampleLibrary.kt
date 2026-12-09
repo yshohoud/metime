@@ -9,6 +9,7 @@ import app.metime.core.library.model.ItemState
 import app.metime.core.library.model.Note
 import app.metime.core.library.model.Playlist
 import app.metime.core.library.model.PlaylistEntry
+import app.metime.core.library.model.Validation
 import app.metime.core.library.model.toRow
 
 /**
@@ -102,7 +103,14 @@ object SampleLibrary {
                 }
                 if (n < 30) {
                     db.playlistQueries.insertEntry(
-                        PlaylistEntry(playlists[n % 2].id, item.id, (n / 2).toLong(), savedAt).toRow(),
+                        PlaylistEntry(
+                            Validation.newId(),
+                            playlists[n % 2].id,
+                            item.id,
+                            null,
+                            (n / 2).toLong(),
+                            savedAt,
+                        ).toRow(),
                     )
                 }
             }
