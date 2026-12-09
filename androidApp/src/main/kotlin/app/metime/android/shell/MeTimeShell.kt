@@ -25,8 +25,10 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
@@ -41,7 +43,9 @@ import app.metime.android.player.FullPlayerSheet
 import app.metime.android.player.LocalPictureLoader
 import app.metime.android.player.MiniPlayer
 import app.metime.android.player.VideoPlayer
-import app.metime.android.playlists.PlaylistsEmptyState
+import app.metime.android.playlists.PlaylistBar
+import app.metime.android.playlists.PlaylistOverlays
+import app.metime.android.playlists.PlaylistsArea
 import app.metime.android.settings.ExportDialog
 import app.metime.android.settings.SettingsRoute
 import app.metime.android.share.SetAsideSharesNotice
@@ -109,6 +113,7 @@ fun MeTimeShell(
         }
     }
     ShowsOverlays(session)
+    PlaylistOverlays(session)
 
     if (showRecovered && startup is StartupState.LibraryRecovered) {
         LibraryRecoveredDialog(
@@ -201,11 +206,13 @@ private fun AreaContent(
                             null
                     })
                 area == Area.LIBRARY -> LibraryScreen(session)
-                area == Area.PLAYLISTS -> PlaylistsEmptyState()
+                area == Area.PLAYLISTS -> PlaylistsArea(session)
                 area == Area.INSIGHTS -> InsightsEmptyState()
                 else -> SettingsRoute(session)
             }
+            Notices(session, Modifier.align(Alignment.BottomCenter))
         }
+        PlaylistBar(session)
         ShowsPlayer(session)
     }
 }
@@ -256,4 +263,15 @@ private fun ShowsOverlays(session: AppSession) {
             onDismiss = { session.addShow.value = null },
         )
     }
+}
+
+/** Feature 006: short messages from anywhere ("Added to Commute"), above the player. */
+@Composable
+private fun Notices(
+    session: AppSession,
+    modifier: Modifier,
+) {
+    val host = remember { androidx.compose.material3.SnackbarHostState() }
+    LaunchedEffect(session) { session.notices.collect { host.showSnackbar(it) } }
+    androidx.compose.material3.SnackbarHost(host, modifier.testTag("notices"))
 }

@@ -57,6 +57,8 @@ class CustomTabsBrowser(
         activity: Activity,
         url: String,
         app: AppItem?,
+        /** Feature 006: more menu items, such as "Next in playlist". */
+        extraItems: List<Pair<String, PendingIntent>> = emptyList(),
         visibility: Visibility,
     ): Launched {
         val uri = Uri.parse(url)
@@ -69,6 +71,7 @@ class CustomTabsBrowser(
                 .setShowTitle(true)
                 .setShareState(CustomTabsIntent.SHARE_STATE_ON)
         if (app != null) builder.addMenuItem(app.label, openInAppIntent(app))
+        for ((label, action) in extraItems) builder.addMenuItem(label, action)
         val intent = builder.build()
         intent.intent.setPackage(provider)
         return try {

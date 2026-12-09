@@ -84,6 +84,15 @@ class AppSession(
     /** Feature 005: "Add podcast or blog" is open, or null. */
     val addShow = MutableStateFlow<AddShowRequest?>(null)
 
+    /** Feature 006: the playlist open in the Playlists tab, or null for the list. */
+    val playlistRoute = MutableStateFlow<String?>(null)
+
+    /** Feature 006: "Add to playlist" is open for this item or episode, or null. */
+    val addToPlaylist = MutableStateFlow<app.metime.core.playlists.PlaylistTarget?>(null)
+
+    /** Feature 006: short messages shown over any area ("Added to Commute"). */
+    val notices = MutableSharedFlow<String>(extraBufferCapacity = 4)
+
     init {
         opening?.onShow = { showRoute.value = ShowRoute(it) }
     }

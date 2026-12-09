@@ -25,6 +25,7 @@ fun androidPlatformServices(
     // so they never share, or erase, the device's real sign-ins (US6 review).
     credentials: CredentialStore = UnavailableCredentialStore,
     supportsShows: Boolean = false,
+    supportsPlaylists: Boolean = false,
 ): PlatformServices {
     val storageRoot = root.toOkioPath()
     return PlatformServices(
@@ -46,6 +47,7 @@ fun androidPlatformServices(
         lookup = LookupPlatform(AndroidPictureProcessor(), hasSystemLinkPreview = false),
         credentials = credentials,
         supportsShows = supportsShows,
+        supportsPlaylists = supportsPlaylists,
     )
 }
 

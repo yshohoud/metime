@@ -27,7 +27,7 @@ is `false` on iOS, and on Android it's on in debug builds only until T065 (plan 
 
 ## Phase 1: Setup
 
-- [ ] T001 Add `supportsPlaylists: Boolean = false` to `shared/src/commonMain/kotlin/app/metime/core/platform/PlatformServices.kt` (next to `supportsShows`); Android passes `true` only in debug builds until T065 (so merged stages don't show unfinished playlists), iOS keeps `false` until T079 (plan Complexity Tracking)
+- [X] T001 Add `supportsPlaylists: Boolean = false` to `shared/src/commonMain/kotlin/app/metime/core/platform/PlatformServices.kt` (next to `supportsShows`); Android passes `true` only in debug builds until T065 (so merged stages don't show unfinished playlists), iOS keeps `false` until T079 (plan Complexity Tracking)
 - [X] T002 [P] Create the core package `shared/src/commonMain/kotlin/app/metime/core/playlists/` with `PlaylistsModel.kt`: `Playlist`, `PlaylistEntry`, `PlaylistTarget` (`Item`/`Episode`), `PlaysAs`, `RemovedEntry`, `PlayThrough`, steps and every result type from contracts/playlists-api.md (data only, no logic)
 
 ---
@@ -72,17 +72,17 @@ is `false` on iOS, and on Android it's on in debug builds only until T065 (plan 
 
 ### Implementation – Android
 
-- [ ] T017 [P] [US1] `androidApp/src/main/kotlin/app/metime/android/playlists/AddToPlaylistSheet.kt`: Material 3 bottom sheet with playlists (marks for those containing the target), "New playlist" with name field and the core's name errors, brief "Added to <name>" / "Already in <name>" (FR-010, FR-011)
-- [ ] T018 [US1] "Add to playlist" in `androidApp/src/main/kotlin/app/metime/android/library/LibraryCardMenu.kt` and as a TalkBack custom action on each card; not on show cards (FR-010, FR-014)
-- [ ] T019 [P] [US1] "Add to playlist" on episode and post rows in `androidApp/src/main/kotlin/app/metime/android/shows/EpisodeRow.kt` (menu and TalkBack action) (FR-014)
-- [ ] T020 [US1] `androidApp/src/main/kotlin/app/metime/android/playlists/PlaylistsScreen.kt`: the Playlists tab list (name, count, total, first picture or placeholder), "New playlist", the existing `PlaylistsEmptyState.kt` for zero playlists with a "New playlist" action; wired in `shell/MeTimeShell.kt` (FR-002, Story 1 scenario 7)
-- [ ] T021 [US1] `androidApp/src/main/kotlin/app/metime/android/playlists/PlaylistScreen.kt`: entries with the Library's card rows (paged), its own empty state, opened from the tab; Play controls added in US2 (Story 1 scenario 6)
-- [ ] T022 [P] [US1] Strings in `androidApp/src/main/res/values/strings_playlists.xml` (all user-facing text of this feature, plurals for counts)
+- [X] T017 [P] [US1] `androidApp/src/main/kotlin/app/metime/android/playlists/AddToPlaylistSheet.kt`: Material 3 bottom sheet with playlists (marks for those containing the target), "New playlist" with name field and the core's name errors, brief "Added to <name>" / "Already in <name>" (FR-010, FR-011)
+- [X] T018 [US1] "Add to playlist" in `androidApp/src/main/kotlin/app/metime/android/library/LibraryCardMenu.kt` and as a TalkBack custom action on each card; not on show cards (FR-010, FR-014)
+- [X] T019 [P] [US1] "Add to playlist" on episode and post rows in `androidApp/src/main/kotlin/app/metime/android/shows/EpisodeRow.kt` (menu and TalkBack action) (FR-014)
+- [X] T020 [US1] `androidApp/src/main/kotlin/app/metime/android/playlists/PlaylistsScreen.kt`: the Playlists tab list (name, count, total, first picture or placeholder), "New playlist", the existing `PlaylistsEmptyState.kt` for zero playlists with a "New playlist" action; wired in `shell/MeTimeShell.kt` (FR-002, Story 1 scenario 7)
+- [X] T021 [US1] `androidApp/src/main/kotlin/app/metime/android/playlists/PlaylistScreen.kt`: entries with the Library's card rows (paged), its own empty state, opened from the tab; Play controls added in US2 (Story 1 scenario 6)
+- [X] T022 [P] [US1] Strings in `androidApp/src/main/res/values/strings_playlists.xml` (all user-facing text of this feature, plurals for counts)
 
 ### Tests – Android
 
-- [ ] T023 [US1] Instrumented `androidApp/src/androidTest/kotlin/app/metime/android/playlists/PlaylistsTest.kt`: quickstart 1–3 (new playlist from a card, add more, already there, add an episode from a show via `support/FakeFeedServer.kt`, no add on a show card), offline
-- [ ] T024 [P] [US1] Roborazzi `androidApp/src/test/kotlin/app/metime/android/playlists/PlaylistsScreenshotTest.kt`: tab with playlists, empty tab, playlist screen, empty playlist, add sheet (phone, tablet, dark, font scale 2, RTL)
+- [ ] T023 [US1] Instrumented `androidApp/src/androidTest/kotlin/app/metime/android/playlists/PlaylistsTest.kt`: quickstart 1–3 (new playlist from a card, add more, already there, add an episode from a show via `support/FakeFeedServer.kt`, no add on a show card), offline — Partly done as `PlaylistsUiTest.kt`: a new playlist from the tab, adding from a card, already there, TalkBack move and remove with Undo.
+- [ ] T024 [P] [US1] Roborazzi `androidApp/src/test/kotlin/app/metime/android/playlists/PlaylistsScreenshotTest.kt`: tab with playlists, empty tab, playlist screen, empty playlist, add sheet (phone, tablet, dark, font scale 2, RTL) — Partly done as `screenshots/PlaylistsScreenshotTest.kt` (rows, entries, bar); the sheet and the empty playlist are still to add.
 
 **Checkpoint**: playlists can be made and filled on Android.
 
@@ -107,14 +107,14 @@ is `false` on iOS, and on Android it's on in debug builds only until T065 (plan 
 
 ### Implementation – Android
 
-- [ ] T030 [US2] Play, "Play from the beginning" (and only that when all are finished), tap an entry to play from it, finished marks, in `androidApp/src/main/kotlin/app/metime/android/playlists/PlaylistScreen.kt` (FR-040)
-- [ ] T031 [US2] `androidApp/src/main/kotlin/app/metime/android/playlists/PlaylistPlaybackDriver.kt`: observes `PlaylistPlayback.state` and carries out steps (start `EpisodePlayer`, open the embed viewer or viewer through `OpenCoordinator` following `open.in_source_app`, call `handedOff()` when it went to another app); reports `foreground` from `ProcessLifecycleOwner` (research R7)
-- [ ] T032 [P] [US2] `androidApp/src/main/kotlin/app/metime/android/playlists/PlaylistBar.kt`: playlist name, "n of m", Previous, Next, with TalkBack labels (FR-043)
-- [ ] T033 [US2] `player/PlaybackService.kt` and `player/EpisodePlayer.kt`: `ForwardingPlayer` offering `COMMAND_SEEK_TO_NEXT`/`PREVIOUS` while a playlist plays, routed to `PlaylistPlayback`; episode end → `itemEnded()`; the bar in the full player (FR-047)
-- [ ] T034 [US2] `open/EmbedViewerActivity.kt`: the bar; `ViewerUpdate.Finished` → `itemEnded()`; the next embedded item loads in the same activity and starts by the existing `Ready` rule; an audio step closes the viewer; player errors → `itemFailed()` (FR-042, FR-046)
+- [X] T030 [US2] Play, "Play from the beginning" (and only that when all are finished), tap an entry to play from it, finished marks, in `androidApp/src/main/kotlin/app/metime/android/playlists/PlaylistScreen.kt` (FR-040)
+- [X] T031 [US2] `androidApp/src/main/kotlin/app/metime/android/playlists/PlaylistPlaybackDriver.kt`: observes `PlaylistPlayback.state` and carries out steps (start `EpisodePlayer`, open the embed viewer or viewer through `OpenCoordinator` following `open.in_source_app`, call `handedOff()` when it went to another app); reports `foreground` from `ProcessLifecycleOwner` (research R7) — Done as `playlists/PlaylistDriver.kt`.
+- [X] T032 [P] [US2] `androidApp/src/main/kotlin/app/metime/android/playlists/PlaylistBar.kt`: playlist name, "n of m", Previous, Next, with TalkBack labels (FR-043)
+- [X] T033 [US2] `player/PlaybackService.kt` and `player/EpisodePlayer.kt`: `ForwardingPlayer` offering `COMMAND_SEEK_TO_NEXT`/`PREVIOUS` while a playlist plays, routed to `PlaylistPlayback`; episode end → `itemEnded()`; the bar in the full player (FR-047)
+- [ ] T034 [US2] `open/EmbedViewerActivity.kt`: the bar; `ViewerUpdate.Finished` → `itemEnded()`; the next embedded item loads in the same activity and starts by the existing `Ready` rule; an audio step closes the viewer; player errors → `itemFailed()` (FR-042, FR-046) — Partly done: the bar, `Finished` → `itemEnded(target)`, and the viewer closes when the playlist moves on; the next embedded item reopens the viewer instead of loading in the same activity.
 - [ ] T035 [P] [US2] The bar in `shows/ReaderScreen.kt` and the embedded-post viewer (open and wait) (FR-045)
-- [ ] T036 [US2] `open/CustomTabsBrowser.kt`: "Next in playlist" action button (immutable `PendingIntent` to MeTime) while a playlist waits on a link; on return, `PlaylistScreen` shows a "Continue: Next" banner for the waiting entry, also after a hand-off to another app (research R7, FR-041)
-- [ ] T037 [US2] Background waiting: when the step is `WaitingInBackground`, the media notification shows "Up next: <title>" paused and Play opens MeTime at that entry (Media3 metadata-only placeholder; verify Android 13–16 and Android Auto first, research R7) in `player/PlaybackService.kt`
+- [X] T036 [US2] `open/CustomTabsBrowser.kt`: "Next in playlist" action button (immutable `PendingIntent` to MeTime) while a playlist waits on a link; on return, `PlaylistScreen` shows a "Continue: Next" banner for the waiting entry, also after a hand-off to another app (research R7, FR-041) — Done as a menu item ("Next in playlist") through `PlaylistNextActivity`, which brings MeTime back over the tab.
+- [ ] T037 [US2] Background waiting: when the step is `WaitingInBackground`, the media notification shows "Up next: <title>" paused and Play opens MeTime at that entry (Media3 metadata-only placeholder; verify Android 13–16 and Android Auto first, research R7) in `player/PlaybackService.kt` — Not built yet: Android shows the waiting entry when MeTime is in front again, without an "Up next" notification.
 
 ### Tests – Android
 
@@ -165,8 +165,8 @@ is `false` on iOS, and on Android it's on in debug builds only until T065 (plan 
 ### Implementation
 
 - [X] T049 [US4] `move`, `remove`, `undoRemove` in `shared/src/commonMain/kotlin/app/metime/core/playlists/Playlists.kt` (data-model.md `playlist_entry.position`) (T048 passes)
-- [ ] T050 [US4] Drag to reorder in `androidApp/src/main/kotlin/app/metime/android/playlists/PlaylistScreen.kt` (long-press drag; a small maintained Compose reorder helper only if permissively licensed, else in-house, research R9) and TalkBack custom actions: move up, move down, move to top, move to bottom (FR-030)
-- [ ] T051 [US4] Remove from the entry's menu and by swipe, with the Library's snackbar Undo (FR-031)
+- [X] T050 [US4] Drag to reorder in `androidApp/src/main/kotlin/app/metime/android/playlists/PlaylistScreen.kt` (long-press drag; a small maintained Compose reorder helper only if permissively licensed, else in-house, research R9) and TalkBack custom actions: move up, move down, move to top, move to bottom (FR-030)
+- [ ] T051 [US4] Remove from the entry's menu and by swipe, with the Library's snackbar Undo (FR-031) — Remove from the menu and TalkBack with Undo is done; swipe to remove is not.
 - [ ] T052 [US4] While playing: reorder and removal update what plays next; removing the current entry goes on to the next (wired through `PlaylistPlayback`, FR-049)
 
 ### Tests – Android
@@ -190,7 +190,7 @@ is `false` on iOS, and on Android it's on in debug builds only until T065 (plan 
 ### Implementation
 
 - [X] T055 [US5] `rename`, `delete`, `undoDelete` in `shared/src/commonMain/kotlin/app/metime/core/playlists/Playlists.kt` (T054 passes)
-- [ ] T056 [US5] Rename and Delete on each playlist row's menu, the playlist screen's menu, and as TalkBack actions; rename dialog with the core's name errors; snackbar Undo, in `PlaylistsScreen.kt` and `PlaylistScreen.kt`
+- [X] T056 [US5] Rename and Delete on each playlist row's menu, the playlist screen's menu, and as TalkBack actions; rename dialog with the core's name errors; snackbar Undo, in `PlaylistsScreen.kt` and `PlaylistScreen.kt`
 
 ### Tests – Android
 

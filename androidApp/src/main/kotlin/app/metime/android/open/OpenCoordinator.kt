@@ -71,8 +71,44 @@ class OpenCoordinator(
     /** Feature 005: a show's card opens its screen. */
     var onShow: ((String) -> Unit)? = null
 
+    /** Feature 006: an item went to its source's app, so a playlist waits for Next (FR-041). */
+    var onHandedOff: ((itemId: String) -> Unit)? = null
+
+    /** Feature 006: menu items the custom tab adds ("Next in playlist" while a playlist plays). */
+    var tabItems: () -> List<Pair<String, android.app.PendingIntent>> = { emptyList() }
+
+    /** Feature 006: a playlist's open asked for while another viewer is still closing; opened when free. */
+    private var queued: Pair<WeakReference<Activity>, String>? = null
+
     fun dismissMessage() {
         message.value = null
+    }
+
+    /**
+     * A playlist opens [itemId] (feature 006): now, or as soon as the viewer still showing the entry
+     * before has closed (the embed viewer finishes as the playlist moves on).
+     */
+    fun openWhenFree(
+        activity: Activity,
+        itemId: String,
+    ) {
+        if (opening || current != null) {
+            queued = WeakReference(activity) to itemId
+            return
+        }
+        open(activity, itemId)
+    }
+
+    /** A playlist's open that hasn't started yet is dropped (the playlist stopped or moved on). */
+    fun dropQueued() {
+        queued = null
+    }
+
+    private fun openQueued() {
+        if (opening || current != null) return
+        val (from, itemId) = queued ?: return
+        queued = null
+        from.get()?.takeUnless { it.isFinishing || it.isDestroyed }?.let { open(it, itemId) }
     }
 
     /** The user tapped [itemId]'s card (FR-001). */
@@ -95,6 +131,7 @@ class OpenCoordinator(
                 }
             } finally {
                 opening = false
+                openQueued()
             }
         }
     }
@@ -114,6 +151,7 @@ class OpenCoordinator(
         stopWatchingScreen()
         browser.release()
         report { session.close(it) }
+        openQueued()
     }
 
     /** The app session is ending (restart, erase): let go of the browser. */
@@ -122,6 +160,7 @@ class OpenCoordinator(
         browser.release()
         current = null
         embedSession = null
+        queued = null
     }
 
     private fun show(
@@ -151,7 +190,7 @@ class OpenCoordinator(
         }
         tabReports = false
         val launched =
-            browser.launch(activity, url, appItem(activity.resources, app, session)) { shown ->
+            browser.launch(activity, url, appItem(activity.resources, app, session), extraItems = tabItems()) { shown ->
                 tabReports = true
                 report { if (shown) session.shown(it) else session.hidden(it) }
             }
@@ -221,6 +260,7 @@ class OpenCoordinator(
         val address = session.appAddress() ?: return false
         if (!apps.open(activity, pkg, address)) return false
         report { session.close(it) }
+        onHandedOff?.invoke(session.itemId)
         Log.i(TAG, "Opened in the source app")
         return true
     }

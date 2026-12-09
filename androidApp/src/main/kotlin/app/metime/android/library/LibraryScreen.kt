@@ -65,6 +65,7 @@ import app.metime.core.feed.DeleteResult
 import app.metime.core.feed.FeedAvailability
 import app.metime.core.feed.FeedItem
 import app.metime.core.feed.UndoResult
+import app.metime.core.playlists.PlaylistTarget
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -311,6 +312,9 @@ private fun FeedGrid(
                     onOpen = actions.onOpen,
                     onMarkFinished = actions.onMarkFinished,
                     shows = actions.shows,
+                    onAddToPlaylist =
+                        { item: FeedItem -> session.addToPlaylist.value = PlaylistTarget.Item(item.id) }
+                            .takeIf { session.core.supportsPlaylists },
                 )
             }
         }

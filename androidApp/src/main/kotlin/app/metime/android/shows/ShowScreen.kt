@@ -60,6 +60,8 @@ import app.metime.android.open.Browsers
 import app.metime.android.player.PlayerArtwork
 import app.metime.android.shell.AppSession
 import app.metime.android.theme.Tokens
+import app.metime.core.playlists.PlaylistTarget
+import app.metime.core.shows.Episode
 import app.metime.core.shows.Show
 
 /**
@@ -92,7 +94,13 @@ fun ShowScreen(
     // The reader goes with the screen (a rotation, Back): its reading is recorded, not lost.
     DisposableEffect(state) { onDispose { state.closeReader() } }
     LaunchedEffect(state) { state.watchStatus() }
-    ShowScaffold(state, onBack)
+    ShowScaffold(
+        state,
+        onBack,
+        onAddToPlaylist =
+            { episode: Episode -> session.addToPlaylist.value = PlaylistTarget.Episode(episode.id) }
+                .takeIf { session.core.supportsPlaylists },
+    )
     ShowDialogs(session, state)
 }
 
@@ -101,6 +109,8 @@ fun ShowScreen(
 private fun ShowScaffold(
     state: ShowScreenState,
     onBack: () -> Unit,
+    /** Feature 006: "Add to playlist" on an episode; null where playlists are off. */
+    onAddToPlaylist: ((Episode) -> Unit)?,
 ) {
     Scaffold(
         topBar = {
@@ -133,7 +143,12 @@ private fun ShowScaffold(
         ) {
             val show = state.show
             when {
-                show != null -> EpisodeList(state, show)
+                show != null ->
+                    EpisodeList(
+                        state,
+                        show,
+                        onAddToPlaylist = onAddToPlaylist,
+                    )
                 state.loaded ->
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text(stringResource(R.string.show_gone), Modifier.testTag("show_gone"))
@@ -148,6 +163,8 @@ private fun ShowScaffold(
 private fun EpisodeList(
     state: ShowScreenState,
     show: Show,
+    /** Feature 006: "Add to playlist" on an episode (FR-010); null where playlists are off. */
+    onAddToPlaylist: ((Episode) -> Unit)?,
 ) {
     val res = LocalResources.current
     val episodes = state.episodes
@@ -161,6 +178,7 @@ private fun EpisodeList(
                 onPlay = { state.play(episode) },
                 onFinished = { state.setFinished(episode, it) },
                 onNotes = if (state.hasNotes(episode)) ({ state.notes(episode) }) else null,
+                onAddToPlaylist = onAddToPlaylist?.let { add -> { add(episode) } },
             )
             HorizontalDivider()
             if (episode.id == episodes.lastOrNull()?.id) LaunchedEffect(episode.id) { state.loadMore() }
