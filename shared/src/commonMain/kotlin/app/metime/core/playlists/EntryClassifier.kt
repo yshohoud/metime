@@ -6,6 +6,7 @@ import app.metime.core.library.model.toDomain
 import app.metime.core.open.ItemOpener
 import app.metime.core.open.ViewerPlan
 import app.metime.core.shows.MediaKind
+import app.metime.core.shows.ShowType
 
 /**
  * How an entry plays (research R2): an episode with a file is listened to; a player in the embed
@@ -53,9 +54,16 @@ internal class EntryClassifier(
                 .selectById(episodeId)
                 .executeAsOneOrNull() ?: return Classified(PlaysAs.UNAVAILABLE, "")
         val media = MediaKind.from(row.media_type)
+        // A blog's post opens as a post even with an audio file, as from its show (Shows.openEpisode).
+        val blog =
+            connection.database.feedShowQueries
+                .selectById(row.show_id)
+                .executeAsOneOrNull()
+                ?.show_type == ShowType.BLOG.raw
+        val playable = row.media_url != null && (media == MediaKind.AUDIO || media == MediaKind.VIDEO)
         val playsAs =
             when {
-                row.media_url != null && (media == MediaKind.AUDIO || media == MediaKind.VIDEO) -> PlaysAs.LISTEN
+                !blog && playable -> PlaysAs.LISTEN
                 row.content != null || row.web_url != null -> PlaysAs.OPEN_AND_WAIT
                 else -> PlaysAs.UNAVAILABLE
             }

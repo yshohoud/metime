@@ -253,4 +253,52 @@ class PlaylistPlaybackTest {
             val again = playback.state.value!!
             kotlin.test.assertNotEquals(first, again.startId)
         }
+
+    /** Core review (low): a blog's post with an audio file opens as a post, as from the show (Shows.openEpisode). */
+    @Test
+    fun aBlogPostWithAudioOpensAsAPost() =
+        runTest {
+            support.start()
+            val list = assertIs<PlaylistCreateResult.Created>(playlists.create("Reading")).playlistId
+            val (showId, posts) = support.show(5, episodes = 1)
+            support.core.connection.driver
+                .execute(null, "UPDATE feed_show SET show_type = 'blog' WHERE item_id = '$showId'", 0)
+            playlists.add(list, PlaylistTarget.Episode(posts[0]))
+            playback.play(list)
+            assertEquals(PlayStep.OpenAndWait(PlaylistTarget.Episode(posts[0])), step())
+        }
+
+    /** Core review (low): a place on an entry since hidden isn't a place to continue from. */
+    @Test
+    fun aHiddenPlaceIsNoPlaceToContinue() =
+        runTest {
+            val list = mixed()
+            playback.play(list)
+            playback.next()
+            playback.stop()
+            support.core.items.delete(video)
+            assertEquals(false, playlists.get(list).first()?.hasResumePlace)
+        }
+
+    /** Core review (low, Constitution X): names and titles stay out of what a log line could print. */
+    @Test
+    fun entriesAndPlaylistsPrintNoTitles() =
+        runTest {
+            val list = mixed()
+            val printed =
+                playlists.entries(list, null, 10).entries.joinToString() +
+                    support.core.connection.database.playlistQueries
+                        .selectPlaylist(list)
+                        .executeAsOne()
+                        .let {
+                            app.metime.core.library.model.Playlist(
+                                it.id,
+                                it.name,
+                                it.sort_index,
+                                it.created_at,
+                                it.updated_at,
+                            )
+                        }
+            kotlin.test.assertFalse("Drive" in printed || "Episode 1" in printed || "Show 1" in printed, printed)
+        }
 }

@@ -207,7 +207,7 @@ Core-stage review (9268677), low findings still open, to fix with the task named
 - With T058: the salvage export (`SalvageSource.kt`) leaves out soft-deleted playlists and reads `episode_id`.
 - With T062: classify a page from the rows already loaded and a narrow episode query (no `content`), and test `move` across hidden entries.
 - With T063: say in `docs/architecture.md`'s migration how-to that a rebuild of `feed_episode` or `content_item` must create-copy-drop-rename (playlist_entry's foreign keys), and that positions may have gaps after a duplicate merge (ordered and unique is the rule, not dense).
-- Before T065: override `toString` on `PlaylistEntryInfo`, `EntryTarget` and `Entities.Playlist` (titles and names); make `hasResumePlace` false when the place is hidden; a blog post with an audio file opens as a post (mirror `type != BLOG`); give the v4 fixture's deleted playlist a far-future `deleted_at`.
+- Before T065: override `toString` on `PlaylistEntryInfo`, `EntryTarget` and `Entities.Playlist` (titles and names); make `hasResumePlace` false when the place is hidden; a blog post with an audio file opens as a post (mirror `type != BLOG`); give the v4 fixture's deleted playlist a far-future `deleted_at`. Done in the commit after fcb2b80.
 - Open question, no change yet: an episode only in a playlist deleted under a day ago can go with a feed check during the Undo window.
 
 Android fix review (a5f5675), open:

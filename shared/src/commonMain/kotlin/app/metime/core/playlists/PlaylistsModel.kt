@@ -62,20 +62,26 @@ data class PlaylistEntryInfo(
     val target: EntryTarget,
     val isFinished: Boolean,
     val playsAs: PlaysAs,
-)
+) {
+    override fun toString(): String = "PlaylistEntryInfo(position=$position, playsAs=$playsAs)"
+}
 
 /** An entry's target with what its row shows. */
 sealed interface EntryTarget {
     data class Item(
         val item: FeedItem,
-    ) : EntryTarget
+    ) : EntryTarget {
+        override fun toString(): String = "EntryTarget.Item"
+    }
 
     data class Episode(
         val episode: app.metime.core.shows.Episode,
         val showTitle: String,
         /** The episode's own picture, else its show's. */
         val pictureAddress: String?,
-    ) : EntryTarget
+    ) : EntryTarget {
+        override fun toString(): String = "EntryTarget.Episode"
+    }
 }
 
 /** A page of entries in order; [nextAfter] continues it, null at the end. */

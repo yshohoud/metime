@@ -114,8 +114,9 @@ object FixtureGenerator {
                 "('$entry', '$first', NULL, '$episode', " +
                 "(SELECT max(position) + 1 FROM playlist_entry WHERE playlist_id = '$first'), 1764500000000)",
             "UPDATE playlist SET resume_entry_id = '$entry', play_from_start = 1 WHERE id = '$first'",
+            // Deleted far in the future, so the start-up purge leaves it and migrations must carry it.
             "INSERT INTO playlist (id, name, sort_index, created_at, updated_at, deleted_at) VALUES " +
-                "('5e0e0000-0000-4000-8000-0000000000d1', 'Deleted', 3, 1764500000000, 1764500000000, 1764500000000)",
+                "('5e0e0000-0000-4000-8000-0000000000d1', 'Deleted', 3, 1764500000000, 1764500000000, 4102444800000)",
             "UPDATE playlist SET name = 'Évening run 🎧' WHERE id = '$second'",
         ).forEach { driver.execute(null, it, 0) }
     }

@@ -114,7 +114,8 @@ internal class PlaylistsRepository(
                 totalSeconds = it.total_seconds.toLong().takeIf { _ -> it.unknown_lengths == 0L && it.entry_count > 0 },
                 pictureAddress = it.picture?.let(picture),
                 updatedAt = it.updated_at,
-                hasResumePlace = it.resume_entry_id != null,
+                // A place on an entry since hidden isn't one to continue from.
+                hasResumePlace = it.resume_entry_id != null && it.resume_visible == 1L,
                 allFinished = it.entry_count > 0 && it.unfinished == 0.0,
             )
         }
