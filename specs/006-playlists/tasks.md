@@ -12,7 +12,7 @@ local servers and test pages only, never live services (Constitution IX).
 
 **Platform order**: User Stories 1–5 are built on **Android first** (spec Clarifications), with all
 rules in the shared core; Phase 9 brings them to iOS. Until T079, `PlatformServices.supportsPlaylists`
-is `false` on iOS (plan Complexity Tracking).
+is `false` on iOS, and on Android it's on in debug builds only until T065 (plan Complexity Tracking).
 
 ## Format: `[ID] [P?] [Story] Description`
 
@@ -27,7 +27,7 @@ is `false` on iOS (plan Complexity Tracking).
 
 ## Phase 1: Setup
 
-- [ ] T001 Add `supportsPlaylists: Boolean = false` to `shared/src/commonMain/kotlin/app/metime/core/platform/PlatformServices.kt` (next to `supportsShows`); Android passes `true` in its `PlatformServices`, iOS keeps `false` until T079 (plan Complexity Tracking)
+- [ ] T001 Add `supportsPlaylists: Boolean = false` to `shared/src/commonMain/kotlin/app/metime/core/platform/PlatformServices.kt` (next to `supportsShows`); Android passes `true` only in debug builds until T065 (so merged stages don't show unfinished playlists), iOS keeps `false` until T079 (plan Complexity Tracking)
 - [ ] T002 [P] Create the core package `shared/src/commonMain/kotlin/app/metime/core/playlists/` with `PlaylistsModel.kt`: `Playlist`, `PlaylistEntry`, `PlaylistTarget` (`Item`/`Episode`), `PlaysAs`, `RemovedEntry`, `PlayThrough`, steps and every result type from contracts/playlists-api.md (data only, no logic)
 
 ---
@@ -97,7 +97,7 @@ is `false` on iOS (plan Complexity Tracking).
 ### Tests first – core
 
 - [ ] T025 [P] [US2] `PlaylistQueueTest` in `shared/src/commonTest/kotlin/app/metime/core/playlists/`: start at the resume place, else the first unfinished; never played → first unfinished; skip finished on next and auto-advance; from-the-beginning includes finished; Previous ≤ 5 s goes back, later restarts; unplayable passed over; last entry ends; all finished → `AllFinished`; reorder and removal around the current entry; removing the current entry moves on; articles count as finished only when marked (research R3)
-- [ ] T026 [P] [US2] `PlaylistPlaybackTest` (fake players, test clock): steps for listen, watch, open and wait, `handedOff` waiting until `next()`, background waiting when the next step is watch or open and `foreground(false)`, `itemFailed` passes over once, `stop()` keeps the place, the place written to the playlist on every step (data-model.md `playlist.resume_entry_id`, `playlist.play_from_start`), starting something outside the playlist stops it, deleting the playing playlist stops it (research R6)
+- [ ] T026 [P] [US2] `PlaylistPlaybackTest` (fake players, test clock): steps for listen, watch, open and wait, `handedOff` waiting until `next()`, background waiting when the next step is watch or open and `foreground(false)`, `itemFailed` passes over once, `stop()` keeps the place, the place written to the playlist on every step (data-model.md `playlist.resume_entry_id`, `playlist.play_from_start`), starting something outside the playlist stops it, deleting the playing playlist stops it; items played through the playlist get the same progress, state and engagement events (opened, finished, time spent) as when played from the Library, and the play-through writes none of its own (FR-044, research R6)
 
 ### Implementation – core
 
@@ -118,7 +118,7 @@ is `false` on iOS (plan Complexity Tracking).
 
 ### Tests – Android
 
-- [ ] T038 [US2] Instrumented `androidApp/src/androidTest/kotlin/app/metime/android/playlists/PlaylistPlaybackTest.kt`: quickstart 4, 4a, 6 with `open/FakePlayer.kt` (a test video that ends after 3 s), a `FakeFeedServer` audio episode and an article: auto-advance ≤ 3 s, Next/Previous, the article waits with the bar, the hand-off to another app waits for Next (`open/OpenInSourceAppTest.kt` style), resume and skip finished, from the beginning
+- [ ] T038 [US2] Instrumented `androidApp/src/androidTest/kotlin/app/metime/android/playlists/PlaylistPlaybackTest.kt`: quickstart 4, 4a, 6 with `open/FakePlayer.kt` (a test video that ends after 3 s), a `FakeFeedServer` audio episode and an article: auto-advance ≤ 3 s, Next/Previous, each item's progress and opened/finished events recorded as from the Library (FR-044), the article waits with the bar, the hand-off to another app waits for Next (`open/OpenInSourceAppTest.kt` style), resume and skip finished, from the beginning
 - [ ] T039 [P] [US2] Instrumented background case: lock (or leave MeTime) during the audio episode: next audio starts; at a video or article the notification shows "Up next" paused (quickstart 5)
 - [ ] T040 [P] [US2] Roborazzi: playlist bar in the player, embed viewer and reader; playlist screen with finished marks and "Play from the beginning" (phone, tablet, dark, font scale 2, RTL)
 
@@ -139,13 +139,13 @@ is `false` on iOS (plan Complexity Tracking).
 
 ### Implementation
 
-- [ ] T043 [US3] `shared/src/commonMain/kotlin/app/metime/core/capture/CaptureInbox.kt` and the drain path: `playlistIds` field and `choosePlaylists(entryId, playlistIds)` (T041 passes)
+- [ ] T043 [US3] `shared/src/commonMain/kotlin/app/metime/core/capture/CaptureInbox.kt` and the drain path: `playlistIds` field and `choosePlaylists(entryId, playlistIds)` (data-model.md "Inbox entry" `playlistIds`) (T041 passes)
 - [ ] T044 [US3] `androidApp/src/main/kotlin/app/metime/android/share/ShareSavedCard.kt` (same idiom as `ShareFailureCard.kt`) replacing the success Toast in `ShareActivity.kt` and `ShareMessage.kt` (`Brief` → card); "Add to playlist" opens `AddToPlaylistSheet` inside the share activity; "Added to <name>" then finish (research R8) (T042 passes)
 - [ ] T045 [US3] `Saved`/`AlreadySaved` add the item; `Queued` records the choice through `CaptureInbox.choosePlaylists` (research R8)
 
 ### Tests – Android
 
-- [ ] T046 [US3] `androidApp/src/androidTest/kotlin/app/metime/android/share/ShareActivityTest.kt` cases: share → add to an existing playlist → back in the sharing app; share untouched → in no playlist; already saved → button adds the existing item; first playlist created from the card; offline (quickstart 11–12)
+- [ ] T046 [US3] `androidApp/src/androidTest/kotlin/app/metime/android/share/ShareActivityTest.kt` cases: share → add to an existing playlist → back in the sharing app; share untouched → in no playlist; already saved → button adds the existing item; first playlist created from the card; offline; the card appears within 1 s of choosing MeTime, as feature 003's confirmation did (SC-003) (quickstart 11–12)
 - [ ] T047 [P] [US3] Roborazzi of the share card and the sheet over it (light, dark, font scale 2, RTL)
 
 **Checkpoint**: share-to-playlist works on Android; the plain share is unchanged in speed.
@@ -202,14 +202,14 @@ is `false` on iOS (plan Complexity Tracking).
 
 ## Phase 8: Android validation and merge point
 
-- [ ] T058 Export: `playlists[].entries` (`{itemId}` or `{episodeId}` in order), `itemIds` kept, deleted playlists left out, in `shared/src/commonMain/kotlin/app/metime/core/export/ExportService.kt` and `ExportModel.kt`, with a test in `shared/src/commonTest/kotlin/app/metime/core/export/` against the JSON schema; update `docs/export-format.md` (research R10, FR-050)
+- [ ] T058 Export: `playlists[].entries` (data-model.md "Export (additive)" `entries`; `{itemId}` or `{episodeId}` in order), `itemIds` kept, deleted playlists left out, in `shared/src/commonMain/kotlin/app/metime/core/export/ExportService.kt` and `ExportModel.kt`, with a test in `shared/src/commonTest/kotlin/app/metime/core/export/` against the JSON schema; update `docs/export-format.md` (research R10, FR-050)
 - [ ] T059 [P] Erase test: playlists and entries gone after "erase everything" (`shared/src/commonTest/kotlin/app/metime/core/erase/`)
 - [ ] T060 [P] Extend `androidApp/src/androidTest/kotlin/app/metime/android/privacy/NoNetworkTrafficTest.kt`: making, filling, reordering and deleting playlists sends nothing (FR-053, SC-007)
 - [ ] T061 [P] `androidApp/src/androidTest/kotlin/app/metime/android/a11y/AccessibilityTest.kt`: Playlists tab, playlist screen, add sheet, bar, share card pass the checks; reorder works by TalkBack actions (FR-051, SC-008)
-- [ ] T062 [P] Performance: a 1,000-entry playlist in the sample library (`shared:generateSampleLibrary`); open and scroll without jank, move applies at once; record in `docs/performance.md` (SC-005)
+- [ ] T062 [P] Performance: a 1,000-entry playlist and 300 playlists in the sample library (`shared:generateSampleLibrary`); the playlist and the Playlists tab open and scroll without jank, a move applies at once; record in `docs/performance.md` (SC-005, spec Edge Cases)
 - [ ] T063 Docs: `docs/REVIEW_INVARIANTS.md` (entries never delete items, one live play-through, names never logged), `docs/architecture.md` (playlists and play-through; "add a playlist field" how-to) (research R12)
-- [ ] T064 Code review with the code-reviewer agent across the core and Android changes; fix every medium or higher finding; check `docs/REVIEW_INVARIANTS.md`
-- [ ] T065 Run quickstart 1–15 on an Android phone and tablet; merge with `supportsPlaylists` on for Android only; install on the user's Pixel for feedback
+- [ ] T064 Code review with the code-reviewer agent across the core and Android changes; fix every medium or higher finding; check `docs/REVIEW_INVARIANTS.md`, including that no log line or diagnostic carries a playlist name (Constitution X, research R12)
+- [ ] T065 Run quickstart 1–15 on an Android phone and tablet; turn `supportsPlaylists` on for Android release builds (iOS stays off); merge; install on the user's Pixel for feedback; check SC-001 (new playlist and first add in ≤ 15 s and ≤ 4 taps) and SC-002 (add from the share card in ≤ 2 taps) during the run
 
 ---
 
@@ -222,14 +222,14 @@ is `false` on iOS (plan Complexity Tracking).
 ### Implementation
 
 - [ ] T066 [P] [US1] `iosApp/MeTime/Playlists/AddToPlaylistSheet.swift` and "Add to playlist" in the Library card's context menu and episode rows (VoiceOver actions), not on show cards
-- [ ] T067 [US1] `iosApp/MeTime/Playlists/PlaylistsView.swift` (the tab, replacing its empty state when there are playlists) and `PlaylistView.swift` (entries, empty state)
+- [ ] T067 [US1] `iosApp/MeTime/Playlists/PlaylistsView.swift` (the tab list; the existing `PlaylistsEmptyState.swift` stays for zero playlists, as on Android) wired in `iosApp/MeTime/Shell/ShellView.swift`, and `PlaylistView.swift` (entries, empty state)
 - [ ] T068 [US2] `iosApp/MeTime/Playlists/PlaylistPlaybackDriver.swift` (steps → `AudioPlayerController`, the embed viewer, viewers; `handedOff()` for `open.in_source_app`; `foreground` from scene phase) and `PlaylistBar.swift` in the full player, embed viewer and reader
 - [ ] T069 [US2] `iosApp/MeTime/Player/NowPlayingInfo.swift`: next/previous through `MPRemoteCommandCenter` while a playlist plays; decide skip-interval vs track buttons with the user (plan Open Decision 1); "Up next" paused while waiting in the background
 - [ ] T070 [US2] Links in `SFSafariViewController`: on return, the playlist shows "Continue: Next" for the waiting entry (no custom buttons in Safari's view)
 - [ ] T071 [US3] `iosApp/MeTimeShare/`: "Add to playlist" on the compact confirmation; the add happens before the extension releases the library (0xdead10cc); queued shares use `CaptureInbox.choosePlaylists` (research R8)
 - [ ] T072 [US4] Reorder (`List` edit mode / drag) with VoiceOver move actions; remove with Undo
 - [ ] T073 [US5] Rename and Delete with Undo
-- [ ] T074 [P] Strings in `iosApp/MeTime/Localizable.xcstrings` matching Android's
+- [ ] T074 [P] Strings in `iosApp/MeTime/Resources/Localizable.xcstrings` matching Android's
 
 ### Tests – iOS
 

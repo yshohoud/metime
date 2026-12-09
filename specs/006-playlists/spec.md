@@ -123,7 +123,7 @@ first unfinished item and passes over the finished one.
 2. **Given** an item of the playlist is playing, **When** it ends, **Then** the next item starts by
    itself, without a tap, within 3 seconds on a typical connection.
 3. **Given** a playlist is playing, **Then** the player shows the playlist's name, the position
-   ("3 of 12") and offers Next and Previous; Previous in the first few seconds of an item goes to
+   ("3 of 12") and offers Next and Previous; Previous in the first 5 seconds of an item goes to
    the item before, later it goes back to the start of this item.
 4. **Given** a playlist is open, **When** the user taps one of its items, **Then** the playlist
    plays from that item (from its start if it was finished), and continues with the unfinished
@@ -154,8 +154,8 @@ first unfinished item and passes over the finished one.
     **Then** it doesn't play in the background (YouTube's rules, 004 FR-022): the playlist pauses
     at that item, and it plays when the user returns to MeTime and taps play.
 11. **Given** the user starts something else (a Library item, an episode from a show), **Then** the
-    playlist stops at its current item, keeping its place; playing the playlist again offers to
-    continue from that item.
+    playlist stops at its current item, keeping its place; Play on the playlist continues from
+    that item ("Play from the beginning" starts over).
 
 ---
 
@@ -354,7 +354,7 @@ items: it's gone from the Playlists tab, and its 3 items are still in the Librar
   Previous goes to the item just before, finished or not. After the last item to play, playback
   MUST stop.
 - **FR-043**: While a playlist plays, the player MUST show the playlist's name and position (for
-  example "3 of 12") and offer Next and Previous. Previous within the first few seconds of an item
+  example "3 of 12") and offer Next and Previous. Previous within the first 5 seconds of an item
   goes to the item before; later it restarts the current item.
 - **FR-044**: Items MUST resume from their saved place, and a finished item that is played (tapped,
   Previous, or "Play from the beginning") plays from its start (feature 004 and 005 rules); progress and engagement events MUST be recorded per item exactly as
@@ -372,7 +372,7 @@ items: it's gone from the Playlists tab, and its 3 items are still in the Librar
   and previous. YouTube videos MUST NOT play in the background (004 FR-022): when one is next while
   MeTime isn't in front, the playlist pauses at it until the user returns and plays.
 - **FR-048**: Only one thing plays at a time. Starting something outside the playlist MUST stop the
-  playlist at its current item; playing the playlist again MUST offer to continue from there.
+  playlist at its current item; Play on the playlist MUST then continue from there (FR-040).
 - **FR-049**: Reordering or removing items while a playlist plays MUST take effect on what plays
   next without interrupting the current item; removing the current item MUST go on to the next.
 

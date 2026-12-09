@@ -143,6 +143,7 @@ shared/src/commonMain/
     │   ├── PlaylistsRepository.kt         # SQL, dense positions, visibility, purge
     │   ├── PlaylistQueue.kt               # pure play-through rules (R3)
     │   ├── PlaylistPlayback.kt            # one live play-through, steps, resume place (R6)
+    │   ├── PlaylistsModule.kt             # wiring into AppCore; start-up purge (R4)
     │   └── PlaylistsModel.kt              # Playlist, PlaylistEntry, results, steps
     ├── shows/FeedMerge.kt                 # isUsed includes playlist entries (R5)
     ├── listen/Listening.kt, open/ItemOpener.kt   # stop a live play-through when something else starts
@@ -157,7 +158,8 @@ androidApp/src/main/kotlin/app/metime/android/
 │   ├── PlaylistsScreen.kt                 # the tab (empty state kept)
 │   ├── PlaylistScreen.kt                  # entries, Play, reorder, remove, rename, delete
 │   ├── AddToPlaylistSheet.kt              # choices + New playlist (Library, episodes, share)
-│   └── PlaylistBar.kt                     # name, n of m, Previous, Next (viewers, player)
+│   ├── PlaylistBar.kt                     # name, n of m, Previous, Next (viewers, player)
+│   └── PlaylistPlaybackDriver.kt          # carries out play-through steps with the players (R7)
 ├── player/PlaybackService.kt, EpisodePlayer.kt   # ForwardingPlayer next/previous; waiting placeholder
 ├── open/EmbedViewerActivity.kt, CustomTabsBrowser.kt   # bar; reuse viewer; "Next in playlist" action
 ├── shows/ReaderScreen.kt, EpisodeRow.kt   # bar; Add to playlist
