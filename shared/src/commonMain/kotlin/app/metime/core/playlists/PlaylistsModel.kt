@@ -277,6 +277,11 @@ data class PlayThrough(
     val step: PlayStep,
     /** The entry went to its source's app: waiting for Next in MeTime (FR-041). */
     val handedOff: Boolean = false,
+    /**
+     * New for each start of a step, so the app starts it once, and again when the same entry is
+     * started again (Play from here on the current one, Previous's restart of a video or page).
+     */
+    val startId: Long = 0,
 ) {
     override fun toString(): String = "PlayThrough(${index + 1} of $count, $step, handedOff=$handedOff)"
 }

@@ -149,6 +149,34 @@ class PlaylistsUiTest {
         compose.waitUntil(TIMEOUT_MS) { entryTitles(playlistId) == listOf("Two", "One", "Three") }
     }
 
+    /** Android review: Delete from the playlist's own screen still offers Undo (FR-003, Story 5). */
+    @Test
+    fun deletingFromThePlaylistScreenCanBeUndone() {
+        val playlistId =
+            runBlocking {
+                TestApp.app.session.value
+                    .awaitStarted()
+                (core.playlists.create("Gone soon") as PlaylistCreateResult.Created).playlistId
+            }
+        launch()
+        compose.onNodeWithTag("nav_playlists").performClick()
+        compose.awaitTag("playlist_$playlistId")
+        compose.onNodeWithTag("playlist_$playlistId").performClick()
+        compose.awaitTag("playlist_menu")
+        compose.onNodeWithTag("playlist_menu").performClick()
+        compose.onNodeWithTag("menu_playlist_delete").performClick()
+        compose.awaitNode(hasText(res.getString(R.string.undo)))
+        compose.onNode(hasText(res.getString(R.string.undo))).performClick()
+        compose.waitUntil(TIMEOUT_MS) {
+            runBlocking {
+                core.playlists
+                    .list()
+                    .first()
+                    .any { it.id == playlistId }
+            }
+        }
+    }
+
     private companion object {
         const val TIMEOUT_MS = 10_000L
     }

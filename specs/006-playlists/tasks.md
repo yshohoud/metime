@@ -108,7 +108,7 @@ is `false` on iOS, and on Android it's on in debug builds only until T065 (plan 
 ### Implementation – Android
 
 - [X] T030 [US2] Play, "Play from the beginning" (and only that when all are finished), tap an entry to play from it, finished marks, in `androidApp/src/main/kotlin/app/metime/android/playlists/PlaylistScreen.kt` (FR-040)
-- [X] T031 [US2] `androidApp/src/main/kotlin/app/metime/android/playlists/PlaylistPlaybackDriver.kt`: observes `PlaylistPlayback.state` and carries out steps (start `EpisodePlayer`, open the embed viewer or viewer through `OpenCoordinator` following `open.in_source_app`, call `handedOff()` when it went to another app); reports `foreground` from `ProcessLifecycleOwner` (research R7) — Done as `playlists/PlaylistDriver.kt`.
+- [X] T031 [US2] `androidApp/src/main/kotlin/app/metime/android/playlists/PlaylistPlaybackDriver.kt`: observes `PlaylistPlayback.state` and carries out steps (start `EpisodePlayer`, open the embed viewer or viewer through `OpenCoordinator` following `open.in_source_app`, call `handedOff()` when it went to another app); reports `foreground` from `ProcessLifecycleOwner` (research R7) — Done as `playlists/PlaylistRunner.kt`, owned by the app session so it runs with the screen locked (Android review High 1); `PlaylistOverlays.kt` holds the UI.
 - [X] T032 [P] [US2] `androidApp/src/main/kotlin/app/metime/android/playlists/PlaylistBar.kt`: playlist name, "n of m", Previous, Next, with TalkBack labels (FR-043)
 - [X] T033 [US2] `player/PlaybackService.kt` and `player/EpisodePlayer.kt`: `ForwardingPlayer` offering `COMMAND_SEEK_TO_NEXT`/`PREVIOUS` while a playlist plays, routed to `PlaylistPlayback`; episode end → `itemEnded()`; the bar in the full player (FR-047)
 - [ ] T034 [US2] `open/EmbedViewerActivity.kt`: the bar; `ViewerUpdate.Finished` → `itemEnded()`; the next embedded item loads in the same activity and starts by the existing `Ready` rule; an audio step closes the viewer; player errors → `itemFailed()` (FR-042, FR-046) — Partly done: the bar, `Finished` → `itemEnded(target)`, and the viewer closes when the playlist moves on; the next embedded item reopens the viewer instead of loading in the same activity.
@@ -134,14 +134,14 @@ is `false` on iOS, and on Android it's on in debug builds only until T065 (plan 
 
 ### Tests first
 
-- [ ] T041 [P] [US3] `CaptureInboxTest` additions in `shared/src/commonTest/kotlin/app/metime/core/capture/CaptureInboxTest.kt`: `choosePlaylists` writes `playlistIds` into a queued entry; draining applies them after saving; unknown or deleted playlists ignored; old entries without the field still read (data-model.md "Inbox entry" `playlistIds`)
+- [X] T041 [P] [US3] `CaptureInboxTest` additions in `shared/src/commonTest/kotlin/app/metime/core/capture/CaptureInboxTest.kt`: `choosePlaylists` writes `playlistIds` into a queued entry; draining applies them after saving; unknown or deleted playlists ignored; old entries without the field still read (data-model.md "Inbox entry" `playlistIds`)
 - [ ] T042 [P] [US3] Robolectric/Compose test of the share card in `androidApp/src/test/kotlin/app/metime/android/share/ShareSavedCardTest.kt`: closes after 4 s untouched, waits for the recommended timeout with TalkBack, a touch stops the timer, the button opens the playlist choice, failures show no button (FR-020, FR-022)
 
 ### Implementation
 
-- [ ] T043 [US3] `shared/src/commonMain/kotlin/app/metime/core/capture/CaptureInbox.kt` and the drain path: `playlistIds` field and `choosePlaylists(entryId, playlistIds)` (data-model.md "Inbox entry" `playlistIds`) (T041 passes)
-- [ ] T044 [US3] `androidApp/src/main/kotlin/app/metime/android/share/ShareSavedCard.kt` (same idiom as `ShareFailureCard.kt`) replacing the success Toast in `ShareActivity.kt` and `ShareMessage.kt` (`Brief` → card); "Add to playlist" opens `AddToPlaylistSheet` inside the share activity; "Added to <name>" then finish (research R8) (T042 passes)
-- [ ] T045 [US3] `Saved`/`AlreadySaved` add the item; `Queued` records the choice through `CaptureInbox.choosePlaylists` (research R8)
+- [X] T043 [US3] `shared/src/commonMain/kotlin/app/metime/core/capture/CaptureInbox.kt` and the drain path: `playlistIds` field and `choosePlaylists(entryId, playlistIds)` (data-model.md "Inbox entry" `playlistIds`) (T041 passes)
+- [X] T044 [US3] `androidApp/src/main/kotlin/app/metime/android/share/ShareSavedCard.kt` (same idiom as `ShareFailureCard.kt`) replacing the success Toast in `ShareActivity.kt` and `ShareMessage.kt` (`Brief` → card); "Add to playlist" opens `AddToPlaylistSheet` inside the share activity; "Added to <name>" then finish (research R8) (T042 passes)
+- [X] T045 [US3] `Saved`/`AlreadySaved` add the item; `Queued` records the choice through `CaptureInbox.choosePlaylists` (research R8)
 
 ### Tests – Android
 

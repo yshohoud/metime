@@ -240,4 +240,17 @@ class PlaylistPlaybackTest {
             support.core.shows.openEpisode(post)
             assertNull(playback.state.value)
         }
+
+    /** Android review (FR-040): starting the entry already current starts it again. */
+    @Test
+    fun startingTheCurrentEntryAgainIsANewStart() =
+        runTest {
+            val list = mixed()
+            val article = playlists.entries(list).entries[2].id
+            playback.play(list, fromEntryId = article)
+            val first = playback.state.value!!.startId
+            playback.play(list, fromEntryId = article)
+            val again = playback.state.value!!
+            kotlin.test.assertNotEquals(first, again.startId)
+        }
 }

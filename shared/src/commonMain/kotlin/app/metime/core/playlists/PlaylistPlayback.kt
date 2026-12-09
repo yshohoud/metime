@@ -147,7 +147,7 @@ class PlaylistPlayback internal constructor(
             inFront = isInFront
             val current = live.value ?: return@withContext
             val waiting = current.step as? PlayStep.WaitingInBackground ?: return@withContext
-            if (isInFront) live.value = current.copy(step = stepFor(waiting.target, inFront = true))
+            if (isInFront) live.value = current.copy(step = stepFor(waiting.target, inFront = true), startId = ++starts)
         }
 
     /** Stops, keeping the place (FR-048). */
@@ -174,6 +174,9 @@ class PlaylistPlayback internal constructor(
         live.value = null
         currentTarget = null
     }
+
+    /** Counts starts, for [PlayThrough.startId]. Library thread only. */
+    private var starts = 0L
 
     private fun stopNow() {
         if (live.value != null) coreLog.i { "Playlist stopped" }
@@ -202,7 +205,14 @@ class PlaylistPlayback internal constructor(
             if (next == null) {
                 repo.setResumePlace(current.playlistId, null, false)
                 currentTarget = null
-                live.value = current.copy(entryId = null, step = PlayStep.Ended, handedOff = false, count = rows.size)
+                live.value =
+                    current.copy(
+                        entryId = null,
+                        step = PlayStep.Ended,
+                        handedOff = false,
+                        count = rows.size,
+                        startId = ++starts,
+                    )
                 coreLog.i { "Playlist ended" }
             } else {
                 goTo(repo, current.playlistId, current.playlistName, rows, next, current.fromBeginning)
@@ -231,6 +241,7 @@ class PlaylistPlayback internal constructor(
                 count = rows.size,
                 fromBeginning = fromBeginning,
                 step = stepFor(row.target, inFront),
+                startId = ++starts,
             )
     }
 

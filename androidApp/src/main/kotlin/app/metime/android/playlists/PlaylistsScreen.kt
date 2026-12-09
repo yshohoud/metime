@@ -22,7 +22,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,7 +29,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -69,12 +67,14 @@ import kotlinx.coroutines.launch
  * A tap opens a playlist; a long press (or TalkBack's actions) renames or deletes it.
  */
 @Composable
-fun PlaylistsScreen(session: AppSession) {
+fun PlaylistsScreen(
+    session: AppSession,
+    host: PlaylistsHost,
+) {
     val core = session.core
     val playlists by remember(core) { core.playlists.list() }.collectAsState(initial = null)
-    val snackbars = remember { SnackbarHostState() }
     var creating by remember { mutableStateOf(false) }
-    val actions = rememberPlaylistActions(core, snackbars)
+    val actions = host.actions
     Box(Modifier.fillMaxSize()) {
         val list = playlists
         when {
@@ -100,10 +100,6 @@ fun PlaylistsScreen(session: AppSession) {
             icon = { Icon(Icons.Filled.Add, contentDescription = null) },
             text = { Text(stringResource(R.string.playlist_new)) },
             modifier = Modifier.align(Alignment.BottomEnd).padding(Tokens.Spacing.m).testTag("playlist_new"),
-        )
-        SnackbarHost(
-            snackbars,
-            Modifier.align(Alignment.BottomCenter).padding(bottom = FAB_CLEARANCE).testTag("playlists_snackbars"),
         )
     }
     if (creating) {
@@ -135,10 +131,10 @@ internal class PlaylistActions(
 internal fun rememberPlaylistActions(
     core: AppCore,
     snackbars: SnackbarHostState,
+    scope: kotlinx.coroutines.CoroutineScope,
     onDeleted: () -> Unit = {},
 ): PlaylistActions {
     val res = LocalResources.current
-    val scope = rememberCoroutineScope()
     val offerMillis = rememberUndoMillis()
     return remember(core, snackbars) {
         PlaylistActions { playlist ->

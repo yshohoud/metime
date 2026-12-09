@@ -81,8 +81,13 @@ internal fun PlaylistBarContent(
                 Modifier
                     .weight(1f)
                     .padding(horizontal = Tokens.Spacing.s)
-                    .then(if (onOpen != null) Modifier.clickable(onClick = onOpen) else Modifier)
-                    .semantics(mergeDescendants = true) {},
+                    .then(
+                        if (onOpen != null) {
+                            Modifier.clickable(onClickLabel = stringResource(R.string.playlist_open), onClick = onOpen)
+                        } else {
+                            Modifier
+                        },
+                    ).semantics(mergeDescendants = true) {},
             ) {
                 Text(
                     position,
@@ -92,7 +97,9 @@ internal fun PlaylistBarContent(
                 )
                 if (live.waitsForNext()) {
                     Text(
-                        stringResource(R.string.playlist_waiting),
+                        stringResource(
+                            if (live.handedOff) R.string.playlist_waiting else R.string.playlist_next_when_ready,
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -115,13 +122,20 @@ internal fun PlaylistBarContent(
 /** Previous (FR-043): the entry before within an episode's first 5 seconds, else its start again. */
 internal fun previous(session: AppSession) {
     val episodes = session.episodes
-    val listening =
-        session.core.playlistPlayback.state.value
-            ?.step is PlayStep.Listen
-    val at = if (listening) episodes?.positionSeconds() ?: 0 else 0
+    val live = session.core.playlistPlayback.state.value ?: return
+    val listening = (live.step as? PlayStep.Listen)?.episodeId
+    // Only the playlist's own episode counts: another one playing keeps its place.
+    val ours = listening != null && episodes?.current?.value?.episodeId == listening
+    val at = if (ours) episodes?.positionSeconds() ?: 0 else 0
     session.launch {
-        if (playlistPlayback.previous(at) == PlaylistBack.RESTART) {
-            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { episodes?.restart() }
+        if (playlistPlayback.previous(at) != PlaylistBack.RESTART) return@launch
+        if (ours) {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                if (episodes?.current?.value?.episodeId == listening) episodes?.restart()
+            }
+        } else {
+            // A video or page (or an episode not loaded): the entry starts again from its start.
+            playlistPlayback.play(live.playlistId, fromEntryId = live.entryId)
         }
     }
 }

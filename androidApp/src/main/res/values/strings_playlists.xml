@@ -28,7 +28,6 @@
     <string name="playlist_move_down">Move down</string>
     <string name="playlist_move_top">Move to top</string>
     <string name="playlist_move_bottom">Move to bottom</string>
-    <string name="playlist_drag_handle">Drag to reorder</string>
     <string name="playlist_entry_position">%1$d of %2$d</string>
     <string name="playlist_change_failed">The playlist couldn\'t be changed. Try again.</string>
     <string name="playlist_load_failed">The playlist couldn\'t be read. Try again.</string>
@@ -60,7 +59,8 @@
     <string name="playlist_stop">Stop playlist</string>
     <string name="playlist_continue_next">Continue: Next</string>
     <string name="playlist_waiting">Waiting for you to come back to MeTime</string>
-    <string name="playlist_up_next">Up next: %s</string>
+    <string name="playlist_next_when_ready">Press Next when you\'re done</string>
+    <string name="playlist_open">Open playlist</string>
     <string name="playlist_ended">End of playlist</string>
     <string name="playlist_item_skipped">That item couldn\'t be played, so it was skipped.</string>
 

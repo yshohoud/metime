@@ -26,7 +26,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -77,14 +76,15 @@ fun PlaylistScreen(
     session: AppSession,
     playlistId: String,
     onBack: () -> Unit,
+    host: PlaylistsHost,
 ) {
     val core = session.core
     val summary by remember(core, playlistId) { core.playlists.get(playlistId) }.collectAsState(initial = null)
     val playing by core.playlistPlayback.state.collectAsState()
     val entries = rememberEntries(session, playlistId)
-    val snackbars = remember { SnackbarHostState() }
-    val actions = rememberPlaylistActions(core, snackbars, onDeleted = onBack)
-    val entryActions = rememberEntryActions(session, playlistId, snackbars)
+    val snackbars = host.snackbars
+    val actions = host.actions
+    val entryActions = rememberEntryActions(session, playlistId, snackbars, host.scope)
     BackHandler(onBack = onBack)
     Box(Modifier.fillMaxSize().testTag("playlist_screen")) {
         val playlist = summary
@@ -102,6 +102,11 @@ fun PlaylistScreen(
             val list = entries.list
             when {
                 playlist == null || list == null -> Unit
+                entries.failed && list.isEmpty() ->
+                    Text(
+                        stringResource(R.string.playlist_load_failed),
+                        modifier = Modifier.padding(Tokens.Spacing.m).testTag("playlist_load_failed"),
+                    )
                 list.isEmpty() ->
                     EmptyState(
                         tag = "empty_playlist",
@@ -121,7 +126,6 @@ fun PlaylistScreen(
                     )
             }
         }
-        SnackbarHost(snackbars, Modifier.align(Alignment.BottomCenter).testTag("playlist_snackbars"))
     }
     actions.renaming?.let { playlist -> RenameDialog(core, playlist) { actions.renaming = null } }
 }
@@ -264,6 +268,9 @@ private class Entries {
     var nextAfter: Long? = null
     var wanted by mutableIntStateOf(PAGE)
 
+    /** The last read failed: said, rather than looking empty. */
+    var failed by mutableStateOf(false)
+
     fun more() {
         if (nextAfter != null) wanted = (list?.size ?: 0) + PAGE
     }
@@ -282,12 +289,18 @@ private fun rememberEntries(
             .combine(changes, snapshotFlow { entries.wanted }) { _, wanted -> wanted }
             .collect { wanted ->
                 val loaded = mutableListOf<PlaylistEntryInfo>()
+                var failed = false
                 var after: Long? = null
                 do {
-                    val page = playlistCall { core.playlists.entries(playlistId, after, PAGE) } ?: break
+                    val page = playlistCall { core.playlists.entries(playlistId, after, PAGE) }
+                    if (page == null) {
+                        failed = true
+                        break
+                    }
                     loaded += page.entries
                     after = page.nextAfter
                 } while (after != null && loaded.size < wanted)
+                entries.failed = failed
                 entries.list = loaded
                 entries.nextAfter = after
             }
@@ -307,9 +320,10 @@ private fun rememberEntryActions(
     session: AppSession,
     playlistId: String,
     snackbars: SnackbarHostState,
+    /** The Playlists area's: an Undo outlives this screen (Back right after a removal). */
+    scope: kotlinx.coroutines.CoroutineScope,
 ): EntryActions {
     val res = LocalResources.current
-    val scope = rememberCoroutineScope()
     val offerMillis = rememberUndoMillis()
     val core = session.core
     return remember(core, playlistId) {

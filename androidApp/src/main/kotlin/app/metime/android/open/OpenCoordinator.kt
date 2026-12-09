@@ -43,6 +43,7 @@ sealed interface OpenMessage {
  * a custom tab survives the activity being recreated. Everything here runs on the main thread;
  * reports take their time when the event happens and queue to the core in that order.
  */
+@Suppress("TooManyFunctions") // Feature 004's opener plus feature 006's queued open and hooks, each small.
 class OpenCoordinator(
     private val context: Context,
     private val core: AppCore,
@@ -73,6 +74,19 @@ class OpenCoordinator(
 
     /** Feature 006: an item went to its source's app, so a playlist waits for Next (FR-041). */
     var onHandedOff: ((itemId: String) -> Unit)? = null
+
+    /**
+     * Feature 006: an item couldn't be opened or shown; true when a playlist took it (passing over
+     * it with its own message, FR-046), so the opener's message isn't shown too.
+     */
+    var onFailed: ((itemId: String) -> Boolean)? = null
+
+    private fun say(
+        itemId: String,
+        problem: OpenMessage,
+    ) {
+        if (onFailed?.invoke(itemId) != true) message.value = problem
+    }
 
     /** Feature 006: menu items the custom tab adds ("Next in playlist" while a playlist plays). */
     var tabItems: () -> List<Pair<String, android.app.PendingIntent>> = { emptyList() }
@@ -124,8 +138,8 @@ class OpenCoordinator(
                 when (val result = core.opener.open(itemId, core.nowMillis())) {
                     is OpenResult.Opened -> show(from, result.session)
                     is OpenResult.Reopened -> show(from, result.session)
-                    is OpenResult.NotOpenable -> message.value = OpenMessage.NotOpenable(result.reason)
-                    is OpenResult.Failed -> message.value = OpenMessage.Failed(result.reason)
+                    is OpenResult.NotOpenable -> say(itemId, OpenMessage.NotOpenable(result.reason))
+                    is OpenResult.Failed -> say(itemId, OpenMessage.Failed(result.reason))
                     OpenResult.NotFound -> Unit // Deleted meanwhile; the card is already gone.
                     is OpenResult.Show -> onShow?.invoke(result.itemId) // Its screen, not a viewer (feature 005).
                 }
@@ -185,7 +199,7 @@ class OpenCoordinator(
             }
         if (url == null || activity == null) {
             report { session.close(it) } // Opened but never shown: nothing stays open, and the tap says so.
-            message.value = OpenMessage.Failed(CaptureFailure.STORAGE_ERROR)
+            say(session.itemId, OpenMessage.Failed(CaptureFailure.STORAGE_ERROR))
             return
         }
         tabReports = false
@@ -197,7 +211,7 @@ class OpenCoordinator(
         if (launched == CustomTabsBrowser.Launched.NONE) {
             browser.release()
             report { session.close(it) }
-            message.value = OpenMessage.NoBrowser
+            say(session.itemId, OpenMessage.NoBrowser)
             return
         }
         current = session

@@ -195,7 +195,17 @@ class EmbedViewerActivity : ComponentActivity() {
         val at = coreNow()
         lifecycleScope.launch {
             when (val update = current.playerMessage(json, at)) {
-                is ViewerUpdate.CantShow -> state.cantShow = update
+                is ViewerUpdate.CantShow -> {
+                    state.cantShow = update
+                    // Feature 006: a playlist passes over what can't be shown (FR-046).
+                    val appSession = (application as MeTimeApplication).session.value
+                    val step =
+                        appSession.core.playlistPlayback.state.value
+                            ?.step
+                    if (step == PlayStep.Watch(current.itemId)) {
+                        appSession.launch { playlistPlayback.itemFailed(PlaylistTarget.Item(current.itemId)) }
+                    }
+                }
                 ViewerUpdate.Finished -> {
                     state.finished = true
                     // Feature 006: a playlist moves on to its next entry (R6).

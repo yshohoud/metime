@@ -76,7 +76,8 @@ internal fun LazyListScope.entryItems(
             count = maxOf(count, list.size),
             isPlaying = entry.id == playingEntry,
             actions = actions,
-            last = list.lastIndex,
+            // The last entry of the whole playlist, loaded or not (FR-030).
+            last = maxOf(count, list.size) - 1,
             modifier =
                 Modifier
                     .then(
