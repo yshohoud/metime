@@ -125,6 +125,34 @@ post ─► Shows.openEpisode ─► ReaderTemplate page ─► reader web view 
   as a pending show; its first check asks Apple's lookup for the feed when needed, then reads it.
 - Review invariant 23 lists the rules for feed requests and credentials.
 
+## Playlists (feature 006)
+
+A playlist is a `playlist` row. Its entries are `playlist_entry` rows, and each entry points at a
+Library item (`item_id`) or a show's episode (`episode_id`) (data-model.md). `Playlists` is the
+API: make, rename, delete, add, move, remove, each with Undo where the spec asks. Underneath it,
+`PlaylistsRepository` does the writes. An entry is visible while its item, or its episode's show,
+isn't deleted. Hidden entries keep their place and come back on Undo.
+
+```text
+Library card / episode row / share card ─► Playlists.add ─► playlist_entry (next position)
+playlist screen ─► entries (pages of 100) ─► move / remove (Undo) ─► positions stay unique
+Play ─► PlaylistPlayback.play ─► PlaylistQueue picks the entry ─► EntryClassifier: Listen /
+   Watch / OpenAndWait / Unavailable ─► PlayThrough (state flow, one at a time, startId per start)
+app runner (PlaylistRunner on Android) ─► player / embed viewer / opener / reader
+ends, failures, Next, Previous, hand-offs, foreground ─► PlaylistPlayback ─► next PlayThrough
+```
+
+- **One play-through at a time**, in memory. Stopping keeps the place (`resume_entry_id`) for
+  Continue. Opening anything outside the playlist stops it (`beforeOpen` hooks).
+- **The app only carries out steps.** Each new `startId` is carried out once. On Android the
+  runner belongs to the app session, not to a screen, so audio goes on with the screen locked. A
+  video or page waits for MeTime to be in front (`WaitingInBackground`).
+- **Shares**: "Add to playlist" on the saved card adds the item at once. For a share still
+  queued, the choice is stored in the inbox entry and applied with it (`CaptureInbox.choosePlaylists`).
+- **Export** writes `entries` in order, plus `itemIds` for older readers. Deleted playlists
+  aren't exported (`docs/export-format.md`).
+- Review invariant 24 lists the playlist rules.
+
 ## Startup
 
 `AppCore.start()` runs the startup steps in order, then opens the library:
@@ -163,7 +191,15 @@ ships it (FR-017). Privacy settings need a disclosure and a `consentedAt`.
 `LibrarySchema.version`, and add the previous version's fixture database to
 `shared/src/commonTest/resources/fixtures/` (`./gradlew :shared:generateFixtures`).
 `MigrationFixturesTest` migrates every fixture and checks every row survives;
-`verifySqlDelightMigration` checks the migrations match the schema.
+`verifySqlDelightMigration` checks the migrations match the schema. Since feature 006,
+`playlist_entry` has foreign keys to `content_item` and `feed_episode`, so rebuild either table by
+create-copy-drop-rename, never drop-and-recreate. Playlist positions may have gaps after a
+duplicate merge: the rule is ordered and unique, not dense.
+
+**Add a playlist field** (feature 006): add the column to `playlist` in `Playlist.sq` and a
+migration as above. Add it to `Entities.Playlist`, and to `PlaylistSummary` if the list shows it.
+Validate it in `PlaylistRules`, and add it to export (`PlaylistDto`, the schema,
+`docs/export-format.md`). Keep names and other user text out of `toString` (Constitution X).
 
 **Recognise a new source or link form** (feature 003): add the host and its rules to
 `SourceRecognizer` (source, kind, identity key), any tracking parameters to `LinkNormalizer`, a

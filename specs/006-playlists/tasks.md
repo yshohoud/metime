@@ -221,7 +221,7 @@ Android fix review (a5f5675), open:
 - [X] T060 [P] Extend `androidApp/src/androidTest/kotlin/app/metime/android/privacy/NoNetworkTrafficTest.kt`: making, filling, reordering and deleting playlists sends nothing (FR-053, SC-007)
 - [X] T061 [P] `androidApp/src/androidTest/kotlin/app/metime/android/a11y/AccessibilityTest.kt`: Playlists tab, playlist screen, add sheet, bar, share card pass the checks; reorder works by TalkBack actions (FR-051, SC-008)
 - [ ] T062 [P] Performance: a 1,000-entry playlist and 300 playlists in the sample library (`shared:generateSampleLibrary`); the playlist and the Playlists tab open and scroll without jank, a move applies at once; record in `docs/performance.md` (SC-005, spec Edge Cases)
-- [ ] T063 Docs: `docs/REVIEW_INVARIANTS.md` (entries never delete items, one live play-through, names never logged), `docs/architecture.md` (playlists and play-through; "add a playlist field" how-to) (research R12)
+- [X] T063 Docs: `docs/REVIEW_INVARIANTS.md` (entries never delete items, one live play-through, names never logged), `docs/architecture.md` (playlists and play-through; "add a playlist field" how-to) (research R12)
 - [ ] T064 Code review with the code-reviewer agent across the core and Android changes; fix every medium or higher finding; check `docs/REVIEW_INVARIANTS.md`, including that no log line or diagnostic carries a playlist name (Constitution X, research R12)
 - [ ] T065 Run quickstart 1–15 on an Android phone and tablet; turn `supportsPlaylists` on for Android release builds (iOS stays off); merge; install on the user's Pixel for feedback; check SC-001 (new playlist and first add in ≤ 15 s and ≤ 4 taps) and SC-002 (add from the share card in ≤ 2 taps) during the run
 
