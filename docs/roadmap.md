@@ -240,6 +240,24 @@ player and reads posts in its reader. Left for later, in rough order of value:
     quietly), and with other apps' audio.
   - **Background:** keep playing with the screen locked (iOS audio session, Android media
     service).
+- **Listen to articles** (requested 2026-12-08, after playlists, feature 006). Articles and blog
+  posts read aloud with the device's own voices, so a playlist can go on in the car instead of
+  pausing at an article (006 FR-045). On the device, offline and free (iOS speech synthesis,
+  Android TextToSpeech with offline voices only); no cloud voices, which would send the text to a
+  third party and cost per use (Constitution III). Parts:
+  - **Speech as a track** in MeTime's player: play, pause, skip, speed, resume from its place, lock
+    screen, CarPlay and Android Auto, reusing the podcast player's background audio.
+  - **Blog posts first**: their text is already stored from the feed (`feed_episode.content`); a
+    summary-only post says so before reading.
+  - **Saved web articles next**: fetch the page and extract the article (a Readability-style
+    extractor), when the item is added to a playlist so it works offline. Paywalled, signed-in and
+    script-built pages often fail; test on about 50 real articles first (as T075 did for feeds).
+  - **Asking while driving**: no dialog and no microphone. The player announces "Next, an article:
+    *title*. Press play to hear it, or skip", and the media controls answer (Play reads, Next
+    skips). A setting: ask, always read, or never. In the app, the article's viewer offers Listen.
+  - **Voice quality**: the default voices sound robotic over a long article. iOS's enhanced and
+    premium voices must be downloaded by the user in Settings (MeTime can only point there and
+    pick the best installed voice); Android's depend on the phone's speech engine.
 - **Casting and AirPlay to a TV** (proposed 2026-12-06, not yet agreed). iOS: AirPlay already
   works through AVPlayer; add a route picker in the full player, keep video playing during AirPlay
   (today video pauses in the background), and decide about private feeds. Android: Google Cast
