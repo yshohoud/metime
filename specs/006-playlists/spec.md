@@ -268,8 +268,8 @@ items: it's gone from the Playlists tab, and its 3 items are still in the Librar
 - **Share confirmation timing**: the user taps "Add to playlist" just as the confirmation is
   closing: the tap wins; the confirmation never closes under the user's finger.
 - **Playing a playlist that changes**: covered in Story 4 scenario 5 and Story 5 scenario 4.
-- **Export, import and erase**: playlists, their names and their order are in the export file and
-  restored on import (001); erasing everything removes them.
+- **Export, backup and erase**: playlists, their names and their order are in the export file, and
+  come back with the device backup when moving phones (001 FR-027); erasing everything removes them.
 - **Large text, dark mode, right-to-left and tablets**: every new screen supports them, like the
   rest of MeTime.
 
@@ -368,8 +368,9 @@ items: it's gone from the Playlists tab, and its 3 items are still in the Librar
 
 **Data and quality**
 
-- **FR-050**: Playlists (names, order, items) MUST be included in the library export and restored
-  by import, and removed by "erase everything" (001).
+- **FR-050**: Playlists (names, order, items and episodes) MUST be included in the library export,
+  kept by the device backup like the rest of the library (001 FR-027), and removed by "erase
+  everything" (001).
 - **FR-051**: Every new screen and control MUST meet MeTime's accessibility rules: screen-reader
   labels and actions, large text up to the largest size, contrast, dark mode, right-to-left
   layouts and tablets (Constitution, accessibility rules).
