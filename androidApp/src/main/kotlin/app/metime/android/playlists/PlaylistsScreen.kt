@@ -7,9 +7,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -82,7 +85,12 @@ fun PlaylistsScreen(
             list.isEmpty() -> PlaylistsEmptyState()
             else ->
                 LazyColumn(
-                    contentPadding = PaddingValues(top = Tokens.Spacing.s, bottom = FAB_CLEARANCE),
+                    // Below the status bar (the app draws edge to edge); rows still scroll under it.
+                    contentPadding =
+                        PaddingValues(
+                            top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + Tokens.Spacing.s,
+                            bottom = FAB_CLEARANCE,
+                        ),
                     modifier = Modifier.fillMaxSize().testTag("playlists_list"),
                 ) {
                     items(list, key = { it.id }) { playlist ->

@@ -13,6 +13,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.metime.android.MainActivity
@@ -175,6 +177,40 @@ class PlaylistsUiTest {
                     .any { it.id == playlistId }
             }
         }
+    }
+
+    /** Device check: the playlists list and a playlist's top row sit below the status bar (edge to edge). */
+    @Test
+    fun playlistScreensStayClearOfTheStatusBar() {
+        val playlistId =
+            runBlocking {
+                TestApp.app.session.value
+                    .awaitStarted()
+                (core.playlists.create("Below the clock") as PlaylistCreateResult.Created).playlistId
+            }
+        launch()
+        var statusBar = 0
+        scenario!!.onActivity { activity ->
+            statusBar =
+                ViewCompat
+                    .getRootWindowInsets(activity.window.decorView)
+                    ?.getInsets(WindowInsetsCompat.Type.statusBars())
+                    ?.top ?: 0
+        }
+        assert(statusBar > 0) { "the test device has no status bar" }
+
+        fun top(tag: String) =
+            compose
+                .onNodeWithTag(tag)
+                .fetchSemanticsNode()
+                .boundsInWindow.top
+        compose.onNodeWithTag("nav_playlists").performClick()
+        compose.awaitTag("playlist_$playlistId")
+        assert(top("playlist_$playlistId") >= statusBar) { "the first playlist is under the status bar" }
+        compose.onNodeWithTag("playlist_$playlistId").performClick()
+        compose.awaitTag("playlist_back")
+        assert(top("playlist_back") >= statusBar) { "the back button is under the status bar" }
+        assert(top("playlist_title") >= statusBar) { "the title is under the status bar" }
     }
 
     private companion object {
