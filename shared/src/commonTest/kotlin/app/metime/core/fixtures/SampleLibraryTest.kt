@@ -8,6 +8,7 @@ import app.metime.core.feed.FeedItem
 import app.metime.core.feed.ItemLength
 import app.metime.core.feed.Progress
 import app.metime.core.library.model.ItemKind
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -58,5 +59,51 @@ class SampleLibraryTest {
             assertTrue(withPictures in 300..367, "pictures: $withPictures")
             assertTrue(items.zipWithNext().any { (a, b) -> a.savedAt == b.savedAt }, "ties")
             assertTrue(items.any { it.title.any { c -> c in '؀'..'ۿ' } }, "right-to-left titles")
+        }
+
+    /**
+     * Feature 006 T062 (SC-005): with 300 playlists and one of 1,000 entries, the tab's list, a
+     * page of entries and a move each come back well within a frame budget's reach (generous
+     * bounds for CI; device numbers are in docs/performance.md).
+     */
+    @Test
+    fun manyAndLongPlaylistsStayQuick() =
+        runTest {
+            assertIs<StartupState.Ready>(core.start())
+            SampleLibrary.populate(core.connection, 1_000, newestSavedAt = platform.clock.current.toEpochMilliseconds())
+            val clock = kotlin.time.TimeSource.Monotonic
+            var mark = clock.markNow()
+            val all = core.playlists.list().first()
+            val listed = mark.elapsedNow()
+            assertEquals(SampleLibrary.PLAYLISTS, all.size)
+            val long = all.single { it.entryCount == 1_000 }
+
+            mark = clock.markNow()
+            var page = core.playlists.entries(long.id, null, 100)
+            var read = page.entries.size
+            while (page.nextAfter != null) {
+                page = core.playlists.entries(long.id, page.nextAfter, 100)
+                read += page.entries.size
+            }
+            val paged = mark.elapsedNow() / 10
+            assertEquals(1_000, read)
+
+            val first =
+                core.playlists
+                    .entries(long.id, null, 1)
+                    .entries
+                    .single()
+            mark = clock.markNow()
+            assertEquals(
+                app.metime.core.playlists.PlaylistMoveResult.Moved,
+                core.playlists.move(long.id, first.id, 999),
+            )
+            val moved = mark.elapsedNow()
+            println(
+                "T062: list ${listed.inWholeMilliseconds} ms, page ${paged.inWholeMilliseconds} ms, " +
+                    "move ${moved.inWholeMilliseconds} ms",
+            )
+            val bound = kotlin.time.Duration.parse("1s")
+            assertTrue(listed < bound && paged < bound && moved < bound, "list $listed, page $paged, move $moved")
         }
 }

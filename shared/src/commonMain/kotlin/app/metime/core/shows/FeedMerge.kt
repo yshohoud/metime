@@ -31,9 +31,11 @@ object FeedMerge {
         /** [contentHash] of the stored content, so a merge never reads the content itself. */
         val contentHash: String?,
         val hasEvents: Boolean,
+        /** In a live playlist (feature 006 research R5): kept like a played episode. */
+        val inPlaylist: Boolean = false,
     ) {
-        /** Played, part-played, finished or with history: never deleted by a refresh (FR-061). */
-        val isUsed: Boolean get() = state != "unplayed" || progressSeconds > 0 || hasEvents
+        /** Played, part-played, finished, with history or in a playlist: never deleted by a refresh (FR-061). */
+        val isUsed: Boolean get() = state != "unplayed" || progressSeconds > 0 || hasEvents || inPlaylist
     }
 
     data class Insert(

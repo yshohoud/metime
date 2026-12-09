@@ -46,6 +46,9 @@ INSERT INTO content_item (
     deleted_at, identity_key, shared_text, shared_from_app, shared_from_basis
 ) VALUES ?;
 
+selectByIds:
+SELECT * FROM content_item WHERE id IN ?;
+
 selectById:
 SELECT * FROM content_item WHERE id = ?;
 

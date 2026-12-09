@@ -273,7 +273,39 @@
             "$ref": "#/$defs/uuid"
           },
           "uniqueItems": true,
-          "description": "Items in playlist order"
+          "description": "Library items in playlist order (episodes are in entries)"
+        },
+        "entries": {
+          "type": "array",
+          "description": "Added by feature 006: every entry in playlist order, a Library item or a show episode. May be absent in files from older versions.",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "itemId"
+                ],
+                "properties": {
+                  "itemId": {
+                    "$ref": "#/$defs/uuid"
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": [
+                  "episodeId"
+                ],
+                "properties": {
+                  "episodeId": {
+                    "$ref": "#/$defs/uuid"
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          }
         }
       }
     },

@@ -139,7 +139,7 @@ internal class EmbedWebView(
 
     private companion object {
         const val CHANNEL = "metime"
-        val COMMANDS = setOf("play", "pause")
+        val COMMANDS = setOf("play", "pause", "restart")
     }
 }
 

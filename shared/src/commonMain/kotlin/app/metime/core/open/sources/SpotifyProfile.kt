@@ -128,7 +128,8 @@ object SpotifyProfile : SourceProfile {
             |      if (!controller) { return; }
             |      if (!started) { started = true; controller.play(); } else { controller.resume(); }
             |    },
-            |    pause: function () { if (controller) { controller.pause(); } }
+            |    pause: function () { if (controller) { controller.pause(); } },
+            |    restart: function () { if (controller) { controller.seek(0); controller.resume(); } }
             |  };
             |  window.onSpotifyIframeApiReady = function (IFrameAPI) {
             |    IFrameAPI.createController(document.getElementById("player"), { uri: uri, width: "100%", height: "100%" }, function (c) {

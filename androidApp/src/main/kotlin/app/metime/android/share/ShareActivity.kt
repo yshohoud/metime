@@ -6,15 +6,20 @@ import android.view.accessibility.AccessibilityManager
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.mutableStateOf
 import androidx.core.app.ShareCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import app.metime.android.MeTimeApplication
 import app.metime.android.lookup.LookupScheduler
+import app.metime.android.playlists.PlaylistChooser
+import app.metime.android.playlists.PlaylistDestination
+import app.metime.android.playlists.TargetDestination
 import app.metime.android.theme.MeTimeTheme
 import app.metime.core.capture.CaptureFailure
 import app.metime.core.capture.CaptureOutcome
 import app.metime.core.capture.SharePayload
+import app.metime.core.playlists.PlaylistTarget
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -36,8 +41,14 @@ class ShareActivity : ComponentActivity() {
         val reported = reportedApp()
         model.start { save(app, SharePayloadReader.read(app, shared).copy(reportedApp = reported)) }
         lifecycleScope.launch {
-            when (val message = ShareMessage.of(model.outcome())) {
+            val outcome = model.outcome()
+            when (val message = ShareMessage.of(outcome)) {
                 is ShareMessage.Brief -> {
+                    val destination = playlistDestination(app, outcome)
+                    if (destination != null) {
+                        showSaved(getString(message.text), destination)
+                        return@launch
+                    }
                     if (model.markConfirmed()) {
                         Toast.makeText(applicationContext, message.text, Toast.LENGTH_SHORT).show()
                     }
@@ -60,6 +71,68 @@ class ShareActivity : ComponentActivity() {
             ?.host
             ?.takeUnless { it == packageName || it.startsWith("$packageName.") }
             ?: ShareCompat.IntentReader(this).callingPackage
+
+    /** Feature 006: where "Add to playlist" adds this share; null without playlists or a saved share. */
+    private fun playlistDestination(
+        app: MeTimeApplication,
+        outcome: CaptureOutcome,
+    ): PlaylistDestination? {
+        val core = app.session.value.core
+        if (!core.supportsPlaylists) return null
+        return when (outcome) {
+            is CaptureOutcome.Saved -> TargetDestination(core, PlaylistTarget.Item(outcome.itemId), resources)
+            is CaptureOutcome.AlreadySaved -> TargetDestination(core, PlaylistTarget.Item(outcome.itemId), resources)
+            CaptureOutcome.Queued -> core.capture.lastQueuedEntryId?.let { QueuedShareDestination(core, it, resources) }
+            else -> null
+        }
+    }
+
+    /**
+     * Feature 006 (research R8): "Saved to Me Time" with "Add to playlist" for 4 seconds, or as long
+     * as accessibility settings ask (FR-022); a touch stops the clock. After a choice it says so
+     * briefly and returns to the app shared from (FR-021).
+     */
+    private fun showSaved(
+        text: String,
+        destination: PlaylistDestination,
+    ) {
+        val accessibility = getSystemService(AccessibilityManager::class.java)
+        val timeout =
+            accessibility
+                ?.getRecommendedTimeoutMillis(
+                    SAVED_MILLIS,
+                    AccessibilityManager.FLAG_CONTENT_TEXT or AccessibilityManager.FLAG_CONTENT_CONTROLS,
+                )?.toLong() ?: SAVED_MILLIS.toLong()
+        val choosing = mutableStateOf(false)
+        val timer =
+            lifecycleScope.launch {
+                delay(timeout)
+                finish()
+            }
+        setContent {
+            MeTimeTheme {
+                if (choosing.value) {
+                    PlaylistChooser(destination) { message ->
+                        // The choice is reported from the library thread: the message and closing are the UI's.
+                        runOnUiThread {
+                            message?.let { Toast.makeText(applicationContext, it, Toast.LENGTH_SHORT).show() }
+                            finish()
+                        }
+                    }
+                } else {
+                    ShareSavedCard(
+                        message = text,
+                        onAddToPlaylist = {
+                            timer.cancel()
+                            choosing.value = true
+                        },
+                        onTouched = { timer.cancel() },
+                        onDismiss = ::finish,
+                    )
+                }
+            }
+        }
+    }
 
     private suspend fun showProblem(
         text: String,
@@ -85,6 +158,7 @@ class ShareActivity : ComponentActivity() {
     private companion object {
         const val TAG = "MeTime"
         const val PROBLEM_MILLIS = 6_000
+        const val SAVED_MILLIS = 4_000
     }
 }
 

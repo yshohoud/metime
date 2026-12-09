@@ -6,6 +6,7 @@ import app.metime.core.AppCore
 import app.metime.core.StartupState
 import app.metime.core.fakes.LibraryFixtures
 import app.metime.core.fakes.TestPlatformServices
+import app.metime.core.library.model.Validation
 import app.metime.core.platform.JvmDatabaseDriverFactory
 import app.metime.db.LibraryDatabase
 import kotlinx.coroutines.test.runTest
@@ -172,6 +173,37 @@ class MigrationFixturesTest {
                 )
                 // Items saved from feeds by feature 003 stay links.
                 assertEquals("0", driver.strings("SELECT count(*) FROM content_item WHERE kind = 'show'").single())
+            }
+        }
+
+    /**
+     * Feature 006 T003 (data-model.md "Migration 3 → 4"): every entry gains its own id
+     * (playlist_entry.id) and no episode (playlist_entry.episode_id); playlists start live with no
+     * resume place (playlist.deleted_at, playlist.resume_entry_id, playlist.play_from_start).
+     */
+    @Test
+    fun olderVersionsGainEntryIdsAndLivePlaylists() =
+        runTest {
+            for (name in listOf("library-v1.db", "library-v2.db", "library-v3.db")) {
+                val driver = migrated(fixtures / name).core.connection.driver
+                val ids = driver.strings("SELECT id FROM playlist_entry")
+                assertTrue(ids.isNotEmpty(), "$name has playlist entries")
+                assertTrue(ids.all { it != null && Validation.isId(it) }, "$name: every entry has a UUID")
+                assertEquals(ids.size, ids.toSet().size, "$name: entry ids are unique")
+                assertEquals(
+                    "0",
+                    driver.strings("SELECT count(*) FROM playlist_entry WHERE episode_id IS NOT NULL").single(),
+                    name,
+                )
+                assertEquals(
+                    "0",
+                    driver
+                        .strings(
+                            "SELECT count(*) FROM playlist WHERE deleted_at IS NOT NULL OR " +
+                                "resume_entry_id IS NOT NULL OR play_from_start <> 0",
+                        ).single(),
+                    name,
+                )
             }
         }
 

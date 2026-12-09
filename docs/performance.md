@@ -48,3 +48,22 @@ less work per new picture (colour sampling, see CLEANUP.md), smaller decode size
 A mid-range phone is several times slower than this machine, so the 2 s budget needs checking on
 one; the test fails above 10 s so a regression shows on CI. The largest real feed in the fixtures
 (`feeds/real/substack-noahpinion.xml`, 784 KB) is well inside both.
+
+## Playlists (feature 006: SC-005)
+
+Test: `SampleLibraryTest.manyAndLongPlaylistsStayQuick`. It uses the sample library: 1,000 items,
+300 playlists, and an "Everything" playlist of 1,000 entries. Each read runs off the main
+thread, so these times are how long it takes to show something, not jank.
+
+### 2026-12-08, JVM on an Apple-silicon Mac (not a reference device)
+
+| Step | Time |
+|------|------|
+| List the 300 playlists (the Playlists tab) | 14 ms |
+| One page of 100 entries (average of 10) | 9 ms |
+| Move the first entry of 1,000 to the end | 11 ms |
+
+A page used to take 65 ms, because each entry was classified with its own queries. It is now
+classified from the rows the page has already read. The test fails above 1 s, so a regression
+shows on CI. Scrolling on a phone and the time for a move to show are checked in the T065 run
+(`./gradlew :shared:generateSampleLibrary`, then load the sample in debug settings).

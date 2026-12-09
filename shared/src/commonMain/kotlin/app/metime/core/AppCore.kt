@@ -30,6 +30,10 @@ import app.metime.core.platform.CredentialStoreUnavailable
 import app.metime.core.platform.PlatformServices
 import app.metime.core.platform.isSqliteBusy
 import app.metime.core.platform.isStorageFailure
+import app.metime.core.playlists.EntryClassifier
+import app.metime.core.playlists.PlaylistPlayback
+import app.metime.core.playlists.PlaylistTarget
+import app.metime.core.playlists.Playlists
 import app.metime.core.settings.SettingsRepository
 import app.metime.core.shows.AppleLookup
 import app.metime.core.shows.FeedChecks
@@ -157,6 +161,32 @@ class AppCore(
     /** Whether this app offers podcasts and blogs yet (feature 005, research R15). */
     val supportsShows: Boolean get() = platform.supportsShows
 
+    /** The one live play-through of a playlist (feature 006, research R6). */
+    val playlistPlayback: PlaylistPlayback =
+        PlaylistPlayback(platform, libraryDispatcher, { library }) { classifier() }
+
+    /** Making and changing playlists (feature 006, contracts/playlists-api.md). Usable once the library is open. */
+    val playlists: Playlists =
+        Playlists(
+            platform,
+            libraryDispatcher,
+            { library },
+            { FeedItemMapper(testPictures, platform.locations.picturesDir) },
+            { classifier() },
+            playlistPlayback,
+        )
+
+    /** Whether this app offers playlists yet (feature 006: Android first, plan Complexity Tracking). */
+    val supportsPlaylists: Boolean get() = platform.supportsPlaylists
+
+    private val classifier: () -> EntryClassifier? = { library?.let { EntryClassifier(it, itemOpener) } }
+
+    init {
+        // Something started outside the playlist stops it at its place (FR-048); its own starts pass.
+        listening.beforePlay = { playlistPlayback.startingOutside(PlaylistTarget.Episode(it)) }
+        shows.beforeOpen = { playlistPlayback.startingOutside(PlaylistTarget.Episode(it)) }
+    }
+
     /** Library export, and "export what can be read" after a failed migration or a repair (T096). */
     val export: ExportService = ExportService(platform, libraryDispatcher, { library }, { state })
 
@@ -264,13 +294,17 @@ class AppCore(
     }
 
     /**
-     * YouTube playlists saved as links become playlists, once (PlaylistUpgrade). Like the backfill, a
+     * YouTube playlists saved as links become playlists, once (PlaylistUpgrade), and playlists deleted
+     * over a day ago are purged (feature 006). Like the backfill, a
      * full disk, a busy library or a damaged page leaves it for the next start.
      */
     @Suppress("TooGenericExceptionCaught") // Only the named conditions are handled; the rest propagate.
     private fun upgradePlaylists(connection: LibraryConnection) {
         try {
             PlaylistUpgrade(connection) { platform.clock.now().toEpochMilliseconds() }.runIfNeeded()
+            // Playlists deleted more than a day ago go, with their entries (feature 006, research R4).
+            val purged = playlists.purgeDeleted(connection)
+            if (purged > 0) coreLog.i { "Deleted playlists purged: $purged" }
         } catch (e: Exception) {
             if (!e.isStorageFailure() && !e.isSqliteBusy() && !platform.databaseDrivers.isCorruption(e)) throw e
             coreLog.w { "Playlist upgrade postponed (${e::class.simpleName}); it runs again next start" }
@@ -357,7 +391,7 @@ class AppCore(
                     platform.clock,
                     OpenContext(platform.appInfo.appId),
                     platform.databaseDrivers::isCorruption,
-                )
+                ).also { opener -> opener.beforeOpen = { playlistPlayback.startingOutside(PlaylistTarget.Item(it)) } }
             library = connection
         } catch (e: Exception) {
             settingsRepository = null
@@ -463,6 +497,7 @@ class AppCore(
         // Sessions a viewer still holds must not write to a closed connection (batch 1 review).
         itemOpener?.closeAll()
         listening.abandon()
+        playlistPlayback.abandon()
         library?.close()
         library = null
         settingsRepository = null

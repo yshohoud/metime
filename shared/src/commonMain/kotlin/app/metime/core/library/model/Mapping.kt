@@ -61,13 +61,24 @@ fun NoteRow.toDomain(): Note = Note(id, item_id, body, created_at, updated_at)
 
 fun Note.toRow(): NoteRow = NoteRow(id, itemId, body, createdAt, updatedAt)
 
-fun PlaylistRow.toDomain(): Playlist = Playlist(id, name, sort_index, created_at, updated_at)
+fun PlaylistRow.toDomain(): Playlist =
+    Playlist(id, name, sort_index, created_at, updated_at, deleted_at, resume_entry_id, play_from_start != 0L)
 
-fun Playlist.toRow(): PlaylistRow = PlaylistRow(id, name, sortIndex, createdAt, updatedAt)
+fun Playlist.toRow(): PlaylistRow =
+    PlaylistRow(
+        id,
+        name,
+        sortIndex,
+        createdAt,
+        updatedAt,
+        deletedAt,
+        resumeEntryId,
+        if (playFromStart) 1L else 0L,
+    )
 
-fun Playlist_entry.toDomain(): PlaylistEntry = PlaylistEntry(playlist_id, item_id, position, added_at)
+fun Playlist_entry.toDomain(): PlaylistEntry = PlaylistEntry(id, playlist_id, item_id, episode_id, position, added_at)
 
-fun PlaylistEntry.toRow(): Playlist_entry = Playlist_entry(playlistId, itemId, position, addedAt)
+fun PlaylistEntry.toRow(): Playlist_entry = Playlist_entry(id, playlistId, itemId, episodeId, position, addedAt)
 
 fun Engagement_event.toDomain(): EngagementEvent =
     EngagementEvent(

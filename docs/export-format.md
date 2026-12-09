@@ -118,7 +118,10 @@ An episode or post. Post and show-note text isn't exported: it's the publisher's
 | `name` | string, 1–100 characters | Name. |
 | `sortIndex` | integer | The playlist's place in your list of playlists. |
 | `createdAt`, `updatedAt` | date-time | When it was created and last changed. |
-| `itemIds` | array of UUIDs, no repeats | The items in playlist order. |
+| `itemIds` | array of UUIDs, no repeats | The Library items in playlist order. |
+| `entries` | array of entries | Every entry in playlist order: `{"itemId": UUID}` for a Library item or `{"episodeId": UUID}` for a show's episode (see `episodes` on the show). Added with playlists of episodes; files from older versions don't have it. |
+
+Deleted playlists, including one still waiting out its Undo, aren't exported.
 
 ## Engagement event
 
@@ -187,7 +190,8 @@ For each item you deleted: no title, link, picture, shared text or notes.
       "sortIndex": 0,
       "createdAt": "2026-11-20T18:05:00Z",
       "updatedAt": "2026-11-20T18:05:00Z",
-      "itemIds": ["3f2504e0-4f89-41d3-9a0c-0305e82c3301"]
+      "itemIds": ["3f2504e0-4f89-41d3-9a0c-0305e82c3301"],
+      "entries": [{ "itemId": "3f2504e0-4f89-41d3-9a0c-0305e82c3301" }]
     }
   ],
   "engagementEvents": [

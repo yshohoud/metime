@@ -43,6 +43,9 @@ class ViewingSession internal constructor(
     private val tracksPlayback = (plan as? ViewerPlan.Embedded)?.tracksPlayback == true
     private var live = false
     private var position: Double? = null
+
+    /** Feature 006: where the player last said it was, for a playlist's Previous (FR-043); null if unknown. */
+    val positionSeconds: Long? get() = position?.toLong()
     private var lastSaveAt: Long? = null
 
     /** A length the player reported once; a second, equal report confirms it (a growing one means live). */

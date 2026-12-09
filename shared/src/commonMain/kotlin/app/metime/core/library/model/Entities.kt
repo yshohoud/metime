@@ -56,12 +56,22 @@ data class Playlist(
     val sortIndex: Long,
     val createdAt: Long,
     val updatedAt: Long,
-)
+    /** Feature 006: set while deleted (Undo is offered), purged a day later. */
+    val deletedAt: Long? = null,
+    /** Feature 006: the entry the last play-through stopped on. */
+    val resumeEntryId: String? = null,
+    /** Feature 006: the last play-through was "Play from the beginning". */
+    val playFromStart: Boolean = false,
+) {
+    override fun toString(): String = "Playlist(sortIndex=$sortIndex, deleted=${deletedAt != null})"
+}
 
-/** data-model.md, playlist_entry. */
+/** data-model.md, playlist_entry: exactly one of [itemId] and [episodeId] (feature 006). */
 data class PlaylistEntry(
+    val id: String,
     val playlistId: String,
-    val itemId: String,
+    val itemId: String?,
+    val episodeId: String?,
     val position: Long,
     val addedAt: Long,
 )

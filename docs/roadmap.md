@@ -204,6 +204,17 @@ player and reads posts in its reader. Left for later, in rough order of value:
   each step (for example 5, 10, 15, 30, 45, 60 s), used by the player's buttons, the lock screen and
   headphone controls (`NowPlayingInfo` intervals, Media3 session commands) and the icons: iOS has
   `gobackward.N`/`goforward.N` symbols for common steps; Android draws the number (`SkipBackIcon`).
+- **Show finished and in-progress status on Library cards** (requested 2026-12-08). After
+  watching a video to the end in MeTime's player and going back to the Library, nothing on its card
+  shows it was finished. Cards should show their state: finished (a check or "Watched"/"Listened"),
+  and how far an item was played (a progress bar, which cards already draw for some kinds). One rule
+  for both apps, from the core's `FeedItem.state` and `progress`; check it updates as soon as the
+  viewer closes.
+- **Show each item's length in the Library** (requested 2026-12-08), for example "13 min" or
+  "5:46". Cards already show a length when the details lookup found one; many items have none. To
+  add: read it from more places (the page's video metadata, oEmbed where it gives one, the embed
+  player's reported duration once played, a feed's `itunes:duration`), keep it on the item, and show
+  it the same way on both apps.
 - **Better playback speed** (requested 2026-12-07). The full player already has a speed menu
   (0.8× to 2×), but the choice is kept only until the app closes. To add: remember the speed,
   overall and optionally per show (a show sets its own); finer steps (0.1× from 0.5× to 3×); the

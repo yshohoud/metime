@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Article
+import androidx.compose.material.icons.automirrored.outlined.PlaylistAdd
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.OpenInBrowser
 import androidx.compose.material.icons.outlined.PlayCircle
@@ -77,13 +78,15 @@ fun EpisodeRow(
     onFinished: (Boolean) -> Unit,
     /** A playable episode's notes in the reader; null without any. */
     onNotes: (() -> Unit)?,
+    /** Feature 006: "Add to playlist" (FR-010); null where playlists are off. */
+    onAddToPlaylist: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val finished = episode.state == ItemState.Finished
     var menu by remember(episode.id) { mutableStateOf(false) }
     val details = details(context, episode, finished)
     val label = label(LocalResources.current, episode, isBlog, details)
-    val actions = actions(context, episode, finished, onFinished, onNotes)
+    val actions = actions(context, episode, finished, onFinished, onNotes, onAddToPlaylist)
     Box {
         Row(
             Modifier
@@ -188,6 +191,7 @@ private fun actions(
     finished: Boolean,
     onFinished: (Boolean) -> Unit,
     onNotes: (() -> Unit)?,
+    onAddToPlaylist: (() -> Unit)?,
 ): List<EpisodeAction> {
     val res = context.resources
     val web = episode.webUrl
@@ -213,6 +217,14 @@ private fun actions(
             ) {
                 Browsers.open(context, Uri.parse(it))
             }
+        },
+        onAddToPlaylist?.let {
+            EpisodeAction(
+                res.getString(R.string.add_to_playlist),
+                Icons.AutoMirrored.Outlined.PlaylistAdd,
+                "episode_add_to_playlist",
+                it,
+            )
         },
     )
 }

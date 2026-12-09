@@ -3,6 +3,7 @@ package app.metime.core.capture
 import app.metime.core.fakes.TestPlatformServices
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
@@ -75,5 +76,14 @@ class CaptureInboxTest {
         fs.write(platform.locations.inboxDir / "abc.json.tmp") { writeUtf8("{") }
         assertTrue(inbox.pending().isEmpty())
         assertEquals(0, inbox.quarantinedCount)
+    }
+
+    /** T041 (research R8): a queued share remembers the playlists chosen for it, durably. */
+    @Test
+    fun choosingPlaylistsIsWrittenIntoTheEntry() {
+        val entry = inbox.write(SharePayload(text = "https://a.example/1"))
+        assertTrue(inbox.choosePlaylists(entry.id, listOf("p1", "p2")))
+        assertEquals(listOf("p1", "p2"), inbox.pending().single().playlistIds)
+        assertFalse(inbox.choosePlaylists("00000000-0000-4000-8000-000000000000", listOf("p1")))
     }
 }

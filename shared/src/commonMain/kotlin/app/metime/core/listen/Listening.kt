@@ -47,10 +47,17 @@ class Listening internal constructor(
 
     internal fun library(): LibraryConnection? = connection()
 
+    /**
+     * Called on the library thread before an episode starts: a live playlist stops unless the episode
+     * is its own (feature 006).
+     */
+    internal var beforePlay: ((episodeId: String) -> Unit)? = null
+
     /** Starts or resumes an episode; closes any other session first (FR-044). */
     @Throws(Exception::class)
     suspend fun play(episodeId: String): PlayPlan =
         withContext(dispatcher) {
+            beforePlay?.invoke(episodeId)
             current?.close(now())
             current = null
             val db = connection()?.database ?: return@withContext PlayPlan.NotPlayable(NotPlayableReason.STORAGE, null)

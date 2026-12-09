@@ -31,6 +31,9 @@ class ItemOpener internal constructor(
     internal val context: OpenContext,
     internal val isCorruption: (Throwable) -> Boolean = { false },
 ) {
+    /** Called on [dispatcher] before an item opens (a live playlist stops unless it's its own, feature 006). */
+    internal var beforeOpen: ((itemId: String) -> Unit)? = null
+
     /** Live sessions by item id. Read and changed only on [dispatcher]. */
     private val sessions = mutableMapOf<String, ViewingSession>()
 
@@ -52,6 +55,7 @@ class ItemOpener internal constructor(
     ): OpenResult =
         withContext(dispatcher) {
             if (isClosed) return@withContext OpenResult.NotFound
+            beforeOpen?.invoke(itemId)
             sessions[itemId]?.let { return@withContext OpenResult.Reopened(it) }
             val result =
                 storageWrite(isCorruption, { OpenResult.Failed(it) }) {

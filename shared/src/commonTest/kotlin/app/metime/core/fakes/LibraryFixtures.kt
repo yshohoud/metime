@@ -84,7 +84,9 @@ object LibraryFixtures {
                 db.noteQueries.insert(note(n, item.id).toRow())
                 db.engagementEventQueries.insert(event(n, item.id).toRow())
                 val playlist = playlists[n % 2]
-                db.playlistQueries.insertEntry(PlaylistEntry(playlist.id, item.id, (n / 2).toLong(), BASE_TIME).toRow())
+                db.playlistQueries.insertEntry(
+                    PlaylistEntry(id(n, 5), playlist.id, item.id, null, (n / 2).toLong(), BASE_TIME).toRow(),
+                )
             }
         }
     }

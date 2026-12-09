@@ -89,6 +89,14 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
+        <!-- Feature 006: "Next in playlist" from the custom tab's menu; brings MeTime back and moves on. -->
+        <activity
+            android:name=".playlists.PlaylistNextActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <!-- Feature 005: the episode playing, in a media session (notification, lock screen, background). -->
         <service
             android:name=".player.PlaybackService"

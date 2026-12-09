@@ -20,12 +20,16 @@ import androidx.lifecycle.lifecycleScope
 import app.metime.android.BuildVariantHooks
 import app.metime.android.MeTimeApplication
 import app.metime.android.R
+import app.metime.android.playlists.PlaylistBar
+import app.metime.android.shell.AppSession
 import app.metime.android.theme.MeTimeTheme
 import app.metime.core.feed.ChangeResult
 import app.metime.core.open.LinkTarget
 import app.metime.core.open.ViewerPlan
 import app.metime.core.open.ViewerUpdate
 import app.metime.core.open.ViewingSession
+import app.metime.core.playlists.PlayStep
+import app.metime.core.playlists.PlaylistTarget
 import kotlinx.coroutines.launch
 import java.io.IOException
 import kotlin.time.Instant
@@ -88,6 +92,7 @@ class EmbedViewerActivity : ComponentActivity() {
         web = webView
         if (!state.noticePending) load(webView, plan.page.html)
         lifecycle.addObserver(Visibility())
+        followPlaylist(app.session.value, current.itemId)
         onBackPressedDispatcher.addCallback(
             this,
             object : OnBackPressedCallback(true) {
@@ -97,15 +102,30 @@ class EmbedViewerActivity : ComponentActivity() {
                 }
             },
         )
+        val appSession = app.session.value
         setContent {
             MeTimeTheme {
-                EmbedViewerScreen(
-                    plan = plan,
-                    web = webView,
-                    state = state,
-                    fullScreen = fullScreen.value,
-                    actions = actions(plan, webView),
-                )
+                androidx.compose.foundation.layout.Column {
+                    androidx.compose.foundation.layout.Box(
+                        androidx.compose.ui.Modifier
+                            .weight(1f),
+                    ) {
+                        EmbedViewerScreen(
+                            plan = plan,
+                            web = webView,
+                            state = state,
+                            fullScreen = fullScreen.value,
+                            actions = actions(plan, webView),
+                        )
+                    }
+                    // Feature 006: the playlist playing, with Next (FR-043); not over a full-screen video.
+                    if (fullScreen.value == null) {
+                        PlaylistBar(
+                            appSession,
+                            onOpen = null,
+                        )
+                    }
+                }
             }
         }
     }
@@ -175,8 +195,23 @@ class EmbedViewerActivity : ComponentActivity() {
         val at = coreNow()
         lifecycleScope.launch {
             when (val update = current.playerMessage(json, at)) {
-                is ViewerUpdate.CantShow -> state.cantShow = update
-                ViewerUpdate.Finished -> state.finished = true
+                is ViewerUpdate.CantShow -> {
+                    state.cantShow = update
+                    // Feature 006: a playlist passes over what can't be shown (FR-046).
+                    val appSession = (application as MeTimeApplication).session.value
+                    val step =
+                        appSession.core.playlistPlayback.state.value
+                            ?.step
+                    if (step == PlayStep.Watch(current.itemId)) {
+                        appSession.playlistRunner?.failed(PlaylistTarget.Item(current.itemId))
+                    }
+                }
+                ViewerUpdate.Finished -> {
+                    state.finished = true
+                    // Feature 006: a playlist moves on to its next entry (R6).
+                    val target = PlaylistTarget.Item(current.itemId)
+                    (application as MeTimeApplication).session.value.launch { playlistPlayback.itemEnded(target) }
+                }
                 // Start once, now that the viewer is on screen and the player fits it (YouTube RMF, R11).
                 ViewerUpdate.Ready -> {
                     state.cantShow = null // Loaded after all (a slow connection, batch 4 review).
@@ -186,6 +221,35 @@ class EmbedViewerActivity : ComponentActivity() {
                     }
                 }
                 ViewerUpdate.None -> Unit
+            }
+        }
+    }
+
+    /**
+     * Feature 006: while this item is a playlist's entry, the viewer closes once the playlist moves
+     * on (Next, the end, an entry after it), so the next entry opens over MeTime (R6).
+     */
+    private fun followPlaylist(
+        appSession: AppSession,
+        itemId: String,
+    ) {
+        val target = PlaylistTarget.Item(itemId)
+        lifecycleScope.launch {
+            var wasEntry = false
+            var lastStart: Long? = null
+            appSession.core.playlistPlayback.state.collect { live ->
+                val step = live?.step
+                val isEntry =
+                    step == PlayStep.Watch(itemId) ||
+                        step == PlayStep.OpenAndWait(target) ||
+                        (step as? PlayStep.WaitingInBackground)?.target == target
+                // Stopped (null) leaves the viewer open; moving to another entry or the end closes it.
+                if (wasEntry && live != null && !isEntry) finish()
+                // Started again while shown (Previous at the first entry, Play from here): from the start.
+                val startedAgain = step is PlayStep.Watch && live.startId != lastStart
+                if (wasEntry && isEntry && startedAgain) web?.command("restart")
+                wasEntry = isEntry
+                lastStart = live?.startId
             }
         }
     }

@@ -297,6 +297,7 @@ internal class ShowsRepository(
                     inFeed = it.in_feed == 1L,
                     contentHash = it.content_hash,
                     hasEvents = it.has_events,
+                    inPlaylist = it.in_playlist,
                 )
             }
         val plan =

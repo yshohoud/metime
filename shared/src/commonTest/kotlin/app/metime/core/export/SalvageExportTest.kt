@@ -168,6 +168,52 @@ class SalvageExportTest {
             assertEquals(played.id, event.getValue("episodeId").jsonPrimitive.content)
         }
 
+    /** Feature 006 (T058): a salvage keeps playlists' episode entries and leaves deleted playlists out. */
+    @Test
+    fun aSalvageKeepsPlaylistEntriesAndLeavesDeletedPlaylistsOut() =
+        runTest {
+            val support =
+                app.metime.core.playlists
+                    .PlaylistTestSupport(platform)
+                    .start()
+            cores += support.core
+            val playlists = support.core.playlists
+            val video = support.item(1)
+            val (_, episodes) = support.show(2, episodes = 1)
+            val kept = (playlists.create("Kept") as app.metime.core.playlists.PlaylistCreateResult.Created).playlistId
+            val gone = (playlists.create("Gone") as app.metime.core.playlists.PlaylistCreateResult.Created).playlistId
+            playlists.add(
+                kept,
+                app.metime.core.playlists.PlaylistTarget
+                    .Episode(episodes[0]),
+            )
+            playlists.add(
+                kept,
+                app.metime.core.playlists.PlaylistTarget
+                    .Item(video),
+            )
+            playlists.delete(gone)
+            support.core.shutdown()
+
+            val c = core(TestSchemaV2(fail = true))
+            assertIs<StartupState.MigrationFailed>(c.start())
+            val done = assertIs<ExportProgress.Completed>(c.export.salvageExport().last())
+
+            val exported = read(done.path).getValue("playlists").jsonArray.map { it.jsonObject }
+            assertEquals(listOf(kept), exported.map { it.getValue("id").jsonPrimitive.content })
+            val entries =
+                exported
+                    .single()
+                    .getValue("entries")
+                    .jsonArray
+                    .map {
+                        it.jsonObject.entries
+                            .single()
+                            .let { (k, v) -> k to v.jsonPrimitive.content }
+                    }
+            assertEquals(listOf("episodeId" to episodes[0], "itemId" to video), entries)
+        }
+
     @Test
     fun salvageIsOnlyOfferedAfterAProblem() =
         runTest {

@@ -4,6 +4,7 @@ import android.content.res.Resources
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.PlaylistAdd
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.DoneAll
@@ -74,6 +75,8 @@ internal fun cardInteraction(
     onDelete: ((FeedItem) -> Unit)?,
     onLongPress: () -> Unit,
     shows: ShowCardActions? = null,
+    /** Feature 006: "Add to playlist" (FR-010); never on a show (FR-014). */
+    onAddToPlaylist: ((FeedItem) -> Unit)? = null,
 ): CardInteraction {
     val labels =
         CardMenuLabels(
@@ -88,7 +91,7 @@ internal fun cardInteraction(
             labels,
             onMarkFinished.takeIf { item.show == null },
             onDelete,
-            showMenuActions(item, res, shows),
+            playlistMenuActions(item, res, onAddToPlaylist) + showMenuActions(item, res, shows),
         )
     val tapLabel = res.getString(if (onUnavailable != null) R.string.unavailable_action else R.string.open_item)
     val onTap: (() -> Unit)? =
@@ -200,6 +203,22 @@ private fun showMenuActions(
         CardMenuAction(res.getString(R.string.menu_follow), Icons.Outlined.RssFeed, "menu_follow") {
             shows.onFollow(item)
         }.takeIf { show == null && item.followableFeed != null },
+    )
+}
+
+/** Feature 006: "Add to playlist" on anything but a show (FR-010, FR-014). */
+private fun playlistMenuActions(
+    item: FeedItem,
+    res: Resources,
+    onAddToPlaylist: ((FeedItem) -> Unit)?,
+): List<CardMenuAction> {
+    if (onAddToPlaylist == null || item.show != null) return emptyList()
+    return listOf(
+        CardMenuAction(
+            res.getString(R.string.add_to_playlist),
+            Icons.AutoMirrored.Outlined.PlaylistAdd,
+            "menu_add_to_playlist",
+        ) { onAddToPlaylist(item) },
     )
 }
 

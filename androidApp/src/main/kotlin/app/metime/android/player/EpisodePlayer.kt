@@ -219,7 +219,9 @@ class EpisodePlayer(
                         return@launch
                     }
                 when (plan) {
-                    is PlayPlan.NotPlayable -> note.value = text(plan.reason)
+                    is PlayPlan.NotPlayable -> {
+                        if (onFailed?.invoke(episodeId) != true) note.value = text(plan.reason)
+                    }
                     is PlayPlan.Stream -> {
                         // The sealed file and the Keystore are read off the main thread.
                         val signIn = withContext(Dispatchers.IO) { signIn(plan) }
@@ -231,6 +233,23 @@ class EpisodePlayer(
     }
 
     private var starting: Job? = null
+
+    /** Feature 006: told the episode that reached its end, so a playlist moves on (FR-042). */
+    var onEnded: ((episodeId: String) -> Unit)? = null
+
+    /**
+     * Feature 006: told the episode that couldn't play, so a playlist passes over it (FR-046); true
+     * when the playlist took it, and says so itself instead of the player's message.
+     */
+    var onFailed: ((episodeId: String) -> Boolean)? = null
+
+    /** Where the episode playing is, in seconds; 0 with none (Previous's "first 5 seconds", FR-043). */
+    fun positionSeconds(): Long = if (display.value == null) 0 else currentSeconds()
+
+    /** Plays the episode playing from its start (Previous after its first 5 seconds, FR-043). */
+    fun restart() {
+        if (display.value != null) player.seekTo(0)
+    }
 
     private fun start(
         stream: PlayPlan.Stream,
@@ -458,19 +477,23 @@ class EpisodePlayer(
     }
 
     private fun ended() {
+        val episodeId = display.value?.episodeId
         facts?.ended()
         unload()
         releaseSession()
+        episodeId?.let { onEnded?.invoke(it) }
     }
 
     private fun failed(error: PlaybackException) {
         val facts = facts ?: return
         val offline = isOffline(error)
+        val episodeId = display.value?.episodeId
         Log.w(TAG, "Playback failed: ${error.errorCodeName}")
         report(playing = false)
         facts.failed(if (offline) PlaybackFailure.NETWORK else PlaybackFailure.UNSUPPORTED)
         unload()
         releaseSession()
+        if (episodeId != null && onFailed?.invoke(episodeId) == true) return
         note.value = context.getString(if (offline) R.string.player_offline else R.string.player_failed)
     }
 

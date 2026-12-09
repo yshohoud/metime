@@ -103,6 +103,8 @@ fun LibraryCard(
     onMarkFinished: ((FeedItem, Boolean) -> Unit)? = null,
     /** Feature 005: a show's and a followable page's menu items. */
     shows: ShowCardActions? = null,
+    /** Feature 006: "Add to playlist" from the menu (FR-010). */
+    onAddToPlaylist: ((FeedItem) -> Unit)? = null,
 ) {
     val res = LocalResources.current
     val picture = rememberCardPicture(item)
@@ -124,6 +126,7 @@ fun LibraryCard(
             onDelete,
             onLongPress = { menuOpen = true },
             shows = shows,
+            onAddToPlaylist = onAddToPlaylist,
         )
     Column(modifier) {
         // A show reads as a collection at a glance (research R12).

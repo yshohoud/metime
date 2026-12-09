@@ -31,6 +31,11 @@ class PlatformServices(
      * false, shared feed addresses are saved as links and no show UI is shown.
      */
     val supportsShows: Boolean = false,
+    /**
+     * Whether this platform's app offers playlists yet (feature 006, plan Complexity Tracking): Android
+     * turns it on at its merge point (T065), iOS once its phase is done (T079).
+     */
+    val supportsPlaylists: Boolean = false,
 )
 
 /**

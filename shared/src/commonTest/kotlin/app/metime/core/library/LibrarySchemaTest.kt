@@ -167,11 +167,27 @@ class LibrarySchemaTest {
         runTest {
             val driver = driver()
             assertEquals(setOf("id", "item_id", "body", "created_at", "updated_at"), driver.columns("note").keys)
-            assertEquals(setOf("id", "name", "sort_index", "created_at", "updated_at"), driver.columns("playlist").keys)
+            // Feature 006 data-model.md: playlist.deleted_at, playlist.resume_entry_id, playlist.play_from_start.
+            val playlist = driver.columns("playlist")
+            assertEquals(
+                setOf(
+                    "id",
+                    "name",
+                    "sort_index",
+                    "created_at",
+                    "updated_at",
+                    "deleted_at",
+                    "resume_entry_id",
+                    "play_from_start",
+                ),
+                playlist.keys,
+            )
+            assertEquals("0", playlist.getValue("play_from_start").default)
+            // Feature 006 data-model.md: playlist_entry.id, playlist_entry.item_id, playlist_entry.episode_id.
             val entry = driver.columns("playlist_entry")
-            assertEquals(setOf("playlist_id", "item_id", "position", "added_at"), entry.keys)
-            assertEquals(1, entry.getValue("playlist_id").primaryKey)
-            assertEquals(2, entry.getValue("item_id").primaryKey)
+            assertEquals(setOf("id", "playlist_id", "item_id", "episode_id", "position", "added_at"), entry.keys)
+            assertEquals(1, entry.getValue("id").primaryKey)
+            assertTrue(!entry.getValue("item_id").notNull && !entry.getValue("episode_id").notNull)
             val event = driver.columns("engagement_event")
             assertEquals(
                 setOf(
@@ -201,7 +217,15 @@ class LibrarySchemaTest {
                 ),
             )
             val entrySql = driver.strings("SELECT sql FROM sqlite_master WHERE name = 'playlist_entry'").single()
-            assertTrue(entrySql.contains("UNIQUE (playlist_id, position)"))
+            assertTrue(entrySql.contains("UNIQUE (playlist_id, item_id)"))
+            assertTrue(entrySql.contains("UNIQUE (playlist_id, episode_id)"))
+            assertTrue(entrySql.contains("CHECK ((item_id IS NULL) <> (episode_id IS NULL))"))
+            // Positions are kept dense by the core, not by a UNIQUE (research R1): moves shift ranges.
+            assertTrue(!entrySql.contains("UNIQUE (playlist_id, position)"))
+            assertTrue(
+                indexes.containsAll(setOf("playlist_entry_position", "playlist_entry_item", "playlist_entry_episode")),
+            )
+            assertTrue("playlist_live_updated" in indexes)
         }
 
     @Test
@@ -243,9 +267,9 @@ class LibrarySchemaTest {
         }
 
     @Test
-    fun schemaVersionIsThree() =
+    fun schemaVersionIsFour() =
         runTest {
             val driver = driver()
-            assertEquals(3L, LibraryConnection.schemaVersion(driver))
+            assertEquals(4L, LibraryConnection.schemaVersion(driver))
         }
 }

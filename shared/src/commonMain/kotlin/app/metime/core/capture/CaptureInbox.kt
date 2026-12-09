@@ -16,6 +16,7 @@ import okio.use
  * data-model.md Inbox entry). A share is durable once [write] returns: the file is written to a
  * temporary name, flushed to disk and renamed, so a crash leaves either the whole entry or none.
  */
+@Suppress("TooManyFunctions") // The inbox's file operations, each small; splitting would scatter the format.
 class CaptureInbox(
     private val platform: PlatformServices,
 ) {
@@ -32,6 +33,8 @@ class CaptureInbox(
         val previewImage: String? = null,
         /** How many times applying it failed unexpectedly (feature 003 review H1). */
         val failures: Int = 0,
+        /** Feature 006 (research R8): playlists chosen on the share confirmation, added when applied. */
+        val playlistIds: List<String> = emptyList(),
     ) {
         /** The share as received; the sharing app's preview title stands in for a missing subject. */
         fun payload(): SharePayload =
@@ -179,6 +182,22 @@ class CaptureInbox(
         val temp = quarantine / "$ACKNOWLEDGED.tmp"
         fs.write(temp) { writeUtf8(total.toString()) }
         fs.atomicMove(temp, quarantine / ACKNOWLEDGED)
+    }
+
+    /**
+     * Feature 006 (research R8): records the playlists chosen for a waiting share, durably. False when
+     * the entry isn't waiting any more (applied meanwhile, or never written).
+     */
+    fun choosePlaylists(
+        id: String,
+        playlistIds: List<String>,
+    ): Boolean {
+        val path = dir / "$id.json"
+        if (!fs.exists(path)) return false
+        val entry = read(path) ?: return false
+        val chosen = entry.copy(playlistIds = (entry.playlistIds + playlistIds).distinct())
+        writeDurably(path, json.encodeToString(Entry.serializer(), chosen).encodeToByteArray())
+        return true
     }
 
     private fun read(path: Path): Entry? =

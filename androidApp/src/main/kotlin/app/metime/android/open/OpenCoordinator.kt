@@ -43,6 +43,7 @@ sealed interface OpenMessage {
  * a custom tab survives the activity being recreated. Everything here runs on the main thread;
  * reports take their time when the event happens and queue to the core in that order.
  */
+@Suppress("TooManyFunctions") // Feature 004's opener plus feature 006's queued open and hooks, each small.
 class OpenCoordinator(
     private val context: Context,
     private val core: AppCore,
@@ -71,8 +72,59 @@ class OpenCoordinator(
     /** Feature 005: a show's card opens its screen. */
     var onShow: ((String) -> Unit)? = null
 
+    /** Feature 006: an item went to its source's app, so a playlist waits for Next (FR-041). */
+    var onHandedOff: ((itemId: String) -> Unit)? = null
+
+    /**
+     * Feature 006: an item couldn't be opened or shown; true when a playlist took it (passing over
+     * it with its own message, FR-046), so the opener's message isn't shown too.
+     */
+    var onFailed: ((itemId: String) -> Boolean)? = null
+
+    private fun say(
+        itemId: String,
+        problem: OpenMessage,
+    ) {
+        if (onFailed?.invoke(itemId) != true) message.value = problem
+    }
+
+    /** Feature 006: menu items the custom tab adds ("Next in playlist" while a playlist plays). */
+    var tabItems: () -> List<Pair<String, android.app.PendingIntent>> = { emptyList() }
+
+    /** Feature 006: a playlist's open asked for while another viewer is still closing; opened when free. */
+    private var queued: Pair<WeakReference<Activity>, String>? = null
+
     fun dismissMessage() {
         message.value = null
+    }
+
+    /**
+     * A playlist opens [itemId] (feature 006): now, or as soon as the viewer still showing the entry
+     * before has closed (the embed viewer finishes as the playlist moves on).
+     */
+    fun openWhenFree(
+        activity: Activity,
+        itemId: String,
+    ) {
+        // The embed viewer already shows it (Previous's restart): the viewer starts it again itself.
+        if (embedSession?.itemId == itemId) return
+        if (opening || current != null) {
+            queued = WeakReference(activity) to itemId
+            return
+        }
+        open(activity, itemId)
+    }
+
+    /** A playlist's open that hasn't started yet is dropped (the playlist stopped or moved on). */
+    fun dropQueued() {
+        queued = null
+    }
+
+    private fun openQueued() {
+        if (opening || current != null) return
+        val (from, itemId) = queued ?: return
+        queued = null
+        from.get()?.takeUnless { it.isFinishing || it.isDestroyed }?.let { open(it, itemId) }
     }
 
     /** The user tapped [itemId]'s card (FR-001). */
@@ -88,13 +140,14 @@ class OpenCoordinator(
                 when (val result = core.opener.open(itemId, core.nowMillis())) {
                     is OpenResult.Opened -> show(from, result.session)
                     is OpenResult.Reopened -> show(from, result.session)
-                    is OpenResult.NotOpenable -> message.value = OpenMessage.NotOpenable(result.reason)
-                    is OpenResult.Failed -> message.value = OpenMessage.Failed(result.reason)
+                    is OpenResult.NotOpenable -> say(itemId, OpenMessage.NotOpenable(result.reason))
+                    is OpenResult.Failed -> say(itemId, OpenMessage.Failed(result.reason))
                     OpenResult.NotFound -> Unit // Deleted meanwhile; the card is already gone.
                     is OpenResult.Show -> onShow?.invoke(result.itemId) // Its screen, not a viewer (feature 005).
                 }
             } finally {
                 opening = false
+                openQueued()
             }
         }
     }
@@ -114,6 +167,7 @@ class OpenCoordinator(
         stopWatchingScreen()
         browser.release()
         report { session.close(it) }
+        openQueued()
     }
 
     /** The app session is ending (restart, erase): let go of the browser. */
@@ -122,6 +176,7 @@ class OpenCoordinator(
         browser.release()
         current = null
         embedSession = null
+        queued = null
     }
 
     private fun show(
@@ -146,19 +201,19 @@ class OpenCoordinator(
             }
         if (url == null || activity == null) {
             report { session.close(it) } // Opened but never shown: nothing stays open, and the tap says so.
-            message.value = OpenMessage.Failed(CaptureFailure.STORAGE_ERROR)
+            say(session.itemId, OpenMessage.Failed(CaptureFailure.STORAGE_ERROR))
             return
         }
         tabReports = false
         val launched =
-            browser.launch(activity, url, appItem(activity.resources, app, session)) { shown ->
+            browser.launch(activity, url, appItem(activity.resources, app, session), extraItems = tabItems()) { shown ->
                 tabReports = true
                 report { if (shown) session.shown(it) else session.hidden(it) }
             }
         if (launched == CustomTabsBrowser.Launched.NONE) {
             browser.release()
             report { session.close(it) }
-            message.value = OpenMessage.NoBrowser
+            say(session.itemId, OpenMessage.NoBrowser)
             return
         }
         current = session
@@ -221,6 +276,7 @@ class OpenCoordinator(
         val address = session.appAddress() ?: return false
         if (!apps.open(activity, pkg, address)) return false
         report { session.close(it) }
+        onHandedOff?.invoke(session.itemId)
         Log.i(TAG, "Opened in the source app")
         return true
     }

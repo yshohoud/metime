@@ -90,9 +90,9 @@ class ExportSchemaContractTest {
             for (playlist in json["playlists"]) {
                 val expected =
                     db.playlistQueries
-                        .listEntries(playlist["id"].asText())
+                        .listItemIds(playlist["id"].asText())
                         .executeAsList()
-                        .map { it.item_id }
+                        .mapNotNull { it }
                 // Jackson 3's JsonNode has its own map(); iterate it as a list of nodes.
                 val ids: Iterable<JsonNode> = playlist["itemIds"]
                 assertEquals(expected, ids.map { it.asString() })
@@ -193,6 +193,53 @@ class ExportSchemaContractTest {
             val text = json.toString()
             assertFalse("secret-link" in text || "Secret text" in text || "Note 1" in text, "nothing identifying")
             assertTrue(json["engagementEvents"].toList().none { it["itemId"].asString() == gone })
+        }
+
+    /**
+     * Feature 006 (T058, data-model.md "Export (additive)"): each playlist carries its entries in
+     * order, Library items and episodes; itemIds keeps the Library items; deleted playlists are left out.
+     */
+    @Test
+    fun playlistsExportTheirEntriesInOrder() =
+        runTest {
+            val support =
+                app.metime.core.playlists
+                    .PlaylistTestSupport()
+                    .start()
+            val core = support.core.also { cores += it }
+            val video = support.item(1)
+            val (_, episodes) = support.show(2, episodes = 1)
+            val article = support.item(3)
+            val kept =
+                (
+                    core.playlists.create(
+                        "Commute",
+                    ) as app.metime.core.playlists.PlaylistCreateResult.Created
+                ).playlistId
+            val gone =
+                (
+                    core.playlists.create(
+                        "Gone",
+                    ) as app.metime.core.playlists.PlaylistCreateResult.Created
+                ).playlistId
+            listOf(
+                app.metime.core.playlists.PlaylistTarget
+                    .Item(video),
+                app.metime.core.playlists.PlaylistTarget
+                    .Episode(episodes[0]),
+                app.metime.core.playlists.PlaylistTarget
+                    .Item(article),
+            ).forEach { core.playlists.add(kept, it) }
+            core.playlists.delete(gone)
+
+            val playlists = core.exported()["playlists"].toList()
+            assertEquals(listOf(kept), playlists.map { it["id"].asString() })
+            val entries = playlists.single()["entries"].toList()
+            assertEquals(
+                listOf("itemId" to video, "episodeId" to episodes[0], "itemId" to article),
+                entries.map { entry -> entry.propertyNames().single().let { it to entry[it].asString() } },
+            )
+            assertEquals(listOf(video, article), playlists.single()["itemIds"].toList().map { it.asString() })
         }
 
     /** T101: the example in docs/export-format.md stays a valid export. */

@@ -45,6 +45,7 @@ data class DrainReport(
  * first, then applied to the library in one transaction (item, `saved` event and queued lookup).
  * Nothing here uses the network (FR-005).
  */
+@Suppress("TooManyFunctions") // The share entry point's whole contract; the playlist part is in SharePlaylists.
 class CaptureService internal constructor(
     private val platform: PlatformServices,
     private val dispatcher: CoroutineDispatcher,
@@ -52,6 +53,16 @@ class CaptureService internal constructor(
     private val lookups: DetailsLookupService,
 ) {
     val inbox = CaptureInbox(platform)
+
+    /**
+     * Feature 006 (research R8): the inbox entry of the last share that came back [CaptureOutcome.Queued],
+     * so its confirmation can still add it to playlists through [choosePlaylists].
+     */
+    @kotlin.concurrent.Volatile
+    var lastQueuedEntryId: String? = null
+        private set
+
+    private val sharePlaylists = SharePlaylists(platform)
 
     /** Applies keep running after [capture] stops waiting for them, so a slow save still finishes. */
     private val scope = CoroutineScope(SupervisorJob() + dispatcher)
@@ -92,8 +103,25 @@ class CaptureService internal constructor(
                 }
             }
         }
-        return outcome ?: CaptureOutcome.Queued
+        val result = outcome ?: CaptureOutcome.Queued
+        lastQueuedEntryId = entry.id.takeIf { result == CaptureOutcome.Queued }
+        return result
     }
+
+    /**
+     * Feature 006 (Story 3, research R8): adds the share in inbox entry [entryId] to [playlistIds]. A
+     * share still waiting records the choice, applied with it; one applied meanwhile is added now.
+     * False when the share is unknown (applied long ago, or never queued).
+     */
+    @Throws(Exception::class)
+    suspend fun choosePlaylists(
+        entryId: String,
+        playlistIds: List<String>,
+    ): Boolean =
+        withContext(dispatcher) {
+            inbox.choosePlaylists(entryId, playlistIds) ||
+                connection()?.let { sharePlaylists.addLate(it, entryId, playlistIds) } == true
+        }
 
     /** Waits for every apply [capture] stopped waiting for (the extension, before it lets go of the library). */
     internal suspend fun awaitPending() {
@@ -230,6 +258,7 @@ class CaptureService internal constructor(
         // The share is saved: its entry goes first, so the optional picture can't change that outcome
         // or set a saved share aside (T108 review).
         val preview = if (outcome is CaptureOutcome.Saved) previewOf(entry) else null
+        sharePlaylists.applied(library, entry, outcome)
         inbox.remove(entry.id)
         if (outcome is CaptureOutcome.Saved && preview != null) keepSharedPicture(library, outcome.itemId, preview)
         return outcome

@@ -5,12 +5,15 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -71,6 +74,49 @@ class AccessibilityTest {
         }
     }
 
+    /** Feature 006 T061 (FR-051, SC-008): the add sheet, the Playlists tab with a playlist, and its screen. */
+    @Test
+    fun playlistsPassTheAccessibilityChecks() {
+        val core = TestApp.app.session.value.core
+        if (!core.supportsPlaylists) return
+        val id =
+            app.metime.android.open.OpenTestItems
+                .add("https://example.com/article", title = "Slow mornings")
+        val playlistId =
+            kotlinx.coroutines.runBlocking {
+                TestApp.app.session.value
+                    .awaitStarted()
+                (core.playlists.create("Commute") as app.metime.core.playlists.PlaylistCreateResult.Created).playlistId
+            }
+        (compose as AndroidComposeTestRule<*, *>).enableAccessibilityChecks()
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        compose.waitUntil(
+            TIMEOUT_MS,
+        ) { compose.onAllNodes(hasTestTag("feed_item_$id")).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("feed_item_$id").performTouchInput { longClick() }
+        compose.onNodeWithTag("menu_add_to_playlist").performClick()
+        compose.waitUntil(TIMEOUT_MS) {
+            compose.onAllNodes(hasTestTag("add_to_playlist_sheet")).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.waitForIdle()
+        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onNode(hasText("Commute")).performClick()
+        compose.waitForIdle()
+
+        compose.onNodeWithTag("nav_playlists").performClick()
+        compose.waitUntil(TIMEOUT_MS) {
+            compose.onAllNodes(hasTestTag("playlist_$playlistId")).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.waitForIdle()
+        compose.onRoot().tryPerformAccessibilityChecks()
+        compose.onNodeWithTag("playlist_$playlistId").performClick()
+        compose.waitUntil(
+            TIMEOUT_MS,
+        ) { compose.onAllNodes(hasTestTag("playlist_play")).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitForIdle()
+        compose.onRoot().tryPerformAccessibilityChecks()
+    }
+
     /** Feature 004 T080 (FR-061, SC-008): the YouTube notice and viewer, and a post's viewer. */
     @Test
     fun theViewersPassTheAccessibilityChecks() {
@@ -122,7 +168,10 @@ class AccessibilityTest {
                 compose
                     .onAllNodes(hasClickAction() and !hasLabel(), useUnmergedTree = false)
                     .fetchSemanticsNodes()
-            assertTrue("$area has ${unlabelled.size} unlabelled controls", unlabelled.isEmpty())
+            assertTrue(
+                "$area has ${unlabelled.size} unlabelled controls: ${unlabelled.map { it.config.toString() }}",
+                unlabelled.isEmpty(),
+            )
         }
     }
 

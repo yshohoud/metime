@@ -7,6 +7,7 @@ import app.metime.android.library.LibraryState
 import app.metime.android.library.PictureLoader
 import app.metime.android.open.OpenCoordinator
 import app.metime.android.player.EpisodePlayer
+import app.metime.android.playlists.PlaylistRunner
 import app.metime.android.shows.AddShowRequest
 import app.metime.android.shows.FeedCheckRunner
 import app.metime.android.shows.OkHttpFeedFetcher
@@ -84,6 +85,19 @@ class AppSession(
     /** Feature 005: "Add podcast or blog" is open, or null. */
     val addShow = MutableStateFlow<AddShowRequest?>(null)
 
+    /** Feature 006: the playlist open in the Playlists tab, or null for the list. */
+    val playlistRoute = MutableStateFlow<String?>(null)
+
+    /** Feature 006: "Add to playlist" is open for this item or episode, or null. */
+    val addToPlaylist = MutableStateFlow<app.metime.core.playlists.PlaylistTarget?>(null)
+
+    /** Feature 006: short messages shown over any area ("Added to Commute"). */
+    val notices = MutableSharedFlow<String>(extraBufferCapacity = 4)
+
+    /** Feature 006: runs the playlist playing, on screen or not (FR-047); null without playlists. */
+    val playlistRunner: PlaylistRunner? =
+        if (core.supportsPlaylists) PlaylistRunner(this, sessionScope) else null
+
     init {
         opening?.onShow = { showRoute.value = ShowRoute(it) }
     }
@@ -115,6 +129,11 @@ class AppSession(
                 failure.value = true
             }
         }
+
+    init {
+        // After startJob, which the runner waits for.
+        playlistRunner?.let { runner -> sessionScope.launch(Dispatchers.Main) { runner.start() } }
+    }
 
     /**
      * Runs [block] on the library thread, after startup. A storage error (disk full, I/O, a
@@ -180,6 +199,7 @@ class AppSession(
         // an erase the picture cache is emptied too (contract, Erase).
         pictures.shutdown(clear = clearPictures)
         withContext(Dispatchers.Main) {
+            playlistRunner?.stop()
             opening?.shutdown()
             feedChecks?.stop()
             // The episode playing keeps its place before the library closes (feature 005).

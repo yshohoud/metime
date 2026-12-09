@@ -43,7 +43,11 @@ mergeRows:
 SELECT feed_episode.id, episode_key, title, summary, content_is_full, published_at, feed_order,
        duration_seconds, media_url, media_type, media_mime, web_url, artwork_url, state,
        progress_seconds, in_feed, content_hash,
-       EXISTS (SELECT 1 FROM engagement_event WHERE engagement_event.episode_id = feed_episode.id) AS has_events
+       EXISTS (SELECT 1 FROM engagement_event WHERE engagement_event.episode_id = feed_episode.id) AS has_events,
+       EXISTS (
+           SELECT 1 FROM playlist_entry JOIN playlist ON playlist.id = playlist_entry.playlist_id
+           WHERE playlist_entry.episode_id = feed_episode.id AND playlist.deleted_at IS NULL
+       ) AS in_playlist
 FROM feed_episode WHERE show_id = ?;
 
 contentOf:

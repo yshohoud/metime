@@ -76,7 +76,15 @@ class CardMenuTest {
                 .getOrNull(SemanticsActions.CustomActions)
                 .orEmpty()
                 .map { it.label }
-        assertEquals(listOf(res.getString(R.string.mark_finished), res.getString(R.string.delete_item)), actions)
+        // Debug builds have playlists (feature 006, T001): "Add to playlist" comes before Delete.
+        assertEquals(
+            listOf(
+                res.getString(R.string.mark_finished),
+                res.getString(R.string.add_to_playlist),
+                res.getString(R.string.delete_item),
+            ),
+            actions,
+        )
         val markFinished = node.config.getOrNull(SemanticsActions.CustomActions)!!.first()
         compose.runOnUiThread { markFinished.action() }
         compose.waitUntil(TIMEOUT_MS) { OpenTestItems.state(id) == "finished" }

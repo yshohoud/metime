@@ -2,10 +2,22 @@ package app.metime.android.player
 
 import android.app.PendingIntent
 import android.content.Intent
+import androidx.annotation.OptIn
+import androidx.media3.common.ForwardingPlayer
+import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import app.metime.android.MainActivity
 import app.metime.android.MeTimeApplication
+import app.metime.android.playlists.previous
+import app.metime.core.playlists.PlayStep
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
 /**
  * The episode playing in a media session (feature 005 T085, FR-042): the notification and lock-screen
@@ -14,6 +26,7 @@ import app.metime.android.MeTimeApplication
  */
 class PlaybackService : MediaSessionService() {
     private var session: MediaSession? = null
+    private val scope = MainScope()
 
     override fun onCreate() {
         super.onCreate()
@@ -25,7 +38,17 @@ class PlaybackService : MediaSessionService() {
                 Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
-        session = MediaSession.Builder(this, player).setSessionActivity(open).build()
+        val forwarding = PlaylistForwardingPlayer(player, application as MeTimeApplication)
+        session = MediaSession.Builder(this, forwarding).setSessionActivity(open).build()
+        // Next and Previous come and go with the playlist (R7): the controllers are told each time.
+        scope.launch {
+            (application as MeTimeApplication).session.collectLatest { appSession ->
+                appSession.core.playlistPlayback.state
+                    .map { forwarding.playlistLive() }
+                    .distinctUntilChanged()
+                    .collect { forwarding.commandsChanged() }
+            }
+        }
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
@@ -37,9 +60,91 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        scope.cancel()
         // The player belongs to the app; only the session is let go.
         session?.release()
         session = null
         super.onDestroy()
+    }
+}
+
+/**
+ * Feature 006 (T033): the notification's, lock screen's and headphones' Next and Previous move the
+ * playlist playing (FR-043), offered only while one plays. Without one, the player is as it was.
+ */
+@OptIn(UnstableApi::class)
+private class PlaylistForwardingPlayer(
+    player: Player,
+    private val metime: MeTimeApplication,
+) : ForwardingPlayer(player) {
+    /** The session's listeners, each wrapped so the player's own command changes keep the playlist's. */
+    private val listeners = mutableMapOf<Player.Listener, Player.Listener>()
+
+    override fun addListener(listener: Player.Listener) {
+        if (listener in listeners) return
+        val wrapped =
+            object : Player.Listener by listener {
+                // A new episode loading reports the player's commands, which lack Next: add the playlist's back.
+                override fun onAvailableCommandsChanged(availableCommands: Player.Commands) =
+                    listener.onAvailableCommandsChanged(this@PlaylistForwardingPlayer.availableCommands)
+            }
+        listeners[listener] = wrapped
+        super.addListener(wrapped)
+    }
+
+    override fun removeListener(listener: Player.Listener) {
+        listeners.remove(listener)?.let { super.removeListener(it) }
+    }
+
+    /** Tells the session's controllers (the notification, the lock screen) what's offered now. */
+    fun commandsChanged() {
+        val commands = availableCommands
+        listeners.values.toList().forEach { it.onAvailableCommandsChanged(commands) }
+    }
+
+    fun playlistLive(): Boolean {
+        val core = metime.session.value.core
+        if (!core.supportsPlaylists) return false
+        val step =
+            core.playlistPlayback.state.value
+                ?.step ?: return false
+        return step != PlayStep.Ended
+    }
+
+    override fun getAvailableCommands(): Player.Commands {
+        val own = super.getAvailableCommands()
+        if (!playlistLive()) return own
+        val builder = own.buildUpon()
+        NEXT_PREVIOUS.forEach { builder.add(it) }
+        return builder.build()
+    }
+
+    override fun isCommandAvailable(command: Int): Boolean =
+        (playlistLive() && command in NEXT_PREVIOUS) || super.isCommandAvailable(command)
+
+    override fun seekToNext() = next { super.seekToNext() }
+
+    override fun seekToNextMediaItem() = next { super.seekToNextMediaItem() }
+
+    override fun seekToPrevious() = previous { super.seekToPrevious() }
+
+    override fun seekToPreviousMediaItem() = previous { super.seekToPreviousMediaItem() }
+
+    private inline fun next(alone: () -> Unit) {
+        if (playlistLive()) metime.session.value.launch { playlistPlayback.next() } else alone()
+    }
+
+    private inline fun previous(alone: () -> Unit) {
+        if (playlistLive()) previous(metime.session.value) else alone()
+    }
+
+    private companion object {
+        val NEXT_PREVIOUS =
+            setOf(
+                COMMAND_SEEK_TO_NEXT,
+                COMMAND_SEEK_TO_NEXT_MEDIA_ITEM,
+                COMMAND_SEEK_TO_PREVIOUS,
+                COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM,
+            )
     }
 }

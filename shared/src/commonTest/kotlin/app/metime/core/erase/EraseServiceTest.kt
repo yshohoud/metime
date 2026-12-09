@@ -4,6 +4,7 @@ import app.metime.core.AppCore
 import app.metime.core.StartupState
 import app.metime.core.fakes.LibraryFixtures
 import app.metime.core.fakes.TestPlatformServices
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import okio.Path
 import kotlin.test.AfterTest
@@ -92,6 +93,42 @@ class EraseServiceTest {
             assertEquals(0, c.libraryCounts().items)
             // Back to the defaults: the recorded consent time is gone.
             assertNull(c.settings.current.value.crashReports.consentedAt)
+        }
+
+    /** Feature 006 (T059): playlists, their entries and a playlist playing are gone after an erase. */
+    @Test
+    fun eraseRemovesPlaylistsAndStopsOneThatIsPlaying() =
+        runTest {
+            val support =
+                app.metime.core.playlists
+                    .PlaylistTestSupport(platform)
+                    .start()
+            val c = support.core.also { cores += it }
+            val list =
+                (
+                    c.playlists.create(
+                        "Commute",
+                    ) as app.metime.core.playlists.PlaylistCreateResult.Created
+                ).playlistId
+            c.playlists.add(
+                list,
+                app.metime.core.playlists.PlaylistTarget
+                    .Item(support.item(1)),
+            )
+            c.playlistPlayback.play(list)
+            kotlin.test.assertNotNull(c.playlistPlayback.state.value)
+
+            assertEquals(EraseResult.Completed, c.eraseAll())
+
+            assertNull(c.playlistPlayback.state.value, "nothing plays from an erased library")
+            assertIs<StartupState.Ready>(c.start())
+            assertEquals(emptyList(), c.playlists.list().first())
+            assertEquals(
+                0L,
+                c.connection.database.playlistQueries
+                    .countEntries()
+                    .executeAsOne(),
+            )
         }
 
     @Test

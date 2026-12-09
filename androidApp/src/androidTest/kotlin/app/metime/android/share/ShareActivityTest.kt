@@ -2,12 +2,17 @@ package app.metime.android.share
 
 import android.content.Intent
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.metime.android.R
 import app.metime.android.shell.TestApp
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -70,7 +75,7 @@ class ShareActivityTest {
     fun aSharedLinkIsSavedAndTheShareClosesWithinASecond() {
         // Measured from when the activity is running; the emulator's own launch time isn't MeTime's.
         val scenario = share("Watch this: https://example.com/articles/a?utm_source=x", subject = "A title")
-        awaitFinished(scenario, withinMillis = 1_000)
+        awaitFinished(scenario, withinMillis = saved(1_000))
         val item = items().single()
         assertEquals("https://example.com/articles/a", item.url)
         assertEquals("A title", item.title)
@@ -79,7 +84,7 @@ class ShareActivityTest {
 
     @Test
     fun onlineTheItemGetsItsTitleAndAKeptPictureWithoutOpeningTheLibrary() {
-        awaitFinished(share(site.url("/article/mornings")), withinMillis = 1_000)
+        awaitFinished(share(site.url("/article/mornings")), withinMillis = saved(1_000))
         val deadline = System.currentTimeMillis() + 10_000
         var item = items().single()
         val picture = File(TestApp.app.filesDir, "metime/pictures/${item.id}.jpg")
@@ -134,13 +139,13 @@ class ShareActivityTest {
             share("https://example.com/from-youtube") {
                 putExtra("androidx.core.app.EXTRA_CALLING_PACKAGE", "com.google.android.youtube")
             },
-            withinMillis = 1_000,
+            withinMillis = saved(1_000),
         )
         awaitFinished(
             share("https://example.com/from-chrome") {
                 putExtra(Intent.EXTRA_REFERRER, android.net.Uri.parse("android-app://com.android.chrome"))
             },
-            withinMillis = 1_000,
+            withinMillis = saved(1_000),
         )
         val byUrl = items().associateBy { it.url }
         assertEquals("youtube", byUrl["https://example.com/from-youtube"]?.sharedFromApp)
@@ -158,19 +163,63 @@ class ShareActivityTest {
 
     @Test
     fun theSameLinkSharedTwiceIsOneItem() {
-        awaitFinished(share("https://youtu.be/dQw4w9WgXcQ"), withinMillis = 1_000)
-        awaitFinished(share("https://www.youtube.com/watch?v=dQw4w9WgXcQ&si=abc"), withinMillis = 1_000)
+        awaitFinished(share("https://youtu.be/dQw4w9WgXcQ"), withinMillis = saved(1_000))
+        awaitFinished(share("https://www.youtube.com/watch?v=dQw4w9WgXcQ&si=abc"), withinMillis = saved(1_000))
         assertEquals(1, items().size)
     }
 
     @Test
     fun aShareOnFirstLaunchAlsoSetsUpTheApp() {
         // freshInstall() left no library: the share's session creates it.
-        awaitFinished(share("https://example.com/first"), withinMillis = 2_000)
+        awaitFinished(share("https://example.com/first"), withinMillis = saved(2_000))
         assertEquals(listOf("https://example.com/first"), items().map { it.url })
     }
 
+    /** Feature 006 (T046): "Saved to Me Time" with Add to playlist, and the item lands in the playlist. */
+    @Test
+    fun theSavedCardAddsTheItemToAPlaylist() {
+        if (!TestApp.app.session.value.core.supportsPlaylists) return
+        val playlistId =
+            runBlocking {
+                TestApp.app.session.value
+                    .awaitStarted()
+                (
+                    TestApp.app.session.value.core.playlists
+                        .create("Later") as app.metime.core.playlists.PlaylistCreateResult.Created
+                ).playlistId
+            }
+        val scenario = share(site.url("/article/mornings"))
+        compose.waitUntil(
+            5_000,
+        ) { compose.onAllNodesWithTag("share_add_to_playlist").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("share_add_to_playlist").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Later").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Later").performClick()
+        awaitFinished(scenario, withinMillis = 5_000)
+        val entries =
+            runBlocking {
+                TestApp.app.session.value.core.playlists
+                    .entries(playlistId, null, 10)
+                    .entries
+            }
+        assertEquals(
+            listOf(items().single().id),
+            entries.map {
+                (it.target as app.metime.core.playlists.EntryTarget.Item).item.id
+            },
+        )
+    }
+
     private companion object {
+        /**
+         * Where playlists are on, "Saved" stays 4 s with Add to playlist (feature 006, R8), and
+         * longer if accessibility settings ask.
+         */
+        fun saved(millis: Long): Long =
+            if (TestApp.app.session.value.core.supportsPlaylists) millis + SAVED_CARD_MILLIS else millis
+
+        const val SAVED_CARD_MILLIS = 8_000L
+
         /** The problem card's 6 s, with room for accessibility settings that lengthen it. */
         const val PROBLEM_TIMEOUT_MILLIS = 15_000L
     }

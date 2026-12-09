@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Feature 006: playlists on Android (Android first). iOS uses the same words in its phase. -->
+<resources>
+    <!-- Playlists tab and playlist screen (FR-002) -->
+    <string name="playlist_new">New playlist</string>
+    <plurals name="playlist_entries">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <string name="playlist_summary">%1$s · %2$s</string>
+    <string name="playlist_play">Play</string>
+    <string name="playlist_continue">Continue</string>
+    <string name="playlist_play_from_beginning">Play from the beginning</string>
+    <string name="playlist_back">Back to playlists</string>
+    <string name="playlist_menu">Playlist actions</string>
+    <string name="playlist_rename">Rename</string>
+    <string name="playlist_delete">Delete playlist</string>
+    <string name="playlist_deleted">Playlist deleted</string>
+    <string name="playlist_empty_headline">Nothing in this playlist yet</string>
+    <string name="playlist_empty_body">Long-press anything in your Library, or an episode in a show, and choose Add to playlist.</string>
+    <string name="playlist_empty_next">Items you add play one after another.</string>
+    <string name="playlist_finished">Finished</string>
+    <string name="playlist_entry_actions">Item actions</string>
+    <string name="playlist_play_from_here">Play from here</string>
+    <string name="playlist_remove">Remove from playlist</string>
+    <string name="playlist_removed">Removed from playlist</string>
+    <string name="playlist_move_up">Move up</string>
+    <string name="playlist_move_down">Move down</string>
+    <string name="playlist_move_top">Move to top</string>
+    <string name="playlist_move_bottom">Move to bottom</string>
+    <string name="playlist_entry_position">%1$d of %2$d</string>
+    <string name="playlist_change_failed">The playlist couldn\'t be changed. Try again.</string>
+    <string name="playlist_load_failed">The playlist couldn\'t be read. Try again.</string>
+    <string name="playlist_all_finished">You\'ve finished everything here. Play from the beginning?</string>
+    <string name="playlist_nothing_playable">Nothing here can be played right now.</string>
+    <string name="playlist_kind_episode">Episode</string>
+
+    <!-- Name dialog (FR-001, FR-003) -->
+    <string name="playlist_name">Name</string>
+    <string name="playlist_create">Create</string>
+    <string name="playlist_save">Save</string>
+    <string name="playlist_name_empty">Give the playlist a name.</string>
+    <string name="playlist_name_too_long">Names can be up to 100 characters.</string>
+    <string name="playlist_name_taken">You already have a playlist with this name.</string>
+
+    <!-- Adding (FR-010, FR-011) -->
+    <string name="add_to_playlist">Add to playlist</string>
+    <string name="add_to_playlist_title">Add to playlist</string>
+    <string name="add_to_playlist_contains">Already in this playlist</string>
+    <string name="added_to_playlist">Added to %s</string>
+    <string name="already_in_playlist">Already in %s</string>
+    <string name="playlist_full">This playlist is full (%d items).</string>
+    <string name="playlist_not_addable">This can\'t be added to a playlist.</string>
+
+    <!-- Playing (FR-043, FR-041) -->
+    <string name="playlist_bar_position">%1$s · %2$d of %3$d</string>
+    <string name="playlist_previous">Previous in playlist</string>
+    <string name="playlist_next">Next in playlist</string>
+    <string name="playlist_stop">Stop playlist</string>
+    <string name="playlist_continue_next">Continue: Next</string>
+    <string name="playlist_waiting">Waiting for you to come back to MeTime</string>
+    <string name="playlist_next_when_ready">Press Next when you\'re done</string>
+    <string name="playlist_open">Open playlist</string>
+    <string name="playlist_ended">End of playlist</string>
+    <string name="playlist_item_skipped">That item couldn\'t be played, so it was skipped.</string>
+
+    <!-- Share confirmation (FR-020, FR-022) -->
+    <string name="share_saved_add_to_playlist">Add to playlist</string>
+</resources>
