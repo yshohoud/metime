@@ -124,6 +124,62 @@ class NoNetworkTrafficTest {
         assertEquals("bytes sent by the app", 0L, TrafficStats.getUidTxBytes(uid) - before)
     }
 
+    /** Feature 006 T060 (FR-053, SC-007): making, filling, reordering and deleting playlists sends nothing. */
+    @Test
+    fun playlistsSendNothing() {
+        TestApp.sampleLibrary()
+        val core =
+            runBlocking {
+                TestApp.app.session.value
+                    .awaitStarted()
+                TestApp.app.session.value.core.settings.run {
+                    setCrashReports(false, null)
+                    setUsageDiagnostics(false, null)
+                }
+                TestApp.app.restartCore().await()
+                TestApp.app.session.value
+                    .also { it.awaitStarted() }
+                    .core
+            }
+        if (!core.supportsPlaylists) return
+        val uid = Process.myUid()
+        val before = TrafficStats.getUidTxBytes(uid)
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        compose.waitUntil(
+            TIMEOUT_MS,
+        ) { compose.onAllNodes(hasTestTag("library_feed")).fetchSemanticsNodes().isNotEmpty() }
+        val playlistId =
+            runBlocking {
+                val id =
+                    (
+                        core.playlists.create("Quiet") as app.metime.core.playlists.PlaylistCreateResult.Created
+                    ).playlistId
+                LibraryRows.items(TestApp.app).take(3).forEach {
+                    core.playlists.add(
+                        id,
+                        app.metime.core.playlists.PlaylistTarget
+                            .Item(it.id),
+                    )
+                }
+                id
+            }
+        compose.onNodeWithTag("nav_playlists").performClick()
+        compose.waitUntil(TIMEOUT_MS) {
+            compose.onAllNodes(hasTestTag("playlist_$playlistId")).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("playlist_$playlistId").performClick()
+        compose.waitForIdle()
+        runBlocking {
+            val entries = core.playlists.entries(playlistId, null, 10).entries
+            core.playlists.move(playlistId, entries.first().id, 2)
+            core.playlists.remove(playlistId, entries.last().id)
+            core.playlists.delete(playlistId)
+        }
+        Thread.sleep(SETTLE_MS)
+        assertFalse("the diagnostics SDK was asked to start", TestApp.app.diagnostics.wasStartRequested)
+        assertEquals("bytes sent by the app", 0L, TrafficStats.getUidTxBytes(uid) - before)
+    }
+
     /**
      * Feature 004 T036 (FR-050, SC-006): browsing a Library of web, YouTube and Facebook items loads
      * no page, player or embed. These items have no pictures, so the only requests the Library may

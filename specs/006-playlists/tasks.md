@@ -218,8 +218,8 @@ Android fix review (a5f5675), open:
 
 - [X] T058 Export: `playlists[].entries` (data-model.md "Export (additive)" `entries`; `{itemId}` or `{episodeId}` in order), `itemIds` kept, deleted playlists left out, in `shared/src/commonMain/kotlin/app/metime/core/export/ExportService.kt` and `ExportModel.kt`, with a test in `shared/src/commonTest/kotlin/app/metime/core/export/` against the JSON schema; update `docs/export-format.md` (research R10, FR-050)
 - [X] T059 [P] Erase test: playlists and entries gone after "erase everything" (`shared/src/commonTest/kotlin/app/metime/core/erase/`)
-- [ ] T060 [P] Extend `androidApp/src/androidTest/kotlin/app/metime/android/privacy/NoNetworkTrafficTest.kt`: making, filling, reordering and deleting playlists sends nothing (FR-053, SC-007)
-- [ ] T061 [P] `androidApp/src/androidTest/kotlin/app/metime/android/a11y/AccessibilityTest.kt`: Playlists tab, playlist screen, add sheet, bar, share card pass the checks; reorder works by TalkBack actions (FR-051, SC-008)
+- [X] T060 [P] Extend `androidApp/src/androidTest/kotlin/app/metime/android/privacy/NoNetworkTrafficTest.kt`: making, filling, reordering and deleting playlists sends nothing (FR-053, SC-007)
+- [X] T061 [P] `androidApp/src/androidTest/kotlin/app/metime/android/a11y/AccessibilityTest.kt`: Playlists tab, playlist screen, add sheet, bar, share card pass the checks; reorder works by TalkBack actions (FR-051, SC-008)
 - [ ] T062 [P] Performance: a 1,000-entry playlist and 300 playlists in the sample library (`shared:generateSampleLibrary`); the playlist and the Playlists tab open and scroll without jank, a move applies at once; record in `docs/performance.md` (SC-005, spec Edge Cases)
 - [ ] T063 Docs: `docs/REVIEW_INVARIANTS.md` (entries never delete items, one live play-through, names never logged), `docs/architecture.md` (playlists and play-through; "add a playlist field" how-to) (research R12)
 - [ ] T064 Code review with the code-reviewer agent across the core and Android changes; fix every medium or higher finding; check `docs/REVIEW_INVARIANTS.md`, including that no log line or diagnostic carries a playlist name (Constitution X, research R12)
