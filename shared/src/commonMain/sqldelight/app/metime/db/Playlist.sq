@@ -13,7 +13,8 @@ CREATE TABLE playlist (
 
 CREATE INDEX playlist_live_updated ON playlist (updated_at DESC) WHERE deleted_at IS NULL;
 
--- Positions are dense 0..n-1 per playlist, kept by PlaylistsRepository (no UNIQUE: moves shift ranges).
+-- Positions are ordered and unique per playlist (gaps allowed after a duplicate merge), kept by
+-- PlaylistsRepository (no UNIQUE constraint: moves shift ranges).
 CREATE TABLE playlist_entry (
     id TEXT NOT NULL PRIMARY KEY,
     playlist_id TEXT NOT NULL REFERENCES playlist (id) ON DELETE CASCADE,

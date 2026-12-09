@@ -229,8 +229,8 @@ class MeTimeApplication : Application() {
                 credentials = credentials,
                 // Feature 005 US6 (T090): podcasts and blogs on Android.
                 supportsShows = true,
-                // Feature 006 (T001): playlists in debug builds until the Android merge point (T065).
-                supportsPlaylists = BuildConfig.DEBUG,
+                // Feature 006 (T065): playlists on Android.
+                supportsPlaylists = true,
             )
         val core = AppCore(platform, overrides.schema)
         core.testPictures = overrides.testPictures

@@ -69,6 +69,13 @@ class SpotifyProfileTest {
         assertEquals(0, plan.startAtSeconds)
     }
 
+    /** Feature 006 (FR-043): a playlist's Previous can start the episode again, as with YouTube. */
+    @Test
+    fun theViewerCanStartItAgain() {
+        val html = embed(item(episode)).page.html
+        assertTrue("restart: function () { if (controller) { controller.seek(0); controller.resume(); } }" in html)
+    }
+
     @Test
     fun spotifysScriptMayEvaluateCodeOnItsPageOnly() {
         // Spotify's iFrame API script calls eval: without 'unsafe-eval' the player never loads (tester's

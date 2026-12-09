@@ -126,7 +126,15 @@ internal fun previous(session: AppSession) {
     val listening = (live.step as? PlayStep.Listen)?.episodeId
     // Only the playlist's own episode counts: another one playing keeps its place.
     val ours = listening != null && episodes?.current?.value?.episodeId == listening
-    val at = if (ours) episodes?.positionSeconds() ?: 0 else 0
+    // A video in the embed viewer reports its place too: after 5 s, Previous restarts it (FR-043).
+    val watching = (live.step as? PlayStep.Watch)?.itemId
+    val viewer = session.opening?.embedSession?.takeIf { watching != null && it.itemId == watching }
+    val at =
+        when {
+            ours -> episodes?.positionSeconds() ?: 0
+            viewer != null -> viewer.positionSeconds ?: 0
+            else -> 0
+        }
     session.launch {
         if (playlistPlayback.previous(at) != PlaylistBack.RESTART) return@launch
         if (ours) {

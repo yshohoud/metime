@@ -81,6 +81,7 @@ private class PlaylistForwardingPlayer(
     private val listeners = mutableMapOf<Player.Listener, Player.Listener>()
 
     override fun addListener(listener: Player.Listener) {
+        if (listener in listeners) return
         val wrapped =
             object : Player.Listener by listener {
                 // A new episode loading reports the player's commands, which lack Next: add the playlist's back.

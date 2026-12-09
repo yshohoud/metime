@@ -85,6 +85,7 @@ class PlaylistRunner(
     /** The session is ending: let go of the player, the opener and the app's lifecycle. */
     fun stop() {
         stopped = true
+        notices.resetReplayCache()
         // Never ends on its own: the session waits for its work to finish before closing.
         following?.cancel()
         following = null
@@ -161,6 +162,8 @@ class PlaylistRunner(
         current: PlayThrough,
         itemId: String,
     ) {
+        // The embed viewer already shows it (Previous's restart there): the viewer starts it again itself.
+        if (session.opening?.embedSession?.itemId == itemId) return
         val activity = host?.get()?.takeUnless { it.isFinishing || it.isDestroyed }
         if (activity == null) {
             waitingForHost = current
