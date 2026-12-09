@@ -52,7 +52,7 @@ one; the test fails above 10 s so a regression shows on CI. The largest real fee
 ## Playlists (feature 006: SC-005)
 
 Test: `SampleLibraryTest.manyAndLongPlaylistsStayQuick`. It uses the sample library: 1,000 items,
-300 playlists, and an "Everything" playlist with every item in it. Each read runs off the main
+300 playlists, and an "Everything" playlist of 1,000 entries. Each read runs off the main
 thread, so these times are how long it takes to show something, not jank.
 
 ### 2026-12-08, JVM on an Apple-silicon Mac (not a reference device)

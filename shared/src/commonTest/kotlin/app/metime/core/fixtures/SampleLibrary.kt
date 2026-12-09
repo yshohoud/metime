@@ -87,7 +87,7 @@ object SampleLibrary {
                 listOf(
                     Playlist(id(0, 3), "Weekend", 0, newestSavedAt, newestSavedAt),
                     Playlist(id(1, 3), "Commute", 1, newestSavedAt, newestSavedAt),
-                    // Feature 006 (T062, SC-005): one long playlist, holding every item.
+                    // Feature 006 (T062, SC-005): one long playlist, of the first 1,000 items.
                     Playlist(id(2, 3), "Everything", 2, newestSavedAt, newestSavedAt),
                 ) +
                     // ...and enough small ones for 300 in the tab.
@@ -107,9 +107,11 @@ object SampleLibrary {
                         Note(id(n, 2), item.id, "A thought about this one.", savedAt, savedAt).toRow(),
                     )
                 }
-                db.playlistQueries.insertEntry(
-                    PlaylistEntry(Validation.newId(), playlists[2].id, item.id, null, n.toLong(), savedAt).toRow(),
-                )
+                if (n < LONG_PLAYLIST) {
+                    db.playlistQueries.insertEntry(
+                        PlaylistEntry(Validation.newId(), playlists[2].id, item.id, null, n.toLong(), savedAt).toRow(),
+                    )
+                }
                 if (n in 3 until PLAYLISTS) {
                     db.playlistQueries.insertEntry(
                         PlaylistEntry(Validation.newId(), playlists[n].id, item.id, null, 0, savedAt).toRow(),
@@ -133,6 +135,9 @@ object SampleLibrary {
 
     /** Playlists in the sample (feature 006, T062). */
     const val PLAYLISTS = 300
+
+    /** Entries in the long playlist, inside the 5,000 limit even in the 10,000-item sample. */
+    const val LONG_PLAYLIST = 1_000
 
     private fun item(
         n: Int,
