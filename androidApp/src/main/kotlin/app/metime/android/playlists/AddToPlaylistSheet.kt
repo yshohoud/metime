@@ -51,7 +51,6 @@ import kotlinx.coroutines.launch
  * already hold [target], and "New playlist". [onDone] gets the message to show briefly ("Added to
  * Commute", "Already in Commute", or why it failed), or null when the sheet was dismissed.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddToPlaylistSheet(
     core: AppCore,
@@ -59,20 +58,85 @@ fun AddToPlaylistSheet(
     onDone: (message: String?) -> Unit,
 ) {
     val res = LocalResources.current
+    PlaylistChooser(remember(core, target) { TargetDestination(core, target, res) }, onDone)
+}
+
+/** Where a chosen playlist's add goes: an item or episode, or a share still waiting (research R8). */
+internal interface PlaylistDestination {
+    /** The playlists, marking those that already hold it. */
+    suspend fun choices(): List<PlaylistChoice>
+
+    /** Adds it to [choice]; the message to show. */
+    suspend fun add(choice: PlaylistChoice): String
+
+    /** Makes a playlist named [name] holding it: the message to show, or why the name is refused. */
+    suspend fun create(name: String): NameOutcome
+}
+
+internal sealed interface NameOutcome {
+    data class Done(
+        val message: String,
+    ) : NameOutcome
+
+    data class Refused(
+        val message: String,
+    ) : NameOutcome
+}
+
+/** An item or episode in the library. */
+internal class TargetDestination(
+    private val core: AppCore,
+    private val target: PlaylistTarget,
+    private val res: Resources,
+) : PlaylistDestination {
+    override suspend fun choices() = playlistCall { core.playlists.choices(target) }.orEmpty()
+
+    override suspend fun add(choice: PlaylistChoice) =
+        addMessage(
+            res,
+            playlistCall {
+                core.playlists.add(choice.id, target)
+            },
+        )
+
+    override suspend fun create(name: String): NameOutcome =
+        when (val result = playlistCall { core.playlists.createAndAdd(name, target) }) {
+            is PlaylistCreateResult.Created -> NameOutcome.Done(res.getString(R.string.added_to_playlist, result.name))
+            PlaylistCreateResult.NotAddable -> NameOutcome.Done(res.getString(R.string.playlist_not_addable))
+            else -> NameOutcome.Refused(nameError(res, result))
+        }
+}
+
+/** The playlists, and "New playlist" (which opens first when there are none). */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun PlaylistChooser(
+    destination: PlaylistDestination,
+    onDone: (message: String?) -> Unit,
+) {
     val scope = rememberCoroutineScope()
-    var choices by remember(target) { mutableStateOf<List<PlaylistChoice>?>(null) }
-    var naming by remember(target) { mutableStateOf(false) }
-    LaunchedEffect(target) {
-        choices = playlistCall { core.playlists.choices(target) } ?: emptyList()
+    var choices by remember(destination) { mutableStateOf<List<PlaylistChoice>?>(null) }
+    var naming by remember(destination) { mutableStateOf(false) }
+    LaunchedEffect(destination) {
+        choices = destination.choices()
         // With no playlist yet, the sheet starts at naming the first one.
         if (choices.isNullOrEmpty()) naming = true
     }
     val loaded = choices ?: return
     if (naming) {
-        NewPlaylistForTarget(
-            core,
-            target,
-            onDone,
+        PlaylistNameDialog(
+            title = stringResource(R.string.playlist_new),
+            confirm = stringResource(R.string.playlist_create),
+            initial = "",
+            submit = { name ->
+                when (val outcome = destination.create(name)) {
+                    is NameOutcome.Done -> {
+                        onDone(outcome.message)
+                        null
+                    }
+                    is NameOutcome.Refused -> outcome.message
+                }
+            },
             onDismiss = { if (loaded.isEmpty()) onDone(null) else naming = false },
         )
         return
@@ -97,9 +161,7 @@ fun AddToPlaylistSheet(
                 tag = "add_to_playlist_new",
                 onClick = { naming = true },
             )
-            ChoiceRows(loaded) { choice ->
-                scope.launch { onDone(addMessage(res, playlistCall { core.playlists.add(choice.id, target) })) }
-            }
+            ChoiceRows(loaded) { choice -> scope.launch { onDone(destination.add(choice)) } }
         }
     }
 }
@@ -127,36 +189,6 @@ private fun ChoiceRows(
             )
         }
     }
-}
-
-/** "New playlist" from the sheet: names it and adds [target] to it at once (FR-010). */
-@Composable
-private fun NewPlaylistForTarget(
-    core: AppCore,
-    target: PlaylistTarget,
-    onDone: (message: String?) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val res = LocalResources.current
-    PlaylistNameDialog(
-        title = stringResource(R.string.playlist_new),
-        confirm = stringResource(R.string.playlist_create),
-        initial = "",
-        submit = { name ->
-            when (val result = playlistCall { core.playlists.createAndAdd(name, target) }) {
-                is PlaylistCreateResult.Created -> {
-                    onDone(res.getString(R.string.added_to_playlist, result.name))
-                    null
-                }
-                PlaylistCreateResult.NotAddable -> {
-                    onDone(res.getString(R.string.playlist_not_addable))
-                    null
-                }
-                else -> nameError(res, result)
-            }
-        },
-        onDismiss = onDismiss,
-    )
 }
 
 @Composable
