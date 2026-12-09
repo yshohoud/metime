@@ -42,7 +42,8 @@ playlist, migration 3→4 with `library-v1..v3.db`, the export's `entries`, and 
 | 1 | Library card → Add to playlist → New playlist "Weekend"; add two more items | Playlists tab: "Weekend", 3 items, first item's picture; open it: order added | US1, FR-001, FR-010 |
 | 2 | Add an item already in "Weekend" | "Already in Weekend"; still 3 items | FR-011 |
 | 3 | Show screen → episode → Add to playlist → "Weekend" | Episode at the end of "Weekend"; a show card offers no "Add to playlist" | FR-014 |
-| 4 | Play "Weekend" with: 3-second test video, short audio episode, article | Video plays in MeTime; episode starts by itself within 3 s; then the article opens in MeTime with "3 of 3" and Next; Next ends the play-through | US2, FR-042, FR-045 |
+| 4 | With "Open items in their source app" off, play "Weekend" with: 3-second test video, short audio episode, article | Video plays in MeTime; episode starts by itself within 3 s; then the article opens in MeTime with "3 of 3" and Next; Next ends the play-through | US2, FR-042, FR-045 |
+| 4a | Turn on "Open items in their source app" (YouTube app installed); play "Weekend" | The video opens in the YouTube app; back in MeTime, the playlist shows it with Next; Next starts the episode | Clarifications, FR-041 |
 | 5 | Lock the screen while the audio episode plays, before the article | Audio continues; notification shows next/previous; at the article: "Up next: <title>" paused; unlock and play: the article opens | FR-047 |
 | 6 | Mark the episode finished; tap Play | Starts at the first unfinished entry, passing the finished one; "Play from the beginning" plays all | Clarifications, FR-040 |
 | 7 | Drag the last entry to the top; with TalkBack, use "Move down" | Order changes at once and survives a restart | US4, FR-030 |

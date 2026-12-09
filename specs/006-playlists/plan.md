@@ -14,7 +14,9 @@ a pure `PlaylistQueue` that decides where Play starts, what comes next, and what
 (R3). A single `PlaylistPlayback` session turns those rules into steps (listen, watch, open and
 wait, wait in the background) that the apps carry out with the players they already have: 005's
 episode player, 004's embed viewer and viewers (R2, R6). Progress and events stay with the
-existing listening and viewing sessions. **Android is built first** (spec Clarifications): Media3
+existing listening and viewing sessions. Items open as they do from the Library, so the "Open items
+in their source app" setting applies; an item handed to another app waits until the user returns
+and taps Next. **Android is built first** (spec Clarifications): Media3
 gets next and previous through a forwarding player, the embed viewer and reader get a playlist
 bar, links get a "Next in playlist" action in Custom Tabs, and the share confirmation becomes a
 small card with "Add to playlist" (R7, R8). iOS follows with UI only, because everything else is
@@ -52,7 +54,8 @@ playlist opens and scrolls without jank and a move applies at once (SC-005); the
 within 1 s like today's confirmation (SC-003); Library smoothness unchanged
 
 **Constraints**: works offline and without an account (FR-004); no new network requests (FR-053);
-YouTube never plays in the background (004 FR-022); items in a playlist always open in MeTime (R2);
+YouTube never plays in the background (004 FR-022); items open as from the Library, following
+"Open items in their source app", and a hand-off to another app waits for Next in MeTime (R2);
 playlist names never logged (R12); the share flow still saves before anything else (Constitution
 II)
 

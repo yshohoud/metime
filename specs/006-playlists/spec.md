@@ -26,6 +26,9 @@
   (the item they were on, or else the first unfinished item), and finished items are skipped when
   playing through; they stay in the list, marked finished. "Play from the beginning" plays every
   item, finished ones included (Story 2, FR-040, FR-042).
+- Q: Should items in a playlist follow "Open items in their source app"? → A: Yes. An item opens
+  as it does from the Library; when it goes to its source's app (for example YouTube), the playlist
+  waits until the user comes back to MeTime and taps Next (Story 2, FR-041).
 
 ## Context
 
@@ -137,6 +140,10 @@ first unfinished item and passes over the finished one.
 7a. **Given** MeTime is in the background or the screen is locked, **When** the playlist reaches
    such an item, **Then** the playlist pauses at it (the lock screen and media notification show
    it as next, by title), and it opens when the user returns to MeTime.
+7b. **Given** "Open items in their source app" is on and the YouTube app is installed, **When** the
+   playlist reaches a YouTube video, **Then** it opens in the YouTube app, as it would from the
+   Library, and the playlist waits on it. **When** the user comes back to MeTime, **Then** the
+   playlist shows that item with Next, and Next plays the next item.
 8. **Given** an item can't be played right now (offline, removed by its source, a private video),
    **When** the playlist reaches it, **Then** MeTime says so briefly and goes on to the next item;
    it never stops silently or loops on the failure.
@@ -336,8 +343,11 @@ items: it's gone from the Playlists tab, and its 3 items are still in the Librar
   on when it last stopped, or else the first unfinished item), and "Play from the beginning",
   which plays every item in order, finished ones included. Tapping an item MUST play the playlist
   from that item. When every item is finished, Play is replaced by "Play from the beginning".
-- **FR-041**: Each item MUST play in MeTime's own player for its kind: YouTube videos in feature
-  004's player, podcast episodes in feature 005's audio or video player.
+- **FR-041**: Each item MUST open as it does from the Library: in MeTime's own player for its kind
+  (YouTube videos in feature 004's player, podcast episodes in feature 005's audio or video
+  player), or in its source's app when "Open items in their source app" is on and that app is
+  installed (004 FR-055). An item opened in another app MUST make the playlist wait on it; when the
+  user returns to MeTime, the playlist shows it with Next, and Next plays the next item.
 - **FR-042**: When an item ends, the next unfinished item MUST start by itself, within 3 seconds on
   a typical connection; finished items (played to the end, or marked finished) are passed over and
   stay in the list, except under "Play from the beginning". Next skips finished items the same way;

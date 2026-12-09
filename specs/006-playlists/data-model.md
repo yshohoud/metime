@@ -67,7 +67,8 @@ rows, so a hidden entry keeps its place.
 - **RemovedEntry**: token from a removal for Undo: `playlistId`, `target`, `position`, `addedAt`.
 - **PlayThrough** (state of `PlaylistPlayback`): `playlistId`, `playlistName`, `entryId`,
   `index`, `count` (visible, playable or not), `fromBeginning`, `step` = `Listen(episodeId)` |
-  `Watch(itemId)` | `OpenAndWait(target)` | `WaitingInBackground(target)` | `Ended`.
+  `Watch(itemId)` | `OpenAndWait(target)` | `WaitingInBackground(target)` | `Ended`, and
+  `handedOff` (the current entry went to its source's app; waiting for Next).
 
 ## State transitions
 
@@ -82,6 +83,7 @@ PlayThrough: idle ──play()──► playing(entry)
              playing ──itemEnded / next()──► playing(next unfinished*) | ended
              playing ──previous(pos ≤ 5 s)──► playing(entry before) ; (pos > 5 s) restart entry
              playing ──next step is Watch/OpenAndWait and MeTime is in the background──► waiting
+             playing ──item opened in its source's app (handedOff)──► waiting for Next in MeTime
              waiting ──user returns and plays──► playing
              playing ──something else plays / playlist deleted / stop()──► idle (place kept)
              * finished entries are skipped unless fromBeginning

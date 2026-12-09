@@ -38,6 +38,7 @@ One live play-through (research R6).
 | `next()` / `previous(positionSeconds)` | FR-042, FR-043 |
 | `itemEnded()` | from the player's or viewer's end of an item (005 ended, 004 `ViewerUpdate.Finished`) |
 | `itemFailed(kind)` | passes over with a message (FR-046); never retries the same entry |
+| `handedOff()` | the app opened the current entry in its source's app (`open.in_source_app`): the play-through waits on it until the user taps Next in MeTime (research R2) |
 | `foreground(isInFront)` | the app reports when MeTime comes to or leaves the front (R7) |
 | `stop()` | keeps the place (FR-048) |
 
@@ -46,8 +47,8 @@ One live play-through (research R6).
 | Step | App does |
 |------|----------|
 | `Listen(episodeId)` | `Listening.play(episodeId)` and its player; next/previous on system controls |
-| `Watch(itemId)` | opens or reuses the embed viewer for the item, in MeTime regardless of `open.in_source_app` |
-| `OpenAndWait(target)` | opens the item's viewer in MeTime (reader, embedded post, in-app browser with "Next in playlist") |
+| `Watch(itemId)` | opens the item as from the Library: the embed viewer (reused if open), or the source's app when `open.in_source_app` is on and the app is installed, then `handedOff()` |
+| `OpenAndWait(target)` | opens the item as from the Library (reader, embedded post, in-app browser with "Next in playlist", or its source's app per `open.in_source_app`, then `handedOff()`) |
 | `WaitingInBackground(target)` | system media controls show "Up next: <title>", paused; opens it when MeTime is in front again |
 | `Ended` | closes the playlist bar; nothing else plays |
 

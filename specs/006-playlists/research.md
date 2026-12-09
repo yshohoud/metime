@@ -37,16 +37,20 @@ how each entry plays, from data it already has:
 | Episode without a file (a blog post), any other Library item (article, link, social post, saved YouTube playlist, saved single podcast episode link) | **Open and wait** in MeTime's viewer (reader, in-app browser, embedded post) | `ItemOpener` / `Shows.openEpisode` |
 | Unavailable item, a `NotOpenable` plan, or a deleted show's episode | **Pass over** with a brief message (FR-046) | core |
 
-In a playlist, items always open in MeTime: the "Open items in their source app" setting
-(`open.in_source_app`, 004 FR-055) is not applied, so the playlist's controls stay reachable. The
-viewers still offer "Open in <app>".
+Items open in a playlist exactly as from the Library, following the "Open items in their source
+app" setting (`open.in_source_app`, 004 FR-055; owner's decision, 2026-12-08). When an item is
+handed to its source's app (for example a YouTube video to the YouTube app), MeTime can't tell
+when it ends, so that entry becomes **open and wait**: the play-through waits on it, and when the
+user comes back to MeTime the playlist shows the entry with Next; tapping Next plays the next item.
+With the setting off, or the app not installed, items play in MeTime as in the table.
 
-**Rationale**: The spec asks for MeTime's in-app players; the classification reuses 004's viewer
-plans and 005's player, so nothing is decided twice. Spotify's embed already reports playback
+**Rationale**: The user's setting means the same thing everywhere; the classification reuses 004's
+viewer plans and 005's player, so nothing is decided twice. Spotify's embed already reports playback
 (`tracksPlayback`), so it plays through like YouTube.
 
-**Alternatives**: Honouring `open.in_source_app` (playback would leave MeTime with no way to go on);
-a per-kind list in the apps (would drift between platforms).
+**Alternatives**: Ignoring `open.in_source_app` inside playlists so every item plays in MeTime and
+chains by itself (first proposal; rejected by the owner: the setting should hold everywhere); a
+per-kind list in the apps (would drift between platforms).
 
 ## R3. Play-through rules (core, pure)
 
@@ -133,6 +137,9 @@ benefit over two columns).
   existing `Finished` update it asks for the next step; another embedded item loads in the same
   activity, and its existing `Ready` → play rule starts it because it's on screen (YouTube's
   autoplay rule, 004). An audio item closes the viewer and starts the player.
+- **Handed to another app** (R2): the app opens the item as from the Library and, when it went to
+  the source's app, calls `PlaylistPlayback.handedOff()`. MeTime's playlist screen stays underneath
+  with a "Continue: Next" banner for that entry, shown when the user returns.
 - **Open and wait**: the reader and the embedded-post viewer are MeTime screens and get the same
   bar. Links open in Custom Tabs with an action button "Next in playlist"
   (`CustomTabsIntent.Builder.setActionButton`, a `PendingIntent` back to MeTime); closing the tab
