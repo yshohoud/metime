@@ -421,6 +421,10 @@ Low findings from the code review of PR #14 (2026-12-03); the medium-or-higher o
   (end) in dark mode, Contrast audit on the "Usage diagnostics" row. Check whether the audit caught
   the row mid-transition (a highlight or a switch animating) or a real contrast gap in dark mode
   that shows only at some scroll position, then fix the cause, not the wait.
+  Again on 2026-12-09, iPad this time (PR #38, a change that can't affect iOS): both attempts
+  failed at `AccessibilityAuditUITests.swift:27` with XCTest's own "Timed out while running
+  accessibility audit". On a slow runner a whole-screen audit can outlast XCTest's audit timeout:
+  audit smaller parts (one area per call), or check whether a particular screen makes it slow.
 
 ## Android player: skip buttons swap sides right-to-left (found 2026-12-07)
 
