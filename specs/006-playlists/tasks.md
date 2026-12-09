@@ -210,8 +210,14 @@ Core-stage review (9268677), low findings still open, to fix with the task named
 - Before T065: override `toString` on `PlaylistEntryInfo`, `EntryTarget` and `Entities.Playlist` (titles and names); make `hasResumePlace` false when the place is hidden; a blog post with an audio file opens as a post (mirror `type != BLOG`); give the v4 fixture's deleted playlist a far-future `deleted_at`.
 - Open question, no change yet: an episode only in a playlist deleted under a day ago can go with a feed check during the Undo window.
 
-- [ ] T058 Export: `playlists[].entries` (data-model.md "Export (additive)" `entries`; `{itemId}` or `{episodeId}` in order), `itemIds` kept, deleted playlists left out, in `shared/src/commonMain/kotlin/app/metime/core/export/ExportService.kt` and `ExportModel.kt`, with a test in `shared/src/commonTest/kotlin/app/metime/core/export/` against the JSON schema; update `docs/export-format.md` (research R10, FR-050)
-- [ ] T059 [P] Erase test: playlists and entries gone after "erase everything" (`shared/src/commonTest/kotlin/app/metime/core/erase/`)
+Android fix review (a5f5675), open:
+
+- With T065, on the phone: the next episode must start with the screen locked (FR-047). `EpisodePlayer.ended()` unloads and drops the controller before `onEnded`, so Media3 may leave the foreground in the gap. If it does, hand over to the next episode without the idle gap.
+- Low: an open whose activity went away (a rotation) is treated as failed and passed over. Re-queue playlist opens instead.
+- Low: `PlaylistRunner` has no unit test (one run per `startId`, waiting for a host, `stop()` clearing the hooks). Core tests don't cover the `startId` bumps on `foreground(true)` and Ended.
+
+- [X] T058 Export: `playlists[].entries` (data-model.md "Export (additive)" `entries`; `{itemId}` or `{episodeId}` in order), `itemIds` kept, deleted playlists left out, in `shared/src/commonMain/kotlin/app/metime/core/export/ExportService.kt` and `ExportModel.kt`, with a test in `shared/src/commonTest/kotlin/app/metime/core/export/` against the JSON schema; update `docs/export-format.md` (research R10, FR-050)
+- [X] T059 [P] Erase test: playlists and entries gone after "erase everything" (`shared/src/commonTest/kotlin/app/metime/core/erase/`)
 - [ ] T060 [P] Extend `androidApp/src/androidTest/kotlin/app/metime/android/privacy/NoNetworkTrafficTest.kt`: making, filling, reordering and deleting playlists sends nothing (FR-053, SC-007)
 - [ ] T061 [P] `androidApp/src/androidTest/kotlin/app/metime/android/a11y/AccessibilityTest.kt`: Playlists tab, playlist screen, add sheet, bar, share card pass the checks; reorder works by TalkBack actions (FR-051, SC-008)
 - [ ] T062 [P] Performance: a 1,000-entry playlist and 300 playlists in the sample library (`shared:generateSampleLibrary`); the playlist and the Playlists tab open and scroll without jank, a move applies at once; record in `docs/performance.md` (SC-005, spec Edge Cases)

@@ -106,6 +106,8 @@ class OpenCoordinator(
         activity: Activity,
         itemId: String,
     ) {
+        // The embed viewer already shows it (Previous's restart): the viewer starts it again itself.
+        if (embedSession?.itemId == itemId) return
         if (opening || current != null) {
             queued = WeakReference(activity) to itemId
             return

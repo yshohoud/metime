@@ -83,13 +83,28 @@ internal class SalvageSource(
             }.map { item -> item.copy(notes = notes[item.id].orEmpty()) }
                 .let(::withShows)
 
+        // Feature 006: an entry is a Library item or a show's episode (episode_id is NULL before v4).
         val entries =
-            read("playlist_entry", listOf("playlist_id", "item_id", "position")) { c ->
-                Triple(c.uuid(0) ?: return@read null, c.uuid(1) ?: return@read null, c.getLong(2) ?: return@read null)
-            }.groupBy({ it.first }) { it.third to it.second }
+            read("playlist_entry", listOf("playlist_id", "item_id", "position", "episode_id")) { c ->
+                val playlist = c.uuid(0) ?: return@read null
+                val position = c.getLong(2) ?: return@read null
+                val entry =
+                    c.uuid(1)?.let { PlaylistEntryDto(itemId = it) }
+                        ?: c.uuid(3)?.let { PlaylistEntryDto(episodeId = it) }
+                        ?: return@read null
+                Triple(playlist, position, entry)
+            }.groupBy({ it.first }) { it.second to it.third }
         playlists =
-            read("playlist", listOf("id", "name", "sort_index", "created_at", "updated_at")) { c ->
+            read("playlist", listOf("id", "name", "sort_index", "created_at", "updated_at", "deleted_at")) { c ->
                 val id = c.uuid(0) ?: return@read null
+                // A deleted playlist (waiting out its Undo) isn't exported, as from a working library.
+                if (c.getLong(5) != null) return@read null
+                val ordered =
+                    entries[id]
+                        .orEmpty()
+                        .sortedBy { it.first }
+                        .map { it.second }
+                        .distinct()
                 val name =
                     c.getString(1)?.trim()?.takeIf { Validation.codePoints(it) in 1..NAME_MAX } ?: return@read null
                 PlaylistDto(
@@ -98,12 +113,8 @@ internal class SalvageSource(
                     sortIndex = c.getLong(2) ?: 0,
                     createdAt = isoTime(c.getLong(3) ?: 0),
                     updatedAt = isoTime(c.getLong(4) ?: 0),
-                    itemIds =
-                        entries[id]
-                            .orEmpty()
-                            .sortedBy { it.first }
-                            .map { it.second }
-                            .distinct(),
+                    itemIds = ordered.mapNotNull { it.itemId },
+                    entries = ordered,
                 )
             }.sortedBy { it.sortIndex }
         events =

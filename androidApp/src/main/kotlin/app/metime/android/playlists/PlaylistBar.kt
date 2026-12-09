@@ -135,7 +135,7 @@ internal fun previous(session: AppSession) {
             }
         } else {
             // A video or page (or an episode not loaded): the entry starts again from its start.
-            playlistPlayback.play(live.playlistId, fromEntryId = live.entryId)
+            playlistPlayback.play(live.playlistId, fromEntryId = live.entryId, fromBeginning = live.fromBeginning)
         }
     }
 }

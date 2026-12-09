@@ -203,7 +203,7 @@ class EmbedViewerActivity : ComponentActivity() {
                         appSession.core.playlistPlayback.state.value
                             ?.step
                     if (step == PlayStep.Watch(current.itemId)) {
-                        appSession.launch { playlistPlayback.itemFailed(PlaylistTarget.Item(current.itemId)) }
+                        appSession.playlistRunner?.failed(PlaylistTarget.Item(current.itemId))
                     }
                 }
                 ViewerUpdate.Finished -> {
@@ -236,6 +236,7 @@ class EmbedViewerActivity : ComponentActivity() {
         val target = PlaylistTarget.Item(itemId)
         lifecycleScope.launch {
             var wasEntry = false
+            var lastStart: Long? = null
             appSession.core.playlistPlayback.state.collect { live ->
                 val step = live?.step
                 val isEntry =
@@ -244,7 +245,11 @@ class EmbedViewerActivity : ComponentActivity() {
                         (step as? PlayStep.WaitingInBackground)?.target == target
                 // Stopped (null) leaves the viewer open; moving to another entry or the end closes it.
                 if (wasEntry && live != null && !isEntry) finish()
+                // Started again while shown (Previous at the first entry, Play from here): from the start.
+                val startedAgain = step is PlayStep.Watch && live.startId != lastStart
+                if (wasEntry && isEntry && startedAgain) web?.command("restart")
                 wasEntry = isEntry
+                lastStart = live?.startId
             }
         }
     }

@@ -80,7 +80,13 @@ fun PlaylistOverlays(session: AppSession) {
         runner.hostChanged(activity)
         onPauseOrDispose { runner.hostChanged(null) }
     }
-    LaunchedEffect(runner) { runner.notices.collect { session.notices.tryEmit(res.getString(it)) } }
+    LaunchedEffect(runner) {
+        runner.notices.collect {
+            // Kept while no screen was showing (screen locked); shown once, then forgotten.
+            runner.notices.resetReplayCache()
+            session.notices.tryEmit(res.getString(it))
+        }
+    }
     val reading by runner.reading.collectAsState()
     reading?.let { target -> ReaderScreen(target.page, target.session, onClose = runner::closeReader) }
 }

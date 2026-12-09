@@ -57,7 +57,7 @@ class PlaylistRunner(
     val reading: StateFlow<ReaderTarget?> = reader.asStateFlow()
 
     /** Short messages for the shell to show ("That item couldn't be played…"). */
-    val notices = MutableSharedFlow<Int>(extraBufferCapacity = 4)
+    val notices = MutableSharedFlow<Int>(replay = 1, extraBufferCapacity = 4)
 
     private val front =
         object : DefaultLifecycleObserver {
@@ -129,7 +129,8 @@ class PlaylistRunner(
         if (lastStep is PlayStep.Listen && step != null && step != lastStep) {
             if (step !is PlayStep.Listen) session.episodes?.stop()
         }
-        if (step !is PlayStep.OpenAndWait) closeReader()
+        // A post in the reader belongs to its own start: any new one (or none) closes it.
+        if (current == null || current.startId != lastStart) closeReader()
         lastStep = step
         if (current == null || current.startId == lastStart) return
         lastStart = current.startId
@@ -144,7 +145,7 @@ class PlaylistRunner(
             is PlayStep.OpenAndWait ->
                 when (val target = step.target) {
                     is PlaylistTarget.Item -> open(current, target.itemId)
-                    is PlaylistTarget.Episode -> scope.launch(Dispatchers.Main) { openEpisode(target) }
+                    is PlaylistTarget.Episode -> scope.launch(Dispatchers.Main) { openEpisode(current, target) }
                 }
             // T037, simplified on Android: the entry opens when MeTime is in front again (R7);
             // there's no "Up next" notification yet.
@@ -168,27 +169,41 @@ class PlaylistRunner(
         session.opening?.openWhenFree(activity, itemId)
     }
 
-    private suspend fun openEpisode(target: PlaylistTarget.Episode) {
+    private suspend fun openEpisode(
+        current: PlayThrough,
+        target: PlaylistTarget.Episode,
+    ) {
         val core = session.core
-        when (val result = playlistCall { core.shows.openEpisode(target.episodeId) }) {
+        val result = playlistCall { core.shows.openEpisode(target.episodeId) }
+        // The playlist moved on during the read: this start is over (a reading session opened is closed).
+        if (playback.state.value?.startId != current.startId) {
+            (result as? EpisodeOpenResult.Reader)?.session?.let { reading ->
+                val at = core.nowMillis()
+                session.launch { reading.close(at) }
+            }
+            return
+        }
+        when (result) {
             is EpisodeOpenResult.Reader -> {
                 closeReader()
                 reader.value = ReaderTarget(result.page, result.session)
             }
             is EpisodeOpenResult.Browser -> {
-                val activity = host?.get()
+                val activity = host?.get()?.takeUnless { it.isFinishing || it.isDestroyed }
                 if (activity != null) {
                     Browsers.open(activity, Uri.parse(result.url))
                     playlistCall { core.playlistPlayback.handedOff() }
                 } else {
-                    playlistCall { core.playlistPlayback.itemFailed(target) }
+                    // MeTime isn't in front yet (a viewer or the tab is closing): it opens when it is.
+                    waitingForHost = current
                 }
             }
             EpisodeOpenResult.NotOpenable, EpisodeOpenResult.NotFound, null -> failed(target)
         }
     }
 
-    private fun failed(target: PlaylistTarget) {
+    /** An entry couldn't be played: passed over with a message (FR-046). */
+    fun failed(target: PlaylistTarget) {
         notices.tryEmit(R.string.playlist_item_skipped)
         session.launch { playlistPlayback.itemFailed(target) }
     }

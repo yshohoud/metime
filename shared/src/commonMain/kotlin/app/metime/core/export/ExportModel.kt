@@ -106,7 +106,21 @@ internal data class PlaylistDto(
     val sortIndex: Long,
     val createdAt: String,
     val updatedAt: String,
+    /** Library items only, in order (format 1). */
     val itemIds: List<String>,
+    /** Feature 006: every entry in order, a Library item or a show's episode. */
+    val entries: List<PlaylistEntryDto> = emptyList(),
+)
+
+/** Feature 006: one playlist entry; exactly one of the two is present. */
+@Serializable
+internal data class PlaylistEntryDto(
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val itemId: String? = null,
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val episodeId: String? = null,
 )
 
 @Serializable

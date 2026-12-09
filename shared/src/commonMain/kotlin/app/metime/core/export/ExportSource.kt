@@ -81,17 +81,22 @@ internal class DatabaseSource(
 
     override fun playlists(): List<PlaylistDto> =
         db.playlistQueries.listPlaylists().executeAsList().map { p ->
+            val entries =
+                db.playlistQueries.listTargets(p.id).executeAsList().mapNotNull { row ->
+                    when {
+                        row.item_id != null -> PlaylistEntryDto(itemId = row.item_id)
+                        row.episode_id != null -> PlaylistEntryDto(episodeId = row.episode_id)
+                        else -> null
+                    }
+                }
             PlaylistDto(
                 id = p.id,
                 name = p.name,
                 sortIndex = p.sort_index,
                 createdAt = isoTime(p.created_at),
                 updatedAt = isoTime(p.updated_at),
-                itemIds =
-                    db.playlistQueries
-                        .listItemIds(p.id)
-                        .executeAsList()
-                        .mapNotNull { it },
+                itemIds = entries.mapNotNull { it.itemId }.distinct(),
+                entries = entries,
             )
         }
 

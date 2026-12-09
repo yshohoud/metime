@@ -95,11 +95,18 @@ fun PlaylistsScreen(
                     }
                 }
         }
+        val newLabel = stringResource(R.string.playlist_new)
         ExtendedFloatingActionButton(
             onClick = { creating = true },
             icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-            text = { Text(stringResource(R.string.playlist_new)) },
-            modifier = Modifier.align(Alignment.BottomEnd).padding(Tokens.Spacing.m).testTag("playlist_new"),
+            // The label is the button's own, so it's read once and kept when the text is laid out away.
+            text = { Text(newLabel, Modifier.clearAndSetSemantics {}) },
+            modifier =
+                Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(Tokens.Spacing.m)
+                    .semantics { contentDescription = newLabel }
+                    .testTag("playlist_new"),
         )
     }
     if (creating) {

@@ -67,7 +67,9 @@ class OfflineShareTest {
                 .setType("text/plain")
                 .putExtra(Intent.EXTRA_TEXT, site.url("/article/offline"))
         val scenario = ActivityScenario.launch<ShareActivity>(intent)
-        val closeBy = System.currentTimeMillis() + CONFIRM_MILLIS
+        // Where playlists are on, "Saved" stays 4 s with Add to playlist (feature 006, R8).
+        val card = if (TestApp.app.session.value.core.supportsPlaylists) 8_000L else 0L
+        val closeBy = System.currentTimeMillis() + CONFIRM_MILLIS + card
         while (scenario.state != Lifecycle.State.DESTROYED && System.currentTimeMillis() < closeBy) Thread.sleep(20)
         assertEquals("saved and confirmed without a connection", Lifecycle.State.DESTROYED, scenario.state)
         val saved = LibraryRows.items(TestApp.app).single()

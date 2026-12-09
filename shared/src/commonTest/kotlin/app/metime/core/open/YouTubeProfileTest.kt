@@ -76,7 +76,8 @@ class YouTubeProfileTest {
         val calls = Regex("player\\.(\\w+)\\(").findAll(html).map { it.groupValues[1] }.toSet()
         assertTrue(calls.isNotEmpty())
         assertTrue(
-            calls.all { it in setOf("playVideo", "pauseVideo", "getCurrentTime", "getDuration") },
+            // seekTo: a playlist's Previous starts the video again (feature 006, FR-043).
+            calls.all { it in setOf("playVideo", "pauseVideo", "seekTo", "getCurrentTime", "getDuration") },
             calls.toString(),
         )
         assertFalse("autoplay" in html, "playback starts only when the viewer asks, once on screen (RMF)")

@@ -131,7 +131,8 @@ object YouTubeProfile : SourceProfile {
             |  function tick() { send({ type: "position", position: player.getCurrentTime(), duration: player.getDuration() }); }
             |  window.metimePlayer = {
             |    play: function () { if (player) { player.playVideo(); } },
-            |    pause: function () { if (player) { player.pauseVideo(); } }
+            |    pause: function () { if (player) { player.pauseVideo(); } },
+            |    restart: function () { if (player) { player.seekTo(0, true); player.playVideo(); } }
             |  };
             |  window.onYouTubeIframeAPIReady = function () {
             |    player = new YT.Player("player", {

@@ -77,22 +77,28 @@ private class PlaylistForwardingPlayer(
     player: Player,
     private val metime: MeTimeApplication,
 ) : ForwardingPlayer(player) {
-    private val listeners = mutableSetOf<Player.Listener>()
+    /** The session's listeners, each wrapped so the player's own command changes keep the playlist's. */
+    private val listeners = mutableMapOf<Player.Listener, Player.Listener>()
 
     override fun addListener(listener: Player.Listener) {
-        listeners += listener
-        super.addListener(listener)
+        val wrapped =
+            object : Player.Listener by listener {
+                // A new episode loading reports the player's commands, which lack Next: add the playlist's back.
+                override fun onAvailableCommandsChanged(availableCommands: Player.Commands) =
+                    listener.onAvailableCommandsChanged(this@PlaylistForwardingPlayer.availableCommands)
+            }
+        listeners[listener] = wrapped
+        super.addListener(wrapped)
     }
 
     override fun removeListener(listener: Player.Listener) {
-        listeners -= listener
-        super.removeListener(listener)
+        listeners.remove(listener)?.let { super.removeListener(it) }
     }
 
     /** Tells the session's controllers (the notification, the lock screen) what's offered now. */
     fun commandsChanged() {
         val commands = availableCommands
-        listeners.toList().forEach { it.onAvailableCommandsChanged(commands) }
+        listeners.values.toList().forEach { it.onAvailableCommandsChanged(commands) }
     }
 
     fun playlistLive(): Boolean {

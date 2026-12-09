@@ -113,8 +113,11 @@ class ShareActivity : ComponentActivity() {
             MeTimeTheme {
                 if (choosing.value) {
                     PlaylistChooser(destination) { message ->
-                        message?.let { Toast.makeText(applicationContext, it, Toast.LENGTH_SHORT).show() }
-                        finish()
+                        // The choice is reported from the library thread: the message and closing are the UI's.
+                        runOnUiThread {
+                            message?.let { Toast.makeText(applicationContext, it, Toast.LENGTH_SHORT).show() }
+                            finish()
+                        }
                     }
                 } else {
                     ShareSavedCard(

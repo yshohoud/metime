@@ -97,7 +97,7 @@ fun PlaylistScreen(
             )
             val live = playing?.takeIf { it.playlistId == playlistId }
             if (live?.waitsForNext() == true) {
-                ContinueBanner(onNext = { session.launch { playlistPlayback.next() } })
+                ContinueBanner(handedOff = live.handedOff, onNext = { session.launch { playlistPlayback.next() } })
             }
             val list = entries.list
             when {
@@ -188,7 +188,10 @@ private fun TopRow(
 
 /** After a hand-off to another app or an opened page: the playlist waits here for Next (FR-041). */
 @Composable
-private fun ContinueBanner(onNext: () -> Unit) {
+private fun ContinueBanner(
+    handedOff: Boolean,
+    onNext: () -> Unit,
+) {
     Surface(
         color = MaterialTheme.colorScheme.secondaryContainer,
         modifier = Modifier.fillMaxWidth().padding(horizontal = Tokens.Spacing.m, vertical = Tokens.Spacing.xs),
@@ -199,7 +202,7 @@ private fun ContinueBanner(onNext: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                stringResource(R.string.playlist_waiting),
+                stringResource(if (handedOff) R.string.playlist_waiting else R.string.playlist_next_when_ready),
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f),
             )

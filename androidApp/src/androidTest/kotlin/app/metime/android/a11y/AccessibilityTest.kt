@@ -122,7 +122,10 @@ class AccessibilityTest {
                 compose
                     .onAllNodes(hasClickAction() and !hasLabel(), useUnmergedTree = false)
                     .fetchSemanticsNodes()
-            assertTrue("$area has ${unlabelled.size} unlabelled controls", unlabelled.isEmpty())
+            assertTrue(
+                "$area has ${unlabelled.size} unlabelled controls: ${unlabelled.map { it.config.toString() }}",
+                unlabelled.isEmpty(),
+            )
         }
     }
 
