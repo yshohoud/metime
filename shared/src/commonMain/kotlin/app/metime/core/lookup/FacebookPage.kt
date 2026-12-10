@@ -70,7 +70,12 @@ internal object FacebookPage {
             isLogin(pageUrl) || texts.any(::isSignedOut) -> ItemDetails(visibility = Visibility.Private)
             // Sent to the home page: perhaps gone, perhaps hidden; not known.
             !isPost(pageUrl) -> ItemDetails()
-            page.describesItem() -> page.copy(siteName = FACEBOOK_SITE_NAME, visibility = Visibility.Public)
+            page.describesItem() ->
+                page.copy(
+                    title = page.title?.let(::withoutLead),
+                    siteName = FACEBOOK_SITE_NAME,
+                    visibility = Visibility.Public,
+                )
             else -> page.copy(siteName = FACEBOOK_SITE_NAME)
         }
     }
@@ -80,10 +85,18 @@ internal object FacebookPage {
      * null when it's Facebook's own name or one of its signed-out pages.
      */
     fun previewTitle(title: String): String? =
-        title
-            .removeSuffix(" | $FACEBOOK_SITE_NAME")
-            .trim()
+        withoutLead(title.removeSuffix(" | $FACEBOOK_SITE_NAME").trim())
             .takeUnless { it.isEmpty() || it.equals(FACEBOOK_SITE_NAME, ignoreCase = true) || isSignedOut(it) }
+
+    /**
+     * Facebook puts counts before a reel's or video's title ("48K views · 91K reactions | I'm 59…",
+     * seen 2026-12-10): everything up to and including the first " | " goes, unless nothing follows.
+     */
+    fun withoutLead(title: String): String =
+        title
+            .substringAfter(" | ", missingDelimiterValue = title)
+            .trim()
+            .ifEmpty { title }
 
     private fun isSignedOut(text: String): Boolean {
         val lower = text.lowercase()

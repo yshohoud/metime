@@ -304,6 +304,27 @@ class DetailsParserTest {
         assertEquals("Finished the coastal trail today & the view was worth every step.", post.title)
     }
 
+    /** Facebook puts counts before a reel's title ("48K views · 91K reactions | …"): they're dropped. */
+    @Test
+    fun aFacebookTitleLosesWhatComesBeforeItsBar() {
+        val url = "https://www.facebook.com/reel/1000000000000001/"
+        val page =
+            html(
+                "<meta property=\"og:title\" content=\"48K views &#xb7; 91K reactions | " +
+                    "I&#x2019;m 59, and training | Facebook\">",
+                url,
+            )
+        assertEquals("I’m 59, and training", DetailsParser.parse(LookupStep.OWN_PAGE, "facebook", page)?.title)
+        val plain = html("""<meta property="og:title" content="A morning run | Facebook">""", url)
+        assertEquals("A morning run", DetailsParser.parse(LookupStep.OWN_PAGE, "facebook", plain)?.title)
+        val onlyCounts = html("""<meta property="og:title" content="12 views | Facebook">""", url)
+        assertEquals(
+            "12 views",
+            DetailsParser.parse(LookupStep.OWN_PAGE, "facebook", onlyCounts)?.title,
+            "nothing after it: kept",
+        )
+    }
+
     /** A long first line is cut at a word, so a card shows a short name. */
     @Test
     fun aLongFacebookFirstLineIsShortened() {
@@ -372,6 +393,11 @@ class DetailsParserTest {
                 body("facebook-login-page.html", finalUrl = "https://www.facebook.com/groups/a/posts/1"),
             )
         assertNull(sameTitleElsewhere?.title, "its title gives it away even without the login address")
+    }
+
+    @Test
+    fun aFacebookSystemPreviewTitleLosesWhatComesBeforeItsBar() {
+        assertEquals("A morning run", FacebookPage.previewTitle("12K views · 3K reactions | A morning run | Facebook"))
     }
 
     /** iOS's system link preview gets the same Facebook title rules as the page. */

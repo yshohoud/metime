@@ -215,3 +215,7 @@ SELECT id, url, title FROM content_item WHERE source = 'facebook' AND deleted_at
 facebookWithoutAccess:
 SELECT id FROM content_item
 WHERE source = 'facebook' AND deleted_at IS NULL AND visibility IS NULL AND embeddable IS NULL;
+
+-- FacebookTitleTrim: a Facebook item's title without the counts Facebook put before it.
+setTitle:
+UPDATE content_item SET title = :title, updated_at = :updatedAt WHERE id = :id;

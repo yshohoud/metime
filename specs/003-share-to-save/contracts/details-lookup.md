@@ -83,6 +83,11 @@ login page, or Facebook's sign-up texts at the post's address, mean private; a r
 page leaves it unknown. Neither finding alone ends an attempt that found nothing else, so a failed
 page is still retried. Facebook items saved before this are looked up once more.
 
+Facebook puts counts before a reel's or video's title ("48K views · 91K reactions | I'm 59…"):
+everything up to and including the first " | " is dropped from Facebook titles, from the page and
+from iOS's system preview, unless nothing follows. Titles saved before this are trimmed once,
+on the device, without fetching anything (2026-12-10).
+
 ## Logging and diagnostics
 
 Logs record the item's source key, the attempt number, the outcome kind and the duration, never
