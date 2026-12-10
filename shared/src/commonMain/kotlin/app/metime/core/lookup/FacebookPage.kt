@@ -35,6 +35,8 @@ internal object FacebookPage {
      * a video it won't embed ("content owned by someone else") and a post it can't show ("no longer
      * available", also for posts that aren't public).
      */
+    private val videoElement = Regex("""<video\s[^>]*>""", RegexOption.IGNORE_CASE)
+
     private val playerNotices = listOf("class=\"_3i0p\"", "class=\"_1q3v\"")
 
     /** Facebook's embed player page ([found] is what it shows): whether it shows the item at all. */
@@ -42,11 +44,16 @@ internal object FacebookPage {
         html: String,
         found: ItemDetails?,
     ): ItemDetails? {
-        // Facebook's notice says the player won't show it, whatever else the page holds.
-        if (playerNotices.any { it in html }) return ItemDetails(embeddable = false)
-        val shows = found?.describesItem() == true || "<video" in html
-        // Shown to a signed-out visitor, so anyone can see it.
-        return if (shows) (found ?: ItemDetails()).copy(embeddable = true, visibility = Visibility.Public) else found
+        // A real video element (it has attributes; a template in a script doesn't), or the post itself.
+        // A working player page also carries a hidden "Video unavailable" notice, so the notice
+        // counts only without them (seen 2026-12-10).
+        val shows = found?.describesItem() == true || videoElement.containsMatchIn(html)
+        return when {
+            // Shown to a signed-out visitor, so anyone can see it.
+            shows -> (found ?: ItemDetails()).copy(embeddable = true, visibility = Visibility.Public)
+            playerNotices.any { it in html } -> ItemDetails(embeddable = false)
+            else -> found
+        }
     }
 
     fun details(

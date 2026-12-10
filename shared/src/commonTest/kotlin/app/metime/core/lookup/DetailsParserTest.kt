@@ -125,7 +125,12 @@ class DetailsParserTest {
     /** Facebook's player showed the item signed out, so anyone can see it. */
     @Test
     fun aFacebookVideoThePlayerShowsIsEmbeddableAndPublic() {
-        for (file in listOf("facebook-reel-embed.html", "facebook-video-captioned-embed.html")) {
+        for (file in listOf(
+            "facebook-reel-embed.html",
+            "facebook-video-captioned-embed.html",
+            // With the hidden "Video unavailable" template every working player page carries.
+            "facebook-reel-playable-embed.html",
+        )) {
             val video = assertNotNull(DetailsParser.parse(LookupStep.SOURCE_DETAILS, "facebook", body(file)), file)
             assertEquals(true, video.embeddable, file)
             assertEquals(Visibility.Public, video.visibility, file)
