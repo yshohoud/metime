@@ -45,4 +45,35 @@ class FacebookTitleTrimTest {
             assertEquals("Prices | Example shop", core.item(other).title, "only Facebook items")
             assertEquals(0, trim(), "once")
         }
+
+    @Test
+    fun aTitleThatIsOnlyFacebooksPageTitleKeepsItsName() =
+        runTest {
+            val post = save("https://www.facebook.com/somepage/posts/2", "Jane's 40th birthday | Facebook")
+            core.connection.database.libraryMetaQueries
+                .setValue(FacebookTitleTrim.FACEBOOK_TRIM_DONE_KEY, "")
+
+            assertEquals(0, trim())
+            assertEquals("Jane's 40th birthday | Facebook", core.item(post).title)
+        }
+
+    @Test
+    fun anItemThatFailsANewerRuleKeepsItsTitleAndTheLibraryStillOpens() =
+        runTest {
+            val reel = save("https://www.facebook.com/reel/1000000000000002/", "12 views | A run")
+            val good = save("https://www.facebook.com/reel/1000000000000003/", "9 views | A swim")
+            val db = core.connection.database
+            db.contentItemQueries.setMetadata("[]", 1L, reel)
+            db.libraryMetaQueries.setValue(FacebookTitleTrim.FACEBOOK_TRIM_DONE_KEY, "")
+
+            assertEquals(1, trim())
+            assertEquals(
+                "12 views | A run",
+                db.contentItemQueries
+                    .selectById(reel)
+                    .executeAsOne()
+                    .title,
+            )
+            assertEquals("A swim", core.item(good).title)
+        }
 }

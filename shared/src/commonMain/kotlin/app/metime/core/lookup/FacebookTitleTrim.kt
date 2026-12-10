@@ -1,7 +1,9 @@
 package app.metime.core.lookup
 
 import app.metime.core.library.LibraryConnection
+import app.metime.core.library.model.ContentItem
 import app.metime.core.library.model.Validation
+import app.metime.core.library.model.ValidationException
 import app.metime.core.library.model.toDomain
 import app.metime.core.logging.coreLog
 
@@ -33,21 +35,24 @@ internal class FacebookTitleTrim(
                                 .executeAsOneOrNull()
                                 ?.toDomain()
                         }
-                for (item in items) {
-                    // Every write is validated (invariant 4).
-                    val valid =
-                        Validation.validate(
-                            item.copy(title = FacebookPage.withoutLead(item.title), updatedAt = now()),
-                        )
-                    db.contentItemQueries.setTitle(valid.title, valid.updatedAt, valid.id)
-                }
-                val changed = items.size
+                val changed = items.count { trimTitle(it) }
                 db.libraryMetaQueries.setValue(FACEBOOK_TRIM_DONE_KEY, FACEBOOK_TRIM_DONE)
                 changed
             }
         if (trimmed > 0) coreLog.i { "Facebook titles: $trimmed trimmed" }
         return trimmed
     }
+
+    /** Writes [item]'s trimmed title; one that fails a newer rule keeps its title (invariant 4). */
+    private fun trimTitle(item: ContentItem): Boolean =
+        try {
+            val valid = Validation.validate(item.copy(title = FacebookPage.withoutLead(item.title), updatedAt = now()))
+            library.database.contentItemQueries.setTitle(valid.title, valid.updatedAt, valid.id)
+            true
+        } catch (e: ValidationException) {
+            coreLog.w { "Facebook title trim: an item failed validation (${e.field}); it keeps its title" }
+            false
+        }
 
     companion object {
         const val FACEBOOK_TRIM_DONE_KEY = "facebook_title_trim"

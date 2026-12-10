@@ -89,14 +89,15 @@ internal object FacebookPage {
             .takeUnless { it.isEmpty() || it.equals(FACEBOOK_SITE_NAME, ignoreCase = true) || isSignedOut(it) }
 
     /**
-     * Facebook puts counts before a reel's or video's title ("48K views · 91K reactions | I'm 59…",
-     * seen 2026-12-10): everything up to and including the first " | " goes, unless nothing follows.
+     * Facebook puts what it knows before a post's own words: counts on a reel or video ("48K views ·
+     * 91K reactions | I'm 59…"), the group's name on a group post ("Claude Ai Community | …"), seen
+     * 2026-12-10. Everything up to and including the first " | " goes, unless what follows is
+     * nothing or only Facebook's own name (a page title such as "Jane's birthday | Facebook").
      */
-    fun withoutLead(title: String): String =
-        title
-            .substringAfter(" | ", missingDelimiterValue = title)
-            .trim()
-            .ifEmpty { title }
+    fun withoutLead(title: String): String {
+        val rest = title.substringAfter(" | ", missingDelimiterValue = "").trim()
+        return if (rest.isEmpty() || rest.equals(FACEBOOK_SITE_NAME, ignoreCase = true)) title else rest
+    }
 
     private fun isSignedOut(text: String): Boolean {
         val lower = text.lowercase()

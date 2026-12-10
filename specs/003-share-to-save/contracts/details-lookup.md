@@ -83,9 +83,11 @@ login page, or Facebook's sign-up texts at the post's address, mean private; a r
 page leaves it unknown. Neither finding alone ends an attempt that found nothing else, so a failed
 page is still retried. Facebook items saved before this are looked up once more.
 
-Facebook puts counts before a reel's or video's title ("48K views · 91K reactions | I'm 59…"):
-everything up to and including the first " | " is dropped from Facebook titles, from the page and
-from iOS's system preview, unless nothing follows. Titles saved before this are trimmed once,
+Facebook puts what it knows before a post's own words: counts on a reel or video ("48K views · 91K
+reactions | I'm 59…"), the group's name on a group post. Everything up to and including the first
+" | " is dropped from Facebook titles, from the page and from iOS's system preview, unless nothing
+or only "Facebook" follows. A post whose own words contain " | " loses what comes before it too
+(accepted, 2026-12-10). Titles saved before this are trimmed once,
 on the device, without fetching anything (2026-12-10).
 
 ## Logging and diagnostics

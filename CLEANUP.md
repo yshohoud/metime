@@ -462,3 +462,10 @@ Low findings from the code review of PR #14 (2026-12-03); the medium-or-higher o
 
 - [ ] `DuplicateMerge.combine` keeps the kept item's `visibility`/`embeddable` over the merged one's, while a lookup's newest answer wins. Harmless today (both come from the same lookups); align when an opener reads them.
 - [ ] `FacebookPage.embed` judges "shows" from details before `clean`, so a picture `clean` later drops still counts as the player showing the item.
+- Facebook title trim (review of 38cc337): titles from a share's subject aren't passed through
+  `FacebookPage.withoutLead`, so a new share whose lookup finds no title keeps a lead the one-time
+  trim removed from older items.
+- A lookup running in the iOS Share Extension while the app runs `FacebookTitleTrim` can write the
+  old title back (once per device, cosmetic).
+- `DetailsLookupServiceTest` uses the title "12K views · A morning run" (no bar); check whether
+  Facebook ever uses that form.
