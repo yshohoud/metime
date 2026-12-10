@@ -469,3 +469,11 @@ Low findings from the code review of PR #14 (2026-12-03); the medium-or-higher o
   old title back (once per device, cosmetic).
 - `DetailsLookupServiceTest` uses the title "12K views · A morning run" (no bar); check whether
   Facebook ever uses that form.
+
+## Flaky Android UI test (2026-12-10)
+
+- `YourDataTest.anExportFinishedInTheBackgroundIsSharedOnReturn` failed once on API 36 in CI
+  (PR #45) with `CalledFromWrongThreadException`: the export's background thread
+  (`ExportService.write` → `Snapshot.sendApplyNotifications`) ran a recomposition that touched
+  views while the activity was CREATED. Passed on re-run. Likely the test's Compose effect
+  context; check whether the app should send apply notifications from a background thread.
