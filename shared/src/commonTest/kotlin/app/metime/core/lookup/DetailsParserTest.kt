@@ -2,6 +2,7 @@ package app.metime.core.lookup
 
 import app.metime.core.fakes.testResource
 import app.metime.core.library.model.ItemKind
+import app.metime.core.library.model.Validation
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -212,7 +213,7 @@ class DetailsParserTest {
                         html("""<meta name="description" content="$line">"""),
                     )?.title,
             )
-        assertEquals(121, title.codePointCount(0, title.length), "120 characters and the ellipsis")
+        assertEquals(121, Validation.codePoints(title), "120 characters and the ellipsis")
         assertTrue(title.endsWith("…"))
         assertTrue(!title.dropLast(1).last().isHighSurrogate(), "no half character")
     }
