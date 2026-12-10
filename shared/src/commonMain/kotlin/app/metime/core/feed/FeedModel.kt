@@ -147,16 +147,22 @@ data class SourceInfo(
     val isKnown: Boolean,
 )
 
-enum class SourceIcon {
-    YOUTUBE,
-    TIKTOK,
-    INSTAGRAM,
-    FACEBOOK,
-    X,
-    THREADS,
-    SPOTIFY,
+/**
+ * The icon beside a card's title. [isBrandLogo] icons are the brand's own logo (design/brands), shown in
+ * its own colours and never tinted; the rest are MeTime's glyphs, tinted to match the card.
+ */
+enum class SourceIcon(
+    val isBrandLogo: Boolean = false,
+) {
+    YOUTUBE(isBrandLogo = true),
+    TIKTOK(isBrandLogo = true),
+    INSTAGRAM(isBrandLogo = true),
+    FACEBOOK(isBrandLogo = true),
+    X(isBrandLogo = true),
+    THREADS(isBrandLogo = true),
+    SPOTIFY(isBrandLogo = true),
     PODCAST,
-    RSS,
+    RSS(isBrandLogo = true),
     WEB,
     YOUR_FILES,
     GENERIC_VIDEO,

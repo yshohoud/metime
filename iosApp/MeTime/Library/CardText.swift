@@ -1,4 +1,5 @@
 @preconcurrency import MeTimeCore
+import CoreGraphics
 import Foundation
 
 /// What a card says, in the user's language (research.md R8). The core decides; this only words it.
@@ -33,7 +34,12 @@ enum CardText {
         ]
     }
 
-    /// Asset name of the source glyph (design/icons, converted by scripts/convert-illustrations.py).
+    /// The source icon's box; brand logos fill it, MeTime's glyphs sit inside it (Android: SOURCE_ICON, SOURCE_GLYPH).
+    static let sourceIconSize: CGFloat = 24
+    static let sourceGlyphSize: CGFloat = 20
+
+    /// Asset name of the source icon: a MeTime glyph (design/icons) or a brand's logo (design/brands), both
+    /// converted by scripts/convert-illustrations.py.
     static func sourceAsset(_ icon: SourceIcon) -> String { "Source-" + (assetNames[icon] ?? "generic") }
 
     private static let assetNames: [SourceIcon: String] = [

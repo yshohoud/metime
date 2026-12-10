@@ -66,11 +66,14 @@ struct LibraryCard: View {
                 onFailed: { shown = false }
             )
             HStack(alignment: .top, spacing: Tokens.Spacing.s) {
+                // Brand logos fill the whole box in their own colours; MeTime's glyphs sit inside it, tinted.
+                let brand = item.source.icon.isBrandLogo
+                let size = brand ? CardText.sourceIconSize : CardText.sourceGlyphSize
                 Image(CardText.sourceAsset(item.source.icon))
-                    .renderingMode(.template)
+                    .renderingMode(brand ? .original : .template)
                     .resizable()
-                    .frame(width: 20, height: 20)
-                    .padding(.top, 2)
+                    .frame(width: size, height: size)
+                    .padding((CardText.sourceIconSize - size) / 2)
                 VStack(alignment: .leading, spacing: Tokens.Spacing.xxs) {
                     Text(CardText.title(item))
                         .font(.headline)

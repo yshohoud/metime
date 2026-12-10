@@ -33,6 +33,24 @@ class SourceCatalogTest {
     }
 
     @Test
+    fun brandsAreShownWithTheirOwnLogosAndEverythingElseWithMeTimeGlyphs() {
+        val brands =
+            setOf(
+                SourceIcon.YOUTUBE,
+                SourceIcon.TIKTOK,
+                SourceIcon.INSTAGRAM,
+                SourceIcon.FACEBOOK,
+                SourceIcon.X,
+                SourceIcon.THREADS,
+                SourceIcon.SPOTIFY,
+                SourceIcon.RSS,
+            )
+        SourceIcon.entries.forEach { icon ->
+            assertEquals(icon in brands, icon.isBrandLogo, icon.name)
+        }
+    }
+
+    @Test
     fun matchingIgnoresCaseAndSurroundingSpace() {
         assertEquals(SourceIcon.YOUTUBE, SourceCatalog.lookup("YouTube", ItemKind.Video).icon)
         assertEquals(SourceIcon.X, SourceCatalog.lookup(" X ", ItemKind.Link).icon)

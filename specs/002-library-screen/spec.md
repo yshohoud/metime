@@ -289,7 +289,9 @@ compares the Library against them as well as feature 001's references.
   YouTube, TikTok, Instagram, Facebook, X, Threads, Spotify, podcasts, RSS, websites and the user's
   own files ("Your files"). Any other source shows a generic icon for the item's kind (video,
   podcast, web link). Source icons are MeTime's own simple glyphs, not copies of other companies'
-  logos, unless their brand guidelines allow it.
+  logos, unless their brand guidelines allow it. (2026-12-10: YouTube, TikTok, Instagram,
+  Facebook, X, Threads, Spotify and RSS now show the brand's own logo in its own colours, from
+  each brand's official logo pack; see `design/brands/README.md`.)
 - Reading time is estimated from the article's word count when its details include it (about
   200–250 words a minute, rounded to whole minutes). Getting article details is the capture
   feature's job; until then most articles show no reading time.
