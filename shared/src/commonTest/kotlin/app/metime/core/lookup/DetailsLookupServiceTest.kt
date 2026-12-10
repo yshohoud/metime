@@ -251,6 +251,65 @@ class DetailsLookupServiceTest {
             assertEquals("Our trip to Lisbon", core.item(id).title)
         }
 
+    /** Review: Facebook's login page at the post's own address never replaces the shared title. */
+    @Test
+    fun aFacebookLoginPageAtThePostsAddressDoesntReplaceTheSharedTitle() =
+        runTest {
+            assertIs<StartupState.Ready>(core.start())
+            val id =
+                assertIs<CaptureOutcome.Saved>(
+                    core.capture.capture(
+                        SharePayload(
+                            text = "https://www.facebook.com/somepage/posts/1",
+                            subject = "Our trip to Lisbon",
+                        ),
+                    ),
+                ).itemId
+            val login =
+                app.metime.core.fakes
+                    .testResource("lookup/facebook-login-page.html")
+                    .decodeToString()
+            var request: LookupRequest? = core.lookups.due().single()
+            while (request != null) {
+                val body =
+                    if (request.step ==
+                        LookupStep.OWN_PAGE
+                    ) {
+                        login
+                    } else {
+                        "<title>Facebook - log in or sign up</title>"
+                    }
+                request = core.lookups.complete(request, ok(body, finalUrl = request.url)).next
+            }
+            assertEquals("Our trip to Lisbon", core.item(id).title)
+        }
+
+    /** A text-only Facebook group post: the embed can't show it, its own page names it. */
+    @Test
+    fun aFacebookGroupPostIsNamedFromItsOwnPage() =
+        runTest {
+            val id = save("https://www.facebook.com/groups/examplebookclub/posts/1000000000000001")
+            var request: LookupRequest? = core.lookups.due().single()
+            while (request != null) {
+                val response =
+                    if (request.step == LookupStep.OWN_PAGE) {
+                        ok(
+                            app.metime.core.fakes
+                                .testResource("lookup/facebook-group-post-page.html")
+                                .decodeToString(),
+                            finalUrl = request.url,
+                        )
+                    } else {
+                        ok(
+                            "<title>Facebook</title><p>This Facebook post is no longer available.</p>",
+                            finalUrl = request.url,
+                        )
+                    }
+                request = core.lookups.complete(request, response).next
+            }
+            assertEquals("Starting a reading habit again", core.item(id).title)
+        }
+
     /** M4: a lookup handed out is leased: not handed out again until it completes or the lease ends. */
     @Test
     fun aRunningLookupIsntHandedOutTwice() =

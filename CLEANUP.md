@@ -450,3 +450,10 @@ Low findings from the code review of PR #14 (2026-12-03); the medium-or-higher o
   `MeTime.xcodeproj` and `Package.resolved`, not `project.yml`, the source of truth: the next
   `xcodegen` run undoes them, and CI's "project matches project.yml" check fails. Either stop
   Dependabot's swift updates and bump `project.yml` by hand, or have each such PR updated by hand.
+
+## Facebook post titles review (2026-12-09, lows not fixed in the change)
+
+- `PlaylistUpgrade.DONE_KEY` / `DONE` aren't prefixed with their feature (CLAUDE.md naming rule);
+  rename to `PLAYLIST_UPGRADE_DONE_KEY` and so on. The stored key's value must stay the same.
+- `FacebookPage.details` scans the page's head for meta tags again after `GeneralPage` did; pass the
+  parsed tags through if lookups ever show up in performance traces.

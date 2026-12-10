@@ -61,6 +61,9 @@ internal object Html {
 
     fun title(html: String): String? = HtmlScanner.element(html.take(HEAD_LIMIT), "title", 0)?.body
 
+    /** The page's first `<h1>`, as it's written (tags inside are removed by the caller). */
+    fun heading(html: String): String? = HtmlScanner.element(html.take(HEAD_LIMIT), "h1", 0)?.body
+
     /** The bodies of `<script type="application/ld+json">` blocks in the head part. */
     fun jsonLd(html: String): List<String> {
         val head = html.take(HEAD_LIMIT)

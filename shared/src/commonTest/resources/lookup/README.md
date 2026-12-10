@@ -12,6 +12,7 @@ offline and deterministic (Constitution IX).
 | `instagram-embed.html` | `https://www.instagram.com/p/CUbHfhpswxt/embed/captioned/` (public post) | 2026-11-30 |
 | `facebook-embed.html` | `https://www.facebook.com/plugins/post.php?href=…` (returned only a generic image for this post: the "nothing usable" case) | 2026-11-30 |
 | `threads-embed.html` | `https://www.threads.com/@zuck/post/C8H5FiCtESk/embed` (text-only public post) | 2026-11-30 |
+| `facebook-group-post-page.html`, `facebook-post-page-without-title.html`, `facebook-login-page.html` | Hand-written in the shape of a public group post's own page, a post with no headline, and the `m.facebook.com` login page, fetched without signing in (text invented) | 2026-12-09 |
 | `article.html`, `article-no-wordcount.html`, `page-og-only.html`, `page-latin1.html`, `hostile.html` | Hand-written | 2026-11-30 |
 
 The source responses are public content from public accounts, saved as served (picture addresses

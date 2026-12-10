@@ -21,6 +21,7 @@ import app.metime.core.library.LibrarySchema
 import app.metime.core.listen.Listening
 import app.metime.core.logging.coreLog
 import app.metime.core.lookup.DetailsLookupService
+import app.metime.core.lookup.FacebookTitleRequeue
 import app.metime.core.navigation.NavigationStateStore
 import app.metime.core.open.ItemOpener
 import app.metime.core.open.OpenContext
@@ -290,24 +291,26 @@ class AppCore(
                 coreLog.w { "Identity backfill postponed (${e::class.simpleName}); it runs again next start" }
                 0
             }
-        upgradePlaylists(connection)
+        runOneTimeUpgrades(connection)
     }
 
     /**
-     * YouTube playlists saved as links become playlists, once (PlaylistUpgrade), and playlists deleted
-     * over a day ago are purged (feature 006). Like the backfill, a
+     * YouTube playlists saved as links become playlists, once (PlaylistUpgrade), untitled Facebook
+     * posts are looked up again, once (FacebookTitleRequeue), and playlists deleted over a day ago are
+     * purged (feature 006). Like the backfill, a
      * full disk, a busy library or a damaged page leaves it for the next start.
      */
     @Suppress("TooGenericExceptionCaught") // Only the named conditions are handled; the rest propagate.
-    private fun upgradePlaylists(connection: LibraryConnection) {
+    private fun runOneTimeUpgrades(connection: LibraryConnection) {
         try {
             PlaylistUpgrade(connection) { platform.clock.now().toEpochMilliseconds() }.runIfNeeded()
+            FacebookTitleRequeue(connection) { platform.clock.now().toEpochMilliseconds() }.runIfNeeded()
             // Playlists deleted more than a day ago go, with their entries (feature 006, research R4).
             val purged = playlists.purgeDeleted(connection)
             if (purged > 0) coreLog.i { "Deleted playlists purged: $purged" }
         } catch (e: Exception) {
             if (!e.isStorageFailure() && !e.isSqliteBusy() && !platform.databaseDrivers.isCorruption(e)) throw e
-            coreLog.w { "Playlist upgrade postponed (${e::class.simpleName}); it runs again next start" }
+            coreLog.w { "One-time upgrades postponed (${e::class.simpleName}); they run again next start" }
         }
     }
 

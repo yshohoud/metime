@@ -398,7 +398,9 @@ Insights.
   using the source's public embed pages, with no sign-in, no key and no other company's preview
   service. When none yields a picture, the item keeps the best title found (else the shared
   text, else the readable address) and the kind's placeholder picture, and the lookup is marked
-  finished, not failed, so it isn't retried pointlessly.
+  finished, not failed, so it isn't retried pointlessly. (2026-12-09: a Facebook post's own page on
+  www.facebook.com gives its Open Graph title and picture to signed-out requests, so it's read too;
+  Facebook's login and other signed-out pages are never used. See contracts/details-lookup.md.)
 - **FR-018**: Looked-up details MUST be treated as untrusted: shown as plain text only, checked
   and size-limited before they are kept, and never allowed to change the item's address
   (Constitution X).

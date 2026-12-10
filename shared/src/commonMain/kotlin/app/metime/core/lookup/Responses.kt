@@ -23,7 +23,10 @@ internal object Responses {
         when (response) {
             is FetchResponse.Failure -> failure(response.kind)
             is FetchResponse.SystemPreview ->
-                DetailsParser.cleanTitle(response.title)?.let { LookupResult.Found(ItemDetails(title = it)) }
+                DetailsParser
+                    .cleanTitle(response.title)
+                    ?.let { if (source == "facebook") FacebookPage.previewTitle(it) else it }
+                    ?.let { LookupResult.Found(ItemDetails(title = it)) }
                     ?: if (response.image != null) LookupResult.Found(ItemDetails()) else LookupResult.NothingUsable
             is FetchResponse.Body -> body(source, request, response, testAddresses)
         }

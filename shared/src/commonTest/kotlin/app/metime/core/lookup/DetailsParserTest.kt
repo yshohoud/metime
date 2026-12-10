@@ -145,6 +145,210 @@ class DetailsParserTest {
         )
     }
 
+    // The general page parser: Open Graph first, then <title>, then the page's own heading, then its
+    // description's first line; a site's own name is never a title, and is taken off the end of one.
+
+    @Test
+    fun aSitesNameIsTakenOffTheEndOfATitle() {
+        for (separator in listOf(" | ", " - ", " – ", " — ")) {
+            val page =
+                html(
+                    """<meta property="og:site_name" content="Example Blog">
+                    <meta property="og:title" content="Slow mornings${separator}Example Blog">""",
+                )
+            assertEquals("Slow mornings", DetailsParser.parse(LookupStep.OWN_PAGE, "web", page)?.title, separator)
+        }
+    }
+
+    /** Open Graph is used when it's there, even when it's only the site's name (a home page). */
+    @Test
+    fun aGeneralPageKeepsATitleThatIsTheSitesName() {
+        val page =
+            html(
+                """<head><meta property="og:site_name" content="Platformer">
+                <meta property="og:title" content="Platformer"><meta name="description" content="News at the intersection.">
+                </head><body><h1>Write, plan, share.</h1></body>""",
+            )
+        assertEquals("Platformer", DetailsParser.parse(LookupStep.OWN_PAGE, "web", page)?.title)
+    }
+
+    /** Review: a page's title is decoded once, so text about markup keeps its brackets. */
+    @Test
+    fun entitiesInPageTitlesAreDecodedOnce() {
+        assertEquals(
+            "Why <div> soup hurts",
+            DetailsParser.parse(LookupStep.OWN_PAGE, "web", html("<title>Why &lt;div&gt; soup hurts</title>"))?.title,
+        )
+        assertEquals(
+            "vector<int> & friends",
+            DetailsParser
+                .parse(
+                    LookupStep.OWN_PAGE,
+                    "web",
+                    html("""<meta property="og:title" content="vector&lt;int&gt; &amp; friends">"""),
+                )?.title,
+        )
+        assertEquals(
+            "1 < 2",
+            DetailsParser
+                .parse(
+                    LookupStep.OWN_PAGE,
+                    "web",
+                    html("""<meta name="description" content="1 &lt; 2&#10;more">"""),
+                )?.title,
+        )
+    }
+
+    /** Review: text with no spaces is cut to the limit without splitting a character. */
+    @Test
+    fun aFirstLineWithoutSpacesIsCutToTheLimit() {
+        val line = "😀".repeat(200)
+        val title =
+            assertNotNull(
+                DetailsParser
+                    .parse(
+                        LookupStep.OWN_PAGE,
+                        "web",
+                        html("""<meta name="description" content="$line">"""),
+                    )?.title,
+            )
+        assertEquals(121, title.codePointCount(0, title.length), "120 characters and the ellipsis")
+        assertTrue(title.endsWith("…"))
+        assertTrue(!title.dropLast(1).last().isHighSurrogate(), "no half character")
+    }
+
+    @Test
+    fun aPageWithoutTitleTagsIsNamedByItsHeading() {
+        val page = html("""<html><body><nav>Menu</nav><h1> Slow <em>mornings</em> </h1><p>Text.</p></body></html>""")
+        assertEquals("Slow mornings", DetailsParser.parse(LookupStep.OWN_PAGE, "web", page)?.title)
+    }
+
+    @Test
+    fun aPageWithOnlyADescriptionIsNamedByItsFirstLine() {
+        val page = html("""<meta name="description" content="Notes on slow mornings.&#10;Second line.">""")
+        assertEquals("Notes on slow mornings.", DetailsParser.parse(LookupStep.OWN_PAGE, "web", page)?.title)
+    }
+
+    /** A Facebook post's own page names it by its Open Graph title, without Facebook's suffix. */
+    @Test
+    fun aFacebookPostPageGivesItsHeadlineAndPicture() {
+        val url = "https://www.facebook.com/groups/examplebookclub/posts/1000000000000001"
+        val post =
+            assertNotNull(
+                DetailsParser.parse(
+                    LookupStep.OWN_PAGE,
+                    "facebook",
+                    body("facebook-group-post-page.html", finalUrl = url),
+                ),
+            )
+        assertEquals("Starting a reading habit again", post.title)
+        assertTrue(post.pictureUrl!!.startsWith("https://scontent-sjc3-1.xx.fbcdn.net/"), post.pictureUrl)
+        assertEquals("Facebook", post.siteName)
+    }
+
+    /** With only Facebook's own name as og:title, the post is named by the first line of its text. */
+    @Test
+    fun aFacebookPostWithoutAHeadlineIsNamedByItsFirstLine() {
+        val url = "https://www.facebook.com/somepage/posts/1"
+        val post =
+            assertNotNull(
+                DetailsParser.parse(
+                    LookupStep.OWN_PAGE,
+                    "facebook",
+                    body("facebook-post-page-without-title.html", finalUrl = url),
+                ),
+            )
+        assertEquals("Finished the coastal trail today & the view was worth every step.", post.title)
+    }
+
+    /** A long first line is cut at a word, so a card shows a short name. */
+    @Test
+    fun aLongFacebookFirstLineIsShortened() {
+        val words = List(40) { "word$it" }.joinToString(" ")
+        val page = html("""<meta property="og:description" content="$words">""", "https://www.facebook.com/p/posts/1")
+        val title = assertNotNull(DetailsParser.parse(LookupStep.OWN_PAGE, "facebook", page)?.title)
+        assertTrue(title.length <= 121, title)
+        assertTrue(title.endsWith("…"), title)
+        assertTrue(words.startsWith(title.removeSuffix("…")), "cut between words")
+    }
+
+    /** Review: Facebook's signed-out pages served at the post's own address never name it. */
+    @Test
+    fun facebooksSignedOutPagesAtThePostsAddressGiveNothing() {
+        val url = "https://www.facebook.com/groups/private/posts/1"
+        val pages =
+            listOf(
+                "<title>Facebook - log in or sign up</title>",
+                """<meta property="og:title" content="Facebook">
+                <meta name="description" content="Log into Facebook to start sharing and connecting.">""",
+                """<meta property="og:title" content="Facebook"><meta property="og:description" content="See posts, photos and more on Facebook.">
+                <meta property="og:image" content="https://static.xx.fbcdn.net/rsrc.php/logo.png">""",
+            )
+        for (page in pages) {
+            val details = DetailsParser.parse(LookupStep.OWN_PAGE, "facebook", html(page, url))
+            assertNull(details?.title, page)
+            assertNull(details?.pictureUrl, "Facebook's own picture isn't the post's")
+        }
+        val recovery =
+            html(
+                """<meta property="og:title" content="Fresh bread today | Facebook">""",
+                "https://www.facebook.com/recoverycafe/posts/1",
+            )
+        assertEquals(
+            "Fresh bread today",
+            DetailsParser.parse(LookupStep.OWN_PAGE, "facebook", recovery)?.title,
+            "a page named recovery…",
+        )
+    }
+
+    /** Facebook's login page (signed-out requests to m.facebook.com) never names an item. */
+    @Test
+    fun aFacebookLoginPageGivesNoTitle() {
+        val login = "https://m.facebook.com/login.php?next=https%3A%2F%2Fm.facebook.com%2Fgroups%2Fa%2Fposts%2F1"
+        val details =
+            DetailsParser.parse(
+                LookupStep.OWN_PAGE,
+                "facebook",
+                body("facebook-login-page.html", finalUrl = login),
+            )
+        assertNull(details?.title)
+        val sameTitleElsewhere =
+            DetailsParser.parse(
+                LookupStep.OWN_PAGE,
+                "facebook",
+                body("facebook-login-page.html", finalUrl = "https://www.facebook.com/groups/a/posts/1"),
+            )
+        assertNull(sameTitleElsewhere?.title, "its title gives it away even without the login address")
+    }
+
+    /** iOS's system link preview gets the same Facebook title rules as the page. */
+    @Test
+    fun aFacebookSystemPreviewTitleLosesFacebooksNameAndLoginTitlesAreDropped() {
+        val request =
+            LookupRequest("00000000-0000-4000-8000-000000000001", LookupStep.SYSTEM_LINK_PREVIEW, "u", 0, "*/*", 1)
+
+        fun title(text: String) =
+            (Responses.interpret("facebook", request, FetchResponse.SystemPreview(text, null)) as? LookupResult.Found)
+                ?.details
+                ?.title
+        assertEquals("Starting a reading habit again", title("Starting a reading habit again | Facebook"))
+        assertNull(title("Log in or sign up to view"))
+        assertNull(title("Facebook"))
+        assertNull(title("Facebook - log in or sign up"))
+        assertNull(title("Log into Facebook | Facebook"))
+        assertEquals(
+            "Notes | Facebook",
+            (
+                Responses.interpret(
+                    "web",
+                    request,
+                    FetchResponse.SystemPreview("Notes | Facebook", null),
+                ) as LookupResult.Found
+            ).details.title,
+            "other sources keep theirs",
+        )
+    }
+
     @Test
     fun anArticleWithOpenGraphAndJsonLd() {
         val article =

@@ -202,3 +202,7 @@ UPDATE content_item SET title = :title, thumbnail_url = :thumbnailUrl, updated_a
 -- Feature 005 (research R7): the feed moved.
 setShowAddress:
 UPDATE content_item SET url = :url, identity_key = :identityKey, updated_at = :updatedAt WHERE id = :id;
+
+-- Live Facebook items, for FacebookTitleRequeue (which picks those still named by their link).
+facebookTitles:
+SELECT id, url, title FROM content_item WHERE source = 'facebook' AND deleted_at IS NULL;
