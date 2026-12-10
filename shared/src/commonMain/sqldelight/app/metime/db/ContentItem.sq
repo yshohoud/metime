@@ -1,6 +1,8 @@
 -- data-model.md, content_item. Enumerated columns are plain TEXT with no CHECK, so values
 -- written by a newer app version survive (they are mapped to Unknown in the domain).
--- deleted_at to shared_from_basis are feature 003's columns (schema v2, added by 1.sqm).
+-- deleted_at to shared_from_basis are feature 003's columns (schema v2, added by 1.sqm); visibility and
+-- embeddable say whether anyone can see the item signed out and whether its source's embed player shows
+-- it (NULL: not known; found by the details lookup, Facebook only so far; schema v5, added by 4.sqm).
 -- Comments stay outside CREATE statements: SQLite stores the statement text in the schema, which
 -- should fit the database's first page (a larger schema spans more pages, so damage hits it more).
 CREATE TABLE content_item (
@@ -25,6 +27,8 @@ CREATE TABLE content_item (
     shared_text TEXT,
     shared_from_app TEXT,
     shared_from_basis TEXT,
+    visibility TEXT,
+    embeddable INTEGER,
     CHECK (url IS NOT NULL OR local_ref IS NOT NULL)
 );
 
@@ -43,7 +47,7 @@ insert:
 INSERT INTO content_item (
     id, kind, source, url, local_ref, title, thumbnail_url, duration_seconds, state,
     progress_seconds, availability, enrichment_status, metadata, saved_at, created_at, updated_at,
-    deleted_at, identity_key, shared_text, shared_from_app, shared_from_basis
+    deleted_at, identity_key, shared_text, shared_from_app, shared_from_basis, visibility, embeddable
 ) VALUES ?;
 
 selectByIds:
@@ -171,7 +175,7 @@ UPDATE content_item SET saved_at = :savedAt, shared_text = :sharedText, updated_
 updateDetails:
 UPDATE content_item SET kind = :kind, title = :title, thumbnail_url = :thumbnailUrl,
     duration_seconds = :durationSeconds, metadata = :metadata, enrichment_status = :enrichmentStatus,
-    identity_key = :identityKey, updated_at = :updatedAt
+    identity_key = :identityKey, visibility = :visibility, embeddable = :embeddable, updated_at = :updatedAt
 WHERE id = :id;
 
 -- Feature 004 (data-model.md): the user marks an item finished or not, or a page reaches 10 s.
@@ -206,3 +210,12 @@ UPDATE content_item SET url = :url, identity_key = :identityKey, updated_at = :u
 -- Live Facebook items, for FacebookTitleRequeue (which picks those still named by their link).
 facebookTitles:
 SELECT id, url, title FROM content_item WHERE source = 'facebook' AND deleted_at IS NULL;
+
+-- Live Facebook items not known to be public, private or embeddable, for FacebookAccessRequeue.
+facebookWithoutAccess:
+SELECT id FROM content_item
+WHERE source = 'facebook' AND deleted_at IS NULL AND visibility IS NULL AND embeddable IS NULL;
+
+-- FacebookTitleTrim: a Facebook item's title without the counts Facebook put before it.
+setTitle:
+UPDATE content_item SET title = :title, updated_at = :updatedAt WHERE id = :id;

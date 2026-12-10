@@ -72,6 +72,8 @@ internal class DuplicateMerge(
             metadata = row.metadata,
             enrichmentStatus = row.enrichment_status,
             identityKey = row.identity_key,
+            visibility = row.visibility,
+            embeddable = row.embeddable,
             updatedAt = row.updated_at,
             id = row.id,
         )
@@ -110,6 +112,8 @@ internal class DuplicateMerge(
             sharedText = SharedText.merge(kept.sharedText, merged.sharedText),
             sharedFromApp = kept.sharedFromApp ?: merged.sharedFromApp,
             sharedFromBasis = kept.sharedFromBasis ?: merged.sharedFromBasis,
+            visibility = kept.visibility ?: merged.visibility,
+            embeddable = kept.embeddable ?: merged.embeddable,
             updatedAt = store.now(),
         )
     }

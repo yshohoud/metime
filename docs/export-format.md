@@ -68,6 +68,8 @@ All times are UTC in ISO 8601 (`2026-11-28T09:30:00Z`). All IDs are lower-case U
 | `sharedText` | string or null | Text that came with the link when you shared it to MeTime. |
 | `sharedFromApp` | string or null | The app you shared it from, when known: a name such as `youtube` or `chrome`, or `android:<package>`. |
 | `sharedFromBasis` | string or null | How that was known: `reported` (the system said), `inferred` (from the link or text) or `unknown`. |
+| `visibility` | string or null | Whether anyone can see it without signing in: `public` or `private`; null when not known (only Facebook items so far). |
+| `embeddable` | boolean or null | Whether its source's player inside MeTime can show it; null when not known (only Facebook items so far). |
 | `show` | object | Only for podcasts and blogs (`kind: "show"`): the feed (below). |
 | `episodes` | array of episodes | Only for podcasts and blogs: their episodes or posts, newest first (below). |
 

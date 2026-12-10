@@ -28,9 +28,29 @@ object FixtureGenerator {
         addSharingRows(core)
         addShowRows(core)
         addPlaylistRows(core)
+        addAccessRows(core)
         core.settings.setCrashReports(enabled = false, consentedAt = null)
         core.close()
         copyOut(platform, target)
+    }
+
+    /**
+     * Schema v5 data (2026-12-10): Facebook items that are public and embeddable, private and not
+     * embeddable, and one with a value from a newer version, so the next migration's fixture test
+     * covers both columns.
+     */
+    private fun addAccessRows(core: AppCore) {
+        val driver = core.connection.driver
+        val item = { n: Int -> LibraryFixtures.item(n, longTitle = false).id }
+        listOf(
+            "UPDATE content_item SET source = 'facebook', visibility = 'public', embeddable = 1 WHERE id = '${item(
+                9,
+            )}'",
+            "UPDATE content_item SET source = 'facebook', visibility = 'private', embeddable = 0 WHERE id = '${item(
+                10,
+            )}'",
+            "UPDATE content_item SET source = 'facebook', visibility = 'friends' WHERE id = '${item(11)}'",
+        ).forEach { driver.execute(null, it, 0) }
     }
 
     /**

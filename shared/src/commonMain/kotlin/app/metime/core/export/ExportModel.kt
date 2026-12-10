@@ -42,6 +42,9 @@ internal data class ItemDto(
     val sharedText: String? = null,
     val sharedFromApp: String? = null,
     val sharedFromBasis: String? = null,
+    // 2026-12-10: whether anyone can see it signed out, and whether its source's player shows it.
+    val visibility: String? = null,
+    val embeddable: Boolean? = null,
     // Feature 005 (research R14): only on shows; absent from other items.
     @OptIn(ExperimentalSerializationApi::class)
     @EncodeDefault(EncodeDefault.Mode.NEVER)

@@ -1,0 +1,6 @@
+-- Library schema 4 -> 5 (2026-12-10): whether anyone can see an item without signing in, and whether its
+-- source's embed player shows it, as the details lookup finds them (Facebook only so far). NULL for
+-- every existing item: not known until it's looked up again (FacebookAccessRequeue).
+
+ALTER TABLE content_item ADD COLUMN visibility TEXT;
+ALTER TABLE content_item ADD COLUMN embeddable INTEGER;

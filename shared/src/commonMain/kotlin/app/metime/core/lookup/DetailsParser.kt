@@ -41,7 +41,7 @@ object DetailsParser {
         val leadsToAnItem = resolved != null && !resolved.startsWith("https://")
         return clean(raw, body.finalUrl, testAddresses)
             .copy(resolvedIdentityKey = resolved)
-            .takeIf { it.isUsable() || leadsToAnItem }
+            .takeIf { it.describesItem() || leadsToAnItem || it.visibility != null || it.embeddable != null }
     }
 
     /** What the response says, read the way its step and source need. */
@@ -55,6 +55,7 @@ object DetailsParser {
             step == LookupStep.SOURCE_DETAILS && source in setOf("youtube", "tiktok", "spotify") -> oEmbed(text)
             step == LookupStep.SOURCE_DETAILS && source == "x" -> xPost(text)
             step == LookupStep.SOURCE_DETAILS && source == "instagram" -> instagramEmbed(text)
+            step == LookupStep.SOURCE_DETAILS && source == "facebook" -> FacebookPage.embed(text, metaEmbed(text))
             step == LookupStep.SOURCE_DETAILS -> metaEmbed(text)
             source == "tiktok" -> TikTokPage.details(text, GeneralPage.details(text, finalUrl))
             source == "facebook" ->
@@ -65,13 +66,6 @@ object DetailsParser {
                 )
             else -> GeneralPage.details(text, finalUrl)
         }
-
-    private fun ItemDetails.isUsable() =
-        title != null ||
-            pictureUrl != null ||
-            wordCount != null ||
-            durationSeconds != null ||
-            author != null
 
     private fun oEmbed(text: String): ItemDetails? {
         val obj = parseObject(text) ?: return null
