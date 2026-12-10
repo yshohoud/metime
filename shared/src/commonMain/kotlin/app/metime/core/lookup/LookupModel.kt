@@ -1,6 +1,8 @@
 package app.metime.core.lookup
 
+import app.metime.core.library.model.ContentItem
 import app.metime.core.library.model.ItemKind
+import app.metime.core.library.model.Visibility
 
 /** Which step of research.md R6 a lookup request is for. */
 enum class LookupStep {
@@ -83,7 +85,36 @@ data class ItemDetails(
     val resolvedIdentityKey: String? = null,
     /** The feed the page announces, for "Follow as a blog" (feature 005 scenario 5.3). */
     val followableFeed: String? = null,
-)
+    /** Whether a signed-out visitor can see the item; null when the response doesn't say. */
+    val visibility: Visibility? = null,
+    /** Whether the source's embed player shows the item; null when the response doesn't say. */
+    val embeddable: Boolean? = null,
+) {
+    /** Anything about the item itself, beyond whether it can be seen or embedded. */
+    fun describesItem(): Boolean =
+        title != null || pictureUrl != null || wordCount != null || durationSeconds != null || author != null
+
+    /**
+     * Whether this counts as finding something for the attempt: whether the item can be seen or
+     * embedded alone doesn't end an attempt that still hasn't found anything else; anything more (a
+     * picture, where the link leads) does.
+     */
+    fun isFinding(): Boolean = copy(visibility = null, embeddable = null) != ItemDetails()
+
+    /**
+     * [item]'s visibility once this is kept. The latest answer wins (an item can be made public or
+     * private), except that a login page never outweighs Facebook's player having shown the item
+     * signed out: Facebook also sends public pages' visitors to log in (review M2).
+     */
+    fun visibilityFor(item: ContentItem): Visibility? =
+        if (visibility == Visibility.Private &&
+            item.embeddable == true
+        ) {
+            item.visibility
+        } else {
+            visibility ?: item.visibility
+        }
+}
 
 /** The outcome of one lookup attempt. */
 sealed interface LookupResult {

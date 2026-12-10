@@ -2,6 +2,7 @@ package app.metime.core.lookup
 
 import app.metime.core.fakes.testResource
 import app.metime.core.library.model.ItemKind
+import app.metime.core.library.model.Visibility
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -91,9 +92,44 @@ class DetailsParserTest {
     }
 
     @Test
-    fun aMetaPageWithOnlyGenericImagesIsNothingUsable() {
-        // Facebook's plugin page for this post shows only a site sprite.
-        assertNull(DetailsParser.parse(LookupStep.SOURCE_DETAILS, "facebook", body("facebook-embed.html")))
+    fun aMetaPageWithOnlyGenericImagesSaysOnlyThatFacebooksPlayerCantShowIt() {
+        // Facebook's plugin page for this post shows only a site sprite ("no longer available").
+        val post =
+            assertNotNull(DetailsParser.parse(LookupStep.SOURCE_DETAILS, "facebook", body("facebook-embed.html")))
+        assertEquals(ItemDetails(embeddable = false), post, "only that the player can't show it")
+        assertNull(DetailsParser.parse(LookupStep.SOURCE_DETAILS, "threads", body("facebook-embed.html")))
+    }
+
+    /** A public reel whose content can't be embedded: Facebook's player shows only a notice. */
+    @Test
+    fun aFacebookVideoThePlayerRefusesIsNotEmbeddable() {
+        val reel =
+            assertNotNull(
+                DetailsParser.parse(LookupStep.SOURCE_DETAILS, "facebook", body("facebook-reel-not-embeddable.html")),
+            )
+        assertEquals(false, reel.embeddable)
+        assertNull(reel.title)
+        assertNull(reel.visibility, "the notice doesn't say whether the reel is public")
+        val withVideo =
+            html(
+                testResource("lookup/facebook-reel-not-embeddable.html").decodeToString() +
+                    "<script>var t = '<video></video>';</script>",
+            )
+        assertEquals(
+            false,
+            DetailsParser.parse(LookupStep.SOURCE_DETAILS, "facebook", withVideo)?.embeddable,
+            "the notice wins over a stray <video> in the page's scripts",
+        )
+    }
+
+    /** Facebook's player showed the item signed out, so anyone can see it. */
+    @Test
+    fun aFacebookVideoThePlayerShowsIsEmbeddableAndPublic() {
+        for (file in listOf("facebook-reel-embed.html", "facebook-video-captioned-embed.html")) {
+            val video = assertNotNull(DetailsParser.parse(LookupStep.SOURCE_DETAILS, "facebook", body(file)), file)
+            assertEquals(true, video.embeddable, file)
+            assertEquals(Visibility.Public, video.visibility, file)
+        }
     }
 
     @Test
@@ -244,6 +280,8 @@ class DetailsParserTest {
         assertEquals("Starting a reading habit again", post.title)
         assertTrue(post.pictureUrl!!.startsWith("https://scontent-sjc3-1.xx.fbcdn.net/"), post.pictureUrl)
         assertEquals("Facebook", post.siteName)
+        assertEquals(Visibility.Public, post.visibility, "shown without signing in")
+        assertNull(post.embeddable, "the page doesn't say whether the player can show it")
     }
 
     /** With only Facebook's own name as og:title, the post is named by the first line of its text. */
@@ -288,6 +326,7 @@ class DetailsParserTest {
             val details = DetailsParser.parse(LookupStep.OWN_PAGE, "facebook", html(page, url))
             assertNull(details?.title, page)
             assertNull(details?.pictureUrl, "Facebook's own picture isn't the post's")
+            assertEquals(Visibility.Private, details?.visibility, "only signed-in people can see it: $page")
         }
         val recovery =
             html(
@@ -312,6 +351,15 @@ class DetailsParserTest {
                 body("facebook-login-page.html", finalUrl = login),
             )
         assertNull(details?.title)
+        assertEquals(Visibility.Private, details?.visibility, "the post sent a signed-out visitor to log in")
+        assertNull(
+            DetailsParser.parse(
+                LookupStep.OWN_PAGE,
+                "facebook",
+                html("<title>Facebook</title>", "https://www.facebook.com/"),
+            ),
+            "a post that sends visitors to Facebook's home page may just be gone: not known to be private",
+        )
         val sameTitleElsewhere =
             DetailsParser.parse(
                 LookupStep.OWN_PAGE,

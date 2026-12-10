@@ -10,6 +10,7 @@ import app.metime.core.library.model.Note
 import app.metime.core.library.model.Playlist
 import app.metime.core.library.model.PlaylistEntry
 import app.metime.core.library.model.Validation
+import app.metime.core.library.model.Visibility
 import app.metime.core.library.model.toRow
 
 /**
@@ -175,6 +176,14 @@ object SampleLibrary {
             savedAt = savedAt,
             createdAt = savedAt,
             updatedAt = savedAt,
+            // Schema v5: Facebook items carry each value, a newer one ("friends") and not known.
+            visibility =
+                if (source == "facebook") {
+                    listOf(Visibility.Public, Visibility.Private, Visibility.from("friends"), null)[n % 4]
+                } else {
+                    null
+                },
+            embeddable = if (source == "facebook") listOf(true, false, null)[n % 3] else null,
         )
     }
 

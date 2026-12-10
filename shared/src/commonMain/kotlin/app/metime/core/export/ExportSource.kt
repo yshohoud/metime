@@ -73,6 +73,8 @@ internal class DatabaseSource(
                     sharedText = row.shared_text,
                     sharedFromApp = row.shared_from_app,
                     sharedFromBasis = row.shared_from_basis,
+                    visibility = row.visibility,
+                    embeddable = row.embeddable?.let { it != 0L },
                     show = if (row.kind == ItemKind.Show.raw) ExportShows.show(db, row.id) else null,
                     episodes = if (row.kind == ItemKind.Show.raw) ExportShows.episodes(db, row.id) else null,
                 )

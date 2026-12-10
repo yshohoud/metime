@@ -457,3 +457,8 @@ Low findings from the code review of PR #14 (2026-12-03); the medium-or-higher o
   rename to `PLAYLIST_UPGRADE_DONE_KEY` and so on. The stored key's value must stay the same.
 - `FacebookPage.details` scans the page's head for meta tags again after `GeneralPage` did; pass the
   parsed tags through if lookups ever show up in performance traces.
+
+### Facebook visibility review (lows, 2026-12-10)
+
+- [ ] `DuplicateMerge.combine` keeps the kept item's `visibility`/`embeddable` over the merged one's, while a lookup's newest answer wins. Harmless today (both come from the same lookups); align when an opener reads them.
+- [ ] `FacebookPage.embed` judges "shows" from details before `clean`, so a picture `clean` later drops still counts as the player showing the item.

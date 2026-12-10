@@ -21,6 +21,7 @@ import app.metime.core.library.LibrarySchema
 import app.metime.core.listen.Listening
 import app.metime.core.logging.coreLog
 import app.metime.core.lookup.DetailsLookupService
+import app.metime.core.lookup.FacebookAccessRequeue
 import app.metime.core.lookup.FacebookTitleRequeue
 import app.metime.core.navigation.NavigationStateStore
 import app.metime.core.open.ItemOpener
@@ -296,7 +297,8 @@ class AppCore(
 
     /**
      * YouTube playlists saved as links become playlists, once (PlaylistUpgrade), untitled Facebook
-     * posts are looked up again, once (FacebookTitleRequeue), and playlists deleted over a day ago are
+     * posts are looked up again, once (FacebookTitleRequeue), as are Facebook items not yet known to be
+     * public or embeddable (FacebookAccessRequeue), and playlists deleted over a day ago are
      * purged (feature 006). Like the backfill, a
      * full disk, a busy library or a damaged page leaves it for the next start.
      */
@@ -305,6 +307,7 @@ class AppCore(
         try {
             PlaylistUpgrade(connection) { platform.clock.now().toEpochMilliseconds() }.runIfNeeded()
             FacebookTitleRequeue(connection) { platform.clock.now().toEpochMilliseconds() }.runIfNeeded()
+            FacebookAccessRequeue(connection) { platform.clock.now().toEpochMilliseconds() }.runIfNeeded()
             // Playlists deleted more than a day ago go, with their entries (feature 006, research R4).
             val purged = playlists.purgeDeleted(connection)
             if (purged > 0) coreLog.i { "Deleted playlists purged: $purged" }

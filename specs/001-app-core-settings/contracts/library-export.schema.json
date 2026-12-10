@@ -201,6 +201,20 @@
           ],
           "description": "Feature 003: reported, inferred or unknown (open list)."
         },
+        "visibility": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "2026-12-10: public or private (open list); null when not known."
+        },
+        "embeddable": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "2026-12-10: whether the source's embed player shows it; null when not known."
+        },
         "show": {
           "$ref": "#/$defs/show"
         },

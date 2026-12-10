@@ -9,6 +9,7 @@ import app.metime.core.fakes.testResource
 import app.metime.core.library.model.EnrichmentStatus
 import app.metime.core.library.model.ItemKind
 import app.metime.core.library.model.LookupPurpose
+import app.metime.core.library.model.Visibility
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -300,15 +301,190 @@ class DetailsLookupServiceTest {
                             finalUrl = request.url,
                         )
                     } else {
-                        ok(
-                            "<title>Facebook</title><p>This Facebook post is no longer available.</p>",
-                            finalUrl = request.url,
-                        )
+                        ok(testText("lookup/facebook-embed.html"), finalUrl = request.url)
                     }
                 request = core.lookups.complete(request, response).next
             }
             assertEquals("Starting a reading habit again", core.item(id).title)
+            assertEquals(Visibility.Public, core.item(id).visibility, "its page shows it signed out")
+            assertEquals(false, core.item(id).embeddable, "Facebook's player can't show it")
         }
+
+    /** A public reel the player refuses ("content owned by someone else"): public, not embeddable. */
+    @Test
+    fun aFacebookReelThePlayerRefusesIsRecordedAsPublicButNotEmbeddable() =
+        runTest {
+            val id = save("https://www.facebook.com/reel/1000000000000001/")
+            runFacebookLookup(
+                embed = testText("lookup/facebook-reel-not-embeddable.html"),
+                page = """<meta property="og:title" content="12K views · A morning run | Facebook">""",
+            )
+            assertEquals(Visibility.Public, core.item(id).visibility)
+            assertEquals(false, core.item(id).embeddable)
+            assertEquals("12K views · A morning run", core.item(id).title)
+        }
+
+    /** A post only signed-in people can see: Facebook's page asks a signed-out visitor to log in. */
+    @Test
+    fun aFacebookPostBehindALoginIsRecordedAsPrivate() =
+        runTest {
+            val id = save("https://www.facebook.com/somepage/posts/1")
+            runFacebookLookup(
+                embed = testText("lookup/facebook-embed.html"),
+                page = testText("lookup/facebook-login-page.html"),
+            )
+            assertEquals(Visibility.Private, core.item(id).visibility)
+            assertEquals(false, core.item(id).embeddable)
+            assertEquals(EnrichmentStatus.Done, core.item(id).enrichmentStatus)
+        }
+
+    /** The player showed it signed out: embeddable, and so public, without asking for its page. */
+    @Test
+    fun aFacebookVideoThePlayerShowsIsEmbeddableAndPublic() =
+        runTest {
+            val id = save("https://www.facebook.com/watch/?v=1000000000000001")
+            val steps = runFacebookLookup(embed = testText("lookup/facebook-video-captioned-embed.html"), page = "")
+            assertEquals(Visibility.Public, core.item(id).visibility)
+            assertEquals(true, core.item(id).embeddable)
+            assertTrue(LookupStep.SOURCE_DETAILS in steps)
+        }
+
+    /** Not knowing isn't a finding: a failed embed fetch still lets a later attempt try again. */
+    @Test
+    fun aFacebookLookupThatOnlyLearnsItsNotEmbeddableIsRetriedWhenThePageFails() =
+        runTest {
+            val id = save("https://www.facebook.com/somepage/posts/1")
+            var request: LookupRequest? = core.lookups.due().single()
+            while (request != null) {
+                val response =
+                    if (request.step == LookupStep.SOURCE_DETAILS) {
+                        ok(testText("lookup/facebook-embed.html"), finalUrl = request.url)
+                    } else {
+                        FetchResponse.Failure(FetchFailure.NETWORK)
+                    }
+                request = core.lookups.complete(request, response).next
+            }
+            assertEquals(false, core.item(id).embeddable, "kept even so")
+            assertEquals(1, core.lookupsFor(id).size, "the title is still to find: tried again later")
+        }
+
+    /** Review M2: Facebook sends public pages' signed-out visitors to log in too; the player's proof wins. */
+    @Test
+    fun aLoginPageDoesntMakePrivateAVideoThePlayerShowed() =
+        runTest {
+            val id = save("https://www.facebook.com/reel/1000000000000001/")
+            var request: LookupRequest? = core.lookups.due().single()
+            while (request != null) {
+                val response =
+                    if (request.step == LookupStep.SOURCE_DETAILS) {
+                        ok(
+                            "<html><body><video src=\"https://video.example/v.mp4\"></video></body></html>",
+                            finalUrl = request.url,
+                        )
+                    } else {
+                        ok(
+                            testText("lookup/facebook-login-page.html"),
+                            finalUrl = "https://www.facebook.com/login/?next=x",
+                        )
+                    }
+                request = core.lookups.complete(request, response).next
+            }
+            assertEquals(Visibility.Public, core.item(id).visibility)
+            assertEquals(true, core.item(id).embeddable)
+        }
+
+    /** Review M1: a picture from the system preview is still a finding when the page is gone. */
+    @Test
+    fun aSystemPreviewPictureAloneStillCountsWhenThePageIsGone() =
+        runTest {
+            val iosPlatform = TestPlatformServices(hasSystemLinkPreview = true)
+            val ios = AppCore(iosPlatform.services)
+            try {
+                assertIs<StartupState.Ready>(ios.start())
+                val id =
+                    assertIs<CaptureOutcome.Saved>(
+                        ios.capture.capture(SharePayload(text = "https://www.facebook.com/somepage/posts/1")),
+                    ).itemId
+                var request: LookupRequest? = ios.lookups.due().single()
+                while (request != null) {
+                    val response =
+                        when (request.step) {
+                            LookupStep.SYSTEM_LINK_PREVIEW ->
+                                FetchResponse.SystemPreview("Facebook", "IMG-preview".encodeToByteArray())
+                            LookupStep.OWN_PAGE ->
+                                FetchResponse.Body(
+                                    request.url,
+                                    404,
+                                    "text/html",
+                                    ByteArray(0),
+                                    false,
+                                )
+                            else -> ok("<title>Facebook</title>", finalUrl = request.url)
+                        }
+                    request = ios.lookups.complete(request, response).next
+                }
+                assertEquals(EnrichmentStatus.Done, ios.item(id).enrichmentStatus)
+            } finally {
+                ios.close()
+            }
+        }
+
+    /** An item looked up again (a requeue) keeps Done when the new attempt fails. */
+    @Test
+    fun anItemLookedUpAgainStaysDoneWhenThatFails() =
+        runTest {
+            val id = save("https://www.facebook.com/somepage/posts/1")
+            runFacebookLookup(embed = testText("lookup/facebook-reel-embed.html"), page = "")
+            assertEquals(EnrichmentStatus.Done, core.item(id).enrichmentStatus)
+            FacebookAccessRequeue(core.connection) { platform.clock.now().toEpochMilliseconds() }.let {
+                core.connection.database.libraryMetaQueries
+                    .setValue(FacebookAccessRequeue.FACEBOOK_ACCESS_DONE_KEY, "")
+                core.connection.database.contentItemQueries.updateDetails(
+                    kind = "link",
+                    title = core.item(id).title,
+                    thumbnailUrl = null,
+                    durationSeconds = null,
+                    metadata = "{}",
+                    enrichmentStatus = "done",
+                    identityKey = core.item(id).identityKey,
+                    visibility = null,
+                    embeddable = null,
+                    updatedAt = 1,
+                    id = id,
+                )
+                assertEquals(1, it.runIfNeeded())
+            }
+            var request: LookupRequest? = core.lookups.due().single()
+            while (request != null) {
+                request =
+                    core.lookups
+                        .complete(
+                            request,
+                            FetchResponse.Body(request.url, 404, "text/html", ByteArray(0), false),
+                        ).next
+            }
+            assertEquals(EnrichmentStatus.Done, core.item(id).enrichmentStatus)
+        }
+
+    /** Runs a Facebook lookup with these bodies for the embed and the page; returns the steps asked. */
+    private suspend fun runFacebookLookup(
+        embed: String,
+        page: String,
+    ): List<LookupStep> {
+        val steps = mutableListOf<LookupStep>()
+        var request: LookupRequest? = core.lookups.due().single()
+        while (request != null) {
+            steps += request.step
+            val body = if (request.step == LookupStep.SOURCE_DETAILS) embed else page
+            request = core.lookups.complete(request, ok(body, finalUrl = request.url)).next
+        }
+        return steps
+    }
+
+    private fun testText(path: String) =
+        app.metime.core.fakes
+            .testResource(path)
+            .decodeToString()
 
     /** M4: a lookup handed out is leased: not handed out again until it completes or the lease ends. */
     @Test

@@ -17,6 +17,8 @@ New columns:
 | `shared_text` | TEXT NULL | Text that came with the share besides the link (FR-003). Plain text, ≤ 10,000 characters. Never sent off the device, never logged |
 | `shared_from_app` | TEXT NULL | Sharing app key (research R8): a known key (`youtube`, `chrome`, …) or `android:<package>`. ≤ 200 characters. `NULL` for items not saved by sharing |
 | `shared_from_basis` | TEXT NULL | `reported`, `inferred` or `unknown` (plain text, newer values survive, invariant 5). Set together with `shared_from_app` |
+| `visibility` | TEXT NULL | Schema v5 (2026-12-10): `public` (its page shows it signed out) or `private` (its page asks to log in); plain text, newer values survive. `NULL` = not known. Set by the details lookup, Facebook only so far; the latest answer wins |
+| `embeddable` | INTEGER NULL | Schema v5 (2026-12-10): 1 when the source's embed player shows the item signed out, 0 when it shows only a notice instead. `NULL` = not known. Facebook only so far; for deciding how to open an item |
 
 Changed rules:
 

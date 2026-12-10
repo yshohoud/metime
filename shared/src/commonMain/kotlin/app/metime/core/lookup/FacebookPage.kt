@@ -1,5 +1,7 @@
 package app.metime.core.lookup
 
+import app.metime.core.library.model.Visibility
+
 /**
  * Reading a Facebook post's own page for [DetailsParser]. Facebook's embed plugin can't show group
  * posts ("This Facebook post is no longer available"), but the post's own page on www.facebook.com,
@@ -7,7 +9,9 @@ package app.metime.core.lookup
  * line followed by " | Facebook", `og:description` the start of its text and `og:image` its picture.
  * The general page parser reads them ([GeneralPage], with "Facebook" as the site's name); this turns
  * away Facebook's signed-out pages (its login page, its stock texts), which never describe an item:
- * nothing from them is kept, not even their picture (FR-017a).
+ * nothing from them is kept, not even their picture (FR-017a). Both say what a signed-out visitor
+ * gets: the embed player whether it shows the item ([ItemDetails.embeddable]), the page whether
+ * it's public or asks to log in ([ItemDetails.visibility]).
  */
 internal object FacebookPage {
     const val FACEBOOK_SITE_NAME = "Facebook"
@@ -26,6 +30,25 @@ internal object FacebookPage {
     /** First path parts of Facebook's own pages that a post can redirect to. */
     private val ownPages = setOf("", "login", "login.php", "checkpoint", "recover")
 
+    /**
+     * Classes of the notice Facebook's player shows instead of an item, signed out (seen 2026-12-10):
+     * a video it won't embed ("content owned by someone else") and a post it can't show ("no longer
+     * available", also for posts that aren't public).
+     */
+    private val playerNotices = listOf("class=\"_3i0p\"", "class=\"_1q3v\"")
+
+    /** Facebook's embed player page ([found] is what it shows): whether it shows the item at all. */
+    fun embed(
+        html: String,
+        found: ItemDetails?,
+    ): ItemDetails? {
+        // Facebook's notice says the player won't show it, whatever else the page holds.
+        if (playerNotices.any { it in html }) return ItemDetails(embeddable = false)
+        val shows = found?.describesItem() == true || "<video" in html
+        // Shown to a signed-out visitor, so anyone can see it.
+        return if (shows) (found ?: ItemDetails()).copy(embeddable = true, visibility = Visibility.Public) else found
+    }
+
     fun details(
         html: String,
         pageUrl: String,
@@ -35,12 +58,13 @@ internal object FacebookPage {
         val texts =
             listOfNotNull(Html.meta(metas, "og:title"), Html.title(html), page.title)
                 .map { Html.decodeEntities(it) }
-        return if (!isPost(pageUrl) ||
-            texts.any(::isSignedOut)
-        ) {
-            ItemDetails()
-        } else {
-            page.copy(siteName = FACEBOOK_SITE_NAME)
+        return when {
+            // Sent to log in, or shown only Facebook's sign-up texts: only signed-in people can see it.
+            isLogin(pageUrl) || texts.any(::isSignedOut) -> ItemDetails(visibility = Visibility.Private)
+            // Sent to the home page: perhaps gone, perhaps hidden; not known.
+            !isPost(pageUrl) -> ItemDetails()
+            page.describesItem() -> page.copy(siteName = FACEBOOK_SITE_NAME, visibility = Visibility.Public)
+            else -> page.copy(siteName = FACEBOOK_SITE_NAME)
         }
     }
 
@@ -60,13 +84,18 @@ internal object FacebookPage {
     }
 
     /** False for Facebook's own login, checkpoint and home pages (a redirect away from the post). */
-    private fun isPost(url: String): Boolean {
-        val first =
-            url
-                .substringAfter("://")
-                .substringAfter('/', "")
-                .substringBefore('?')
-                .substringBefore('/')
-        return first.lowercase() !in ownPages
-    }
+    private fun isPost(url: String): Boolean = firstPathPart(url) !in ownPages
+
+    /** Facebook's login and checkpoint pages: where a post sends a visitor who must sign in. */
+    private fun isLogin(url: String): Boolean = firstPathPart(url) in loginPages
+
+    private fun firstPathPart(url: String): String =
+        url
+            .substringAfter("://")
+            .substringAfter('/', "")
+            .substringBefore('?')
+            .substringBefore('/')
+            .lowercase()
+
+    private val loginPages = setOf("login", "login.php", "checkpoint")
 }

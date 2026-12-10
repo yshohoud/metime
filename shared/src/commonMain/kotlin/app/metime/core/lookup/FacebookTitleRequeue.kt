@@ -2,10 +2,6 @@ package app.metime.core.lookup
 
 import app.metime.core.capture.ShareParser
 import app.metime.core.library.LibraryConnection
-import app.metime.core.library.model.DetailsLookup
-import app.metime.core.library.model.LookupPurpose
-import app.metime.core.library.model.Validation
-import app.metime.core.library.model.toRow
 import app.metime.core.logging.coreLog
 
 /**
@@ -31,14 +27,7 @@ internal class FacebookTitleRequeue(
                 db.contentItemQueries.facebookTitles().executeAsList().filter { row ->
                     row.url?.let { row.title == ShareParser.readable(it) } == true
                 }
-            for (id in untitled.map { it.id }) {
-                val waiting = db.detailsLookupQueries.forItem(id).executeAsList()
-                if (waiting.any { it.purpose == LookupPurpose.Details.raw }) continue
-                val at = now()
-                val lookup = DetailsLookup(id, LookupPurpose.Details, 0, at, null, at, at)
-                db.detailsLookupQueries.insert(Validation.validate(lookup).toRow())
-                queued++
-            }
+            queued = LookupQueue.queueDetails(library, untitled.map { it.id }, now)
             db.libraryMetaQueries.setValue(FACEBOOK_REQUEUE_DONE_KEY, FACEBOOK_REQUEUE_DONE)
         }
         if (queued > 0) coreLog.i { "Facebook titles: $queued posts are looked up again" }
