@@ -69,7 +69,7 @@ class LookupPlanner(
                 LookupRequest(
                     target.itemId,
                     step,
-                    upgrade(target.url),
+                    upgrade(if (target.source == "facebook") facebookWww(target.url) else target.url),
                     PAGE_MAX,
                     ACCEPT_TEXT,
                     attempt,
@@ -84,6 +84,15 @@ class LookupPlanner(
         attempt: Int,
     ): LookupRequest =
         LookupRequest(itemId, LookupStep.KEEP_PICTURE, upgrade(pictureUrl), PICTURE_MAX, ACCEPT_IMAGE, attempt)
+
+    /**
+     * Facebook's post page on www: signed-out requests to its mobile site (m., mbasic.) and the bare
+     * domain end on a login page instead (seen 2026-12-09).
+     */
+    private fun facebookWww(url: String): String = facebookHost.replace(url) { "${it.groupValues[1]}www.facebook.com" }
+
+    private val facebookHost =
+        Regex("""^(https?://)(?:m\.|mbasic\.|web\.|touch\.)?facebook\.com(?=[/:?#]|$)""", RegexOption.IGNORE_CASE)
 
     /** The source's own details address for [target] and its size limit, or null when it has none. */
     private fun upgrade(url: String): String = if (testAddresses?.allows(url) == true) url else https(url)

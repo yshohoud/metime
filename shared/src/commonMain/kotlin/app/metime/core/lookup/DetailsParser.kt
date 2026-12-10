@@ -4,15 +4,12 @@ import app.metime.core.capture.LinkNormalizer
 import app.metime.core.capture.ShareParser
 import app.metime.core.capture.SourceRecognizer
 import app.metime.core.feed.TestPictureAddresses
-import app.metime.core.library.model.ItemKind
 import app.metime.core.library.model.Validation
-import app.metime.core.shows.FeedDiscovery
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.longOrNull
 
 /**
  * Turns a details response into [ItemDetails], validated (FR-018, research.md R6): plain-text
@@ -22,10 +19,6 @@ import kotlinx.serialization.json.longOrNull
 object DetailsParser {
     private const val WORD_COUNT_MAX = 500_000L
     private const val DURATION_MAX_SECONDS = 48L * 60 * 60
-    private const val ARTICLE_MIN_WORDS = 150L
-
-    private val articleTypes =
-        setOf("article", "newsarticle", "blogposting", "report", "scholarlyarticle", "techarticle")
 
     fun parse(
         step: LookupStep,
@@ -34,15 +27,7 @@ object DetailsParser {
         testAddresses: TestPictureAddresses? = null,
     ): ItemDetails? {
         val text = Html.decode(body.bytes, body.contentType)
-        val raw =
-            when {
-                step == LookupStep.SOURCE_DETAILS && source in setOf("youtube", "tiktok", "spotify") -> oEmbed(text)
-                step == LookupStep.SOURCE_DETAILS && source == "x" -> xPost(text)
-                step == LookupStep.SOURCE_DETAILS && source == "instagram" -> instagramEmbed(text)
-                step == LookupStep.SOURCE_DETAILS -> metaEmbed(text)
-                source == "tiktok" -> TikTokPage.details(text, page(text, body.finalUrl))
-                else -> page(text, body.finalUrl)
-            } ?: return null
+        val raw = read(step, source, text, body.finalUrl) ?: return null
         val resolved =
             if (step ==
                 LookupStep.OWN_PAGE
@@ -58,6 +43,28 @@ object DetailsParser {
             .copy(resolvedIdentityKey = resolved)
             .takeIf { it.isUsable() || leadsToAnItem }
     }
+
+    /** What the response says, read the way its step and source need. */
+    private fun read(
+        step: LookupStep,
+        source: String,
+        text: String,
+        finalUrl: String,
+    ): ItemDetails? =
+        when {
+            step == LookupStep.SOURCE_DETAILS && source in setOf("youtube", "tiktok", "spotify") -> oEmbed(text)
+            step == LookupStep.SOURCE_DETAILS && source == "x" -> xPost(text)
+            step == LookupStep.SOURCE_DETAILS && source == "instagram" -> instagramEmbed(text)
+            step == LookupStep.SOURCE_DETAILS -> metaEmbed(text)
+            source == "tiktok" -> TikTokPage.details(text, GeneralPage.details(text, finalUrl))
+            source == "facebook" ->
+                FacebookPage.details(
+                    text,
+                    finalUrl,
+                    GeneralPage.details(text, finalUrl, siteHint = FacebookPage.FACEBOOK_SITE_NAME),
+                )
+            else -> GeneralPage.details(text, finalUrl)
+        }
 
     private fun ItemDetails.isUsable() =
         title != null ||
@@ -165,32 +172,6 @@ object DetailsParser {
 
     /** Where Facebook keeps profile photos: never an item's picture. */
     private const val PROFILE_PHOTO = "/t39.30808-1/"
-
-    private fun page(
-        html: String,
-        pageUrl: String,
-    ): ItemDetails {
-        val metas = Html.metas(html)
-        val ld = Html.jsonLd(html).mapNotNull(JsonLd::parse).flatMap(JsonLd::objects)
-        val ldTypes = ld.flatMap(JsonLd::types)
-        val ldWords = ld.firstNotNullOfOrNull { (it["wordCount"] as? JsonPrimitive)?.longOrNull }
-        val ldDuration = ld.firstNotNullOfOrNull { (it["duration"] as? JsonPrimitive)?.contentOrNull }
-        val words = ldWords ?: Html.wordCount(html).takeIf { it > 0 }
-        val isArticle =
-            Html.meta(metas, "og:type")?.equals("article", ignoreCase = true) == true ||
-                ldTypes.any { it.lowercase() in articleTypes } ||
-                (words ?: 0) >= ARTICLE_MIN_WORDS
-        return ItemDetails(
-            title = Html.meta(metas, "og:title", "twitter:title") ?: Html.title(html),
-            pictureUrl = Html.meta(metas, "og:image", "og:image:url", "twitter:image", "twitter:image:src"),
-            durationSeconds = ldDuration?.let(JsonLd::isoSeconds),
-            wordCount = words,
-            kind = ItemKind.Article.takeIf { isArticle },
-            author = Html.meta(metas, "author", "article:author"),
-            siteName = Html.meta(metas, "og:site_name"),
-            followableFeed = FeedDiscovery.feeds(html, pageUrl).firstOrNull()?.url,
-        )
-    }
 
     /** Applies the validation rules to everything found (FR-018). */
     private fun clean(

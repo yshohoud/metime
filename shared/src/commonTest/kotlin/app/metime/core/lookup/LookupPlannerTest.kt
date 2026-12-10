@@ -108,6 +108,31 @@ class LookupPlannerTest {
         assertNull(android.request(target("web", "https://example.com/a", "k"), LookupStep.SYSTEM_LINK_PREVIEW, 1))
     }
 
+    /** Signed-out requests to Facebook's mobile site get a login page; www gives the post's tags. */
+    @Test
+    fun facebookMobileLinksAreAskedForOnWww() {
+        val page =
+            android.request(
+                target(
+                    "facebook",
+                    "https://m.facebook.com/groups/a/posts/1",
+                    "https://m.facebook.com/groups/a/posts/1",
+                ),
+                LookupStep.OWN_PAGE,
+                1,
+            )!!
+        assertEquals("https://www.facebook.com/groups/a/posts/1", page.url)
+        val plain =
+            android.request(
+                target("facebook", "https://facebook.com/groups/a/posts/1", "https://facebook.com/groups/a/posts/1"),
+                LookupStep.OWN_PAGE,
+                1,
+            )!!
+        assertEquals("https://www.facebook.com/groups/a/posts/1", plain.url)
+        val other = android.request(target("web", "https://m.example.com/a", "k"), LookupStep.OWN_PAGE, 1)!!
+        assertEquals("https://m.example.com/a", other.url, "only Facebook's hosts change")
+    }
+
     @Test
     fun pictureRequests() {
         val picture = android.pictureRequest("00000000-0000-4000-8000-000000000001", "http://cdn.example/p.jpg", 1)

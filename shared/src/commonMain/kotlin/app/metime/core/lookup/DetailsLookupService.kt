@@ -352,8 +352,11 @@ class DetailsLookupService internal constructor(
 
         private val STALE = LookupProgress(LookupResult.Retry("stale"), null)
 
-        /** Sites whose own pages are login walls for MeTime's requests (FR-017a). */
-        val RESTRICTED_SOURCES = setOf("instagram", "facebook", "x", "threads")
+        /**
+         * Sites whose own pages are login walls for MeTime's requests (FR-017a). Facebook isn't one:
+         * its post pages have Open Graph tags, and [FacebookPage] drops its login page's title.
+         */
+        val RESTRICTED_SOURCES = setOf("instagram", "x", "threads")
         val MEDIA_EXTENSIONS =
             listOf(
                 ".mp4",

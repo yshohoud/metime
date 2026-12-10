@@ -61,6 +61,20 @@ change the item's saved link. The final address after redirects is used only to 
 identity key for duplicates and to resolve relative picture addresses. Response bodies are not
 stored.
 
+An item's own page (step 4) is read by the general page parser (`GeneralPage`), Open Graph first:
+
+- Title: `og:title`, then `twitter:title`, then `<title>`, then the first `<h1>`, and last the first
+  line of `og:description` or `description` (at most 120 characters, cut between words).
+- A site's own name is removed from the end of a title ("Slow mornings | Example Blog"), and a
+  title that is only the site's name is skipped.
+- Picture: `og:image`, then `twitter:image`.
+
+Site readers adjust the result. TikTok's page data names its videos. A Facebook post's page is
+fetched on `www.facebook.com` (mobile links get a login page) with "Facebook" as the site's name.
+Facebook's login page never names an item, and neither do the pages of Instagram, X and Threads
+(login walls). Facebook items saved before this, still named by their link, are looked up once
+more (2026-12-09).
+
 ## Logging and diagnostics
 
 Logs record the item's source key, the attempt number, the outcome kind and the duration, never
