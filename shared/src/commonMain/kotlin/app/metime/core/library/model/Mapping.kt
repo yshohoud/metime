@@ -30,6 +30,8 @@ fun Content_item.toDomain(): ContentItem =
         sharedText = shared_text,
         sharedFromApp = shared_from_app,
         sharedFromBasis = shared_from_basis?.let(SharingBasis::from),
+        visibility = visibility?.let(Visibility::from),
+        embeddable = embeddable?.let { it != 0L },
     )
 
 fun ContentItem.toRow(): Content_item =
@@ -55,6 +57,8 @@ fun ContentItem.toRow(): Content_item =
         shared_text = sharedText,
         shared_from_app = sharedFromApp,
         shared_from_basis = sharedFromBasis?.raw,
+        visibility = visibility?.raw,
+        embeddable = embeddable?.let { if (it) 1L else 0L },
     )
 
 fun NoteRow.toDomain(): Note = Note(id, item_id, body, created_at, updated_at)

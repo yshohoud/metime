@@ -99,6 +99,8 @@ class LibrarySchemaTest {
                     "shared_text",
                     "shared_from_app",
                     "shared_from_basis",
+                    "visibility",
+                    "embeddable",
                 ).toSet(),
                 columns.keys,
             )
@@ -267,9 +269,9 @@ class LibrarySchemaTest {
         }
 
     @Test
-    fun schemaVersionIsFour() =
+    fun schemaVersionIsFive() =
         runTest {
             val driver = driver()
-            assertEquals(4L, LibraryConnection.schemaVersion(driver))
+            assertEquals(5L, LibraryConnection.schemaVersion(driver))
         }
 }

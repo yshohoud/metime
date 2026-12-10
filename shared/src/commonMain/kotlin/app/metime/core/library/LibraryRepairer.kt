@@ -22,6 +22,7 @@ import app.metime.core.library.model.PlaylistEntry
 import app.metime.core.library.model.SharingBasis
 import app.metime.core.library.model.Validation
 import app.metime.core.library.model.ValidationException
+import app.metime.core.library.model.Visibility
 import app.metime.core.library.model.toRow
 import app.metime.core.logging.coreLog
 import app.metime.core.platform.PlatformServices
@@ -440,6 +441,9 @@ class LibraryRepairer(
                 "shared_text",
                 "shared_from_app",
                 "shared_from_basis",
+                // Schema v5; read as NULL from an older file.
+                "visibility",
+                "embeddable",
             )
         val NOTE_COLUMNS = listOf("id", "item_id", "body", "created_at", "updated_at")
         val PLAYLIST_COLUMNS =
@@ -573,9 +577,22 @@ class LibraryRepairer(
                         sharedText = c.getString(18),
                         sharedFromApp = c.getString(19),
                         sharedFromBasis = c.getString(20)?.let(SharingBasis::from),
+                        visibility = visibilityAt(c, 21),
+                        embeddable = flagAt(c, 22),
                     ),
                 )
             }
+
+        private fun visibilityAt(
+            c: SqlCursor,
+            index: Int,
+        ): Visibility? = c.getString(index)?.let(Visibility::from)
+
+        /** A nullable 0/1 column as a Boolean. */
+        private fun flagAt(
+            c: SqlCursor,
+            index: Int,
+        ): Boolean? = c.getLong(index)?.let { it != 0L }
 
         fun readNote(c: SqlCursor): Note? =
             valid {

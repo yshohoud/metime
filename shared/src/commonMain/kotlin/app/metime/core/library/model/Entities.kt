@@ -27,6 +27,10 @@ data class ContentItem(
     /** The app it was shared from, when known (feature 003, research.md R8). */
     val sharedFromApp: String? = null,
     val sharedFromBasis: SharingBasis? = null,
+    /** Whether anyone can see it signed out; null while not known (Facebook only so far). */
+    val visibility: Visibility? = null,
+    /** Whether its source's embed player shows it; null while not known (Facebook only so far). */
+    val embeddable: Boolean? = null,
 )
 
 /** data-model.md, details_lookup (feature 003): a lookup waiting to run or be retried. */

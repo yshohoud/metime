@@ -38,6 +38,8 @@ internal class LookupStore(
             metadata = valid.metadata,
             enrichmentStatus = valid.enrichmentStatus.raw,
             identityKey = valid.identityKey,
+            visibility = valid.visibility?.raw,
+            embeddable = valid.embeddable?.let { if (it) 1L else 0L },
             updatedAt = valid.updatedAt,
             id = valid.id,
         )
@@ -66,12 +68,16 @@ internal class LookupStore(
             if (purpose ==
                 LookupPurpose.Details
             ) {
-                write(item.copy(enrichmentStatus = EnrichmentStatus.Failed, updatedAt = now))
+                write(item.copy(enrichmentStatus = failedUnlessDone(item), updatedAt = now))
             }
         } else {
             db.detailsLookupQueries.reschedule(attempt.toLong(), next, outcome, now, item.id, purpose.raw)
         }
     }
+
+    /** A looked-up-again item keeps what an earlier attempt found: Done stays Done when this one fails. */
+    fun failedUnlessDone(item: ContentItem): EnrichmentStatus =
+        if (item.enrichmentStatus == EnrichmentStatus.Done) EnrichmentStatus.Done else EnrichmentStatus.Failed
 
     fun queueKeepPicture(itemId: String) {
         val now = now()

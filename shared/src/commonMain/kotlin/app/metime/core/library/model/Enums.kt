@@ -162,6 +162,27 @@ sealed interface SharingBasis : StoredEnum {
     }
 }
 
+/** Whether anyone can see an item without signing in (data-model.md content_item.visibility). */
+sealed interface Visibility : StoredEnum {
+    /** Its page shows it to a signed-out visitor. */
+    data object Public : Visibility {
+        override val raw = "public"
+    }
+
+    /** Its page asks a signed-out visitor to log in. */
+    data object Private : Visibility {
+        override val raw = "private"
+    }
+
+    data class Unknown(override val raw: String) : Visibility
+
+    companion object {
+        private val known = listOf(Public, Private)
+
+        fun from(raw: String): Visibility = known.firstOrNull { it.raw == raw } ?: Unknown(raw)
+    }
+}
+
 /** What a queued lookup is for (feature 003, data-model.md details_lookup.purpose). */
 sealed interface LookupPurpose : StoredEnum {
     /** Find the title, picture address, length and word count. */

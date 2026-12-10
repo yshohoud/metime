@@ -234,7 +234,7 @@ class DetailsLookupService internal constructor(
             request.copy(
                 foundTitle = request.foundTitle || found?.title != null,
                 foundPicture = request.foundPicture || found?.pictureUrl != null || image != null,
-                foundAnything = request.foundAnything || found != null,
+                foundAnything = request.foundAnything || image != null || found?.isFinding() == true,
                 sawRetryableFailure = request.sawRetryableFailure || result is LookupResult.Retry,
             )
         val done = result is LookupResult.Gone || (progress.foundTitle && progress.foundPicture)
@@ -283,6 +283,8 @@ class DetailsLookupService internal constructor(
                     },
                 metadata = Metadata.with(item.metadata, updates),
                 identityKey = identity,
+                visibility = details.visibilityFor(item),
+                embeddable = details.embeddable ?: item.embeddable,
                 updatedAt = store.now(),
             ),
         )
@@ -299,7 +301,7 @@ class DetailsLookupService internal constructor(
         when {
             result is LookupResult.Gone && !request.foundAnything -> {
                 store.remove(itemId, LookupPurpose.Details)
-                store.write(item.copy(enrichmentStatus = EnrichmentStatus.Failed, updatedAt = store.now()))
+                store.write(item.copy(enrichmentStatus = store.failedUnlessDone(item), updatedAt = store.now()))
             }
             !request.foundAnything && request.sawRetryableFailure -> {
                 val outcome = (result as? LookupResult.Retry)?.outcome ?: "network"
