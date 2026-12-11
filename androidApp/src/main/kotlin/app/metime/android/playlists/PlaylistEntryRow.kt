@@ -35,7 +35,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -65,9 +64,10 @@ internal fun LazyListScope.entryItems(
     actions: EntryActions,
     dragging: String?,
     dragOffset: Float,
-    onRowHeight: (Int) -> Unit,
+    onDragStart: (PlaylistEntryInfo) -> Unit,
     onDrag: (PlaylistEntryInfo, Float) -> Unit,
-    onDragEnd: (PlaylistEntryInfo, Int) -> Unit,
+    onDragEnd: (PlaylistEntryInfo) -> Unit,
+    onDragStopped: (PlaylistEntryInfo) -> Unit,
 ) {
     itemsIndexed(list, key = { _, entry -> entry.id }) { index, entry ->
         EntryRow(
@@ -88,17 +88,23 @@ internal fun LazyListScope.entryItems(
                         } else {
                             Modifier.animateItem()
                         },
-                    ).onSizeChanged { onRowHeight(it.height) },
+                    ),
             dragHandle =
-                Modifier.pointerInput(entry.id, index) {
-                    detectDragGesturesAfterLongPress(
-                        onDrag = { change, amount ->
-                            change.consume()
-                            onDrag(entry, amount.y)
-                        },
-                        onDragEnd = { onDragEnd(entry, index) },
-                        onDragCancel = { onDragEnd(entry, index) },
-                    )
+                Modifier.pointerInput(entry.id) {
+                    try {
+                        detectDragGesturesAfterLongPress(
+                            onDragStart = { onDragStart(entry) },
+                            onDrag = { change, amount ->
+                                change.consume()
+                                onDrag(entry, amount.y)
+                            },
+                            onDragEnd = { onDragEnd(entry) },
+                            onDragCancel = { onDragStopped(entry) },
+                        )
+                    } finally {
+                        // The row left the screen mid-drag: nothing stays lifted.
+                        onDragStopped(entry)
+                    }
                 },
         )
     }
@@ -188,54 +194,67 @@ internal fun EntryRow(
         }
     val label = listOfNotNull(title, subtitle, finished.takeIf { entry.isFinished }, position).joinToString(", ")
     Box(modifier) {
+        // The handle sits outside the row's press-and-hold (its menu), so holding the handle drags.
         Row(
             Modifier
                 .fillMaxWidth()
                 .background(
                     if (isPlaying) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
-                ).combinedClickable(onClick = { actions.playFrom(entry) }, onLongClick = { menu = true })
-                .padding(start = Tokens.Spacing.m, top = Tokens.Spacing.xs, bottom = Tokens.Spacing.xs)
-                .clearAndSetSemantics {
-                    contentDescription = label
-                    role = Role.Button
-                    testTag = "playlist_entry_${entry.id}"
-                    onClick(res.getString(R.string.playlist_play_from_here)) {
-                        actions.playFrom(entry)
-                        true
-                    }
-                    customActions =
-                        menuActions.drop(1).map { action ->
-                            CustomAccessibilityAction(action.label) {
-                                action.run()
-                                true
-                            }
-                        }
-                },
+                ),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.m),
         ) {
-            PlayerArtwork(entryPicture(entry), 56.dp)
-            Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.xxs),
-                ) {
-                    if (entry.isFinished) {
-                        Icon(
-                            Icons.Filled.CheckCircle,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(16.dp),
-                        )
-                    }
+            Row(
+                Modifier
+                    .weight(1f)
+                    .combinedClickable(onClick = { actions.playFrom(entry) }, onLongClick = { menu = true })
+                    .padding(horizontal = Tokens.Spacing.m, vertical = Tokens.Spacing.xs)
+                    .clearAndSetSemantics {
+                        contentDescription = label
+                        role = Role.Button
+                        testTag = "playlist_entry_${entry.id}"
+                        onClick(res.getString(R.string.playlist_play_from_here)) {
+                            actions.playFrom(entry)
+                            true
+                        }
+                        customActions =
+                            menuActions.drop(1).map { action ->
+                                CustomAccessibilityAction(action.label) {
+                                    action.run()
+                                    true
+                                }
+                            }
+                    },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.m),
+            ) {
+                PlayerArtwork(entryPicture(entry), 56.dp)
+                Column(Modifier.weight(1f)) {
                     Text(
-                        subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
+                        title,
+                        style = MaterialTheme.typography.titleSmall,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.xxs),
+                    ) {
+                        if (entry.isFinished) {
+                            Icon(
+                                Icons.Filled.CheckCircle,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                        Text(
+                            subtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             }
             Icon(

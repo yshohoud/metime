@@ -45,6 +45,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -67,7 +69,6 @@ import app.metime.core.playlists.PlaylistSummary
 import app.metime.core.playlists.PlaylistUndoResult
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
 
 /**
  * One playlist (Story 1 scenario 6, FR-040): its entries in order with finished marks, Play (or
@@ -404,7 +405,7 @@ private fun EntryList(
     }
     var dragging by remember { mutableStateOf<String?>(null) }
     var dragOffset by remember { mutableFloatStateOf(0f) }
-    var rowHeight by remember { mutableIntStateOf(1) }
+    val haptics = LocalHapticFeedback.current
     LazyColumn(
         state = state,
         contentPadding = PaddingValues(bottom = Tokens.Spacing.xxl),
@@ -418,17 +419,33 @@ private fun EntryList(
             actions,
             dragging,
             dragOffset,
-            onRowHeight = { rowHeight = it.coerceAtLeast(1) },
-            onDrag = { entry, delta ->
-                dragging = entry.id
-                dragOffset += delta
+            onDragStart = { entry ->
+                if (dragging == null) {
+                    dragging = entry.id
+                    dragOffset = 0f
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                }
             },
-            onDragEnd = { entry, index ->
-                val steps = (dragOffset / rowHeight).roundToInt()
-                dragging = null
-                dragOffset = 0f
-                val to = (index + steps).coerceIn(0, list.lastIndex)
-                if (to != index) actions.move(entry, to)
+            onDrag = { entry, delta -> if (dragging == entry.id) dragOffset += delta },
+            onDragEnd = { entry ->
+                if (dragging == entry.id) {
+                    val from = list.indexOfFirst { it.id == entry.id }
+                    val rows =
+                        state.layoutInfo.visibleItemsInfo.mapNotNull { info ->
+                            val index = list.indexOfFirst { it.id == info.key }
+                            if (index < 0) null else PlaylistDropRow(index, info.offset, info.size)
+                        }
+                    val to = playlistDropIndex(rows, from, dragOffset)
+                    dragging = null
+                    dragOffset = 0f
+                    if (from >= 0 && to != from) actions.move(entry, to)
+                }
+            },
+            onDragStopped = { entry ->
+                if (dragging == entry.id) {
+                    dragging = null
+                    dragOffset = 0f
+                }
             },
         )
     }
