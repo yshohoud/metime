@@ -477,3 +477,12 @@ Low findings from the code review of PR #14 (2026-12-03); the medium-or-higher o
   (`ExportService.write` → `Snapshot.sendApplyNotifications`) ran a recomposition that touched
   views while the activity was CREATED. Passed on re-run. Likely the test's Compose effect
   context; check whether the app should send apply notifications from a background thread.
+
+## Playlist live reorder review (lows, 2026-12-11)
+
+- While an entry is held, changes to the playlist wait until it's let go (`PlaylistDragState.listChanged`):
+  a page loaded during edge auto-scroll doesn't show, so one drag can't pass the loaded entries; an
+  entry removed above the held one mid-drag puts the drop one place off. Rebuild `working` from the
+  saved list, keeping the held entry's place.
+- No test for a move that fails to save during a drag (`EntryActions.moveThen` reporting false →
+  `PlaylistDragState.revert`); a fake `moveThen` in a small Compose test of `EntryList` would cover it.

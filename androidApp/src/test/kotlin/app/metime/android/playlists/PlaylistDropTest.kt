@@ -1,40 +1,51 @@
 package app.metime.android.playlists
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** Review 2026-12-10: a dragged entry lands on the row under its centre, whatever the rows' heights. */
+/** A held entry takes the place of the row under its centre, whatever the rows' heights. */
 class PlaylistDropTest {
-    // Rows of different heights: a 2-line title (140) and 1-line titles (100), from y = 0.
-    private val rows =
+    private val same =
         listOf(
             PlaylistDropRow(index = 0, top = 0, height = 140),
             PlaylistDropRow(index = 1, top = 140, height = 140),
             PlaylistDropRow(index = 2, top = 280, height = 140),
-            PlaylistDropRow(index = 3, top = 420, height = 100),
+        )
+
+    // A 1-line row (100) above a 2-line row (140).
+    private val mixed =
+        listOf(
+            PlaylistDropRow(index = 0, top = 0, height = 100),
+            PlaylistDropRow(index = 1, top = 100, height = 140),
+            PlaylistDropRow(index = 2, top = 240, height = 100),
         )
 
     @Test
-    fun anEntryLandsOnTheRowUnderItsCentre() {
-        // Row 0's centre (70) moved 280 down is 350, inside row 2.
-        assertEquals(2, playlistDropIndex(rows, from = 0, dragOffset = 280f))
-        assertEquals(0, playlistDropIndex(rows, from = 2, dragOffset = -280f))
-        assertEquals(3, playlistDropIndex(rows, from = 1, dragOffset = 310f))
+    fun theEntryTakesThePlaceOfTheRowUnderItsCentre() {
+        assertEquals(1, playlistHoverIndex(same, from = 0, centre = 150f))
+        assertEquals(0, playlistHoverIndex(same, from = 1, centre = 130f))
     }
 
     @Test
-    fun aSmallMoveKeepsItsPlace() {
-        assertEquals(1, playlistDropIndex(rows, from = 1, dragOffset = 60f))
+    fun overItsOwnPlaceOrNoRowNothingMoves() {
+        assertNull(playlistHoverIndex(same, from = 1, centre = 200f))
     }
 
     @Test
-    fun pastTheVisibleRowsItGoesToTheNearestEnd() {
-        assertEquals(3, playlistDropIndex(rows, from = 0, dragOffset = 2000f))
-        assertEquals(0, playlistDropIndex(rows, from = 3, dragOffset = -2000f))
+    fun pastTheRowsOnScreenTheEntryTakesTheNearestEnd() {
+        assertEquals(2, playlistHoverIndex(same, from = 1, centre = 900f))
+        assertEquals(0, playlistHoverIndex(same, from = 1, centre = -20f))
+        assertNull(playlistHoverIndex(same, from = 2, centre = 900f))
     }
 
     @Test
-    fun anEntryNoLongerOnScreenStaysPut() {
-        assertEquals(7, playlistDropIndex(rows, from = 7, dragOffset = 300f))
+    fun rowsOfDifferentHeightsDontSwapBackAndForth() {
+        // Moving the short row down: once moved it would cover 140–240, so it waits until then.
+        assertNull(playlistHoverIndex(mixed, from = 0, centre = 101f))
+        assertEquals(1, playlistHoverIndex(mixed, from = 0, centre = 140f))
+        // Moving the short row up over the tall one: once moved it would cover 100–200.
+        assertNull(playlistHoverIndex(mixed, from = 2, centre = 230f))
+        assertEquals(1, playlistHoverIndex(mixed, from = 2, centre = 199f))
     }
 }

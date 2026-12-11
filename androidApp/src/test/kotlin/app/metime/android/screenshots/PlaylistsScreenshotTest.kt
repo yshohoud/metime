@@ -152,7 +152,7 @@ class PlaylistsScreenshotTest(
 
     @Test
     fun playlistsEntriesAndBar() {
-        val actions = EntryActions(playFrom = {}, move = { _, _ -> }, remove = {})
+        val actions = EntryActions(playFrom = {}, moveThen = { _, _, _ -> }, remove = {})
         compose.setContent {
             val config =
                 DeviceConfigurationOverride.ForcedSize(DpSize(variant.size.width, CANVAS_HEIGHT)) then
