@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.test.core.app.ActivityScenario
@@ -331,9 +332,11 @@ class PlaylistsUiTest {
         // Scroll a little further, slowly (no fling), so entry 10's row is cut off at the top edge.
         compose.onNodeWithTag("playlist_entries").performTouchInput {
             down(center)
-            repeat(30) {
+            // Past the touch slop, then about a third of a row.
+            val step = 1.dp.toPx()
+            repeat((viewConfiguration.touchSlop / step).toInt() + 24) {
                 advanceEventTime(50)
-                moveBy(Offset(0f, -4f))
+                moveBy(Offset(0f, -step))
             }
             advanceEventTime(500)
             up()
@@ -365,7 +368,7 @@ class PlaylistsUiTest {
             repeat(20) { step -> moveTo(Offset(center.x, center.y + (edge - center.y) * (step + 1) / 20)) }
         }
         compose.waitUntil(TIMEOUT_MS) {
-            compose.onAllNodes(hasTestTag("playlist_entry_${entries[5]}")).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasTestTag("playlist_entry_${entries[0]}")).fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithTag("playlist_drag_${entries[22]}").performTouchInput { up() }
         compose.waitUntil(TIMEOUT_MS) { entryTitles(playlistId).indexOf("E22") in 0..10 }

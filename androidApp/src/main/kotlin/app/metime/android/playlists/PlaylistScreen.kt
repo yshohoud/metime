@@ -405,7 +405,10 @@ private fun EntryList(
             .collect { if (it >= list.size - LOAD_AHEAD) onEnd() }
     }
     val drag = remember(state) { PlaylistDragState(state) }
-    SideEffect { drag.entries = list }
+    SideEffect {
+        drag.entries = list
+        drag.keepScroll()
+    }
     LaunchedEffect(list) { drag.listChanged(list) }
     LaunchedEffect(drag.dragging) { drag.whileHeld() }
     val shown = drag.working ?: list

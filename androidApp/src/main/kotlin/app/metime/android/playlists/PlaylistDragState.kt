@@ -27,6 +27,7 @@ internal class PlaylistDragState(
         private set
     var working by mutableStateOf<List<PlaylistEntryInfo>?>(null)
         private set
+    private var anchor: Pair<Int, Int>? = null
     private var startTop by mutableIntStateOf(0)
     private var total by mutableFloatStateOf(0f)
 
@@ -90,9 +91,19 @@ internal class PlaylistDragState(
         val to = order.indexOfFirst { it.id == id }
         val first = list.firstVisibleItemIndex - PLAYLIST_HEADER_ITEMS
         if (first in minOf(from, to)..maxOf(from, to)) {
-            list.requestScrollToItem(list.firstVisibleItemIndex, list.firstVisibleItemScrollOffset)
+            anchor = list.firstVisibleItemIndex to list.firstVisibleItemScrollOffset
         }
         working = order
+    }
+
+    /**
+     * Keeps the scroll by position after a move that included the top row. Called once the new order
+     * is composed (a SideEffect): asked any earlier, a layout of the old order would use it up.
+     */
+    fun keepScroll() {
+        val (index, offset) = anchor ?: return
+        anchor = null
+        list.requestScrollToItem(index, offset)
     }
 
     /**
