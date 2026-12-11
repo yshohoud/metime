@@ -104,7 +104,7 @@ Low findings from the Phase 10 review (T157):
 - [ ] `LibraryFeed.pagesThrough` reads every item above the anchor (≈8,000 rows when scrolled deep) on each change. Prefer a window (`pageBefore` + `pageAfter`) in the apps, or cap it; time it in the 10k benchmark (T038).
 - [ ] `LibraryFeed.changes` never completes when the library closes (erase, restart): collectors must re-read `core.libraryFeed` after each start (contract says so). Consider completing the flow on close.
 - [ ] `CardColors.known` checks the disk on every miss (no negative memo) and a memory hit doesn't refresh recency; leftover `.tmp` files after a crash are only removed by Erase.
-- [ ] `scripts/convert-illustrations.py` never removes outputs for renamed or deleted icons.
+- [x] `scripts/convert-illustrations.py` never removes outputs for renamed or deleted icons. (Fixed 2026-12-10 with the brand logos: it removes outputs whose source is gone.)
 - [x] Once capture exists, reject private, link-local and `.local` picture hosts in release (LAN requests; iOS Local Network prompt). (Fixed in feature 005 T074: the core hands out only public picture addresses, feed artwork included, and both loaders refuse every hop to anything else.)
 - [ ] iOS audit (intermittent, local and CI since 2026-11-29): "Settings (end)" fails contrast on the Erase row's explanation ("Delete your library and settings from this device."), light and dark. Fails the same on the commit before feature 002's UI (checked 2026-11-29); CI passed. Same colours as the Export row, which passes, and it passes on some runs: likely the row still coasting under a bar's soft edge. The logged frames (CI, 2026-12-03) showed the row partly above the screen, under the status bar above the navigation bar; `isUnderBars` now covers that strip. Close after a few green CI runs.
 
@@ -469,3 +469,11 @@ Low findings from the code review of PR #14 (2026-12-03); the medium-or-higher o
   old title back (once per device, cosmetic).
 - `DetailsLookupServiceTest` uses the title "12K views · A morning run" (no bar); check whether
   Facebook ever uses that form.
+
+## Flaky Android UI test (2026-12-10)
+
+- `YourDataTest.anExportFinishedInTheBackgroundIsSharedOnReturn` failed once on API 36 in CI
+  (PR #45) with `CalledFromWrongThreadException`: the export's background thread
+  (`ExportService.write` → `Snapshot.sendApplyNotifications`) ran a recomposition that touched
+  views while the activity was CREATED. Passed on re-run. Likely the test's Compose effect
+  context; check whether the app should send apply notifications from a background thread.

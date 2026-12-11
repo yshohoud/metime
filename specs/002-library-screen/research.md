@@ -129,6 +129,15 @@ kinds). Icons are MeTime's own monochrome glyphs drawn as SVG in `design/icons/`
 like the illustrations (`scripts/convert-illustrations.py` extended), tinted with the card's
 on-colour. Display names are localised strings in each app, keyed by icon id.
 
+*Update 2026-12-10*: the brands' own logos replace MeTime's glyphs for YouTube, TikTok,
+Instagram, Facebook, X, Threads, Spotify and RSS (`SourceIcon.isBrandLogo`). They are built from
+the official logo packs into `design/brands/` (`scripts/build-brand-icons.py`), shown full colour
+and untinted at 24 points; the black app-icon tile behind Spotify, TikTok, X and Threads keeps
+them visible on dark cards. Podcasts, websites, your files and the generic icons stay MeTime's
+glyphs, at 20 points in the same 24-point box. Logo colours are fixed, so the colour engine no
+longer guarantees their contrast with the card; YouTube, Facebook and RSS keep their white marks
+legible on any card, and the others sit on the black tile.
+
 **Rationale**: One mapping, tested once (Constitution IV); icons as tintable vectors keep contrast
 guaranteed by the colour engine. MeTime's own glyphs avoid trademark misuse (spec Assumptions).
 

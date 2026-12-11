@@ -397,11 +397,16 @@ private fun CardDetails(
         Modifier.padding(Tokens.Spacing.s),
         horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s),
     ) {
+        val icon = item.source.icon
+        // Brand logos fill the whole box in their own colours; MeTime's glyphs sit inside it, tinted.
         Icon(
-            painterResource(CardText.sourceIcon(item.source.icon)),
+            painterResource(CardText.sourceIcon(icon)),
             contentDescription = null,
-            tint = onCard,
-            modifier = Modifier.padding(top = Tokens.Spacing.xxs / 2).size(SOURCE_ICON),
+            tint = if (icon.isBrandLogo) Color.Unspecified else onCard,
+            modifier =
+                Modifier
+                    .size(SOURCE_ICON)
+                    .padding(if (icon.isBrandLogo) 0.dp else (SOURCE_ICON - SOURCE_GLYPH) / 2),
         )
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.xxs)) {
             Text(
@@ -485,7 +490,10 @@ private const val TITLE_LINES = 3
 /** Font scale from which titles aren't cut short (the largest system sizes). */
 private const val LARGE_TEXT = 1.3f
 private const val MAX_COLOUR_SIDE = 128
-private val SOURCE_ICON = 20.dp
+private val SOURCE_ICON = 24.dp
+
+/** MeTime's own glyphs, inside the icon box. */
+private val SOURCE_GLYPH = 20.dp
 private val NOTE_ICON = 18.dp
 private val FINISHED_ICON = 20.dp
 private val PLACEHOLDER_ICON = 48.dp

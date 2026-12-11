@@ -73,6 +73,21 @@ release:
   that's enough in MeTime's viewer and that "Open in Spotify" may read "Open Spotify".
 - Whether full episodes play without a Spotify sign-in on both platforms (not documented).
 
+### Brand logos on cards: TODO before release
+
+Library cards show YouTube, TikTok, Instagram, Facebook, X, Threads, Spotify and RSS with their
+own logos, full colour, at 24 points (`design/brands/README.md`). Before release:
+
+- Check each brand's current guidelines for minimum size and clear space at 24 points
+  (Spotify's 21-pixel minimum is met; Instagram, YouTube, TikTok, X and Threads not yet checked),
+  and that the black tile behind Spotify, TikTok, X and Threads is allowed.
+- Spotify: the logo is never seated next to content from similar services (Spotify Design
+  guidelines); cards from other podcast apps can sit beside it, so confirm a source icon is fine.
+- The feed icon is Mozilla's (MPL 1.1 / GPL / LGPL, chosen: MPL 1.1): add it to both apps'
+  open-source notices with where its source is available.
+- Meta (Facebook, Instagram, Threads) terms were accepted when downloading the packs; confirm
+  they cover showing the logo as a source label in an app.
+
 ### Share straight into a playlist (Direct Share)
 
 One sharing shortcut per playlist (for example "Weekend watching"), so the share sheet's top row
