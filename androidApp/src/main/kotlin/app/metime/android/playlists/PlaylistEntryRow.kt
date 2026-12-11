@@ -48,6 +48,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import app.metime.android.R
 import app.metime.android.library.CardText
 import app.metime.android.player.PlayerArtwork
@@ -63,7 +64,7 @@ internal fun LazyListScope.entryItems(
     playingEntry: String?,
     actions: EntryActions,
     dragging: String?,
-    dragOffset: Float,
+    dragTranslation: (String) -> Float,
     onDragStart: (PlaylistEntryInfo) -> Unit,
     onDrag: (PlaylistEntryInfo, Float) -> Unit,
     onDragEnd: (PlaylistEntryInfo) -> Unit,
@@ -78,17 +79,16 @@ internal fun LazyListScope.entryItems(
             actions = actions,
             // The last entry of the whole playlist, loaded or not (FR-030).
             last = maxOf(count, list.size) - 1,
+            lifted = dragging == entry.id,
             modifier =
-                Modifier
-                    .then(
-                        if (dragging ==
-                            entry.id
-                        ) {
-                            Modifier.graphicsLayer { translationY = dragOffset }
-                        } else {
-                            Modifier.animateItem()
-                        },
-                    ),
+                if (dragging == entry.id) {
+                    Modifier.zIndex(1f).graphicsLayer {
+                        translationY = dragTranslation(entry.id)
+                        shadowElevation = PLAYLIST_LIFTED_ELEVATION.toPx()
+                    }
+                } else {
+                    Modifier.animateItem()
+                },
             dragHandle =
                 Modifier.pointerInput(entry.id) {
                     try {
@@ -122,6 +122,7 @@ internal fun EntryRow(
     last: Int,
     modifier: Modifier,
     dragHandle: Modifier,
+    lifted: Boolean = false,
 ) {
     val res = LocalResources.current
     var menu by remember(entry.id) { mutableStateOf(false) }
@@ -199,7 +200,11 @@ internal fun EntryRow(
             Modifier
                 .fillMaxWidth()
                 .background(
-                    if (isPlaying) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
+                    when {
+                        lifted -> MaterialTheme.colorScheme.surfaceContainerHighest
+                        isPlaying -> MaterialTheme.colorScheme.secondaryContainer
+                        else -> MaterialTheme.colorScheme.surface
+                    },
                 ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -301,3 +306,6 @@ private fun entryPicture(entry: PlaylistEntryInfo): String? =
         is EntryTarget.Item -> target.item.keptPicturePath ?: target.item.pictureAddress
         is EntryTarget.Episode -> target.pictureAddress
     }
+
+/** How far a held entry lifts off the list. */
+private val PLAYLIST_LIFTED_ELEVATION = 8.dp

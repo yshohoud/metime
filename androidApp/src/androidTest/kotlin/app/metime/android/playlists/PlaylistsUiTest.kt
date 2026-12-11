@@ -12,6 +12,7 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.core.view.ViewCompat
@@ -152,9 +153,12 @@ class PlaylistsUiTest {
         compose.waitUntil(TIMEOUT_MS) { entryTitles(playlistId) == listOf("Two", "One", "Three") }
     }
 
-    /** Feedback 2026-12-10: holding an entry's grab handle and dragging it moves the entry. */
+    /**
+     * Feedback 2026-12-10/11: holding an entry's grab handle and dragging it moves the entry; while
+     * it's held, the others make room and show the new order.
+     */
     @Test
-    fun anEntryMovesByDraggingItsHandle() {
+    fun anEntryMovesByDraggingItsHandleAndTheOthersMakeRoom() {
         val ids =
             listOf(
                 "One",
@@ -184,26 +188,187 @@ class PlaylistsUiTest {
             }
         compose.awaitTag("playlist_entry_$first")
 
-        // Hold the handle, then drag it past the next row's middle.
+        val (second, third) =
+            runBlocking {
+                core.playlists
+                    .entries(playlistId)
+                    .entries
+                    .drop(1)
+                    .map { it.id }
+            }
+
+        fun top(id: String) =
+            compose
+                .onNodeWithTag("playlist_entry_$id")
+                .fetchSemanticsNode()
+                .boundsInRoot.top
+        val tops = listOf(first, second, third).map(::top)
         val rowHeight =
             compose
                 .onNodeWithTag("playlist_entry_$first")
                 .fetchSemanticsNode()
                 .size.height
+
+        // Hold the handle and drag it over the third row, without letting go.
         compose.onNodeWithTag("playlist_drag_$first").performTouchInput {
             down(center)
             advanceEventTime(viewConfiguration.longPressTimeoutMillis + 200)
-            repeat(10) { step ->
-                moveTo(
-                    center +
-                        androidx.compose.ui.geometry
-                            .Offset(0f, rowHeight * 1.4f * (step + 1) / 10),
-                )
+            repeat(20) { step -> moveTo(center + Offset(0f, rowHeight * 2.2f * (step + 1) / 20)) }
+        }
+        // The others make room: the new order shows before anything is saved (feedback 2026-12-11).
+        compose.waitUntil(TIMEOUT_MS) { top(second) == tops[0] && top(third) == tops[1] }
+        assertEquals(listOf("One", "Two", "Three"), entryTitles(playlistId))
+
+        compose.onNodeWithTag("playlist_drag_$first").performTouchInput { up() }
+        compose.waitUntil(TIMEOUT_MS) { entryTitles(playlistId) == listOf("Two", "Three", "One") }
+        compose.onNode(hasTestTag("menu_remove")).assertDoesNotExist()
+    }
+
+    /** Opens a new playlist of items titled [titles]; returns its id and its entry ids in order. */
+    private fun openPlaylist(titles: List<String>): Pair<String, List<String>> {
+        val ids = titles.map { OpenTestItems.add("https://example.com/${it.lowercase()}", title = it) }
+        val playlistId =
+            runBlocking {
+                TestApp.app.session.value
+                    .awaitStarted()
+                val created = core.playlists.create("Evening") as PlaylistCreateResult.Created
+                ids.forEach { core.playlists.add(created.playlistId, PlaylistTarget.Item(it)) }
+                created.playlistId
             }
+        launch()
+        compose.onNodeWithTag("nav_playlists").performClick()
+        compose.awaitTag("playlist_$playlistId")
+        compose.onNodeWithTag("playlist_$playlistId").performClick()
+        compose.awaitTag("playlist_screen")
+        val entries =
+            runBlocking {
+                core.playlists
+                    .entries(playlistId)
+                    .entries
+                    .map { it.id }
+            }
+        compose.awaitTag("playlist_entry_${entries.first()}")
+        return playlistId to entries
+    }
+
+    /** Holds [entryId]'s handle, drags it [rows] rows (negative: up) and lets go. */
+    private fun dragHandle(
+        entryId: String,
+        rows: Float,
+    ) {
+        val rowHeight =
+            compose
+                .onNodeWithTag("playlist_entry_$entryId")
+                .fetchSemanticsNode()
+                .size.height
+        compose.onNodeWithTag("playlist_drag_$entryId").performTouchInput {
+            down(center)
+            advanceEventTime(viewConfiguration.longPressTimeoutMillis + 200)
+            repeat(20) { step -> moveTo(center + Offset(0f, rowHeight * rows * (step + 1) / 20)) }
             up()
         }
-        compose.waitUntil(TIMEOUT_MS) { entryTitles(playlistId) == listOf("Two", "One", "Three") }
-        compose.onNode(hasTestTag("menu_remove")).assertDoesNotExist()
+    }
+
+    /** Review: a second drag on the same screen starts from the saved order, not the first one. */
+    @Test
+    fun aSecondDragStartsFromTheNewOrder() {
+        val (playlistId, entries) = openPlaylist(listOf("One", "Two", "Three"))
+        dragHandle(entries[0], rows = 2.2f)
+        compose.waitUntil(TIMEOUT_MS) { entryTitles(playlistId) == listOf("Two", "Three", "One") }
+        compose.waitForIdle()
+
+        dragHandle(entries[1], rows = 1.2f)
+        compose.waitUntil(TIMEOUT_MS) { entryTitles(playlistId) == listOf("Three", "Two", "One") }
+    }
+
+    /** Review: with the list scrolled past its header, a drag moves the entry where it's let go. */
+    @Test
+    fun aDragInAScrolledPlaylistLandsWhereItIsLetGo() {
+        val titles = (0 until 30).map { "E%02d".format(it) }
+        val (playlistId, entries) = openPlaylist(titles)
+        // The header is item 0, so entry 10 is item 11: scroll it to the top.
+        compose.onNodeWithTag("playlist_entries").performScrollToIndex(11)
+        compose.awaitTag("playlist_entry_${entries[10]}")
+
+        dragHandle(entries[10], rows = 1.4f)
+        val down = titles.toMutableList().apply { add(11, removeAt(10)) }
+        compose.waitUntil(TIMEOUT_MS) { entryTitles(playlistId) == down }
+        compose.waitForIdle()
+
+        dragHandle(entries[12], rows = -1.4f)
+        val up = down.toMutableList().apply { add(11, removeAt(12)) }
+        compose.waitUntil(TIMEOUT_MS) { entryTitles(playlistId) == up }
+    }
+
+    /** Review: holding an entry still at the bottom edge keeps the list scrolling. */
+    @Test
+    fun anEntryHeldAtTheBottomEdgeKeepsTheListScrolling() {
+        val titles = (0 until 30).map { "E%02d".format(it) }
+        val (playlistId, entries) = openPlaylist(titles)
+        val list = compose.onNodeWithTag("playlist_entries").fetchSemanticsNode().boundsInRoot
+        val handle = compose.onNodeWithTag("playlist_drag_${entries[0]}").fetchSemanticsNode().boundsInRoot
+        compose.onNodeWithTag("playlist_drag_${entries[0]}").performTouchInput {
+            down(center)
+            advanceEventTime(viewConfiguration.longPressTimeoutMillis + 200)
+            // The finger just inside the list's bottom edge, in the handle's own coordinates.
+            val edge = list.bottom - handle.top - 2f
+            repeat(20) { step -> moveTo(Offset(center.x, center.y + (edge - center.y) * (step + 1) / 20)) }
+        }
+        compose.waitUntil(TIMEOUT_MS) {
+            compose.onAllNodes(hasTestTag("playlist_entry_${entries[25]}")).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("playlist_drag_${entries[0]}").performTouchInput { up() }
+        compose.waitUntil(TIMEOUT_MS) { entryTitles(playlistId).indexOf("E00") > 15 }
+    }
+
+    /** Review: holding a row that's partly off screen, without moving, scrolls nothing and moves nothing. */
+    @Test
+    fun aRowHeldStillAtTheEdgeStaysPut() {
+        val titles = (0 until 30).map { "E%02d".format(it) }
+        val (playlistId, entries) = openPlaylist(titles)
+        compose.onNodeWithTag("playlist_entries").performScrollToIndex(11)
+        compose.awaitTag("playlist_entry_${entries[10]}")
+        // Scroll a little further, slowly (no fling), so entry 10's row is cut off at the top edge.
+        compose.onNodeWithTag("playlist_entries").performTouchInput {
+            down(center)
+            repeat(30) {
+                advanceEventTime(50)
+                moveBy(Offset(0f, -4f))
+            }
+            advanceEventTime(500)
+            up()
+        }
+        compose.waitForIdle()
+        compose.onNodeWithTag("playlist_drag_${entries[10]}").performTouchInput {
+            down(center)
+            advanceEventTime(viewConfiguration.longPressTimeoutMillis + 200)
+        }
+        compose.mainClock.advanceTimeBy(2_000)
+        compose.onNodeWithTag("playlist_drag_${entries[10]}").performTouchInput { up() }
+        compose.waitForIdle()
+        assertEquals(titles, entryTitles(playlistId))
+    }
+
+    /** Review: held at the top edge of a scrolled playlist, an entry is carried up the list. */
+    @Test
+    fun anEntryHeldAtTheTopEdgeIsCarriedUp() {
+        val titles = (0 until 30).map { "E%02d".format(it) }
+        val (playlistId, entries) = openPlaylist(titles)
+        compose.onNodeWithTag("playlist_entries").performScrollToIndex(21)
+        compose.awaitTag("playlist_entry_${entries[22]}")
+        val list = compose.onNodeWithTag("playlist_entries").fetchSemanticsNode().boundsInRoot
+        val handle = compose.onNodeWithTag("playlist_drag_${entries[22]}").fetchSemanticsNode().boundsInRoot
+        compose.onNodeWithTag("playlist_drag_${entries[22]}").performTouchInput {
+            down(center)
+            advanceEventTime(viewConfiguration.longPressTimeoutMillis + 200)
+            val edge = list.top - handle.top + 2f
+            repeat(20) { step -> moveTo(Offset(center.x, center.y + (edge - center.y) * (step + 1) / 20)) }
+        }
+        compose.waitUntil(TIMEOUT_MS) {
+            compose.onAllNodes(hasTestTag("playlist_entry_${entries[5]}")).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("playlist_drag_${entries[22]}").performTouchInput { up() }
+        compose.waitUntil(TIMEOUT_MS) { entryTitles(playlistId).indexOf("E22") in 0..10 }
     }
 
     /** Android review: Delete from the playlist's own screen still offers Undo (FR-003, Story 5). */

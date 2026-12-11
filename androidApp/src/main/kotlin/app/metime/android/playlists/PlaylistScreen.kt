@@ -34,13 +34,14 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -322,9 +323,15 @@ private fun rememberEntries(
 /** What an entry's menu and TalkBack actions do. */
 internal class EntryActions(
     val playFrom: (PlaylistEntryInfo) -> Unit,
-    val move: (PlaylistEntryInfo, Int) -> Unit,
+    /** Moves an entry to a place, then says whether it moved (a failure shows a message). */
+    val moveThen: (PlaylistEntryInfo, Int, (Boolean) -> Unit) -> Unit,
     val remove: (PlaylistEntryInfo) -> Unit,
-)
+) {
+    fun move(
+        entry: PlaylistEntryInfo,
+        to: Int,
+    ) = moveThen(entry, to) { }
+}
 
 @Composable
 private fun rememberEntryActions(
@@ -345,18 +352,12 @@ private fun rememberEntryActions(
                     playMessage(result)?.let { snackbars.showSnackbar(res.getString(it)) }
                 }
             },
-            move = { entry, toIndex ->
+            moveThen = { entry, toIndex, done ->
                 scope.launch {
-                    if (playlistCall {
-                            core.playlists.move(
-                                playlistId,
-                                entry.id,
-                                toIndex,
-                            )
-                        } !is PlaylistMoveResult.Moved
-                    ) {
-                        snackbars.showSnackbar(res.getString(R.string.playlist_change_failed))
-                    }
+                    val moved =
+                        playlistCall { core.playlists.move(playlistId, entry.id, toIndex) } is PlaylistMoveResult.Moved
+                    done(moved)
+                    if (!moved) snackbars.showSnackbar(res.getString(R.string.playlist_change_failed))
                 }
             },
             remove = { entry ->
@@ -403,9 +404,14 @@ private fun EntryList(
         }.distinctUntilChanged()
             .collect { if (it >= list.size - LOAD_AHEAD) onEnd() }
     }
-    var dragging by remember { mutableStateOf<String?>(null) }
-    var dragOffset by remember { mutableFloatStateOf(0f) }
+    val drag = remember(state) { PlaylistDragState(state) }
+    SideEffect { drag.entries = list }
+    LaunchedEffect(list) { drag.listChanged(list) }
+    LaunchedEffect(drag.dragging) { drag.whileHeld() }
+    val shown = drag.working ?: list
     val haptics = LocalHapticFeedback.current
+    // The handles' gestures outlive a recomposition: they read the latest actions through this.
+    val currentActions by rememberUpdatedState(actions)
     LazyColumn(
         state = state,
         contentPadding = PaddingValues(bottom = Tokens.Spacing.xxl),
@@ -413,40 +419,20 @@ private fun EntryList(
     ) {
         item(key = "header") { header() }
         entryItems(
-            list,
+            shown,
             playlist.entryCount,
             playingEntry,
             actions,
-            dragging,
-            dragOffset,
+            drag.dragging,
+            dragTranslation = drag::translation,
             onDragStart = { entry ->
-                if (dragging == null) {
-                    dragging = entry.id
-                    dragOffset = 0f
-                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                }
+                if (drag.start(entry)) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
             },
-            onDrag = { entry, delta -> if (dragging == entry.id) dragOffset += delta },
+            onDrag = drag::drag,
             onDragEnd = { entry ->
-                if (dragging == entry.id) {
-                    val from = list.indexOfFirst { it.id == entry.id }
-                    val rows =
-                        state.layoutInfo.visibleItemsInfo.mapNotNull { info ->
-                            val index = list.indexOfFirst { it.id == info.key }
-                            if (index < 0) null else PlaylistDropRow(index, info.offset, info.size)
-                        }
-                    val to = playlistDropIndex(rows, from, dragOffset)
-                    dragging = null
-                    dragOffset = 0f
-                    if (from >= 0 && to != from) actions.move(entry, to)
-                }
+                drag.end(entry)?.let { to -> currentActions.moveThen(entry, to) { moved -> if (!moved) drag.revert() } }
             },
-            onDragStopped = { entry ->
-                if (dragging == entry.id) {
-                    dragging = null
-                    dragOffset = 0f
-                }
-            },
+            onDragStopped = { entry -> drag.stop(entry) },
         )
     }
 }
