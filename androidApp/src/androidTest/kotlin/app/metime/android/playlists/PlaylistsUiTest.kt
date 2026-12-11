@@ -1,5 +1,6 @@
 package app.metime.android.playlists
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -149,6 +150,60 @@ class PlaylistsUiTest {
         compose.awaitNode(hasText(res.getString(R.string.undo)))
         compose.onNode(hasText(res.getString(R.string.undo))).performClick()
         compose.waitUntil(TIMEOUT_MS) { entryTitles(playlistId) == listOf("Two", "One", "Three") }
+    }
+
+    /** Feedback 2026-12-10: holding an entry's grab handle and dragging it moves the entry. */
+    @Test
+    fun anEntryMovesByDraggingItsHandle() {
+        val ids =
+            listOf(
+                "One",
+                "Two",
+                "Three",
+            ).map { OpenTestItems.add("https://example.com/${it.lowercase()}", title = it) }
+        val playlistId =
+            runBlocking {
+                TestApp.app.session.value
+                    .awaitStarted()
+                val created = core.playlists.create("Evening") as PlaylistCreateResult.Created
+                ids.forEach { core.playlists.add(created.playlistId, PlaylistTarget.Item(it)) }
+                created.playlistId
+            }
+        launch()
+        compose.onNodeWithTag("nav_playlists").performClick()
+        compose.awaitTag("playlist_$playlistId")
+        compose.onNodeWithTag("playlist_$playlistId").performClick()
+        compose.awaitTag("playlist_screen")
+        val first =
+            runBlocking {
+                core.playlists
+                    .entries(playlistId)
+                    .entries
+                    .first()
+                    .id
+            }
+        compose.awaitTag("playlist_entry_$first")
+
+        // Hold the handle, then drag it past the next row's middle.
+        val rowHeight =
+            compose
+                .onNodeWithTag("playlist_entry_$first")
+                .fetchSemanticsNode()
+                .size.height
+        compose.onNodeWithTag("playlist_drag_$first").performTouchInput {
+            down(center)
+            advanceEventTime(viewConfiguration.longPressTimeoutMillis + 200)
+            repeat(10) { step ->
+                moveTo(
+                    center +
+                        androidx.compose.ui.geometry
+                            .Offset(0f, rowHeight * 1.4f * (step + 1) / 10),
+                )
+            }
+            up()
+        }
+        compose.waitUntil(TIMEOUT_MS) { entryTitles(playlistId) == listOf("Two", "One", "Three") }
+        compose.onNode(hasTestTag("menu_remove")).assertDoesNotExist()
     }
 
     /** Android review: Delete from the playlist's own screen still offers Undo (FR-003, Story 5). */
