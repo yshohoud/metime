@@ -486,3 +486,7 @@ Low findings from the code review of PR #14 (2026-12-03); the medium-or-higher o
   saved list, keeping the held entry's place.
 - No test for a move that fails to save during a drag (`EntryActions.moveThen` reporting false →
   `PlaylistDragState.revert`); a fake `moveThen` in a small Compose test of `EntryList` would cover it.
+
+## Media session fix review (lows, 2026-12-11)
+- [ ] `SessionListenerTest` checks `reportingCommands` alone; only the emulator's `PlaybackSessionTest` catches `PlaylistForwardingPlayer` going back to `Player.Listener by listener`.
+- [ ] A minified release build's lock screen hasn't been checked by hand (a keep rule for `Player.Listener` guards it).
