@@ -218,7 +218,17 @@ class PlaylistRunner(
 
     private fun hook() {
         session.episodes?.let { player ->
-            player.onEnded = { id -> session.launch { playlistPlayback.itemEnded(PlaylistTarget.Episode(id)) } }
+            player.onEnded = { id ->
+                val live = playback.state.value
+                if (live?.step ==
+                    PlayStep.Listen(id)
+                ) {
+                    session.launch { playlistPlayback.itemEnded(PlaylistTarget.Episode(id)) }
+                }
+                // While a playlist plays, it decides what comes next: an episode from before it
+                // ending starts nothing of its own (which would stop the playlist).
+                live != null && live.step != PlayStep.Ended
+            }
             player.onFailed = { id ->
                 val ours = playback.state.value?.step == PlayStep.Listen(id)
                 if (ours) failed(PlaylistTarget.Episode(id))

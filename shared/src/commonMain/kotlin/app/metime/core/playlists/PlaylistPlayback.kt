@@ -24,6 +24,8 @@ class PlaylistPlayback internal constructor(
     private val dispatcher: CoroutineDispatcher,
     private val connection: () -> LibraryConnection?,
     private val classifier: () -> EntryClassifier?,
+    /** "Play next automatically" (settings): off, an item that ends stops the playlist at the next. */
+    private val autoPlayNext: () -> Boolean = { true },
 ) {
     private val live = MutableStateFlow<PlayThrough?>(null)
 
@@ -88,7 +90,7 @@ class PlaylistPlayback internal constructor(
             val step = live.value?.step ?: return@withContext
             if (target != currentTarget) return@withContext
             // Only players report an end; a page waits for Next.
-            if (step is PlayStep.Listen || step is PlayStep.Watch) advance()
+            if (step is PlayStep.Listen || step is PlayStep.Watch) advance(play = autoPlayNext())
         }
 
     /** [target], the current entry, can't be played (FR-046): the playlist passes over it to the next. */
@@ -185,7 +187,8 @@ class PlaylistPlayback internal constructor(
         currentPosition = -1
     }
 
-    private fun advance() {
+    /** To the next entry: played, or with [play] false only kept as the place Play continues from. */
+    private fun advance(play: Boolean = true) {
         val current = live.value ?: return
         if (current.step == PlayStep.Ended) return
         storageWrite(::isCorruption, { }) {
@@ -202,7 +205,12 @@ class PlaylistPlayback internal constructor(
                 } else {
                     PlaylistQueue.nextAfterRemoved(entries, currentPosition, current.fromBeginning, unavailable)
                 }
-            if (next == null) {
+            if (!play) {
+                val resumeAt = next?.let { rows[it].id }
+                repo.setResumePlace(current.playlistId, resumeAt, resumeAt != null && current.fromBeginning)
+                coreLog.i { "Playlist item ended; stopped (Play next automatically is off)" }
+                stopNow()
+            } else if (next == null) {
                 repo.setResumePlace(current.playlistId, null, false)
                 currentTarget = null
                 live.value =

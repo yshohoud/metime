@@ -82,6 +82,11 @@ LIMIT :limit OFFSET :offset;
 selectById:
 SELECT * FROM feed_episode WHERE id = ?;
 
+-- What plays after an episode ends (Play next automatically): the show's episodes in display order.
+playOrder:
+SELECT id, state, media_url, media_type FROM feed_episode WHERE show_id = ?
+ORDER BY published_at IS NULL, published_at DESC, feed_order ASC, id ASC;
+
 countForShow:
 SELECT count(*) FROM feed_episode WHERE show_id = ?;
 

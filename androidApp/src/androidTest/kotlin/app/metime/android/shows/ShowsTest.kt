@@ -224,6 +224,42 @@ class ShowsTest {
         compose.waitUntil(TIMEOUT_MS) { compose.onAllNodes(card("1 new")).fetchSemanticsNodes().isEmpty() }
     }
 
+    /** Play next automatically (on by default): an episode that ends is followed by the next newer one. */
+    @Test
+    fun anEpisodeThatEndsIsFollowedByTheNextNewer() {
+        playEpisode2ToItsEnd()
+        compose.waitUntil(TIMEOUT_MS) {
+            TestApp.app.episodePlayer.current.value
+                ?.title == "Episode 3"
+        }
+    }
+
+    /** Play next automatically, off in Settings: playing stops when the episode ends. */
+    @Test
+    fun withAutoPlayOffPlayingStopsAtTheEnd() {
+        runBlocking { core.settings.setAutoPlayNext(false) }
+        playEpisode2ToItsEnd()
+        compose.waitUntil(TIMEOUT_MS) { TestApp.app.episodePlayer.current.value == null }
+        Thread.sleep(SETTLE_MS)
+        assertNull("nothing follows", TestApp.app.episodePlayer.current.value)
+    }
+
+    private fun playEpisode2ToItsEnd() {
+        launch()
+        add("/podcast.xml")
+        compose.awaitEpisode("Episode 2")
+        compose.onNode(episode("Episode 2")).performClick()
+        compose.waitUntil(TIMEOUT_MS) {
+            TestApp.app.episodePlayer.isPlaying.value &&
+                TestApp.app.episodePlayer.duration.value != null
+        }
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            TestApp.app.episodePlayer.seek(
+                NEAR_THE_END_SECONDS,
+            )
+        }
+    }
+
     /** Scenario 5.3 (T089): a saved page that announces a feed offers to follow it from its card. */
     @Test
     fun aSavedPageIsFollowedFromItsCard() {
@@ -251,6 +287,8 @@ class ShowsTest {
 
     private companion object {
         const val TIMEOUT_MS = 20_000L
+        const val NEAR_THE_END_SECONDS = 57.0
+        const val SETTLE_MS = 2_000L
     }
 }
 
