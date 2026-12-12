@@ -2,6 +2,7 @@ package app.metime.android.player
 
 import android.content.ComponentName
 import android.content.Context
+import android.graphics.Bitmap
 import android.net.Uri
 import android.util.Log
 import androidx.annotation.OptIn
@@ -31,6 +32,11 @@ import app.metime.core.platform.CredentialStoreUnavailable
 import app.metime.core.shows.MediaKind
 import app.metime.core.shows.NotPlayableReason
 import app.metime.core.shows.PlaybackFailure
+import coil3.ImageLoader
+import coil3.request.ImageRequest
+import coil3.request.SuccessResult
+import coil3.request.allowHardware
+import coil3.toBitmap
 import com.google.common.util.concurrent.ListenableFuture
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -45,6 +51,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
+import java.io.File
 import java.net.ConnectException
 import java.net.UnknownHostException
 
@@ -116,6 +124,8 @@ class EpisodePlayer(
     private val context: Context,
     private val credentials: () -> CredentialStore,
     private val allowLocalAddresses: Boolean,
+    /** The current session's picture loader (invariant 20), for the lock screen's artwork. */
+    private val pictures: () -> ImageLoader? = { null },
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
@@ -131,7 +141,14 @@ class EpisodePlayer(
                 // Calls and other apps take the audio; it comes back after a short interruption.
                 true,
             ).setHandleAudioBecomingNoisy(true) // Headphones out: pause.
-            .setWakeMode(C.WAKE_MODE_NETWORK)
+            // The lock screen's and notification's skips, as the player's own buttons.
+            .setSeekBackIncrementMs(PLAYER_SKIP_BACK_SECONDS * MILLIS)
+            .setSeekForwardIncrementMs(PLAYER_SKIP_FORWARD_SECONDS * MILLIS)
+            // Only for a source Media3 builds itself (a replaced item it can't update in place):
+            // still the app's own client, never ExoPlayer's default one (invariant 23).
+            .setMediaSourceFactory(
+                DefaultMediaSourceFactory(OkHttpDataSource.Factory(MediaHttp.client(null, allowLocalAddresses))),
+            ).setWakeMode(C.WAKE_MODE_NETWORK)
             .build()
             .also { it.addListener(listener) }
     }
@@ -166,6 +183,7 @@ class EpisodePlayer(
     private var ticker: Job? = null
     private var stall: Job? = null
     private var controller: ListenableFuture<MediaController>? = null
+    private var artwork: Job? = null
 
     init {
         // MeTime leaving the screen, not an activity stopping (a rotation does that): video pauses
@@ -293,7 +311,7 @@ class EpisodePlayer(
         durationSeconds.value = null
         val source =
             DefaultMediaSourceFactory(OkHttpDataSource.Factory(MediaHttp.client(signIn, allowLocalAddresses)))
-                .createMediaSource(mediaItem(url, display))
+                .createMediaSource(mediaItem(url, display, picture = null))
         player.setMediaSource(source, startAtSeconds * MILLIS)
         player.playbackParameters = player.playbackParameters.withSpeed(speed.value)
         player.prepare()
@@ -302,11 +320,55 @@ class EpisodePlayer(
         video.value = display.kind == MediaKind.VIDEO
         connectSession()
         startTicking()
+        loadArtwork(url, display)
+    }
+
+    /**
+     * The episode's artwork for the lock screen and notification, through the app's own picture
+     * loader (invariant 20), handed to Media3 as a picture once it's here: the episode isn't held up.
+     */
+    private fun loadArtwork(
+        url: String,
+        display: PlayerDisplay,
+    ) {
+        val address = display.artworkUrl ?: return
+        val loader = pictures() ?: return
+        artwork =
+            scope.launch {
+                val picture = artworkPicture(loader, address) ?: return@launch
+                if (this@EpisodePlayer.display.value != display || player.mediaItemCount == 0) return@launch
+                // The same address, cache key and clipping: ExoPlayer updates the item in place, still
+                // playing, with the source built in load (and its sign-in). Changing any of those in
+                // mediaItem() would make it rebuild the source without the show's sign-in.
+                player.replaceMediaItem(0, mediaItem(url, display, picture))
+            }
+    }
+
+    private suspend fun artworkPicture(
+        loader: ImageLoader,
+        address: String,
+    ): ByteArray? {
+        // A kept picture is a file path; anything else is a web address the loader checks.
+        val model: Any = if (address.startsWith("/")) File(address) else address
+        val request =
+            ImageRequest
+                .Builder(context)
+                .data(model)
+                .size(PLAYER_ARTWORK_PX)
+                .allowHardware(false) // Compressed below, which a hardware bitmap can't be.
+                .build()
+        val result = loader.execute(request) as? SuccessResult ?: return null
+        return withContext(Dispatchers.Default) {
+            ByteArrayOutputStream()
+                .also { result.image.toBitmap().compress(Bitmap.CompressFormat.JPEG, PLAYER_ARTWORK_QUALITY, it) }
+                .toByteArray()
+        }
     }
 
     private fun mediaItem(
         url: String,
         display: PlayerDisplay,
+        picture: ByteArray?,
     ): MediaItem =
         MediaItem
             .Builder()
@@ -317,8 +379,9 @@ class EpisodePlayer(
                     .Builder()
                     .setTitle(display.title)
                     .setArtist(display.showTitle)
-                    // No artwork address: Media3 would fetch it itself, outside the picture rules
-                    // (its own user agent, no size cap or public-host check; invariant 20).
+                    // The picture itself, never its address: Media3 would fetch that itself, outside
+                    // the picture rules (its own user agent, no size cap or public-host check; invariant 20).
+                    .setArtworkData(picture, MediaMetadata.PICTURE_TYPE_FRONT_COVER)
                     .build(),
             ).build()
 
@@ -362,7 +425,8 @@ class EpisodePlayer(
         player.seekTo((target * MILLIS).toLong())
     }
 
-    fun skip(bySeconds: Double) = seek(positionSeconds.value + bySeconds)
+    /** From where the player is now: a skip from the lock screen may not have reached [position] yet. */
+    fun skip(bySeconds: Double) = seek(player.currentPosition.coerceAtLeast(0) / MILLIS.toDouble() + bySeconds)
 
     fun setRate(newRate: Float) {
         speed.value = newRate
@@ -394,6 +458,8 @@ class EpisodePlayer(
         playing.value = false
         video.value = false
         reportedPlaying = false
+        artwork?.cancel()
+        artwork = null
         ticker?.cancel()
         ticker = null
         stall?.cancel()
@@ -509,6 +575,14 @@ class EpisodePlayer(
 
     companion object {
         val rates = listOf(0.8f, 1.0f, 1.2f, 1.5f, 1.75f, 2.0f)
+
+        /** Back and forward, in the player and on the lock screen and notification. */
+        const val PLAYER_SKIP_BACK_SECONDS = 15L
+        const val PLAYER_SKIP_FORWARD_SECONDS = 30L
+
+        /** The lock screen's artwork: big enough for its largest card, small enough to pass to the system. */
+        private const val PLAYER_ARTWORK_PX = 512
+        private const val PLAYER_ARTWORK_QUALITY = 90
         private const val MILLIS = 1_000L
         private const val TICK_MILLIS = 1_000L
 

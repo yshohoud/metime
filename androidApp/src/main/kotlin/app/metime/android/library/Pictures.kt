@@ -30,15 +30,17 @@ class PictureLoader(
 ) {
     /** Stops every download; with [clear] (before Erase) also empties the caches, as on iOS. */
     fun shutdown(clear: Boolean = false) {
+        imageLoader.shutdown()
+        // Coil cancels its coroutines, but a body already streaming only stops when its call does;
+        // a caller's own request (the lock screen's artwork) isn't Coil's to cancel at all.
+        client.dispatcher.cancelAll()
+        client.dispatcher.executorService.shutdown()
+        client.connectionPool.evictAll()
+        // Emptied last, so no download still streaming lands in the cache afterwards.
         if (clear) {
             imageLoader.memoryCache?.clear()
             imageLoader.diskCache?.clear()
         }
-        imageLoader.shutdown()
-        // Coil cancels its coroutines, but a body already streaming only stops when its call does.
-        client.dispatcher.cancelAll()
-        client.dispatcher.executorService.shutdown()
-        client.connectionPool.evictAll()
     }
 }
 

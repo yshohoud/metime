@@ -11,7 +11,8 @@ Crash reports and usage diagnostics, which are **on by default**; the user can t
 Settings → Privacy, at the end of Settings (FR-016, FR-024, SC-008, Constitution III v2.0). With
 both off, nothing leaves the device except requests needed for app functionality (Constitution III
 v2.1 and v2.2): the Library loads each item's picture from that item's own address, only for
-items on or near the screen; and when you share something to MeTime, it looks up that item's
+items on or near the screen, and the player loads the playing episode's artwork the same way for the
+lock screen; and when you share something to MeTime, it looks up that item's
 details (title, picture, length) from the item's own site or that site's public embed or oEmbed
 address, and on iOS through the system's link-preview service (feature 003, contracts/details-
 lookup.md). All of these carry no cookies, referrer or identifiers, and MeTime receives none of

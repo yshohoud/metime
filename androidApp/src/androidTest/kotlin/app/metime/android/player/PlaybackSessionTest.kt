@@ -2,6 +2,7 @@ package app.metime.android.player
 
 import android.content.ComponentName
 import androidx.media3.common.C
+import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -12,6 +13,7 @@ import app.metime.core.shows.MediaKind
 import app.metime.core.shows.PlaybackFailure
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -48,14 +50,7 @@ class PlaybackSessionTest {
 
     @Test
     fun theSessionFollowsPlayingAndPausing() {
-        onMain {
-            player.load(
-                feeds.url("/audio/1.wav"),
-                NoFacts,
-                startAtSeconds = 0,
-                display = PlayerDisplay("episode-1", "Episode 1", "Fake Mornings", null, MediaKind.AUDIO),
-            )
-        }
+        play()
         val session = connect()
 
         await("playing") { session.isPlaying }
@@ -71,6 +66,49 @@ class PlaybackSessionTest {
         assertEquals("Episode 1", metadata.title.toString())
         assertEquals("Fake Mornings", metadata.artist.toString())
     }
+
+    @Test
+    fun theEpisodesArtworkReachesTheSessionAsAPicture() {
+        play(artwork = feeds.url("/art.png"))
+        val session = connect()
+        await("playing") { session.isPlaying }
+        await("the artwork") { session.mediaMetadata.artworkData != null }
+        val picture = onMain { session.mediaMetadata }
+        // A picture, never an address Media3 would fetch itself (invariant 20).
+        assertNull(picture.artworkUri)
+        assertTrue("still playing", onMain { session.isPlaying })
+    }
+
+    @Test
+    fun theSessionOffersBack15AndForward30() {
+        play()
+        val session = connect()
+        await("playing") { session.isPlaying }
+        val buttons = onMain { session.mediaButtonPreferences }
+        assertEquals(
+            listOf(Player.COMMAND_SEEK_BACK, Player.COMMAND_SEEK_FORWARD),
+            buttons.map { it.playerCommand },
+        )
+        assertEquals(
+            listOf(BACK_MS, FORWARD_MS),
+            onMain { listOf(session.seekBackIncrement, session.seekForwardIncrement) },
+        )
+
+        onMain { session.seekForward() }
+        await("forward 30") { session.currentPosition >= FORWARD_MS }
+        onMain { session.seekBack() }
+        await("back 15") { session.currentPosition in BACK_MS until FORWARD_MS }
+    }
+
+    private fun play(artwork: String? = null) =
+        onMain {
+            player.load(
+                feeds.url("/audio/1.wav"),
+                NoFacts,
+                startAtSeconds = 0,
+                display = PlayerDisplay("episode-1", "Episode 1", "Fake Mornings", artwork, MediaKind.AUDIO),
+            )
+        }
 
     private fun connect(): MediaController {
         val token = SessionToken(context, ComponentName(context, PlaybackService::class.java))
@@ -118,5 +156,7 @@ class PlaybackSessionTest {
     private companion object {
         const val TIMEOUT_SECONDS = 15L
         const val POLL_MILLIS = 100L
+        const val BACK_MS = 15_000L
+        const val FORWARD_MS = 30_000L
     }
 }
