@@ -1,10 +1,13 @@
 package app.metime.android.support
 
+import android.graphics.Bitmap
+import android.graphics.Color
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import mockwebserver3.RecordedRequest
 import okio.Buffer
+import java.io.ByteArrayOutputStream
 import java.util.Base64
 import java.util.concurrent.CopyOnWriteArrayList
 
@@ -21,11 +24,17 @@ import java.util.concurrent.CopyOnWriteArrayList
  * - `/feed.xml`: the same podcast at an address shared as a feed; `/lookup?…`: Apple's lookup's
  *   stand-in naming `/feed.xml`;
  * - `/audio/<n>.wav`: a minute of silence, with byte ranges;
+ * - `/art.png`: a small square picture (an episode's artwork);
  * anything else: 404. Records every request.
  */
 class FakeFeedServer {
     private val server = MockWebServer()
     private val wav = silence(SECONDS)
+    private val artwork: ByteArray by lazy {
+        val picture = Bitmap.createBitmap(ARTWORK_PX, ARTWORK_PX, Bitmap.Config.ARGB_8888)
+        picture.eraseColor(Color.rgb(81, 94, 231))
+        ByteArrayOutputStream().also { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+    }
 
     /** The podcast's episode numbers (1–31). */
     @Volatile
@@ -79,10 +88,11 @@ class FakeFeedServer {
             )
         }
         challenge(request)?.let { return it }
+        if (path == "/art.png") return picture()
         return when {
             path == "/podcast.xml" || path == "/feed.xml" -> podcastAnswer(request, "Fake Mornings", "audio")
             path == "/private.xml" -> podcastAnswer(request, "Members' Mornings", "private-audio")
-            path.startsWith("/audio/") || path.startsWith("/private-audio/") -> range(request.headers["Range"])
+            isAudio(path) -> range(request.headers["Range"])
             path == "/atom.xml" -> ok(atomBlog(), "application/atom+xml; charset=utf-8")
             path == "/blog/" ->
                 ok(
@@ -140,6 +150,15 @@ class FakeFeedServer {
         .body(body)
         .addHeader("Content-Type", type)
         .build()
+
+    private fun isAudio(path: String) = path.startsWith("/audio/") || path.startsWith("/private-audio/")
+
+    private fun picture() =
+        MockResponse
+            .Builder()
+            .addHeader("Content-Type", "image/png")
+            .body(Buffer().write(artwork))
+            .build()
 
     /** A `Range: bytes=a-b` request gets 206 with that part; none gets the whole file. */
     private fun range(range: String?): MockResponse {
@@ -206,6 +225,7 @@ class FakeFeedServer {
         const val USERNAME = "ana"
         const val CANARY = "SCRIPT RAN"
         private const val SECONDS = 60
+        private const val ARTWORK_PX = 64
 
         /** 8 kHz, 8-bit mono PCM silence in a WAV file. */
         fun silence(seconds: Int): ByteArray {

@@ -407,8 +407,8 @@ fun VideoPlayer(
     }
 }
 
-private const val FORWARD_SECONDS = 30.0
-private const val BACK_SECONDS = 15.0
+private val FORWARD_SECONDS = EpisodePlayer.PLAYER_SKIP_FORWARD_SECONDS.toDouble()
+private val BACK_SECONDS = EpisodePlayer.PLAYER_SKIP_BACK_SECONDS.toDouble()
 private const val SKIP_LABEL_SCALE = 0.26f
 private const val SKIP_LABEL_DROP = 0.1f
 private const val LARGE_TEXT = 1.5f

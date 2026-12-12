@@ -267,7 +267,9 @@ class MeTimeApplication : Application() {
 
     /** The one episode player (feature 005 T085); outlives core restarts, which stop what it plays. */
     val episodePlayer: EpisodePlayer by lazy {
-        EpisodePlayer(this, { credentials }, BuildVariantHooks.LOOKUP_ALLOWS_LOCAL_ADDRESSES)
+        EpisodePlayer(this, { credentials }, BuildVariantHooks.LOOKUP_ALLOWS_LOCAL_ADDRESSES) {
+            session.value.pictures.imageLoader
+        }
     }
 
     /** The sources' own apps on this device (feature 004, FR-012). */

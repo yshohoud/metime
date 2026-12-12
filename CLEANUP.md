@@ -490,3 +490,6 @@ Low findings from the code review of PR #14 (2026-12-03); the medium-or-higher o
 ## Media session fix review (lows, 2026-12-11)
 - [ ] `SessionListenerTest` checks `reportingCommands` alone; only the emulator's `PlaybackSessionTest` catches `PlaylistForwardingPlayer` going back to `Player.Listener by listener`.
 - [ ] A minified release build's lock screen hasn't been checked by hand (a keep rule for `Player.Listener` guards it).
+
+## Player artwork and skips review (lows, 2026-12-11)
+- [ ] The player's artwork (`PlayerArtwork` and the lock screen's) uses the episode's or show's web address, never the show's kept picture (`keptPicturePath`): the core's play plan could hand it out instead (invariant 20/21).

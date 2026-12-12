@@ -6,6 +6,7 @@ import androidx.annotation.OptIn
 import androidx.media3.common.ForwardingPlayer
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.session.CommandButton
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
@@ -46,16 +47,64 @@ class PlaybackService : MediaSessionService() {
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
         val forwarding = PlaylistForwardingPlayer(player, application as MeTimeApplication)
-        session = MediaSession.Builder(this, forwarding).setSessionActivity(open).build()
+        val session =
+            MediaSession
+                .Builder(this, forwarding)
+                .setSessionActivity(open)
+                .setMediaButtonPreferences(skips(inPlaylist = false))
+                .build()
+        this.session = session
         // Next and Previous come and go with the playlist (R7): the controllers are told each time.
         scope.launch {
             (application as MeTimeApplication).session.collectLatest { appSession ->
                 appSession.core.playlistPlayback.state
                     .map { forwarding.playlistLive() }
                     .distinctUntilChanged()
-                    .collect { forwarding.commandsChanged() }
+                    .collect { live ->
+                        forwarding.commandsChanged()
+                        session.setMediaButtonPreferences(skips(inPlaylist = live))
+                    }
             }
         }
+    }
+
+    /**
+     * Back 15 and Forward 30 beside Play, as in the player. In a playlist, Previous and Next take
+     * those places (FR-043) and the skips sit after them.
+     */
+    private fun skips(inPlaylist: Boolean): List<CommandButton> {
+        fun skip(
+            icon: Int,
+            command: Int,
+            label: Int,
+            slot: Int,
+        ) = CommandButton
+            .Builder(icon)
+            .setPlayerCommand(command)
+            .setDisplayName(getString(label))
+            .apply {
+                if (inPlaylist) {
+                    setSlots(
+                        CommandButton.SLOT_OVERFLOW,
+                    )
+                } else {
+                    setSlots(slot, CommandButton.SLOT_OVERFLOW)
+                }
+            }.build()
+        return listOf(
+            skip(
+                CommandButton.ICON_SKIP_BACK_15,
+                Player.COMMAND_SEEK_BACK,
+                R.string.player_back_15,
+                CommandButton.SLOT_BACK,
+            ),
+            skip(
+                CommandButton.ICON_SKIP_FORWARD_30,
+                Player.COMMAND_SEEK_FORWARD,
+                R.string.player_forward_30,
+                CommandButton.SLOT_FORWARD,
+            ),
+        )
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
