@@ -6,10 +6,12 @@ import androidx.annotation.OptIn
 import androidx.media3.common.ForwardingPlayer
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import app.metime.android.MainActivity
 import app.metime.android.MeTimeApplication
+import app.metime.android.R
 import app.metime.android.playlists.previous
 import app.metime.core.playlists.PlayStep
 import kotlinx.coroutines.MainScope
@@ -24,12 +26,17 @@ import kotlinx.coroutines.launch
  * controls, headphone and car buttons, and playing on in the background. The player is the app's
  * one [EpisodePlayer]; this service only shares it with the system.
  */
+@OptIn(UnstableApi::class)
 class PlaybackService : MediaSessionService() {
     private var session: MediaSession? = null
     private val scope = MainScope()
 
     override fun onCreate() {
         super.onCreate()
+        // MeTime's own small icon in the notification and on the lock screen, not Media3's play button.
+        val notifications = DefaultMediaNotificationProvider.Builder(this).build()
+        notifications.setSmallIcon(R.drawable.notification_player)
+        setMediaNotificationProvider(notifications)
         val player = (application as MeTimeApplication).episodePlayer.player
         val open =
             PendingIntent.getActivity(
@@ -82,12 +89,8 @@ private class PlaylistForwardingPlayer(
 
     override fun addListener(listener: Player.Listener) {
         if (listener in listeners) return
-        val wrapped =
-            object : Player.Listener by listener {
-                // A new episode loading reports the player's commands, which lack Next: add the playlist's back.
-                override fun onAvailableCommandsChanged(availableCommands: Player.Commands) =
-                    listener.onAvailableCommandsChanged(this@PlaylistForwardingPlayer.availableCommands)
-            }
+        // A new episode loading reports the player's commands, which lack Next: add the playlist's back.
+        val wrapped = reportingCommands(listener) { availableCommands }
         listeners[listener] = wrapped
         super.addListener(wrapped)
     }

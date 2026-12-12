@@ -1,0 +1,122 @@
+package app.metime.android.player
+
+import android.content.ComponentName
+import androidx.media3.common.C
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import app.metime.android.shell.TestApp
+import app.metime.android.support.FakeFeedServer
+import app.metime.core.shows.MediaKind
+import app.metime.core.shows.PlaybackFailure
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.util.concurrent.TimeUnit
+
+/**
+ * The lock screen, the notification and headphones follow the episode playing (feature 005 T085): a
+ * controller of the media session, as they are, hears playing, pausing and how long the episode is.
+ */
+@RunWith(AndroidJUnit4::class)
+class PlaybackSessionTest {
+    private val feeds = FakeFeedServer()
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val context = instrumentation.targetContext
+    private val player get() = TestApp.app.episodePlayer
+    private var controller: MediaController? = null
+
+    @Before
+    fun setUp() {
+        TestApp.freshInstall()
+        feeds.start()
+    }
+
+    @After
+    fun tearDown() {
+        instrumentation.runOnMainSync {
+            controller?.release()
+            player.stop()
+        }
+        feeds.close()
+        TestApp.freshInstall()
+    }
+
+    @Test
+    fun theSessionFollowsPlayingAndPausing() {
+        onMain {
+            player.load(
+                feeds.url("/audio/1.wav"),
+                NoFacts,
+                startAtSeconds = 0,
+                display = PlayerDisplay("episode-1", "Episode 1", "Fake Mornings", null, MediaKind.AUDIO),
+            )
+        }
+        val session = connect()
+
+        await("playing") { session.isPlaying }
+        await("its place moving") { session.currentPosition > 0 }
+        onMain { player.pause() }
+        await("paused") { !session.isPlaying }
+        onMain { player.resume() }
+        await("playing again") { session.isPlaying }
+
+        val duration = onMain { session.duration }
+        assertTrue("the episode's length", duration != C.TIME_UNSET && duration > 0)
+        val metadata = onMain { session.mediaMetadata }
+        assertEquals("Episode 1", metadata.title.toString())
+        assertEquals("Fake Mornings", metadata.artist.toString())
+    }
+
+    private fun connect(): MediaController {
+        val token = SessionToken(context, ComponentName(context, PlaybackService::class.java))
+        val future = onMain { MediaController.Builder(context, token).buildAsync() }
+        return future.get(TIMEOUT_SECONDS, TimeUnit.SECONDS).also { controller = it }
+    }
+
+    private fun await(
+        what: String,
+        condition: () -> Boolean,
+    ) {
+        val deadline = System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(TIMEOUT_SECONDS)
+        while (!onMain(condition)) {
+            assertTrue("the session wasn't told: $what", System.currentTimeMillis() < deadline)
+            Thread.sleep(POLL_MILLIS)
+        }
+    }
+
+    /** [block]'s value, read on the main thread; assertions stay on the test's own thread. */
+    private fun <T : Any> onMain(block: () -> T): T {
+        lateinit var value: T
+        instrumentation.runOnMainSync { value = block() }
+        return value
+    }
+
+    private object NoFacts : EpisodeFacts {
+        override fun started(atSeconds: Long) = Unit
+
+        override fun position(
+            seconds: Long,
+            durationSeconds: Long?,
+        ) = Unit
+
+        override fun paused(atSeconds: Long) = Unit
+
+        override fun ended() = Unit
+
+        override fun failed(kind: PlaybackFailure) = Unit
+
+        override fun stopped(atSeconds: Long) = Unit
+
+        override fun markFinished() = Unit
+    }
+
+    private companion object {
+        const val TIMEOUT_SECONDS = 15L
+        const val POLL_MILLIS = 100L
+    }
+}
