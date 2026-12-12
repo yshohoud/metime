@@ -62,25 +62,44 @@ final class AccessibilityAuditUITests: XCTestCase {
         }
     }
 
+    // One test per area, each on a fresh launch per appearance. On CI's iPad simulator the audit
+    // sometimes stops reaching the app ("kAXErrorServerNotFound") and every later audit in the same
+    // launch times out; a stall now costs one area, and Xcode's retry reruns just that area.
     @MainActor
-    func testEveryAreaPassesTheAudit() throws {
+    func testTheLibraryAreaPassesTheAudit() throws { try auditArea("Library") }
+
+    @MainActor
+    func testThePlaylistsAreaPassesTheAudit() throws { try auditArea("Playlists") }
+
+    @MainActor
+    func testTheInsightsAreaPassesTheAudit() throws { try auditArea("Insights") }
+
+    @MainActor
+    func testTheSettingsAreaPassesTheAudit() throws { try auditArea("Settings") }
+
+    /// Each area has its own audit test above: a new area needs one too.
+    func testEveryAreaHasAnAuditTest() {
+        XCTAssertEqual(AppLauncher.areas, ["Library", "Playlists", "Insights", "Settings"], "add an audit test for the new area")
+    }
+
+    /// The area as a fresh install shows it, in light and then in dark.
+    @MainActor
+    private func auditArea(_ area: String) throws {
         for appearance in [XCUIDevice.Appearance.light, .dark] {
             XCUIDevice.shared.appearance = appearance
             let name = appearance == .dark ? "dark" : "light"
             let app = AppLauncher.launch(freshInstall: true, simulateStartup: "low-storage")
             XCTAssertTrue(AppLauncher.element("empty_library", in: app).waitForExistence(timeout: 10))
-            for area in AppLauncher.areas {
-                AppLauncher.open(area, in: app)
-                XCTAssertTrue(AppLauncher.element("empty_\(area.lowercased())", in: app).waitForExistence(timeout: 5))
-                try audit(area, in: app, appearance: name)
-                if area == "Settings" {
-                    // Again at the end of the list, so the rows that were under the tab bar are clear of it.
-                    for _ in 0..<4 { app.swipeUp() }
-                    // Let the list come to rest: a row still coasting can sit under a bar's soft
-                    // edge, where the glass overlays it by design (an intermittent CI failure).
-                    _ = XCTWaiter.wait(for: [XCTestExpectation(description: "scroll settles")], timeout: 2)
-                    try audit("Settings (end)", in: app, appearance: name)
-                }
+            AppLauncher.open(area, in: app)
+            XCTAssertTrue(AppLauncher.element("empty_\(area.lowercased())", in: app).waitForExistence(timeout: 5))
+            try audit(area, in: app, appearance: name)
+            if area == "Settings" {
+                // Again at the end of the list, so the rows that were under the tab bar are clear of it.
+                for _ in 0..<4 { app.swipeUp() }
+                // Let the list come to rest: a row still coasting can sit under a bar's soft
+                // edge, where the glass overlays it by design (an intermittent CI failure).
+                _ = XCTWaiter.wait(for: [XCTestExpectation(description: "scroll settles")], timeout: 2)
+                try audit("Settings (end)", in: app, appearance: name)
             }
             app.terminate()
         }
