@@ -73,6 +73,7 @@ fun SettingsScreen(
     ) { padding ->
         LazyColumn(contentPadding = padding) {
             openingSection(state, withLicenses)
+            playingSection(state, withLicenses)
             storageSection(state)
             yourDataSection(withLicenses)
             aboutSection(state, withLicenses)

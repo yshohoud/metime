@@ -197,8 +197,9 @@ number, SDK minimums) rather than finding them through rejections.
 Feature 005 follows whole podcasts and blogs from their feeds, plays episodes in MeTime's own
 player and reads posts in its reader. Left for later, in rough order of value:
 
+- **Play next automatically on iOS** (Android done 2026-12-11). The setting is in the shared core: `Settings.autoPlayNext`, `setAutoPlayNext`, `Listening.nextAfter`, and playlists stopping at the next item when it's off. iOS still needs the Settings switch, and to play `nextAfter` when an episode it plays on its own ends. Do it with the iOS playlists (feature 006 Phase 9).
 - **Episode downloads** for offline listening (with storage limits and clean-up).
-- **Up next and autoplay**: a queue across shows, and the next episode when one ends.
+- **Up next**: a queue across shows. (The same show's next newer episode already follows when one ends: Play next automatically.)
 - **Background refresh**: checks while MeTime is closed (BGAppRefreshTask, WorkManager), with
   optional new-episode notifications. Today a show is checked when it's on screen or due.
 - **Paged feeds** (RFC 5005 archives) for shows whose feed lists only recent episodes.

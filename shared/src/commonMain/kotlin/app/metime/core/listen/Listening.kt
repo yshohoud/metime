@@ -1,5 +1,6 @@
 package app.metime.core.listen
 
+import app.metime.core.feed.storageWrite
 import app.metime.core.library.LibraryConnection
 import app.metime.core.library.model.ItemState
 import app.metime.core.logging.coreLog
@@ -25,6 +26,8 @@ class Listening internal constructor(
     private val platform: PlatformServices,
     internal val dispatcher: CoroutineDispatcher,
     private val connection: () -> LibraryConnection?,
+    /** "Play next automatically" (settings): read when an episode ends. */
+    private val autoPlayNext: () -> Boolean = { true },
 ) {
     /**
      * Facts run here. A fact that fails with something other than a storage error (handled in each
@@ -103,6 +106,38 @@ class Listening internal constructor(
                 artworkUrl = nowPlaying.artworkUrl,
             )
         }
+
+    /**
+     * What follows [episodeId] when it ends on its own, outside a playlist: its show's next newer
+     * episode not finished yet that MeTime can play, while "Play next automatically" is on and the
+     * show is still in the Library; else null. A damaged or busy library means nothing follows.
+     */
+    @Throws(Exception::class)
+    suspend fun nextAfter(episodeId: String): NextEpisode? =
+        withContext(dispatcher) {
+            if (!autoPlayNext()) return@withContext null
+            val db = connection()?.database ?: return@withContext null
+            storageWrite(isCorruption, { null }) {
+                val queries = db.feedEpisodeQueries
+                val showId = queries.selectById(episodeId).executeAsOneOrNull()?.show_id ?: return@storageWrite null
+                val show = db.contentItemQueries.selectById(showId).executeAsOneOrNull()
+                if (show == null || show.deleted_at != null) return@storageWrite null
+                val rows = queries.playOrder(showId).executeAsList()
+                val order =
+                    rows.map {
+                        ListeningRules.Queued(
+                            it.id,
+                            finished = ItemState.from(it.state) == ItemState.Finished,
+                            playable = it.media_url != null && MediaKind.from(it.media_type).isPlayable(),
+                        )
+                    }
+                val next = ListeningRules.nextNewer(order, episodeId) ?: return@storageWrite null
+                val kind = MediaKind.from(rows.first { it.id == next }.media_type) ?: return@storageWrite null
+                NextEpisode(next, kind)
+            }
+        }
+
+    private fun MediaKind?.isPlayable() = this == MediaKind.AUDIO || this == MediaKind.VIDEO
 
     private fun signInHost(showId: String): String? =
         try {

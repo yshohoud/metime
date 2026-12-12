@@ -11,6 +11,8 @@ data class SettingsState(
     val build: String = "",
     /** Feature 004 (FR-055): items open in their source app instead of in MeTime. On by default. */
     val openInSourceApp: Boolean = true,
+    /** Play next automatically: playlists move on, and a show's next newer episode follows. On by default. */
+    val autoPlayNext: Boolean = true,
 )
 
 /** What the user can do on the Settings screen. */
@@ -27,6 +29,8 @@ interface SettingsActions {
     )
 
     fun setOpenInSourceApp(enabled: Boolean)
+
+    fun setAutoPlayNext(enabled: Boolean)
 
     fun export()
 

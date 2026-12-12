@@ -493,3 +493,7 @@ Low findings from the code review of PR #14 (2026-12-03); the medium-or-higher o
 
 ## Player artwork and skips review (lows, 2026-12-11)
 - [ ] The player's artwork (`PlayerArtwork` and the lock screen's) uses the episode's or show's web address, never the show's kept picture (`keptPicturePath`): the core's play plan could hand it out instead (invariant 20/21).
+
+## Play next automatically review (lows, 2026-12-11)
+- [ ] No instrumented test yet for an episode from before a playlist ending while the playlist waits on a page or video (`PlaylistRunner.onEnded` now owns it; nothing follows).
+- [ ] A playlist's video episode reached in the background is loaded and held paused; consider waiting like a video item (`PlayStep.WaitingInBackground`).

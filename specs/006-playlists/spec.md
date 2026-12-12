@@ -348,7 +348,9 @@ items: it's gone from the Playlists tab, and its 3 items are still in the Librar
   player), or in its source's app when "Open items in their source app" is on and that app is
   installed (004 FR-055). An item opened in another app MUST make the playlist wait on it; when the
   user returns to MeTime, the playlist shows it with Next, and Next plays the next item.
-- **FR-042**: When an item ends, the next unfinished item MUST start by itself, within 3 seconds on
+- **FR-042**: When an item ends, the next unfinished item MUST start by itself (while "Play next
+  automatically" is on, the default; off, playback stops and Play continues with that next item —
+  setting added 2026-12-11), within 3 seconds on
   a typical connection; finished items (played to the end, or marked finished) are passed over and
   stay in the list, except under "Play from the beginning". Next skips finished items the same way;
   Previous goes to the item just before, finished or not. After the last item to play, playback

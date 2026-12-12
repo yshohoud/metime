@@ -223,6 +223,7 @@ class EpisodePlayer(
         stopCurrent()
         // Only the last tap plays: an earlier one still starting stops here (US6 review).
         starting?.cancel()
+        playingCore = core
         starting =
             scope.launch {
                 val plan =
@@ -252,8 +253,17 @@ class EpisodePlayer(
 
     private var starting: Job? = null
 
-    /** Feature 006: told the episode that reached its end, so a playlist moves on (FR-042). */
-    var onEnded: ((episodeId: String) -> Unit)? = null
+    /**
+     * Feature 006: told the episode that reached its end, so a playlist moves on (FR-042); true when
+     * it was the playlist's. Otherwise the show's next newer episode follows, when the core says so.
+     */
+    var onEnded: ((episodeId: String) -> Boolean)? = null
+
+    /** The core the episode playing was started from, to ask what follows it. */
+    private var playingCore: AppCore? = null
+
+    /** Asking the core what follows an episode that ended. */
+    private var following: Job? = null
 
     /**
      * Feature 006: told the episode that couldn't play, so a playlist passes over it (FR-046); true
@@ -316,7 +326,8 @@ class EpisodePlayer(
         player.playbackParameters = player.playbackParameters.withSpeed(speed.value)
         player.prepare()
         player.playWhenReady = true
-        playing.value = true
+        // A video loaded off screen is held paused at once (research R9): the button says so.
+        playing.value = player.playWhenReady
         video.value = display.kind == MediaKind.VIDEO
         connectSession()
         startTicking()
@@ -437,6 +448,10 @@ class EpisodePlayer(
     fun stop() {
         stopCurrent()
         releaseSession()
+        following?.cancel()
+        following = null
+        // The session may be closing (a restart or an erase): its core isn't asked again.
+        playingCore = null
     }
 
     /** "Mark as finished" in the player or on the playing episode's row (FR-032). */
@@ -547,7 +562,31 @@ class EpisodePlayer(
         facts?.ended()
         unload()
         releaseSession()
-        episodeId?.let { onEnded?.invoke(it) }
+        if (episodeId == null || onEnded?.invoke(episodeId) == true) return
+        playNextAfter(episodeId)
+    }
+
+    /** Play next automatically, outside a playlist: the show's next newer episode, as the core decides. */
+    private fun playNextAfter(episodeId: String) {
+        val core = playingCore ?: return
+        following =
+            scope.launch {
+                val next =
+                    try {
+                        core.listening.nextAfter(episodeId)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: IllegalStateException) {
+                        // The library closed meanwhile (a restart or an erase): nothing follows.
+                        Log.w(TAG, "Next episode failed: ${e::class.simpleName}")
+                        null
+                    }
+                // Something else started meanwhile: that plays instead.
+                if (next == null || display.value != null || starting?.isActive == true) return@launch
+                // A video never starts in the background (research R9): it waits for the user.
+                if (next.kind == MediaKind.VIDEO && !onScreen()) return@launch
+                play(next.episodeId, core)
+            }
     }
 
     private fun failed(error: PlaybackException) {

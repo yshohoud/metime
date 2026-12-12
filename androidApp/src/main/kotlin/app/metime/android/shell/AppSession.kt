@@ -202,8 +202,9 @@ class AppSession(
             playlistRunner?.stop()
             opening?.shutdown()
             feedChecks?.stop()
-            // The episode playing keeps its place before the library closes (feature 005).
-            player?.invoke()?.takeIf { it.isLoaded }?.stop()
+            // The episode playing keeps its place before the library closes (feature 005); with
+            // nothing playing, a next episode still being looked up is dropped with this core.
+            player?.invoke()?.stop()
         }
         libraryScope.cancel()
         sessionJob.complete()
