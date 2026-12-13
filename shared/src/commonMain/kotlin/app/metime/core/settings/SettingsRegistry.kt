@@ -17,6 +17,12 @@ object SettingKeys {
 
     /** Feature 004 (FR-055): open items in their source app, `{ "enabled": bool }`; on by default. */
     const val OPEN_IN_SOURCE_APP = "open.in_source_app"
+
+    /**
+     * Play next automatically, `{ "enabled": bool }`; on by default: a playlist moves on when an item
+     * ends, and a podcast episode played on its own is followed by its show's next newer one.
+     */
+    const val AUTO_PLAY_NEXT = "playback.auto_play_next"
 }
 
 @Serializable
@@ -86,6 +92,7 @@ object SettingsRegistry {
             SettingKeys.LAST_AREA to null,
             SettingKeys.YOUTUBE_NOTICE to null,
             SettingKeys.OPEN_IN_SOURCE_APP to settingsJson.encodeToString(EnabledValue(enabled = true)),
+            SettingKeys.AUTO_PLAY_NEXT to settingsJson.encodeToString(EnabledValue(enabled = true)),
         )
 
     val keys: Set<String> get() = defaults.keys

@@ -60,6 +60,56 @@ class PlaylistPlaybackTest {
             assertEquals(PlayStep.Ended, step())
         }
 
+    /** "Play next automatically" off: an item that ends stops the playlist, which continues with the next. */
+    @Test
+    fun withAutoPlayOffAnEndStopsAtTheNext() =
+        runTest {
+            val list = mixed()
+            support.core.settings.setAutoPlayNext(false)
+            playback.play(list)
+            playback.itemEnded(PlaylistTarget.Episode(episode))
+            assertNull(playback.state.value, "stopped")
+            playback.play(list)
+            assertEquals(PlayStep.Watch(video), step(), "continues with the next")
+        }
+
+    @Test
+    fun withAutoPlayOffAVideosEndStopsBeforeTheArticle() =
+        runTest {
+            val list = mixed()
+            support.core.settings.setAutoPlayNext(false)
+            playback.play(list)
+            playback.next()
+            playback.itemEnded(PlaylistTarget.Item(video))
+            assertNull(playback.state.value, "stopped")
+            playback.play(list)
+            assertEquals(PlayStep.OpenAndWait(PlaylistTarget.Item(article)), step())
+        }
+
+    /** Off, the last item's end stops without an end of its own; Play starts again from the first unfinished. */
+    @Test
+    fun withAutoPlayOffTheLastItemsEndStopsAndPlayStartsAgain() =
+        runTest {
+            support.start()
+            val list = assertIs<PlaylistCreateResult.Created>(playlists.create("Two")).playlistId
+            val (_, eps) = support.show(1, episodes = 2)
+            eps.forEach { playlists.add(list, PlaylistTarget.Episode(it)) }
+            support.core.settings.setAutoPlayNext(false)
+            playback.play(
+                list,
+                fromEntryId =
+                    playlists
+                        .entries(list)
+                        .entries
+                        .last()
+                        .id,
+            )
+            playback.itemEnded(PlaylistTarget.Episode(eps[1]))
+            assertNull(playback.state.value, "stopped, no Ended step")
+            playback.play(list)
+            assertEquals(PlayStep.Listen(eps[0]), step())
+        }
+
     @Test
     fun aLateEndReportForAnEarlierItemChangesNothing() =
         runTest {

@@ -25,9 +25,15 @@ data class Settings(
      * On by default.
      */
     val openInSourceApp: Boolean = true,
+    /**
+     * Play next automatically ([SettingKeys.AUTO_PLAY_NEXT]): what ends on its own is followed by
+     * the playlist's next item, or the show's next newer episode. On by default.
+     */
+    val autoPlayNext: Boolean = true,
 )
 
 /** Typed access to the settings stored in the library (T029, contracts/shared-core-api.md, Settings). */
+@Suppress("TooManyFunctions") // One setter per setting, and their reads, in one owner.
 class SettingsRepository internal constructor(
     private val database: LibraryDatabase,
     private val clock: Clock,
@@ -89,14 +95,21 @@ class SettingsRepository internal constructor(
 
     /** Items open in their source app (true) or in MeTime (false) (FR-055). */
     @Throws(Exception::class)
-    suspend fun setOpenInSourceApp(enabled: Boolean) =
-        withContext(libraryContext) {
-            val update = settingsJson.encodeToJsonElement(EnabledValue.serializer(), EnabledValue(enabled)).jsonObject
-            val key = SettingKeys.OPEN_IN_SOURCE_APP
-            writeRaw(key, mergeJson(storedRaw(key), update, setOf("enabled")))
-            state.value = load()
-            onChanged?.invoke(state.value)
-        }
+    suspend fun setOpenInSourceApp(enabled: Boolean) = setEnabled(SettingKeys.OPEN_IN_SOURCE_APP, enabled)
+
+    /** Play next automatically (on) or stop when something ends (off). */
+    @Throws(Exception::class)
+    suspend fun setAutoPlayNext(enabled: Boolean) = setEnabled(SettingKeys.AUTO_PLAY_NEXT, enabled)
+
+    private suspend fun setEnabled(
+        key: String,
+        enabled: Boolean,
+    ) = withContext(libraryContext) {
+        val update = settingsJson.encodeToJsonElement(EnabledValue.serializer(), EnabledValue(enabled)).jsonObject
+        writeRaw(key, mergeJson(storedRaw(key), update, setOf("enabled")))
+        state.value = load()
+        onChanged?.invoke(state.value)
+    }
 
     /** The stored value only (no default), used when merging. */
     private fun storedRaw(key: String): String? =
@@ -139,6 +152,7 @@ class SettingsRepository internal constructor(
             usageDiagnostics = consent(SettingKeys.USAGE_DIAGNOSTICS),
             youtubeNoticeAcceptedAt = accepted(SettingKeys.YOUTUBE_NOTICE),
             openInSourceApp = enabled(SettingKeys.OPEN_IN_SOURCE_APP),
+            autoPlayNext = enabled(SettingKeys.AUTO_PLAY_NEXT),
         )
 
     /** The stored switch, else its default; an unreadable value counts as off. */

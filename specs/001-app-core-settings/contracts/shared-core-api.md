@@ -90,6 +90,10 @@ data class Settings(
 data class Consent(val enabled: Boolean, val consentedAt: Instant?)
 ```
 
+- Later features add plain switches, `{ "enabled": bool }`, each with its own setter:
+  `openInSourceApp` / `setOpenInSourceApp` (feature 004, FR-055) and `autoPlayNext` /
+  `setAutoPlayNext` ("Play next automatically", 2026-12-11). Both are on by default, and an
+  unreadable value counts as off.
 - Enabling a setting without a `consentedAt` MUST fail with `IllegalArgumentException`. The UI
   shows the disclosure and passes the confirmation time (FR-016, User Story 3 scenario 2).
 - Writes are persisted before `current` emits the new value (FR-018).

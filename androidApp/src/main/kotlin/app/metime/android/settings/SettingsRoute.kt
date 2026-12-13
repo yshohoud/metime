@@ -75,6 +75,7 @@ fun SettingsRoute(session: AppSession) {
                 version = BuildConfig.VERSION_NAME,
                 build = BuildConfig.VERSION_CODE.toString(),
                 openInSourceApp = settings.openInSourceApp,
+                autoPlayNext = settings.autoPlayNext,
             ),
         actions = actions,
     )
@@ -106,6 +107,10 @@ private class CoreSettingsActions(
 
     override fun setOpenInSourceApp(enabled: Boolean) {
         save { settings.setOpenInSourceApp(enabled) }
+    }
+
+    override fun setAutoPlayNext(enabled: Boolean) {
+        save { settings.setAutoPlayNext(enabled) }
     }
 
     /** A failed save is told to the user, never only logged (FR-026, T144). */

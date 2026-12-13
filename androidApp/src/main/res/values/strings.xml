@@ -89,6 +89,9 @@ It also sends your device model, system version and app version, and a random ID
 It never contains which features you use, your library, titles, links, notes, file names or anything that identifies you. You can turn this off at any time, and unsent data is deleted.</string>
     <string name="disclosure_turn_on">Turn on</string>
     <string name="disclosure_cancel">Cancel</string>
+    <string name="settings_playing">Playing</string>
+    <string name="settings_auto_play_next">Play next automatically</string>
+    <string name="settings_auto_play_next_summary">When something ends, play the next item in the playlist, or the next newer episode of the podcast.</string>
     <string name="settings_opening">Opening items</string>
     <string name="settings_open_in_source_app">Open items in their apps</string>
     <string name="settings_open_in_source_app_summary">Open YouTube, Facebook, Spotify and other items in their own app when it\'s installed, instead of in Me Time. Me Time can\'t keep your place or time spent in another app.</string>

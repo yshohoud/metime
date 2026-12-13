@@ -156,7 +156,8 @@ class AppCore(
     val feedChecks: FeedChecks = FeedChecks(platform, libraryDispatcher, { library })
 
     /** Playing episodes in MeTime's own player (feature 005, research R8). */
-    val listening: Listening = Listening(platform, libraryDispatcher, { library })
+    val listening: Listening =
+        Listening(platform, libraryDispatcher, { library }) { settingsRepository?.current?.value?.autoPlayNext == true }
 
     /** Podcasts and blogs followed through their feeds (feature 005). Usable once the library is open. */
     val shows: Shows = Shows(platform, libraryDispatcher, { library }, feedChecks, listening::closeIfLive)
@@ -166,7 +167,12 @@ class AppCore(
 
     /** The one live play-through of a playlist (feature 006, research R6). */
     val playlistPlayback: PlaylistPlayback =
-        PlaylistPlayback(platform, libraryDispatcher, { library }) { classifier() }
+        PlaylistPlayback(
+            platform,
+            libraryDispatcher,
+            { library },
+            { classifier() },
+        ) { settingsRepository?.current?.value?.autoPlayNext == true }
 
     /** Making and changing playlists (feature 006, contracts/playlists-api.md). Usable once the library is open. */
     val playlists: Playlists =

@@ -43,8 +43,41 @@ data class NowPlaying(
     override fun toString(): String = "NowPlaying($kind)"
 }
 
+/** What follows an episode that ended (Play next automatically): the app decides whether it can play now. */
+data class NextEpisode(
+    val episodeId: String,
+    /** A video waits for MeTime to be on screen (research R9): the app plays it only then. */
+    val kind: MediaKind,
+) {
+    /** No id in logs (Constitution X). */
+    override fun toString(): String = "NextEpisode($kind)"
+}
+
 /** The rules of research R8 that need no state. */
 object ListeningRules {
+    /** An episode in its show's display order (newest first), for [nextNewer]. */
+    data class Queued(
+        val id: String,
+        val finished: Boolean,
+        val playable: Boolean,
+    )
+
+    /**
+     * After [episodeId] (Play next automatically): the nearest newer episode in [newestFirst] that
+     * isn't finished and can play here; null at the newest, or when [episodeId] isn't there.
+     */
+    fun nextNewer(
+        newestFirst: List<Queued>,
+        episodeId: String,
+    ): String? {
+        val at = newestFirst.indexOfFirst { it.id == episodeId }
+        if (at < 0) return null
+        return newestFirst
+            .subList(0, at)
+            .lastOrNull { !it.finished && it.playable }
+            ?.id
+    }
+
     /** Played this long, an episode is in progress (as feature 004's 10 s rule). */
     const val ENGAGED_MILLIS = 10_000L
 

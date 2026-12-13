@@ -467,8 +467,10 @@ the same feeds give the same shows, episodes, states and results as on iOS.
   and the feature isn't complete until Android ships (FR-081).
 - **Streaming only**: episodes stream; downloading them to play offline is the later downloads
   feature (roadmap). Offline, the show's list works and playing explains it needs a connection.
-- **No queue or autoplay**: one episode plays at a time; Up next, automatic next episode and sleep
-  timers are later features (roadmap: Playback, Up next).
+- **No queue**: one episode plays at a time; Up next and sleep timers are later features
+  (roadmap: Playback, Up next). Since 2026-12-11 (Android; iOS with feature 006 Phase 9) an
+  episode that ends is followed by its show's next newer unfinished episode while "Play next
+  automatically" is on (Settings, on by default; `Listening.nextAfter`).
 - **Checks while MeTime is open only**: feeds are checked when a show is added, opened or
   refreshed, and when the Library is shown if the show was last checked more than 4 hours ago (a
   default the plan may tune). A card's "new" count can be out of date while MeTime is closed.

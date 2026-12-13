@@ -36,3 +36,29 @@ fun LazyListScope.openingSection(
         )
     }
 }
+
+/**
+ * Playing: "Play next automatically", on by default. A playlist moves on when an item ends, and a
+ * podcast episode played on its own is followed by its show's next newer one; off, playing stops.
+ */
+fun LazyListScope.playingSection(
+    state: SettingsState,
+    actions: SettingsActions,
+) {
+    item { SectionHeader(R.string.settings_playing) }
+    item {
+        ListItem(
+            headlineContent = { Text(stringResource(R.string.settings_auto_play_next)) },
+            supportingContent = { Text(stringResource(R.string.settings_auto_play_next_summary)) },
+            // The switch is part of the row: one control, labelled by the row's text.
+            trailingContent = { Switch(checked = state.autoPlayNext, onCheckedChange = null) },
+            modifier =
+                Modifier
+                    .toggleable(
+                        value = state.autoPlayNext,
+                        role = Role.Switch,
+                        onValueChange = actions::setAutoPlayNext,
+                    ).testTag("switch_auto_play_next"),
+        )
+    }
+}
