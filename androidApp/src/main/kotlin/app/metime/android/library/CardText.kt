@@ -118,12 +118,13 @@ internal object CardText {
             }
         }
 
-    /** The badge on the picture: "12:34", "1:02:03" or "6 min read". */
+    /** The badge on the picture: "12:34", "1:02:03", "6 min read" or "Length unknown". */
     fun badge(
         res: Resources,
         length: ItemLength,
     ): String =
         when (length) {
+            ItemLength.Unknown -> res.getString(R.string.length_unknown)
             is ItemLength.ReadingTime -> res.getString(R.string.reading_time, length.minutes)
             is ItemLength.Duration -> {
                 val h = length.seconds / SECONDS_PER_HOUR
@@ -143,6 +144,7 @@ internal object CardText {
         length: ItemLength,
     ): String =
         when (length) {
+            ItemLength.Unknown -> res.getString(R.string.length_unknown)
             is ItemLength.ReadingTime ->
                 res.getQuantityString(
                     R.plurals.reading_time_spoken,
@@ -224,7 +226,7 @@ internal object CardText {
         item: FeedItem,
         saved: SavedAgo = item.savedAgo,
     ): String =
-        item.show?.let { ShowText.label(res, title(res, item), it) } ?: listOfNotNull(
+        item.show?.let { ShowText.label(res, title(res, item), it, item.length) } ?: listOfNotNull(
             title(res, item),
             kind(res, item.kind),
             source(res, item.source.icon),

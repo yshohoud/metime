@@ -4,8 +4,9 @@ import XCTest
 enum AppLauncher {
     static let areas = ["Library", "Playlists", "Insights", "Settings"]
 
-    /// Pins language and locale so text and number formatting match the assertions.
-    static let baseArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    /// Pins language and locale so text and number formatting match the assertions, and skips the
+    /// second the splash picture stays.
+    static let baseArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-metime-skip-splash-hold", "YES"]
 
     @MainActor
     static func launch(
@@ -109,18 +110,24 @@ enum AppLauncher {
     /// True when [element] sits under the floating tab bar, the navigation bar (or above it, under the
     /// status bar) or the low-storage banner, where content is overlaid by the bars' glass by design
     /// and a contrast measurement says nothing about the app's colours. Includes each bar's soft
-    /// blurred edge, about 44 points tall in iOS 26.
+    /// blurred edge, up to 48 points tall in iOS 26.
     @MainActor
     static func isUnderBars(_ element: XCUIElement?, in app: XCUIApplication) -> Bool {
         guard let element else { return false }
+        // The filters are the bar: they and the text inside them are checked, not excused.
+        let chips = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'filter_'")).allElementsBoundByIndex
+        if chips.contains(where: { $0.exists && $0.frame.contains(element.frame) }) { return false }
         let tabBar = app.tabBars.firstMatch
-        if tabBar.exists, element.frame.intersects(tabBar.frame.insetBy(dx: 0, dy: -44)) { return true }
+        if tabBar.exists, element.frame.intersects(tabBar.frame.insetBy(dx: 0, dy: -48)) { return true }
         // The low-storage banner sits above scrolling content like a bar.
         // Each tab keeps its own copy of the banner; check them all, not just the first found.
         let banners = app.descendants(matching: .any).matching(identifier: "banner_low_storage").allElementsBoundByIndex
         for banner in banners where banner.exists && !banner.frame.isEmpty {
             if element.frame.intersects(banner.frame.insetBy(dx: 0, dy: -24)) { return true }
         }
+        // The Library's filters cover the cards that scroll under them.
+        let filters = app.descendants(matching: .any)["library_filters"].firstMatch
+        if filters.exists, element.frame.intersects(filters.frame) { return true }
         let navigationBar = app.navigationBars.firstMatch
         if navigationBar.exists {
             // From the top of the screen: a row scrolled up past the bar sits under the status bar.

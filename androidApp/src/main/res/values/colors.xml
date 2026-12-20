@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Brand seed #515EE7 (research.md R9). -->
-    <color name="brand_seed">#FF515EE7</color>
+    <!-- Behind the splash screen's tile. iOS: LaunchBackground. -->
+    <color name="launch_background">#FF0F1822</color>
+    <!-- Behind the launcher icon's picture layer: the white of the tile in design/app-icon.jpg. -->
+    <color name="icon_background">#FFFFFEFF</color>
 </resources>

@@ -1,6 +1,7 @@
 package app.metime.core.feed
 
 import app.metime.core.library.model.ItemKind
+import app.metime.core.library.model.ItemState
 import app.metime.core.shows.AddResult
 import app.metime.core.shows.ShowType
 import app.metime.core.shows.ShowsTestSupport
@@ -43,6 +44,35 @@ class FeedItemShowTest {
             assertFalse(summary.lastCheckFailed)
             assertFalse(show.playable, "a show opens its screen, not a player")
             assertNull(items.single { it.id != id }.show)
+        }
+
+    @Test
+    fun filtersFindAShowByItsFeedAndItsEpisodes() =
+        runTest {
+            t.start().runFetcher(backgroundScope)
+            val url = "https://slow.example.com/feed.xml"
+            t.serve(url, "cases/rss-podcast.xml")
+            val id = assertIs<AddResult.Added>(t.core.shows.add(url)).itemId
+            val feed = t.core.libraryFeed
+
+            suspend fun found(filter: LibraryFilter) = feed.firstPage(filter = filter).items.any { it.id == id }
+            assertTrue(found(LibraryFilter(types = setOf(LibraryTypeFilter.AUDIO))))
+            assertFalse(found(LibraryFilter(types = setOf(LibraryTypeFilter.ARTICLE, LibraryTypeFilter.VIDEO))))
+            val byLength = feed.firstPage(filter = LibraryFilter(lengths = setOf(LibraryLengthFilter.FROM_60_MIN)))
+            assertEquals(ItemLength.Unknown, byLength.items.single { it.id == id }.length, "a show has no length")
+            assertTrue(found(LibraryFilter(statuses = setOf(LibraryStatusFilter.NOT_STARTED))))
+
+            val episodes =
+                t.core.shows
+                    .episodes(id, limit = 10)
+                    .episodes
+                    .map { it.id }
+            val queries = t.core.connection.database.feedEpisodeQueries
+            queries.setPlayback(ItemState.Finished.raw, 0, 0, episodes.first())
+            assertTrue(found(LibraryFilter(statuses = setOf(LibraryStatusFilter.IN_PROGRESS))))
+            episodes.forEach { queries.setPlayback(ItemState.Finished.raw, 0, 0, it) }
+            assertTrue(found(LibraryFilter(statuses = setOf(LibraryStatusFilter.FINISHED))))
+            assertFalse(found(LibraryFilter(statuses = setOf(LibraryStatusFilter.IN_PROGRESS))))
         }
 
     @Test

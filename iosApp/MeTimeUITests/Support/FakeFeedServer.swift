@@ -5,6 +5,7 @@ import Network
 /// A feed server on 127.0.0.1 for the shows UI tests (feature 005 T004). Serves:
 /// - `/podcast.xml`: "Fake Mornings", audio episodes [episodes] (newest first; 1, 2, 3 at first),
 ///   with an ETag: 304 while they don't change;
+/// - `/two/`: a page announcing `/podcast.xml` and `/atom.xml`;
 /// - `/blog/`: a page announcing `/podcast.xml` once (followed straight away, research R6);
 /// - `/plain/`: a page announcing no feed;
 /// - `/private.xml` and `/private-audio/<n>.wav`: Basic sign-in (US2), user "ana", password [password];
@@ -279,6 +280,10 @@ extension FakeFeedServer {
             let head = "<title>Morning notes</title><link rel=\"alternate\" type=\"application/rss+xml\" href=\"/podcast.xml\">"
             return ("<html><head>\(head)</head></html>",
                     "text/html; charset=utf-8")
+        case "/two/":
+            let head = "<link rel=\"alternate\" type=\"application/rss+xml\" title=\"Audio\" href=\"/podcast.xml\">"
+                + "<link rel=\"alternate\" type=\"application/atom+xml\" title=\"Notes\" href=\"/atom.xml\">"
+            return ("<html><head>\(head)</head></html>", "text/html; charset=utf-8")
         case "/plain/": return ("<html><body><p>Hello</p></body></html>", "text/html")
         default: return nil
         }

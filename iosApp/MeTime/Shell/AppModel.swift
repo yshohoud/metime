@@ -23,6 +23,8 @@ final class AppModel {
     private(set) var phase: Phase = .loading
     /// True when the last erase didn't finish; the app says so until dismissed (T150).
     var eraseFailed = false
+    /// Keeps the splash picture up a little after startup.
+    let splash = SplashHold(seconds: BuildOverrides.splashSeconds)
     private(set) var core: AppCore
     /// Library pictures for this core session; shut down before the core closes (feature 002).
     private(set) var pictures: ImagePipeline

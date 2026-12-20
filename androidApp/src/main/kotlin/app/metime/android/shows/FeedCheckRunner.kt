@@ -115,7 +115,7 @@ data class ShowRoute(
     val signIn: Boolean = false,
 )
 
-/** "Add podcast or blog", optionally with an address to read at once ("Follow blog or podcast", scenario 5.3). */
+/** "Add item", or with an [address], "Follow blog or podcast": its feed is read at once (scenario 5.3). */
 data class AddShowRequest(
     val address: String? = null,
 )

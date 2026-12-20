@@ -36,7 +36,7 @@ the requests in contracts/feed-fetch.md for a library with one show.
 
 | # | Do | Expect | Spec |
 |---|----|--------|------|
-| 1 | Library → Add podcast or blog → paste a public podcast feed | Within 5 s one show at the top: artwork, "Podcast", episode count, "1 new" | US1.1–1.2, FR-033 |
+| 1 | Library → Add item → paste a public podcast feed | Within 5 s one show at the top: artwork, "Podcast", episode count, "1 new" | US1.1–1.2, FR-033 |
 | 2 | Tap the show | Show's screen at once: artwork, title, author, description, episodes newest first with date, length, state | US1.3, SC-003 |
 | 3 | Play the third episode; lock the phone; pause from the lock screen at 5:00 | Plays within 3 s; lock screen shows title, show, artwork; pause works | US1.4–1.5, SC-005 |
 | 4 | Reopen the episode later (also after force-quitting) | Resumes at about 4:55 | US1.7, SC-004 |

@@ -177,10 +177,13 @@ number, SDK minimums) rather than finding them through rejections.
   placeholders in `design/tokens.json` `links`. External TestFlight and the store want a privacy
   policy URL (TestFlight Test Information has none yet); the text comes from
   `docs/store-privacy.md`.
-- **Real app icon.** iOS has a placeholder (`design/app-icon.svg`, rendered by
-  `scripts/render-app-icon.swift`); Android still has the default launcher icon. Design one icon
-  and generate both, including Android's adaptive and themed icon.
-- **Android testing on Google Play.** Not started. Needs: the launcher icon above, an upload key
+- **Larger app icon artwork.** Both icons are cut from `design/app-icon.jpg` by
+  `scripts/render-app-icon.swift`. The part shown is 760 px wide, so the 1024 px iOS icon is enlarged
+  about 1.35 times; get larger artwork before the store release. Apple now recommends an Icon
+  Composer `.icon` file, with the swirl as its own layer on white, so the dark, clear and tinted
+  Home Screen styles come out right; today iOS works them out from one flat picture, and they
+  haven't been checked.
+- **Android testing on Google Play.** Not started. Needs: an upload key
   and Play App Signing (key kept out of the repo), a versionCode that goes up with each upload,
   the target SDK Play requires, the Data safety form (from `docs/store-privacy.md`), the privacy
   policy URL, and an internal or closed testing track. A new personal Play account needs 12
@@ -207,14 +210,6 @@ player and reads posts in its reader. Left for later, in rough order of value:
 - **http-only feeds** (plan Open Decision 1): https only for now. Decide after the 50-feed run
   (T075) between leaving them unsupported and an ATS media exception for http feed files.
 - **Digest sign-in** for private feed files on Android (Basic only today; iOS uses the system's).
-- **One "Add" button for any link** (agreed 2026-12-07). Rename "Add podcast or blog" to "Add"
-  and accept any link. It tries the podcast and blog path first (`Shows.add`: a feed, a page's feeds,
-  an Apple Podcasts link, sign-in asked there and then, a choice when a site has several feeds).
-  When the link turns out not to be a podcast or blog, it saves it as sharing does
-  (`Capture.capture`) instead of answering "not a feed". Offline, it saves through capture as well.
-  This keeps what Add does well (immediate errors, the feed choice, sign-in up front) and lets a
-  video, article or anything else be added from inside the app. It needs a spec change (FR-010),
-  new wording on both apps, and tests.
 - **Choose the skip steps** (requested 2026-12-07). Back 15 s and forward 30 s are fixed today
   (Apple Podcasts' defaults: a short replay back, a bigger jump forward past ads). A setting to pick
   each step (for example 5, 10, 15, 30, 45, 60 s), used by the player's buttons, the lock screen and

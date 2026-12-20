@@ -58,7 +58,7 @@ resumes at 5:00.
 
 **Acceptance Scenarios**:
 
-1. **Given** the user is in the Library, **When** they choose "Add podcast or blog" and enter a
+1. **Given** the user is in the Library, **When** they choose "Add item" and enter a
    feed address, **Then** MeTime checks the feed and, within 5 seconds on a typical connection,
    adds one item for the show to the top of the Library with its title and artwork.
 2. **Given** a show item in the Library, **When** the user looks at it, **Then** it is visibly a
@@ -310,13 +310,18 @@ the same feeds give the same shows, episodes, states and results as on iOS.
 
 **Adding a show**
 
-- **FR-010**: The Library MUST offer "Add podcast or blog", where the user enters or pastes a feed
-  address and, optionally, a username and password.
+- **FR-010**: The Library MUST offer "Add item", where the user enters or pastes any link (a post,
+  video, article, feed or website) and, optionally, a feed's username and password. (Changed
+  2026-12-18; it was "Add podcast or blog", for feeds only.)
 - **FR-011**: MeTime MUST read RSS 2.0 (including the common podcast extensions for episode files,
   artwork and lengths) and Atom 1.0 feeds, and decide whether a feed is a podcast (its entries have
   audio or video files) or a blog.
-- **FR-012**: When the address is a web page that announces a feed, MeTime MUST offer that feed;
-  when it isn't a feed and announces none, it MUST say so plainly.
+- **FR-012**: When the address is a site's home page or a top-level page that announces a feed,
+  MeTime MUST follow that feed, or offer the feeds when there are several, with saving the link
+  instead. Any other link (a post or video from a known app, an article, a page inside a site, one
+  with no feed, or one that can't be read or reached) MUST be saved to the Library as sharing it
+  would save it (feature 003). An address that names a show (a
+  feed's address, or an Apple Podcasts show link) but has no feed MUST say so plainly.
 - **FR-013**: Sharing a feed address, or a show link from a podcast directory that publishes the
   feed address (at least Apple Podcasts), to MeTime MUST save a show (FR-008 of feature 003 gains
   shows), with the same capture guarantees as feature 003: saved locally first, confirmed within

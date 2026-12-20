@@ -13,7 +13,8 @@ import org.junit.runner.RunWith
 
 /**
  * T103, SC-001: cold and warm start with the 10,000-item sample library. Targets on a recent
- * phone: ready in 2 s cold and 1 s warm. Run with
+ * phone: ready in 2 s cold and 1 s warm, without the 1 s the splash screen stays after a cold start
+ * (SplashHold): take that off the cold result. Run with
  * `./gradlew :benchmark:connectedBenchmarkAndroidTest` on a real device for meaningful numbers.
  */
 @RunWith(AndroidJUnit4::class)

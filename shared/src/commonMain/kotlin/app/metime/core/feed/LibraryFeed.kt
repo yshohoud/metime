@@ -2,11 +2,7 @@ package app.metime.core.feed
 
 import app.cash.sqldelight.coroutines.asFlow
 import app.metime.core.library.LibraryConnection
-import app.metime.core.library.model.Availability
-import app.metime.core.library.model.ContentItem
-import app.metime.core.library.model.EnrichmentStatus
 import app.metime.core.library.model.ItemKind
-import app.metime.core.library.model.ItemState
 import app.metime.core.platform.Clock
 import app.metime.core.shows.CheckOutcome
 import app.metime.core.shows.ShowSummary
@@ -20,6 +16,7 @@ import kotlinx.coroutines.withContext
 /**
  * The Library feed (contracts/library-feed-api.md, research.md R1–R2): keyset pages on
  * (savedAt DESC, id DESC), so every item appears once and paging costs the same deep in the list.
+ * Filtered by length, the list has two such sections: the chosen lengths, then unknown ones (FR-020).
  * Every read runs on the core's library thread (review invariant 17). Storage errors are thrown,
  * never turned into empty pages (research.md R11).
  */
@@ -30,12 +27,16 @@ class LibraryFeed internal constructor(
     private val mapper: FeedItemMapper,
 ) {
     private val queries get() = connection.database.contentItemQueries
+    private val rows = FeedRows(connection, FeedFilterReader(connection, mapper))
 
-    /** The first page, newest first. */
+    /** The first page, newest first. Here and below, only items [LibraryFilter] keeps (FR-020). */
     @Throws(Exception::class)
-    suspend fun firstPage(limit: Int = PAGE_SIZE): FeedPage =
+    suspend fun firstPage(
+        limit: Int = PAGE_SIZE,
+        filter: LibraryFilter = LibraryFilter.NONE,
+    ): FeedPage =
         read(limit) {
-            val items = queries.feedFirstPage(limit.toLong(), ::row).executeAsList().toFeed()
+            val items = rows.after(null, limit, filter).toFeed()
             FeedPage(items, next = items.nextIfFull(limit), previous = null)
         }
 
@@ -44,9 +45,10 @@ class LibraryFeed internal constructor(
     suspend fun pageAfter(
         cursor: FeedCursor,
         limit: Int = PAGE_SIZE,
+        filter: LibraryFilter = LibraryFilter.NONE,
     ): FeedPage =
         read(limit) {
-            val items = queries.feedPageAfter(cursor.savedAt, cursor.id, limit.toLong(), ::row).executeAsList().toFeed()
+            val items = rows.after(cursor, limit, filter).toFeed()
             FeedPage(items, next = items.nextIfFull(limit), previous = items.firstOrNull()?.cursor)
         }
 
@@ -55,14 +57,10 @@ class LibraryFeed internal constructor(
     suspend fun pageBefore(
         cursor: FeedCursor,
         limit: Int = PAGE_SIZE,
+        filter: LibraryFilter = LibraryFilter.NONE,
     ): FeedPage =
         read(limit) {
-            val items =
-                queries
-                    .feedPageBefore(cursor.savedAt, cursor.id, limit.toLong(), ::row)
-                    .executeAsList()
-                    .asReversed()
-                    .toFeed()
+            val items = rows.before(cursor, limit, filter).asReversed().toFeed()
             FeedPage(
                 items,
                 next = items.lastOrNull()?.cursor,
@@ -79,10 +77,11 @@ class LibraryFeed internal constructor(
     suspend fun pagesThrough(
         anchor: FeedCursor,
         limit: Int = PAGE_SIZE,
+        filter: LibraryFilter = LibraryFilter.NONE,
     ): FeedPage =
         read(limit) {
-            val through = queries.feedThrough(anchor.savedAt, anchor.id, ::row).executeAsList()
-            val after = queries.feedPageAfter(anchor.savedAt, anchor.id, limit.toLong(), ::row).executeAsList()
+            val through = rows.through(anchor, filter)
+            val after = rows.after(anchor, limit, filter)
             val items = (through + after).toFeed()
             FeedPage(items, next = if (after.size == limit) items.last().cursor else null, previous = null)
         }
@@ -98,16 +97,16 @@ class LibraryFeed internal constructor(
 
     private suspend fun <T> read(
         limit: Int,
-        block: () -> T,
+        block: suspend () -> T,
     ): T {
         require(limit > 0) { "limit must be at least 1" }
         return withContext(dispatcher) { block() }
     }
 
-    private fun List<Row>.toFeed(): List<FeedItem> {
+    private fun List<FeedRow>.toFeed(): List<FeedItem> {
         val now = clock.now().toEpochMilliseconds()
         val shows = showSummaries(filter { it.item.kind == ItemKind.Show }.map { it.item.id })
-        return map { mapper.map(it.item, it.hasNotes, now, shows[it.item.id]) }
+        return map { mapper.map(it.item, it.hasNotes, now, shows[it.item.id], it.inUnknownLengths) }
     }
 
     /** The shows on a page, by primary key (feature 005, research R12): one query, none without shows. */
@@ -130,50 +129,6 @@ class LibraryFeed internal constructor(
     }
 
     private fun List<FeedItem>.nextIfFull(limit: Int): FeedCursor? = if (size == limit) last().cursor else null
-
-    /** A feed row: the columns the feed reads, as a [ContentItem] (url and local_ref left out, FR-019). */
-    private class Row(
-        val item: ContentItem,
-        val hasNotes: Boolean,
-    )
-
-    @Suppress("LongParameterList") // One parameter per selected column (SQLDelight mapper).
-    private fun row(
-        id: String,
-        kind: String,
-        source: String,
-        title: String,
-        thumbnailUrl: String?,
-        durationSeconds: Long?,
-        state: String,
-        progressSeconds: Long,
-        availability: String,
-        metadata: String,
-        savedAt: Long,
-        hasNotes: Boolean,
-    ): Row =
-        Row(
-            ContentItem(
-                id = id,
-                kind = ItemKind.from(kind),
-                source = source,
-                url = null,
-                localRef = null,
-                identityKey = null,
-                title = title,
-                thumbnailUrl = thumbnailUrl,
-                durationSeconds = durationSeconds,
-                state = ItemState.from(state),
-                progressSeconds = progressSeconds,
-                availability = Availability.from(availability),
-                enrichmentStatus = EnrichmentStatus.Done,
-                metadata = metadata,
-                savedAt = savedAt,
-                createdAt = savedAt,
-                updatedAt = savedAt,
-            ),
-            hasNotes,
-        )
 
     companion object {
         const val PAGE_SIZE = 60

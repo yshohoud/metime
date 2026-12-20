@@ -51,9 +51,9 @@ tasks T109–T130 in `specs/001-app-core-settings/tasks.md`.
 - [x] `DebugMenuUITests` locale-dependent. (Fixed: UI tests pin en_US.)
 - [x] iOS `recordBackgrounded` refresh untested. (Fixed: fallback test.)
 - [x] `DebugOverrides` should be `@MainActor`. (Fixed.)
-- [ ] Low-storage banner cramped at accessibility sizes; first-launch alert check too early; no dark launch color yet. (The iOS app icon is a placeholder from `design/app-icon.svg`; Android still uses the default launcher icon.)
-
+- [ ] Low-storage banner cramped at accessibility sizes; first-launch alert check too early.
 **Build and CI**
+- [ ] `OkHttpFeedFetcherTest.aChallengeComesBackForTheCore` fails now and then (seen 2026-12-18, passed on the rerun): after a connection error `OkHttpFeedFetcher` calls `Log.i`, which isn't mocked in JVM unit tests, so the test fails there and hides the real error.
 - [ ] CI never builds release variants (T105 open); two iOS call sites skip `BuildOverrides`; clock-offset API ships in iosMain (inert).
 - [x] No CI check that the merged Android manifest has no `INTERNET`; SC-008 tests (T075/T076) not written yet. (INTERNET is now needed by opt-in diagnostics; T075/T076 check that nothing is sent by default.)
 - [x] `.gitignore` lacks `sentry.properties`/`.sentryclirc`; workflows have no `permissions: contents: read`. (Fixed.)
@@ -498,3 +498,16 @@ Low findings from the code review of PR #14 (2026-12-03); the medium-or-higher o
 ## Play next automatically review (lows, 2026-12-11)
 - [ ] No instrumented test yet for an episode from before a playlist ending while the playlist waits on a page or video (`PlaylistRunner.onEnded` now owns it; nothing follows).
 - [ ] A playlist's video episode reached in the background is loaded and held paused; consider waiting like a video item (`PlayStep.WaitingInBackground`).
+
+- [ ] 2026-12-18 – `Shows.addShowPage` ("Add item") – a pasted link to a slow site or a large file is read for up to 30 s or 20 MB before it's saved as a link – closing the sheet before then saves nothing; give this read a shorter limit.
+
+## Library filters review (lows, 2026-12-18)
+- [ ] `LibraryView`'s error banner and `ShellView`'s `lowStorageBanner` use a top `safeAreaInset` with their own background; Apple recommends `safeAreaBar` for custom bars since iOS 26, as the filter bar does.
+- [ ] No screenshot tests of the filter bar, or of the cards' "Length unknown" badge, at the largest text size or right to left, on either app.
+- [ ] iOS has no UI test that the Library keeps its place when the top card's length becomes known (Android: `LibraryFilterTest`); the shared `FeedItem.listKey` is tested in the core.
+
+## App icon and splash review (lows, 2026-12-20)
+- [ ] No core test that one list never holds the same `listKey` twice when a prepend reads an item in the known-length section while an older page still lists it under "Length unknown" (Compose would crash on duplicate keys).
+- [ ] Android's connected tests and the startup benchmark include the 1 second splash hold (iOS UI tests skip it with `-metime-skip-splash-hold`); add a debug switch, or subtract it in the benchmark's notes.
+- [ ] Neither app has a UI test that the splash hold ends, or that a repair's progress isn't held back; only the hold's logic is unit tested.
+- [ ] Bare `catch` after `Task.sleep` predates this change in `LibraryView.swift`, `UndoCapsule.swift`, `ShowChecks.swift`, `SavedNotice.swift`, `FeedCheckRunner.swift`, `AudioPlayerController.swift` and `AppModel+Sharing.swift`: catch `CancellationError` as `SplashHold` now does.

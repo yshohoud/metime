@@ -65,7 +65,8 @@ struct OfflineLookupTests {
         monitor.pathChanged(online: true)
         await try #require(returnedRun).value
 
-        let item = try #require(try await core.libraryFeed.firstPage(limit: 10).items.first { $0.id == id })
+        let page = try await core.libraryFeed.firstPage(limit: 10, filter: LibraryFilter.companion.NONE)
+        let item = try #require(page.items.first { $0.id == id })
         #expect(item.title == "Why Slow Mornings Matter")
     }
 

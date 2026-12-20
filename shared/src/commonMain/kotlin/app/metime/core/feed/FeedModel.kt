@@ -44,6 +44,14 @@ data class FeedItem(
     val followableFeed: String? = null,
 ) {
     /**
+     * The card's identity in the list: the item and its section. An item whose length becomes known
+     * moves up to another section as a new card, so the list keeps its place instead of following
+     * it there (FR-004).
+     */
+    val listKey: String
+        get() = if (cursor.unknownLength) "$id/unknown-length" else id
+
+    /**
      * Whether the card gets a play button: a video, an episode or a media file that's available
      * (feature 002/004; one rule for both apps, CLEANUP). A show opens its screen instead.
      */
@@ -61,15 +69,28 @@ data class Byline(
 
 enum class BylineKind { REEL, VIDEO, POST }
 
-/** A position in the feed: (savedAt, id). Still valid after the item there is removed. */
+/**
+ * A position in the feed: (savedAt, id), and which section it's in when the Library is filtered by
+ * length (FR-020): items of unknown length follow all the others. Still valid after the item there
+ * is removed.
+ */
 data class FeedCursor(
     val savedAt: Long,
     val id: String,
-)
+    val unknownLength: Boolean = false,
+) {
+    /** Whether this position is further down the list than [other]. */
+    fun isBelow(other: FeedCursor): Boolean =
+        when {
+            unknownLength != other.unknownLength -> unknownLength
+            savedAt != other.savedAt -> savedAt < other.savedAt
+            else -> id < other.id
+        }
+}
 
 /**
- * A page of items, newest first. [next] continues with older items and [previous] with newer
- * ones; each is null when that end of the library was reached.
+ * A page of items, in the feed's order. [next] continues down the list and [previous] up it;
+ * each is null when that end of the library was reached.
  */
 data class FeedPage(
     val items: List<FeedItem>,
@@ -87,6 +108,12 @@ sealed interface ItemLength {
     data class ReadingTime(
         val minutes: Int,
     ) : ItemLength
+
+    /**
+     * Not known, and said so on the card: only while the Library is filtered by length (FR-020).
+     * Otherwise an unknown length is null and the card shows nothing.
+     */
+    data object Unknown : ItemLength
 }
 
 sealed interface Progress {

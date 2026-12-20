@@ -18,7 +18,7 @@ final class ShowsUITests: XCTestCase {
     @MainActor
     private func add(_ address: String, in app: XCUIApplication) {
         let button = AppLauncher.element("add_show", in: app)
-        XCTAssertTrue(button.waitForExistence(timeout: 10), "Add podcast or blog")
+        XCTAssertTrue(button.waitForExistence(timeout: 10), "Add item")
         button.tap()
         let field = AppLauncher.element("add_show_address", in: app)
         XCTAssertTrue(field.waitForExistence(timeout: 5))
@@ -91,14 +91,30 @@ final class ShowsUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Fake Mornings"].waitForExistence(timeout: 10))
     }
 
+    /// "Add item" takes any link (FR-012): one that isn't a show is saved to the Library.
     @MainActor
-    func testAnAddressWithNoFeedSaysSo() throws {
+    func testALinkThatIsntAShowIsSavedToTheLibrary() throws {
         let base = try XCTUnwrap(server).base
         let app = AppLauncher.launch(freshInstall: true, keepSidebar: false)
         add("\(base)/plain/", in: app)
-        let message = AppLauncher.element("add_show_message", in: app)
-        XCTAssertTrue(message.waitForExistence(timeout: 15))
-        XCTAssertTrue(message.label.contains("no podcast or blog feed"), message.label)
+        let notice = AppLauncher.element("saved_notice", in: app)
+        XCTAssertTrue(notice.waitForExistence(timeout: 15))
+        XCTAssertEqual(notice.label, "Saved to Me Time")
+        let card = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier BEGINSWITH 'feed_item_'")).firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 10), "its card is in the Library")
+    }
+
+    @MainActor
+    func testAPageWithTwoFeedsCanBeSavedInstead() throws {
+        let base = try XCTUnwrap(server).base
+        let app = AppLauncher.launch(freshInstall: true, keepSidebar: false)
+        add("\(base)/two/", in: app)
+        let save = AppLauncher.element("add_save_link", in: app)
+        XCTAssertTrue(save.waitForExistence(timeout: 15))
+        XCTAssertTrue(save.isHittable || AppLauncher.scrollTo(save, in: app))
+        save.tap()
+        XCTAssertTrue(AppLauncher.element("saved_notice", in: app).waitForExistence(timeout: 15))
     }
 }
 

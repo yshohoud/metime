@@ -7,11 +7,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.material.icons.Icons
@@ -64,6 +61,7 @@ import app.metime.core.feed.ChangeResult
 import app.metime.core.feed.DeleteResult
 import app.metime.core.feed.FeedAvailability
 import app.metime.core.feed.FeedItem
+import app.metime.core.feed.LibraryFilter
 import app.metime.core.feed.UndoResult
 import app.metime.core.playlists.PlaylistTarget
 import kotlinx.coroutines.FlowPreview
@@ -83,14 +81,16 @@ import kotlinx.coroutines.launch
 @Composable
 fun LibraryScreen(session: AppSession) {
     val state = session.library
-    val items = state.pages.collectAsLazyPagingItems()
+    val list = state.list
+    val items = list.pages.collectAsLazyPagingItems()
 
-    val now = LibraryRefreshes(session, state, items)
+    val now = LibraryRefreshes(session, state, list, items)
     var unavailableId by rememberSaveable { mutableStateOf<String?>(null) }
 
     val states = items.loadState
     val loaded = states.refresh is LoadState.NotLoading
-    if (loaded && items.itemCount == 0 && states.append.endOfPaginationReached) {
+    val nothingListed = loaded && items.itemCount == 0 && states.append.endOfPaginationReached
+    if (nothingListed && !list.filter.isActive) {
         Box(Modifier.fillMaxSize()) {
             LibraryEmptyState()
             AddShowButton(session, Modifier.align(Alignment.BottomEnd))
@@ -99,7 +99,11 @@ fun LibraryScreen(session: AppSession) {
     }
     // Errors are shown, never a blank or silently short list (research.md R11, Constitution XI).
     if (states.refresh is LoadState.Error && items.itemCount == 0) {
-        FeedErrorScreen(onRetry = items::retry)
+        Column(Modifier.fillMaxSize()) {
+            // Kept while a filter is on, so it can still be turned off.
+            if (list.filter.isActive) LibraryFilterBar(list.filter, onChange = state::show)
+            FeedErrorScreen(onRetry = items::retry)
+        }
         return
     }
     val partlyFailed = listOf(states.refresh, states.append, states.prepend).any { it is LoadState.Error }
@@ -111,12 +115,18 @@ fun LibraryScreen(session: AppSession) {
             onMarkFinished = rememberMarkFinished(session, snackbars),
             shows = rememberShowActions(session, snackbars),
         )
-    ShowsOnScreen(session, state, items)
+    ShowsOnScreen(session, list, items)
     OpenMessages(session, snackbars)
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
+            // Not while an unfiltered library is first read: it may turn out to be empty.
+            if (items.itemCount > 0 || state.filtersUsed) LibraryFilterBar(list.filter, onChange = state::show)
             if (partlyFailed) FeedErrorBanner(onRetry = items::retry)
-            FeedGrid(session, state, items, now, actions) { unavailableId = it }
+            if (nothingListed) {
+                NoFilterMatches(onClear = { state.show(LibraryFilter.NONE) })
+            } else {
+                FeedGrid(session, list, items, now, actions) { unavailableId = it }
+            }
         }
         AddShowButton(session, Modifier.align(Alignment.BottomEnd))
         // Above the add button, so it never covers a delete's Undo (US6 review); drawn last, on top.
@@ -231,25 +241,26 @@ private class UndoOffer(
 private fun LibraryRefreshes(
     session: AppSession,
     state: LibraryState,
+    list: LibraryList,
     items: LazyPagingItems<FeedItem>,
 ): Long {
     fun firstVisible() =
-        state.grid.firstVisibleItemIndex
+        list.grid.firstVisibleItemIndex
             .takeIf { it < items.itemCount }
             ?.let { items.peek(it)?.cursor }
     var now by remember { mutableLongStateOf(session.core.nowMillis()) }
     val lifecycle = LocalLifecycleOwner.current
-    LaunchedEffect(state, lifecycle) {
+    LaunchedEffect(list, items, lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            if (state.wasShown) state.refresh(firstVisible())
-            state.wasShown = true
+            if (list.wasShown) list.refresh(firstVisible())
+            list.wasShown = true
             launch {
                 while (true) {
                     now = session.core.nowMillis()
                     delay(LABEL_TICK_MS)
                 }
             }
-            state.feed.changes.collect { state.refresh(firstVisible()) }
+            state.feed.changes.collect { list.refresh(firstVisible()) }
         }
     }
     // SC-001: time from opening the Library to its first cards, for the scroll benchmark (T032).
@@ -273,7 +284,7 @@ private fun LibraryRefreshes(
 @Composable
 private fun FeedGrid(
     session: AppSession,
-    state: LibraryState,
+    list: LibraryList,
     items: LazyPagingItems<FeedItem>,
     now: Long,
     actions: CardActions,
@@ -281,12 +292,11 @@ private fun FeedGrid(
 ) {
     LazyVerticalGrid(
         columns = LibraryColumns,
-        state = state.grid,
-        // Below the status bar (the app draws edge to edge); cards still scroll under it.
+        state = list.grid,
         contentPadding =
             PaddingValues(
                 start = Tokens.Spacing.m,
-                top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + Tokens.Spacing.m,
+                top = Tokens.Spacing.xs,
                 end = Tokens.Spacing.m,
                 // The last card can scroll clear of the add button.
                 bottom = Tokens.Spacing.m + if (session.core.supportsShows) ADD_BUTTON_CLEARANCE else 0.dp,
@@ -297,7 +307,7 @@ private fun FeedGrid(
     ) {
         items(
             count = items.itemCount,
-            key = items.itemKey { it.id },
+            key = items.itemKey { it.listKey },
             contentType = items.itemContentType { "card" },
         ) { index ->
             items[index]?.let { item ->
@@ -350,14 +360,14 @@ private class CardActions(
     val shows: ShowCardActions?,
 )
 
-/** Feature 005: "Add podcast or blog" (FR-010), on the Library whether or not it's empty. */
+/** Feature 005: "Add item" (FR-010), on the Library whether or not it's empty. */
 @Composable
 private fun AddShowButton(
     session: AppSession,
     modifier: Modifier,
 ) {
     if (!session.core.supportsShows) return
-    val label = stringResource(R.string.add_show)
+    val label = stringResource(R.string.add_item)
     ExtendedFloatingActionButton(
         onClick = { session.addShow.value = AddShowRequest() },
         icon = { Icon(Icons.Filled.Add, contentDescription = null) },
@@ -405,24 +415,24 @@ private fun rememberShowActions(
 @Composable
 private fun ShowsOnScreen(
     session: AppSession,
-    state: LibraryState,
+    list: LibraryList,
     items: LazyPagingItems<FeedItem>,
 ) {
     if (!session.core.supportsShows) return
     // Restarted each time MeTime comes back: the same cards may be due by now (scenario 4.2).
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(state, items, lifecycle) {
-        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { reportShowing(session, state, items) }
+    LaunchedEffect(list, items, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { reportShowing(session, list, items) }
     }
 }
 
 private suspend fun reportShowing(
     session: AppSession,
-    state: LibraryState,
+    list: LibraryList,
     items: LazyPagingItems<FeedItem>,
 ) {
     snapshotFlow {
-        val visible = state.grid.layoutInfo.visibleItemsInfo
+        val visible = list.grid.layoutInfo.visibleItemsInfo
         val first = (visible.minOfOrNull { it.index } ?: 0) - NEAR_ITEMS
         val last = (visible.maxOfOrNull { it.index } ?: -1) + NEAR_ITEMS
         (first.coerceAtLeast(0)..last.coerceAtMost(items.itemCount - 1))

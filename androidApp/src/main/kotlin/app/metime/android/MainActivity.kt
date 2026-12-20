@@ -16,11 +16,9 @@ class MainActivity : ComponentActivity() {
         val app = application as MeTimeApplication
         // Lookups that came due while MeTime wasn't open (feature 003, research.md R7).
         LookupScheduler.now(this)
-        // Keep the splash screen up until startup finishes or a repair starts showing progress.
-        splash.setKeepOnScreenCondition {
-            val session = app.session.value
-            session.startup.value == null && session.progress.value == null && !session.failed.value
-        }
+        // Keep the splash screen up until startup finishes, and a little longer (SplashHold), or a
+        // repair starts showing progress.
+        splash.setKeepOnScreenCondition { app.splashHold.keeps(app.session.value.splashStage) }
         enableEdgeToEdge()
         setContent {
             MeTimeTheme {

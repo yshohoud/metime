@@ -3,6 +3,8 @@ package app.metime.android.shows
 import android.content.res.Resources
 import android.text.format.DateUtils
 import app.metime.android.R
+import app.metime.android.library.CardText
+import app.metime.core.feed.ItemLength
 import app.metime.core.shows.AddFailure
 import app.metime.core.shows.CheckOutcome
 import app.metime.core.shows.CheckStatus
@@ -41,11 +43,13 @@ object ShowText {
         res: Resources,
         title: String,
         show: ShowSummary,
+        length: ItemLength? = null,
     ): String =
         listOfNotNull(
             kind(res, show),
             title,
             count(res, show),
+            length?.let { CardText.spokenLength(res, it) },
             res.getString(R.string.show_new, show.newCount).takeIf { show.newCount > 0 },
             signInText(res, show.needsSignIn, show.hasCredentials),
             res.getString(R.string.show_couldnt_update).takeIf { show.lastCheckFailed },

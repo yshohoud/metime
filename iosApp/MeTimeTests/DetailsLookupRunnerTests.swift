@@ -44,7 +44,7 @@ struct DetailsLookupRunnerTests {
         )
         await runner(core).runDue()
 
-        let item = try #require(try await core.libraryFeed.firstPage(limit: 10).items.first)
+        let item = try #require(try await core.libraryFeed.firstPage(limit: 10, filter: LibraryFilter.companion.NONE).items.first)
         #expect(item.title == "Why Slow Mornings Matter")
         let kept = try #require(item.keptPicturePath)
         #expect(FileManager.default.fileExists(atPath: kept))
@@ -83,7 +83,7 @@ struct DetailsLookupRunnerTests {
         #expect(try await core.lookups.due(limit: 10).isEmpty, "not due again until the retry")
         let next = try #require(try await core.lookups.nextDueAt()?.int64Value)
         #expect(next > core.nowMillis())
-        let item = try #require(try await core.libraryFeed.firstPage(limit: 10).items.first)
+        let item = try #require(try await core.libraryFeed.firstPage(limit: 10, filter: LibraryFilter.companion.NONE).items.first)
         #expect(item.keptPicturePath == nil)
     }
 

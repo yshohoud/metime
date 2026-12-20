@@ -15,6 +15,12 @@ struct RootView: View {
             } message: {
                 Text(String(localized: "Me Time couldn’t finish erasing. It will finish the next time you open the app."))
             }
+            .onChange(of: model.phase, initial: true) { _, phase in
+                switch phase {
+                case .loading, .ready: break
+                case .repairing, .migrationFailed, .unexpectedError, .repairNeedsSpace: model.splash.end()
+                }
+            }
             // "Try opening MeTime again" (T136): coming back after a failed start retries it.
             .onChange(of: scenePhase) { _, phase in
                 guard returns.phaseChanged(to: phase) else { return }
@@ -42,6 +48,8 @@ struct RootView: View {
             UnexpectedErrorView { Task { await model.restartCore() } }
         case let .repairNeedsSpace(neededBytes):
             RepairNeedsSpaceView(neededBytes: neededBytes) { Task { await model.restartCore() } }
+        case .ready where model.splash.isHolding:
+            LaunchView().task { await model.splash.wait() }
         case let .ready(initialArea, notice):
             ShellView(initialArea: initialArea, notice: notice)
                 .id(ObjectIdentifier(model.core))
@@ -49,9 +57,13 @@ struct RootView: View {
     }
 }
 
-/// Matches the launch screen while the core starts.
+/// Matches the launch screen while the core starts, and for a moment after (`SplashHold`).
 private struct LaunchView: View {
     var body: some View {
-        Color("LaunchBackground").ignoresSafeArea()
+        ZStack {
+            Color("LaunchBackground")
+            Image("LaunchPicture").accessibilityHidden(true)
+        }
+        .ignoresSafeArea()
     }
 }

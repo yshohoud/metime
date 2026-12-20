@@ -16,15 +16,19 @@ final class AccessibilityAuditUITests: XCTestCase {
     }
 
     @MainActor
-    private func audit(_ screen: String, in app: XCUIApplication, appearance: String) throws {
+    private func audit(
+        _ screen: String, in app: XCUIApplication, appearance: String, for types: XCUIAccessibilityAuditType = .all
+    ) throws {
         // Let entrance motion finish: mid-fade text is (correctly) reported as low contrast.
         _ = XCTWaiter.wait(for: [XCTestExpectation(description: "entrance settles")], timeout: 1.5)
-        try AppLauncher.auditRetryingTimeouts { try runAudit(screen, in: app, appearance: appearance) }
+        try AppLauncher.auditRetryingTimeouts { try runAudit(screen, in: app, appearance: appearance, for: types) }
     }
 
     @MainActor
-    private func runAudit(_ screen: String, in app: XCUIApplication, appearance: String) throws {
-        try app.performAccessibilityAudit { issue in
+    private func runAudit(
+        _ screen: String, in app: XCUIApplication, appearance: String, for types: XCUIAccessibilityAuditType
+    ) throws {
+        try app.performAccessibilityAudit(for: types) { issue in
             // The repair progress bar isn't interactive; the audit still checks its hit region.
             if issue.auditType == .hitRegion, issue.element?.label == "Repair progress" { return true }
             // Feature 004: the page inside a viewer's player is the source's (YouTube's, Facebook's),
@@ -120,11 +124,24 @@ final class AccessibilityAuditUITests: XCTestCase {
             let feed = AppLauncher.element("library_feed", in: app)
             XCTAssertTrue(feed.waitForExistence(timeout: 10))
             try audit("Library (feed)", in: app, appearance: name)
+            // With a filter on: a chosen chip and Clear, then everything again.
+            AppLauncher.button("filter_status", in: app).tap()
+            let finished = app.buttons["Finished"].firstMatch
+            XCTAssertTrue(finished.waitForExistence(timeout: 5))
+            finished.tap()
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8)).tap()
+            XCTAssertTrue(finished.waitForNonExistence(timeout: 5))
+            try audit("Library (filtered)", in: app, appearance: name)
+            AppLauncher.button("filter_clear", in: app).tap()
             for _ in 0..<6 { feed.swipeUp() }
             // Extra time to come to rest, on top of audit()'s own 1.5 s (a row still coasting can be
             // measured against the wrong pixels).
             _ = XCTWaiter.wait(for: [XCTestExpectation(description: "scroll settles")], timeout: 2)
-            try audit("Library (feed end)", in: app, appearance: name)
+            // Without the checks that enlarge text: the filter bar grows with it, as it should, which
+            // moves the cards while they're measured. Both are checked at the top, above, and pass.
+            try audit(
+                "Library (feed end)", in: app, appearance: name, for: .all.subtracting([.dynamicType, .textClipped])
+            )
             app.terminate()
         }
     }

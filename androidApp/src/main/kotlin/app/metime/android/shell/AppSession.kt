@@ -82,7 +82,7 @@ class AppSession(
     /** Feature 005: the show screen over the Library, or null. */
     val showRoute = MutableStateFlow<ShowRoute?>(null)
 
-    /** Feature 005: "Add podcast or blog" is open, or null. */
+    /** Feature 005: "Add item" is open, or null. */
     val addShow = MutableStateFlow<AddShowRequest?>(null)
 
     /** Feature 006: the playlist open in the Playlists tab, or null for the list. */
@@ -111,6 +111,15 @@ class AppSession(
     /** Non-null while the library is being repaired. */
     val progress: StateFlow<StartupProgress?> =
         if (simulatedProgress != null) MutableStateFlow(simulatedProgress) else core.startupProgress
+
+    /** What the splash screen waits for. */
+    val splashStage: SplashStage
+        get() =
+            when (startup.value) {
+                null -> if (progress.value == null && !failed.value) SplashStage.Starting else SplashStage.Message
+                is StartupState.MigrationFailed, is StartupState.RepairNeedsSpace -> SplashStage.Message
+                else -> SplashStage.Ready
+            }
 
     /**
      * Turning any startup failure into a state is the point here: the user sees an honest message

@@ -24,6 +24,7 @@ enum DebugOverrides {
         static let fakeInstalledApps = "metime-fake-installed-apps"
         static let openTestItems = "metime-open-test-items"
         static let fakePlayer = "metime-fake-player"
+        static let skipSplashHold = "metime-skip-splash-hold"
     }
 
     /// `-metime-fake-player YES|subframe|post|post-unavailable` (feature 004 UI tests): a stand-in page speaking the player
@@ -115,6 +116,9 @@ enum DebugOverrides {
         let seconds = defaults.double(forKey: Key.undoSeconds)
         return seconds > 0 ? seconds : nil
     }
+
+    /// `-metime-skip-splash-hold YES`: UI tests and launch measurements don't wait for the splash picture.
+    static var skipsSplashHold: Bool { defaults.bool(forKey: Key.skipSplashHold) }
 
     static var showsTestMarkers: Bool { defaults.bool(forKey: Key.testMarkers) }
 

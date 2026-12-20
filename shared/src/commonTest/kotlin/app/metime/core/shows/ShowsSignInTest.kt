@@ -58,7 +58,7 @@ class ShowsSignInTest {
         runTest {
             t.start().runFetcher(backgroundScope)
             servePrivate()
-            assertEquals(AddResult.NeedsSignIn("private.example.com"), t.core.shows.add(feed))
+            assertEquals(AddResult.NeedsSignIn("private.example.com", feed), t.core.shows.add(feed))
             assertTrue(t.requests.all { it.authorization == null })
             assertEquals(0L, db.feedShowQueries.count().executeAsOne())
         }
