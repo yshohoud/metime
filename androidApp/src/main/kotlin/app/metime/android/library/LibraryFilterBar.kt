@@ -23,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -139,7 +140,12 @@ private fun FilterMenu(
             // Says the group as well as what's chosen in it: "Status, Finished".
             label = { Text(label, Modifier.clearAndSetSemantics { contentDescription = description }) },
             trailingIcon = { Icon(Icons.Filled.ArrowDropDown, contentDescription = null) },
-            modifier = Modifier.semantics { role = Role.DropdownList }.testTag(tag),
+            // Drawn 32 dp tall, touched 48 dp tall (Material's minimum touch target).
+            modifier =
+                Modifier
+                    .minimumInteractiveComponentSize()
+                    .semantics { role = Role.DropdownList }
+                    .testTag(tag),
         )
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             for (option in options) {

@@ -8,6 +8,7 @@ import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performTouchInput
@@ -66,6 +67,11 @@ class LibraryFilterTest {
         compose.waitUntil(TIMEOUT_MS) { !shown("filter_option_$option") }
     }
 
+    /** Clear is last in the bar, which scrolls sideways: on a narrow screen it starts out of sight. */
+    private fun clearFilters() {
+        compose.onNodeWithTag("filter_clear").performScrollTo().performClick()
+    }
+
     @Test
     fun aFilterListsOnlyWhatMatchesAndClearBringsTheRestBack() {
         choose("filter_status", "FINISHED")
@@ -74,11 +80,13 @@ class LibraryFilterTest {
         compose.onNodeWithTag("library_feed").performScrollToKey(id(7))
         compose.onNodeWithTag("feed_item_${id(7)}").assertIsDisplayed()
 
-        compose.onNodeWithTag("filter_clear").performClick()
+        clearFilters()
         // Back at the top, with everything.
         waitFor("feed_item_${id(0)}")
-        waitFor("feed_item_${id(1)}")
         compose.onNodeWithTag("feed_item_${id(0)}").assertIsDisplayed()
+        // On a small screen the next card is below the fold.
+        compose.onNodeWithTag("library_feed").performScrollToKey(id(1))
+        compose.onNodeWithTag("feed_item_${id(1)}").assertIsDisplayed()
     }
 
     @Test
@@ -106,7 +114,7 @@ class LibraryFilterTest {
             .assertIsDisplayed()
             .assertContentDescriptionContains("Length unknown", substring = true)
 
-        compose.onNodeWithTag("filter_clear").performClick()
+        clearFilters()
         compose.waitUntil(TIMEOUT_MS) { shown("feed_item_${id(0)}") }
         compose.onNodeWithTag("library_feed").performScrollToKey(id(3))
         assertFalse(
