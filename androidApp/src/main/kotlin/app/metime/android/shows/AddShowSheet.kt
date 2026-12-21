@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -259,6 +260,9 @@ fun AddShowSheet(
         onDismissRequest = close,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         modifier = Modifier.testTag("add_show_sheet"),
+        // The content pads itself for the navigation bar and keyboard (below); Material's own insets
+        // padding would end the sheet above the gesture bar, leaving a sliver of backdrop there.
+        contentWindowInsets = { WindowInsets(0) },
     ) {
         Column(
             Modifier

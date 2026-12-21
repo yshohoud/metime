@@ -99,11 +99,7 @@ fun LibraryScreen(session: AppSession) {
     }
     // Errors are shown, never a blank or silently short list (research.md R11, Constitution XI).
     if (states.refresh is LoadState.Error && items.itemCount == 0) {
-        Column(Modifier.fillMaxSize()) {
-            // Kept while a filter is on, so it can still be turned off.
-            if (list.filter.isActive) LibraryFilterBar(list.filter, onChange = state::show)
-            FeedErrorScreen(onRetry = items::retry)
-        }
+        LibraryLoadFailed(list.filter, onFilter = state::show, onRetry = items::retry)
         return
     }
     val partlyFailed = listOf(states.refresh, states.append, states.prepend).any { it is LoadState.Error }
@@ -118,14 +114,19 @@ fun LibraryScreen(session: AppSession) {
     ShowsOnScreen(session, list, items)
     OpenMessages(session, snackbars)
     Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize()) {
-            // Not while an unfiltered library is first read: it may turn out to be empty.
-            if (items.itemCount > 0 || state.filtersUsed) LibraryFilterBar(list.filter, onChange = state::show)
-            if (partlyFailed) FeedErrorBanner(onRetry = items::retry)
-            if (nothingListed) {
-                NoFilterMatches(onClear = { state.show(LibraryFilter.NONE) })
-            } else {
-                FeedGrid(session, list, items, now, actions) { unavailableId = it }
+        BarAbove(
+            bar = {
+                // Not while an unfiltered library is first read: it may turn out to be empty.
+                if (items.itemCount > 0 || state.filtersUsed) LibraryFilterBar(list.filter, onChange = state::show)
+            },
+        ) {
+            Column(Modifier.fillMaxSize()) {
+                if (partlyFailed) FeedErrorBanner(onRetry = items::retry)
+                if (nothingListed) {
+                    NoFilterMatches(onClear = { state.show(LibraryFilter.NONE) })
+                } else {
+                    FeedGrid(session, list, items, now, actions) { unavailableId = it }
+                }
             }
         }
         AddShowButton(session, Modifier.align(Alignment.BottomEnd))
