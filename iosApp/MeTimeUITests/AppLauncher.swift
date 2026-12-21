@@ -125,9 +125,10 @@ enum AppLauncher {
         for banner in banners where banner.exists && !banner.frame.isEmpty {
             if element.frame.intersects(banner.frame.insetBy(dx: 0, dy: -24)) { return true }
         }
-        // The Library's filters cover the cards that scroll under them.
+        // The Library's filters cover the cards that scroll under them, and the bar's scroll-edge
+        // effect (iOS 26) fades the text just below its edge by design.
         let filters = app.descendants(matching: .any)["library_filters"].firstMatch
-        if filters.exists, element.frame.intersects(filters.frame) { return true }
+        if filters.exists, element.frame.intersects(filters.frame.insetBy(dx: 0, dy: -24)) { return true }
         let navigationBar = app.navigationBars.firstMatch
         if navigationBar.exists {
             // From the top of the screen: a row scrolled up past the bar sits under the status bar.
