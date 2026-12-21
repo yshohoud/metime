@@ -11,6 +11,7 @@ enum CardText {
         case .article: String(localized: "Article")
         case .link: String(localized: "Link")
         case .localMedia: String(localized: "Your file")
+        case .album: String(localized: "Album")
         case .show: String(localized: "Show")
         // Only YouTube links are recognised as playlists today.
         case .playlist: String(localized: "YouTube Playlist")
@@ -58,7 +59,7 @@ enum CardText {
         case .video, .playlist: "Source-generic-video"
         case .podcastEpisode, .show: "Source-generic-podcast"
         case .article, .link: "Source-generic-link"
-        case .localMedia: "Source-generic-file"
+        case .localMedia, .album: "Source-generic-file"
         case .unknown: "Source-generic"
         }
     }

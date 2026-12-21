@@ -25,6 +25,7 @@ import app.metime.core.lookup.DetailsLookupService
 import app.metime.core.lookup.FacebookAccessRequeue
 import app.metime.core.lookup.FacebookTitleRequeue
 import app.metime.core.lookup.FacebookTitleTrim
+import app.metime.core.music.Music
 import app.metime.core.navigation.NavigationStateStore
 import app.metime.core.open.ItemOpener
 import app.metime.core.open.OpenContext
@@ -163,6 +164,9 @@ class AppCore(
     /** Podcasts and blogs followed through their feeds (feature 005). Usable once the library is open. */
     val shows: Shows = Shows(platform, libraryDispatcher, { library }, feedChecks, listening::closeIfLive)
 
+    /** Feature 007: music albums from folders the user picked. */
+    val music: Music = Music(platform, libraryDispatcher, { library })
+
     /** "Add item": any link pasted in the app (feature 005 FR-010). Usable once the library is open. */
     val addLink: AddLink
 
@@ -191,6 +195,9 @@ class AppCore(
 
     /** Whether this app offers playlists yet (feature 006: Android first, plan Complexity Tracking). */
     val supportsPlaylists: Boolean get() = platform.supportsPlaylists
+
+    /** Whether this app offers music albums from local folders yet (feature 007, T001). */
+    val supportsMusicFolders: Boolean get() = platform.supportsMusicFolders
 
     private val classifier: () -> EntryClassifier? = { library?.let { EntryClassifier(it, itemOpener) } }
 

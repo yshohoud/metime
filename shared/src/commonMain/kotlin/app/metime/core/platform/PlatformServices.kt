@@ -36,6 +36,11 @@ class PlatformServices(
      * turns it on at its merge point (T065), iOS once its phase is done (T079).
      */
     val supportsPlaylists: Boolean = false,
+    /**
+     * Whether this platform's app offers music albums from local folders yet (feature 007): on in
+     * debug builds only until both apps are done (tasks.md T078).
+     */
+    val supportsMusicFolders: Boolean = false,
 )
 
 /**

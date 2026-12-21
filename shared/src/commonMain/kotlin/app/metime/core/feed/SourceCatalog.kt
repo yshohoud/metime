@@ -32,7 +32,7 @@ object SourceCatalog {
             ItemKind.Video, ItemKind.Playlist -> SourceIcon.GENERIC_VIDEO
             ItemKind.PodcastEpisode, ItemKind.Show -> SourceIcon.GENERIC_PODCAST
             ItemKind.Article, ItemKind.Link -> SourceIcon.GENERIC_LINK
-            ItemKind.LocalMedia -> SourceIcon.GENERIC_FILE
+            ItemKind.LocalMedia, ItemKind.Album -> SourceIcon.GENERIC_FILE
             is ItemKind.Unknown -> SourceIcon.GENERIC
         }
 }

@@ -80,6 +80,8 @@ internal fun typesOf(
         ItemKind.Article, ItemKind.Link -> setOf(LibraryTypeFilter.ARTICLE)
         // A file from the user's folders isn't known to be one or the other.
         ItemKind.LocalMedia -> setOf(LibraryTypeFilter.VIDEO, LibraryTypeFilter.AUDIO)
+        // Feature 007: a music album from the user's folders.
+        ItemKind.Album -> setOf(LibraryTypeFilter.AUDIO)
         ItemKind.Show ->
             when (show) {
                 ShowType.PODCAST -> setOf(LibraryTypeFilter.AUDIO)

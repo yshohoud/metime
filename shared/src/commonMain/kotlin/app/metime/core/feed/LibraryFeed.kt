@@ -3,6 +3,9 @@ package app.metime.core.feed
 import app.cash.sqldelight.coroutines.asFlow
 import app.metime.core.library.LibraryConnection
 import app.metime.core.library.model.ItemKind
+import app.metime.core.music.AlbumSummary
+import app.metime.core.music.ArtistKind
+import app.metime.core.music.ReleaseDate
 import app.metime.core.platform.Clock
 import app.metime.core.shows.CheckOutcome
 import app.metime.core.shows.ShowSummary
@@ -106,7 +109,28 @@ class LibraryFeed internal constructor(
     private fun List<FeedRow>.toFeed(): List<FeedItem> {
         val now = clock.now().toEpochMilliseconds()
         val shows = showSummaries(filter { it.item.kind == ItemKind.Show }.map { it.item.id })
-        return map { mapper.map(it.item, it.hasNotes, now, shows[it.item.id], it.inUnknownLengths) }
+        val albums = albumSummaries(filter { it.item.kind == ItemKind.Album }.map { it.item.id })
+        return map { mapper.map(it.item, it.hasNotes, now, shows[it.item.id], it.inUnknownLengths, albums[it.item.id]) }
+    }
+
+    /** The albums on a page (feature 007, FR-020): one query, none without albums. */
+    private fun albumSummaries(ids: List<String>): Map<String, AlbumSummary> {
+        if (ids.isEmpty()) return emptyMap()
+        return connection.database.musicAlbumQueries
+            .summaries(ids)
+            .executeAsList()
+            .associate {
+                val kind = ArtistKind.from(it.artist_kind)
+                it.item_id to
+                    AlbumSummary(
+                        trackCount = it.track_count.toInt(),
+                        artist = it.artist.takeIf { kind == ArtistKind.Tag },
+                        artistKind = kind,
+                        year = ReleaseDate.parse(it.release_date)?.year,
+                        titleMissing = it.title_missing == 1L,
+                        skipped = (it.skipped_unplayable + it.skipped_unreadable).toInt(),
+                    )
+            }
     }
 
     /** The shows on a page, by primary key (feature 005, research R12): one query, none without shows. */

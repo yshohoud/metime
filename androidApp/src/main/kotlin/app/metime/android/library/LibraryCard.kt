@@ -418,7 +418,7 @@ private fun CardDetails(
                 overflow = TextOverflow.Ellipsis,
             )
             val details =
-                item.show?.let { show ->
+                item.album?.let { CardText.albumDetails(res, it) } ?: item.show?.let { show ->
                     // "Podcast · 12 episodes".
                     res.getString(R.string.card_details, ShowText.kind(res, show), ShowText.count(res, show))
                 } ?: res.getString(

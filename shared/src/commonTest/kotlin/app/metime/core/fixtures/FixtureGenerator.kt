@@ -29,9 +29,64 @@ object FixtureGenerator {
         addShowRows(core)
         addPlaylistRows(core)
         addAccessRows(core)
+        addMusicRows(core)
         core.settings.setCrashReports(enabled = false, consentedAt = null)
         core.close()
         copyOut(platform, target)
+    }
+
+    /**
+     * Schema v6 data (feature 007): a picked folder, an album with a numbered track part-way through,
+     * an untagged track, a file that can't play here, and an event about a track, so the next
+     * migration's fixture test covers them.
+     */
+    private fun addMusicRows(core: AppCore) {
+        val driver = core.connection.driver
+        val album = LibraryFixtures.item(12, longTitle = false).id
+        val folder = "f0000000-0000-4000-8000-000000000001"
+        val track = "70000000-0000-4000-8000-000000000001"
+        listOf(
+            "UPDATE content_item SET kind = 'album', source = 'your_files', url = NULL, identity_key = NULL, " +
+                "local_ref = 'album:quiet hours/the fixtures', title = 'Quiet Hours', state = 'in_progress', " +
+                "duration_seconds = 400 WHERE id = '$album'",
+            "INSERT INTO music_folder (id, platform_ref, display_name, access, last_scan_started_at, " +
+                "last_scan_finished_at, created_at, updated_at) VALUES ('$folder', " +
+                "'content://com.android.externalstorage.documents/tree/1234-ABCD%3AMusic', 'Music', 'ok', " +
+                "1764500000000, 1764500060000, 1764500000000, 1764500000000)",
+            "INSERT INTO music_album (item_id, album_key, title_missing, artist, artist_kind, release_date, genre, " +
+                "track_count, skipped_unplayable, skipped_unreadable, resume_track_id, created_at, " +
+                "updated_at) VALUES " +
+                "('$album', 'quiet hours/the fixtures', 0, 'The Fixtures', 'tag', '1987', 'Rock', 2, 1, 0, " +
+                "'$track', 1764500000000, 1764500000000)",
+            "INSERT INTO music_track (id, album_id, folder_id, file_ref, sort_path, file_size, file_modified_at, " +
+                "title, artist, album_title, album_artist, release_date, genre, dir_ref, disc_number, track_number, " +
+                "duration_seconds, playable, skip_reason, state, " +
+                "progress_seconds, last_played_at, created_at, updated_at) VALUES ('$track', '$album', '$folder', " +
+                "'1234-ABCD:Music/Quiet/01.mp3', 'Quiet/01.mp3', 4000000, 1764400000000, 'First Light', " +
+                "'The Fixtures', 'Quiet Hours', 'The Fixtures', '1987', 'Rock', 'Quiet', 1, 1, 200, 1, NULL, " +
+                "'in_progress', 90, 1764500000000, 1764500000000, 1764500000000)",
+            "INSERT INTO music_track (id, album_id, folder_id, file_ref, sort_path, file_size, file_modified_at, " +
+                "title, artist, album_title, album_artist, release_date, genre, dir_ref, disc_number, track_number, " +
+                "duration_seconds, playable, skip_reason, state, " +
+                "progress_seconds, last_played_at, created_at, updated_at) VALUES " +
+                "('70000000-0000-4000-8000-000000000002', '$album', '$folder', '1234-ABCD:Music/Quiet/x.mp3', " +
+                "'Quiet/x.mp3', 3000000, 1764400000000, NULL, NULL, 'Quiet Hours', 'The Fixtures', NULL, NULL, " +
+                "'Quiet', NULL, " +
+                "NULL, 200, 1, NULL, 'finished', 0, NULL, " +
+                "1764500000000, 1764500000000)",
+            "INSERT INTO music_track (id, album_id, folder_id, file_ref, sort_path, file_size, file_modified_at, " +
+                "title, artist, album_title, album_artist, release_date, genre, dir_ref, disc_number, track_number, " +
+                "duration_seconds, playable, skip_reason, state, " +
+                "progress_seconds, last_played_at, created_at, updated_at) VALUES " +
+                "('70000000-0000-4000-8000-000000000003', '$album', '$folder', '1234-ABCD:Music/Quiet/old.wma', " +
+                "'Quiet/old.wma', 2000000, 1764400000000, 'Old Song', NULL, 'Quiet Hours', 'The Fixtures', " +
+                "NULL, NULL, " +
+                "'Quiet', 1, 3, NULL, 0, 'cant_play_here', " +
+                "'unplayed', 0, NULL, 1764500000000, 1764500000000)",
+            "INSERT INTO engagement_event (id, item_id, type, occurred_at, duration_seconds, is_estimated, " +
+                "created_at, episode_id, track_id) VALUES ('70000000-0000-4000-8000-0000000000e1', '$album', " +
+                "'time_spent', 1764500000000, 90, 0, 1764500000000, NULL, '$track')",
+        ).forEach { driver.execute(null, it, 0) }
     }
 
     /**

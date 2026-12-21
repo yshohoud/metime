@@ -236,6 +236,8 @@ class MeTimeApplication : Application() {
                 supportsShows = true,
                 // Feature 006 (T065): playlists on Android.
                 supportsPlaylists = true,
+                // Feature 007: music albums from folders, in debug builds until both apps are done (T078).
+                supportsMusicFolders = BuildConfig.DEBUG,
             )
         val core = AppCore(platform, overrides.schema)
         core.testPictures = overrides.testPictures
@@ -252,6 +254,10 @@ class MeTimeApplication : Application() {
             simulatedProgress = overrides.simulatedProgress,
             feedReadFailure = overrides.feedReadFailure,
             openings = { core, scope -> OpenCoordinator(this, core, scope, externalApps, CustomTabsBrowser(this)) },
+            music = { core, scope ->
+                app.metime.android.music
+                    .MusicScanRunner(this, core, scope)
+            },
             shows =
                 SessionShows(
                     player = { episodePlayer },

@@ -19,11 +19,16 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.LibraryMusic
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -235,6 +240,8 @@ fun AddShowSheet(
     request: AddShowRequest,
     done: AddDone,
     onDismiss: () -> Unit,
+    /** Feature 007: "Add music from a folder"; null where music folders are off. */
+    onAddMusic: (() -> Unit)? = null,
 ) {
     val res = LocalResources.current
     val scope = rememberCoroutineScope()
@@ -285,8 +292,27 @@ fun AddShowSheet(
             AddProgress(state)
             AddChoices(state)
             AddButtons(state, onCancel = close)
+            if (!following && onAddMusic != null) AddMusicEntry(onAddMusic)
         }
     }
+}
+
+/** Feature 007: music from a folder on the phone or its memory card (research R4). */
+@Composable
+private fun AddMusicEntry(onAddMusic: () -> Unit) {
+    HorizontalDivider()
+    OutlinedButton(
+        onClick = onAddMusic,
+        modifier = Modifier.fillMaxWidth().testTag("add_music_folder"),
+    ) {
+        Icon(Icons.Outlined.LibraryMusic, contentDescription = null)
+        Text(stringResource(R.string.add_music_folder), Modifier.padding(start = Tokens.Spacing.s))
+    }
+    Text(
+        stringResource(R.string.add_music_folder_help),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 /** The feeds to pick from, and saving the link itself instead. */

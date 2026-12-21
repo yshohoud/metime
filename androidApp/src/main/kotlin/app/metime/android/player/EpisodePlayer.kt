@@ -17,6 +17,7 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
@@ -74,6 +75,9 @@ interface EpisodeFacts {
     fun stopped(atSeconds: Long)
 
     fun markFinished()
+
+    /** Feature 007: plays what follows itself (an album's next track); true when it did. */
+    fun next(): Boolean = false
 }
 
 private class SessionFacts(
@@ -319,9 +323,15 @@ class EpisodePlayer(
         this.display.value = display
         positionSeconds.value = startAtSeconds.toDouble()
         durationSeconds.value = null
-        val source =
-            DefaultMediaSourceFactory(OkHttpDataSource.Factory(MediaHttp.client(signIn, allowLocalAddresses)))
-                .createMediaSource(mediaItem(url, display, picture = null))
+        // Feature 007: a music file the user picked is read through its content provider; anything
+        // else only ever through the app's own HTTP client (invariant 23).
+        val data =
+            if (url.startsWith(CONTENT_SCHEME)) {
+                DefaultDataSource.Factory(context)
+            } else {
+                OkHttpDataSource.Factory(MediaHttp.client(signIn, allowLocalAddresses))
+            }
+        val source = DefaultMediaSourceFactory(data).createMediaSource(mediaItem(url, display, picture = null))
         player.setMediaSource(source, startAtSeconds * MILLIS)
         player.playbackParameters = player.playbackParameters.withSpeed(speed.value)
         player.prepare()
@@ -559,9 +569,11 @@ class EpisodePlayer(
 
     private fun ended() {
         val episodeId = display.value?.episodeId
+        val endedFacts = facts
         facts?.ended()
         unload()
         releaseSession()
+        if (endedFacts?.next() == true) return
         if (episodeId == null || onEnded?.invoke(episodeId) == true) return
         playNextAfter(episodeId)
     }
@@ -614,6 +626,8 @@ class EpisodePlayer(
 
     companion object {
         val rates = listOf(0.8f, 1.0f, 1.2f, 1.5f, 1.75f, 2.0f)
+
+        private const val CONTENT_SCHEME = "content:"
 
         /** Back and forward, in the player and on the lock screen and notification. */
         const val PLAYER_SKIP_BACK_SECONDS = 15L

@@ -1,0 +1,114 @@
+# Data model: Music albums from local folders
+
+Library schema 5 → 6 (`5.sqm`), additive. Names follow the existing tables (feature 005's
+`feed_show`/`feed_episode`). Enumerated columns are plain TEXT without CHECK, as elsewhere, so values
+a newer version writes survive (mapped to Unknown).
+
+## content_item (existing): new kind
+
+- `kind = 'album'`, `source = 'your_files'`, `url` NULL, `local_ref = 'album:' || music_album.album_key`
+  (the existing unique index keeps one live item per album).
+- `title`: the album title from tags, or "" never: when the tag is missing the core stores the
+  placeholder marker in `music_album.title_missing` and `title` holds a fixed internal value
+  (`Unknown album`) only to satisfy the column's CHECK; the apps show their localised placeholder.
+- `thumbnail_url`: the kept cover (`KeptPictures` path form, as other kept pictures).
+- `duration_seconds`: sum of playable tracks. `state`: `unplayed` → `in_progress` (first track
+  engaged, `ListeningRules.ENGAGED_MILLIS`) → `finished` only by the user (FR-032).
+- `availability`: `available`, or `unavailable` when none of the album's folders can be reached.
+
+## music_folder (new)
+
+| Column | Type | Notes |
+|---|---|---|
+| id | TEXT PK | |
+| platform_ref | TEXT NOT NULL UNIQUE | Android tree URI; iOS bookmark (base64). Never logged or exported. |
+| display_name | TEXT | The folder's name, for the "choose it again" prompt and export only; never an album or track name. |
+| access | TEXT NOT NULL DEFAULT 'ok' | `ok`, `unreachable`, `revoked` |
+| last_scan_started_at | INTEGER | |
+| last_scan_finished_at | INTEGER | |
+| created_at, updated_at | INTEGER NOT NULL | |
+
+## music_album (new)
+
+| Column | Type | Notes |
+|---|---|---|
+| item_id | TEXT PK → content_item(id) ON DELETE CASCADE | |
+| album_key | TEXT NOT NULL UNIQUE | Normalised album + album artist (R2); for untagged albums `'untagged:' || folder id || ':' || parent ref`. |
+| title_missing | INTEGER NOT NULL DEFAULT 0 | 1: show "Unknown album". |
+| artist | TEXT | NULL with `artist_kind` saying which placeholder. |
+| artist_kind | TEXT NOT NULL DEFAULT 'tag' | `tag`, `various`, `unknown` |
+| release_date | TEXT | ISO 8601 at its precision: `1987`, `2005-01`, `2005-01-25`. |
+| genre | TEXT | |
+| track_count | INTEGER NOT NULL DEFAULT 0 | Playable tracks. |
+| skipped_unplayable | INTEGER NOT NULL DEFAULT 0 | |
+| skipped_unreadable | INTEGER NOT NULL DEFAULT 0 | |
+| resume_track_id | TEXT | The track "Continue" resumes. |
+| created_at, updated_at | INTEGER NOT NULL | |
+
+## music_track (new)
+
+| Column | Type | Notes |
+|---|---|---|
+| id | TEXT PK | |
+| album_id | TEXT NOT NULL → music_album(item_id) ON DELETE CASCADE | |
+| folder_id | TEXT NOT NULL → music_folder(id) | |
+| file_ref | TEXT NOT NULL | Android document id; iOS path relative to the folder. Opaque to the core. |
+| sort_path | TEXT NOT NULL | Relative path, only to order untagged tracks (R2). Never shown, logged or exported. |
+| file_size | INTEGER NOT NULL | |
+| file_modified_at | INTEGER NOT NULL | |
+| title | TEXT | NULL: placeholder ("Track N" / "Untitled track"). ≤ 500 chars. |
+| artist | TEXT | |
+| album_title, album_artist, release_date, genre | TEXT | The file's own tags, cleaned (research R8), kept so a folder is regrouped without re-reading unchanged files (research R3). |
+| dir_ref | TEXT NOT NULL | The folder the file sits in, relative to the picked folder; grouping only (research R2), never shown, logged or exported. |
+| disc_number | INTEGER | 1–99 |
+| track_number | INTEGER | 1–999 |
+| duration_seconds | INTEGER | |
+| playable | INTEGER NOT NULL DEFAULT 1 | 0: listed in skipped counts only. |
+| skip_reason | TEXT | `cant_play_here`, `cant_read` |
+| state | TEXT NOT NULL DEFAULT 'unplayed' | `unplayed`, `in_progress`, `finished` (by the user only) |
+| progress_seconds | INTEGER NOT NULL DEFAULT 0 | Back to 0 when played to its end. |
+| last_played_at | INTEGER | |
+| created_at, updated_at | INTEGER NOT NULL | |
+
+Indexes: `UNIQUE (folder_id, file_ref)`; `(album_id, disc_number, track_number, sort_path)` for the
+album's order; `(folder_id, dir_ref)` for regrouping a subfolder.
+
+## engagement_event (existing): new column
+
+- `track_id TEXT REFERENCES music_track (id) ON DELETE SET NULL`, with a partial index, as
+  `episode_id`. Events keep `item_id` = the album, so Insights count albums.
+
+## playlist_entry (unchanged)
+
+- An album is added by `item_id` (FR-035); the playlist plays its tracks in order (`PlaylistQueue`
+  expands an album entry into its playable tracks).
+
+## Migration 5 → 6 (`5.sqm`)
+
+- CREATE the three tables and indexes; `ALTER TABLE engagement_event ADD COLUMN track_id`.
+- Backup first (existing `LibraryMigrator`); `MigrationFixturesTest` migrates v1–v5 fixtures;
+  `./gradlew :shared:generateFixtures` adds `library-v6.db` with an album, tracks and an event.
+
+## Domain types (core, `app.metime.core.music`)
+
+- `MusicFolder(id, displayName, access)`, `Album(itemId, title?, artist?, artistKind, releaseDate?,
+  genre?, coverPath?, trackCount, lengthSeconds, skipped, state, availability, resumeTrackId?)`,
+  `Track(id, albumId, title?, artist?, disc?, number?, durationSeconds?, state, progressSeconds,
+  playable)`, `NamePlaceholder` (`UNKNOWN_ALBUM`, `UNKNOWN_ARTIST`, `VARIOUS_ARTISTS`,
+  `TRACK_NUMBER`, `UNTITLED_TRACK`). Every `toString()` omits titles, names and references.
+
+## State transitions
+
+- **Album availability**: `available` ⇄ `unavailable` as its folders' `access` changes (all
+  unreachable or revoked → unavailable).
+- **Folder access**: `ok` → `unreachable` (card out) → `ok` (back); `ok` → `revoked` → `ok` (picked
+  again: same tree or a bookmark resolving to the same folder; tracks matched by `file_ref`).
+- **Track**: `unplayed` → `in_progress` (engaged) → stays `in_progress` when played to the end
+  (progress → 0); `finished` only by "Mark as finished"; "Mark as not finished" → `in_progress` if it
+  has history, else `unplayed`.
+- **Album state**: as content_item above; the user's mark on the album is independent of tracks.
+
+## Validation (core, before any write)
+
+- Text cleaned per research R8; numbers in range; dates parsed to ISO forms or dropped; file sizes
+  ≥ 0; a batch for a folder that's been removed is ignored.

@@ -7,6 +7,7 @@ import app.metime.core.library.model.ContentItem
 import app.metime.core.library.model.ItemKind
 import app.metime.core.library.model.ItemState
 import app.metime.core.lookup.Metadata
+import app.metime.core.music.AlbumSummary
 import app.metime.core.shows.ShowSummary
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -36,6 +37,7 @@ internal class FeedItemMapper(
         now: Long,
         show: ShowSummary? = null,
         inUnknownLengths: Boolean = false,
+        album: AlbumSummary? = null,
     ): FeedItem {
         val length = length(item) ?: ItemLength.Unknown.takeIf { inUnknownLengths }
         return FeedItem(
@@ -61,6 +63,7 @@ internal class FeedItemMapper(
             state = item.state,
             byline = byline(item),
             show = show.takeIf { item.kind == ItemKind.Show },
+            album = album.takeIf { item.kind == ItemKind.Album },
             // A saved page (scenario 5.3), not a video or an episode whose page happens to have a feed.
             followableFeed =
                 Metadata.followableFeed(item.metadata).takeIf {

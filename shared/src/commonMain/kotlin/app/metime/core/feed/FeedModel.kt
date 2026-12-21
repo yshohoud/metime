@@ -2,6 +2,7 @@ package app.metime.core.feed
 
 import app.metime.core.library.model.ItemKind
 import app.metime.core.library.model.ItemState
+import app.metime.core.music.AlbumSummary
 import app.metime.core.shows.ShowSummary
 
 /**
@@ -42,6 +43,8 @@ data class FeedItem(
     val show: ShowSummary? = null,
     /** A web link whose page announces a feed: the card offers "Follow as a blog" (feature 005 scenario 5.3). */
     val followableFeed: String? = null,
+    /** An album from the user's music folders (feature 007, FR-020); null otherwise. */
+    val album: AlbumSummary? = null,
 ) {
     /**
      * The card's identity in the list: the item and its section. An item whose length becomes known

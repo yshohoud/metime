@@ -1,0 +1,44 @@
+-- Feature 007, data-model.md music_folder: a folder the user picked. platform_ref is the Android tree
+-- URI or the iOS bookmark (base64); it is never logged or exported (FR-050). display_name is only for
+-- "choose it again" and the export, never an album or track name (FR-010). access: ok, unreachable,
+-- revoked (plain TEXT: a newer version's value survives).
+CREATE TABLE music_folder (
+    id TEXT NOT NULL PRIMARY KEY,
+    platform_ref TEXT NOT NULL,
+    display_name TEXT,
+    access TEXT NOT NULL DEFAULT 'ok',
+    last_scan_started_at INTEGER,
+    last_scan_finished_at INTEGER,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+
+CREATE UNIQUE INDEX music_folder_ref ON music_folder (platform_ref);
+
+insert:
+INSERT INTO music_folder (id, platform_ref, display_name, access, created_at, updated_at)
+VALUES (?, ?, ?, 'ok', ?, ?);
+
+byRef:
+SELECT * FROM music_folder WHERE platform_ref = ?;
+
+byId:
+SELECT * FROM music_folder WHERE id = ?;
+
+list:
+SELECT * FROM music_folder ORDER BY created_at;
+
+setAccess:
+UPDATE music_folder SET access = :access, updated_at = :updatedAt WHERE id = :id;
+
+replaceRef:
+UPDATE music_folder SET platform_ref = :platformRef, access = 'ok', updated_at = :updatedAt WHERE id = :id;
+
+scanStarted:
+UPDATE music_folder SET last_scan_started_at = :at WHERE id = :id;
+
+scanFinished:
+UPDATE music_folder SET last_scan_finished_at = :at WHERE id = :id;
+
+delete:
+DELETE FROM music_folder WHERE id = ?;

@@ -5,6 +5,7 @@ import android.util.Log
 import app.metime.android.library.FeedReadFailure
 import app.metime.android.library.LibraryState
 import app.metime.android.library.PictureLoader
+import app.metime.android.music.MusicScanRunner
 import app.metime.android.open.OpenCoordinator
 import app.metime.android.player.EpisodePlayer
 import app.metime.android.playlists.PlaylistRunner
@@ -49,6 +50,8 @@ class AppSession(
     openings: ((AppCore, CoroutineScope) -> OpenCoordinator)? = null,
     /** Feature 005: what playing and checking shows need; null in tests that don't use them. */
     shows: SessionShows? = null,
+    /** Feature 007: reads music folders; null where music folders are off or in tests that don't use them. */
+    music: ((AppCore, CoroutineScope) -> MusicScanRunner)? = null,
 ) {
     private val player: (() -> EpisodePlayer)? = shows?.player
 
@@ -82,6 +85,9 @@ class AppSession(
     /** Feature 005: the show screen over the Library, or null. */
     val showRoute = MutableStateFlow<ShowRoute?>(null)
 
+    /** Feature 007: the album screen over the Library, or null. */
+    val albumRoute = MutableStateFlow<String?>(null)
+
     /** Feature 005: "Add item" is open, or null. */
     val addShow = MutableStateFlow<AddShowRequest?>(null)
 
@@ -97,6 +103,9 @@ class AppSession(
     /** Feature 006: runs the playlist playing, on screen or not (FR-047); null without playlists. */
     val playlistRunner: PlaylistRunner? =
         if (core.supportsPlaylists) PlaylistRunner(this, sessionScope) else null
+
+    /** Feature 007: reads the music folders the user picked; null where they're off. */
+    val musicScans: MusicScanRunner? = music?.takeIf { core.supportsMusicFolders }?.invoke(core, sessionScope)
 
     init {
         opening?.onShow = { showRoute.value = ShowRoute(it) }

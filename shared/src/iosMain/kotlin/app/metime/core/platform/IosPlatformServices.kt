@@ -14,6 +14,7 @@ import platform.Foundation.NSFileSystemFreeSize
 import platform.Foundation.NSNumber
 import platform.Foundation.NSURL
 import platform.Foundation.NSURLIsExcludedFromBackupKey
+import kotlin.experimental.ExperimentalNativeApi
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Clock as KotlinClock
 
@@ -100,7 +101,13 @@ fun iosPlatformServicesAt(
         credentials = credentials,
         // iOS offers podcasts and blogs first (feature 005, research R15).
         supportsShows = true,
+        // Feature 007: music albums from folders, in debug builds until both apps are done (T078).
+        supportsMusicFolders = isDebugFramework(),
     )
+
+/** Whether the core was built as a debug framework (the app's Debug configuration). */
+@OptIn(ExperimentalNativeApi::class)
+private fun isDebugFramework(): Boolean = kotlin.native.Platform.isDebugBinary
 
 /** Sets `isExcludedFromBackup` on [dir] (iCloud and computer backups, Quick Start). */
 @OptIn(ExperimentalForeignApi::class)
