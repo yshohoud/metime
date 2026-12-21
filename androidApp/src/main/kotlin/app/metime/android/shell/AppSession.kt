@@ -119,7 +119,6 @@ class AppSession(
 
     init {
         opening?.onShow = { showRoute.value = ShowRoute(it) }
-        musicScans?.let { scans -> sessionScope.launch { scans.notices.collect { notices.emit(it) } } }
     }
 
     /** The area on screen, published by the shell; the app records it when the user leaves (T135). */

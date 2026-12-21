@@ -321,5 +321,7 @@ private fun Notices(
 ) {
     val host = remember { androidx.compose.material3.SnackbarHostState() }
     LaunchedEffect(session) { session.notices.collect { host.showSnackbar(it) } }
+    // Collected here, not in the session: an endless collect there would hold up closing it.
+    LaunchedEffect(session) { session.musicScans?.notices?.collect { session.notices.emit(it) } }
     androidx.compose.material3.SnackbarHost(host, modifier.testTag("notices"))
 }

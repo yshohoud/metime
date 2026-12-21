@@ -213,7 +213,13 @@ targets:
   MeTimeUITests:
     type: bundle.ui-testing
     platform: iOS
-    sources: [MeTimeUITests]
+    sources:
+      - path: MeTimeUITests
+        excludes: ["Music/**"]
+      # Feature 007's fixture folder, kept as a folder so its albums' subfolders survive in the bundle.
+      - path: MeTimeUITests/Music
+        type: folder
+        buildPhase: resources
     dependencies:
       - target: MeTime
     settings:
