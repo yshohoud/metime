@@ -5,6 +5,8 @@ import app.metime.core.shows.Episode
 import app.metime.core.shows.MediaKind
 import app.metime.core.shows.NotPlayableReason
 import app.metime.core.shows.ShowsTestSupport
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -103,6 +105,32 @@ class ListeningSessionTest {
             session.settled()
             assertEquals("in_progress", row(id).state)
             assertEquals(11L, row(id).progress_seconds)
+        }
+
+    /** Feature 002 FR-020: a Library filtered by status hears that the show was started, and only that. */
+    @Test
+    fun startingAnEpisodeTellsTheLibraryOnceNotWithEverySave() =
+        runTest {
+            setUp(backgroundScope)
+            val session = stream(episode("Episode 2").id).session
+            session.started(0)
+            session.settled()
+            var changes = 0
+            backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
+                t.core.libraryFeed.changes
+                    .collect { changes++ }
+            }
+            testScheduler.runCurrent()
+            advance(11)
+            session.position(11, null)
+            session.settled()
+            testScheduler.runCurrent()
+            assertEquals(1, changes)
+            advance(11)
+            session.position(22, null)
+            session.settled()
+            testScheduler.runCurrent()
+            assertEquals(1, changes)
         }
 
     @Test

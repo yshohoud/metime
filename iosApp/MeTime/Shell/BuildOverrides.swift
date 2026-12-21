@@ -114,6 +114,15 @@ enum BuildOverrides {
         #endif
     }
 
+    /// How long the splash picture stays after startup; UI tests skip it (`-metime-skip-splash-hold`).
+    static var splashSeconds: Double {
+        #if DEBUG
+        DebugOverrides.skipsSplashHold ? 0 : SplashHold.seconds
+        #else
+        SplashHold.seconds
+        #endif
+    }
+
     /// Runs once the core has started: debug builds may fill the library for UI tests (feature 002 T024).
     static func afterCoreStarted(_ core: AppCore) async {
         #if DEBUG

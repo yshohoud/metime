@@ -1,6 +1,7 @@
 package app.metime.android
 
 import android.app.Application
+import android.os.SystemClock
 import android.util.Log
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
@@ -16,6 +17,7 @@ import app.metime.android.share.ShareShortcut
 import app.metime.android.share.drainShares
 import app.metime.android.shell.AppSession
 import app.metime.android.shell.SessionShows
+import app.metime.android.shell.SplashHold
 import app.metime.android.shows.FeedCheckRunner
 import app.metime.android.shows.OkHttpFeedFetcher
 import app.metime.core.AppCore
@@ -52,6 +54,9 @@ class MeTimeApplication : Application() {
 
     /** True while [restartCore] is closing the old session and starting a new one. */
     val restarting: StateFlow<Boolean> = restartingState.asStateFlow()
+
+    /** Outlives activities, so only the first screen of a process waits. */
+    val splashHold = SplashHold(SystemClock::uptimeMillis)
 
     /** Media3 logs playback errors with their causes (host names among them): not in release (Constitution X). */
     @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)

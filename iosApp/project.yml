@@ -58,6 +58,7 @@ targets:
         CFBundleIconName: AppIcon
         UILaunchScreen:
           UIColorName: LaunchBackground
+          UIImageName: LaunchPicture
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: true
         UISupportedInterfaceOrientations:

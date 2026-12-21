@@ -31,7 +31,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -39,6 +41,7 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import app.metime.android.R
 import app.metime.android.insights.InsightsEmptyState
 import app.metime.android.library.LibraryScreen
+import app.metime.android.lookup.LookupScheduler
 import app.metime.android.player.FullPlayerSheet
 import app.metime.android.player.LocalPictureLoader
 import app.metime.android.player.MiniPlayer
@@ -49,6 +52,7 @@ import app.metime.android.playlists.PlaylistsArea
 import app.metime.android.settings.ExportDialog
 import app.metime.android.settings.SettingsRoute
 import app.metime.android.share.SetAsideSharesNotice
+import app.metime.android.shows.AddDone
 import app.metime.android.shows.AddShowSheet
 import app.metime.android.shows.ShowRoute
 import app.metime.android.shows.ShowScreen
@@ -248,18 +252,30 @@ private fun ShowsPlayer(session: AppSession) {
     }
 }
 
-/** Feature 005: "Add podcast or blog", opening the show it added. */
+/** Feature 005: "Add item", opening the show it added, or saying the link was saved. */
 @Composable
 private fun ShowsOverlays(session: AppSession) {
     val adding by session.addShow.collectAsState()
+    val context = LocalContext.current
+    val res = LocalResources.current
     adding?.let { request ->
         AddShowSheet(
             core = session.core,
             request = request,
-            onShow = { itemId ->
-                session.addShow.value = null
-                session.showRoute.value = ShowRoute(itemId)
-            },
+            done =
+                AddDone(
+                    onShow = { itemId ->
+                        session.addShow.value = null
+                        session.showRoute.value = ShowRoute(itemId)
+                    },
+                    onSaved = { already ->
+                        session.addShow.value = null
+                        // Its title and picture are looked up as a share's are.
+                        LookupScheduler.now(context, afterShare = true)
+                        val text = if (already) R.string.share_already_saved else R.string.share_saved
+                        session.notices.tryEmit(res.getString(text))
+                    },
+                ),
             onDismiss = { session.addShow.value = null },
         )
     }

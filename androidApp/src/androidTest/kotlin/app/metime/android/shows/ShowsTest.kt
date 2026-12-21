@@ -12,7 +12,6 @@ import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
@@ -195,16 +194,33 @@ class ShowsTest {
     }
 
     @Test
-    fun aPageWithTwoFeedsAsksWhichAndOneWithNoneSaysSo() {
+    fun aPageWithTwoFeedsAsksWhich() {
         launch()
-        add("/plain/")
-        compose.awaitTag("add_show_message")
-        compose.onNodeWithTag("add_show_address").performTextClearance()
-        compose.onNodeWithTag("add_show_address").performTextInput(feeds.url("/two/"))
-        compose.onNodeWithTag("add_show_confirm").performScrollTo().performClick()
+        add("/two/")
         compose.awaitNode(hasText("Notes"))
         compose.onNode(hasText("Notes")).performClick()
         compose.awaitEpisode("Full post")
+    }
+
+    /** "Add item" takes any link (FR-012): one that isn't a show is saved to the Library. */
+    @Test
+    fun aLinkThatIsntAShowIsSavedToTheLibrary() {
+        launch()
+        add("/plain/")
+        compose.awaitNode(hasText("Saved to Me Time"))
+        val item = LibraryRows.items(TestApp.app).single()
+        assertEquals(feeds.url("/plain/"), item.url)
+        compose.awaitTag("feed_item_${item.id}")
+    }
+
+    @Test
+    fun aPageWithTwoFeedsCanBeSavedInstead() {
+        launch()
+        add("/two/")
+        compose.awaitTag("add_save_link")
+        compose.onNodeWithTag("add_save_link").performScrollTo().performClick()
+        compose.awaitNode(hasText("Saved to Me Time"))
+        assertEquals(feeds.url("/two/"), LibraryRows.items(TestApp.app).single().url)
     }
 
     @Test

@@ -9,10 +9,12 @@ import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.test.core.app.ActivityScenario
+import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.metime.android.MainActivity
 import app.metime.android.shell.TestApp
@@ -57,6 +59,21 @@ class LibraryAccessibilityTest {
         compose.onRoot().tryPerformAccessibilityChecks()
         repeat(SWIPES) { compose.onNodeWithTag("library_feed").performTouchInput { swipeUp() } }
         compose.waitForIdle()
+        compose.onRoot().tryPerformAccessibilityChecks()
+    }
+
+    @Test
+    fun theFiltersPassTheAccessibilityChecksWhenOneIsChosen() {
+        (compose as AndroidComposeTestRule<*, *>).enableAccessibilityChecks()
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        compose.waitUntil(TIMEOUT_MS) { compose.onAllNodes(card).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("filter_status").performClick()
+        compose.onNodeWithTag("filter_option_FINISHED").performClick()
+        Espresso.pressBack()
+        compose.waitUntil(TIMEOUT_MS) {
+            compose.onAllNodes(hasTestTag("filter_option_FINISHED")).fetchSemanticsNodes().isEmpty() &&
+                compose.onAllNodes(card).fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onRoot().tryPerformAccessibilityChecks()
     }
 

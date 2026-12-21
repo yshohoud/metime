@@ -204,6 +204,26 @@ phone and a tablet, and run the accessibility audits and screenshot tests.
   feature.
 - **FR-014**: Tapping an unavailable item MUST explain in plain language why it's unavailable.
 
+**Filters** (added 2026-12-18)
+
+- **FR-020**: The Library MUST offer filters above the cards, in three groups:
+  - **Status**: Not started, In progress, Finished. A podcast or blog counts as in progress once any
+    of its episodes or posts is started, and finished when all of them are.
+  - **Type**: Video (videos, video playlists), Audio (episodes, podcasts), Article (articles, blogs
+    and saved web pages, including posts whose lookup couldn't tell what they are). A file from the
+    user's folders is found under both Video and Audio. An item of unknown kind, and a show not yet
+    read, is found under none.
+  - **Length**: under 10 min, 10 to under 30, 30 to under 60, 60 or more. The length is the one the
+    card shows: for articles, the reading time. Items whose length isn't known, and shows
+    (which have none), are listed after all the others, still narrowed by the other groups. Each of
+    their cards says "Length unknown" while the Library is filtered by length.
+
+  Several choices in one group widen it; groups narrow each other. Items stay newest first (with a
+  length chosen, newest first among the known lengths, then among the unknown ones). Choosing
+  a filter starts from the top of the list. Filters stay on while the app runs, across areas, and a
+  new start shows everything. When nothing matches, the Library says so and offers to clear the
+  filters; it doesn't show the empty-library screen.
+
 **Design and accessibility**
 
 - **FR-015**: The Library MUST follow feature 001's visual identity and platform conventions
@@ -227,7 +247,7 @@ phone and a tablet, and run the accessibility audits and screenshot tests.
   location (Constitution III).
 
 **Out of scope for this iteration**: opening items, searching, sorting other than newest first,
-filtering, grouping, selecting several items, removing items, editing titles, adding items to
+grouping, selecting several items, removing items, editing titles, adding items to
 playlists, writing notes, playback, and the capture (share sheet) flow itself.
 
 ### Key Entities *(include if feature involves data)*

@@ -24,8 +24,10 @@
     <string name="mark_all_seen_failed">Couldn\'t mark the episodes as seen. Try again.</string>
 
     <!-- Adding (FR-010–FR-014) -->
-    <string name="add_show">Add podcast or blog</string>
-    <string name="add_show_address">Feed or website address</string>
+    <string name="add_item">Add item</string>
+    <string name="add_item_link">Link</string>
+    <string name="add_item_help">Paste a link to a post, video, article or anything else. To follow a podcast or blog, paste its feed or website.</string>
+    <string name="add_save_link">Save this link instead</string>
     <string name="add_show_address_help">Paste a podcast\'s feed address, or a blog\'s website.</string>
     <string name="add_show_needs_sign_in">This feed needs a sign-in</string>
     <string name="add_show_sign_in_help">Kept only on this device, and sent only to the feed\'s own site.</string>
@@ -41,8 +43,8 @@
     <string name="add_failure_server">The site didn\'t answer properly. Try again later.</string>
     <string name="add_failure_too_large">This feed is too large for MeTime to read.</string>
     <string name="add_failure_sign_in">The username or password wasn\'t accepted.</string>
-    <string name="add_failure_not_web">That doesn\'t look like a web address. It should look like example.com/feed.</string>
-    <string name="add_failure_storage">Couldn\'t save the show. Your device may be out of space.</string>
+    <string name="add_failure_not_web">That doesn\'t look like a web address. It should look like example.com/page.</string>
+    <string name="add_failure_storage">Couldn\'t save it. Your device may be out of space.</string>
     <string name="add_failure_gone">There\'s nothing at this address any more.</string>
     <string name="cancel">Cancel</string>
 

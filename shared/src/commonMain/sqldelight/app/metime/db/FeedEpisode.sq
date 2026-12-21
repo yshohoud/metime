@@ -90,6 +90,13 @@ ORDER BY published_at IS NULL, published_at DESC, feed_order ASC, id ASC;
 countForShow:
 SELECT count(*) FROM feed_episode WHERE show_id = ?;
 
+-- Library filters (feature 002, FR-020): how far through its episodes each of these shows is.
+playbackAmong:
+SELECT show_id, count(*) AS episodes,
+       count(CASE WHEN state IN ('in_progress', 'finished') THEN 1 END) AS started,
+       count(CASE WHEN state = 'finished' THEN 1 END) AS finished
+FROM feed_episode WHERE show_id IN ? GROUP BY show_id;
+
 countNewForShow:
 SELECT count(*) FROM feed_episode WHERE show_id = ? AND is_new = 1;
 

@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -145,6 +146,9 @@ internal fun PlaylistChooser(
         onDismissRequest = { onDone(null) },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         modifier = Modifier.testTag("add_to_playlist_sheet"),
+        // The content pads itself for the navigation bar; Material's insets padding would end the
+        // sheet above the gesture bar, leaving a sliver of backdrop there too short to tap (API 35+).
+        contentWindowInsets = { WindowInsets(0) },
     ) {
         Column(Modifier.navigationBarsPadding().padding(bottom = Tokens.Spacing.m)) {
             Text(

@@ -11,7 +11,7 @@ Review invariant 23 (new) mirrors this contract.
 | # | When | Request | Max bytes | Made by |
 |---|------|---------|-----------|---------|
 | F1 | A show is added, its screen opens, the user pulls to refresh, or it's on or near the screen in the Library and last checked > 4 h ago (R11) | `GET <feed url>` with conditional headers | 20 MB | app fetcher, planned by the core |
-| F2 | Adding by an address that turned out to be an HTML page | the same `GET` as F1 (the page is parsed for `<link rel="alternate">` feeds) | 2 MB | app fetcher |
+| F2 | "Add item" with an address that turned out to be an HTML page (never for a post, video or episode of a known app, which is saved without a request) | the same `GET` as F1 (the page is parsed for `<link rel="alternate">` feeds) | 2 MB | app fetcher |
 | F3 | An Apple Podcasts show link is waiting to become a show (R6) | `GET https://itunes.apple.com/lookup?id=<digits>&entity=podcast` | 256 KB | app fetcher |
 | F4 | After a successful F1 that found show artwork not yet kept | `GET <artwork url>` once, kept as the item's picture (feature 003 FR-015b rules) | 5 MB | lookup picture keeper |
 | F5 | An episode row with its own artwork is on or near the screen | `GET <episode artwork url>` (picture loader, invariant 20 rules, not kept) | 5 MB | picture loader |

@@ -3,6 +3,7 @@ package app.metime.core.shows
 import app.cash.sqldelight.coroutines.asFlow
 import app.metime.core.capture.CaptureFailure
 import app.metime.core.capture.LinkNormalizer
+import app.metime.core.capture.LinkScope
 import app.metime.core.capture.SourceRecognizer
 import app.metime.core.feed.ChangeResult
 import app.metime.core.feed.storageWrite
@@ -10,6 +11,7 @@ import app.metime.core.library.LibraryConnection
 import app.metime.core.library.model.EventType
 import app.metime.core.library.model.ItemState
 import app.metime.core.logging.coreLog
+import app.metime.core.lookup.Html
 import app.metime.core.platform.CredentialStoreUnavailable
 import app.metime.core.platform.PlatformServices
 import app.metime.db.Feed_episode
@@ -50,6 +52,33 @@ class Shows internal constructor(
     suspend fun add(
         address: String,
         credentials: Credentials? = null,
+    ): AddResult = addAt(address, credentials, anyPage = true)
+
+    /**
+     * [add] for a link that may not be a show ("Add item"): an article or another page inside a site
+     * is [AddFailure.NOT_A_FEED] even when it announces its site's feed, since it's the page itself
+     * that was pasted.
+     */
+    internal suspend fun addShowPage(address: String): AddResult = addAt(address, credentials = null, anyPage = false)
+
+    /**
+     * Follows [feed], picked from the ones a page offered. [credentials] were typed for [givenFor] (the
+     * host that asked, or the page's address) and go no further than that host (research R5).
+     */
+    @Throws(Exception::class)
+    suspend fun follow(
+        feed: FoundFeed,
+        credentials: Credentials?,
+        givenFor: String,
+    ): AddResult {
+        val given = givenFor.trim().let { if ("://" in it) it else "https://$it" }
+        return add(feed.url, sameHost(credentials, given, feed.url))
+    }
+
+    private suspend fun addAt(
+        address: String,
+        credentials: Credentials?,
+        anyPage: Boolean,
     ): AddResult {
         if (!platform.supportsShows) return AddResult.Failed(AddFailure.NOT_A_FEED)
         val parsed =
@@ -59,7 +88,7 @@ class Shows internal constructor(
                 is ShowAddress.Parsed.Ok -> result
             }
         appleShow(parsed.url)?.let { return it }
-        return addFeed(parsed.url, credentials ?: parsed.credentials, followPage = true)
+        return addFeed(parsed.url, credentials ?: parsed.credentials, followPage = true, anyPage = anyPage)
     }
 
     /**
@@ -102,6 +131,7 @@ class Shows internal constructor(
         url: String,
         credentials: Credentials?,
         followPage: Boolean,
+        anyPage: Boolean = true,
     ): AddResult {
         withContext(dispatcher) { repository()?.liveShowFor(url) }?.let { return AddResult.AlreadyThere(it) }
         val body =
@@ -115,10 +145,32 @@ class Shows internal constructor(
                 val feedUrl = FeedUrls.https(body.finalUrl) ?: url
                 save(feedUrl, read.feed, body, sameHost(credentials, url, feedUrl))
             }
-            is FeedParser.Result.Page -> fromPage(read.feeds, body, url, credentials, followPage)
+            is FeedParser.Result.Page ->
+                if (anyPage || isShowPage(url, body)) {
+                    fromPage(read.feeds, body, url, credentials, followPage)
+                } else {
+                    AddResult.Failed(AddFailure.NOT_A_FEED)
+                }
             FeedParser.Result.TooLarge -> AddResult.Failed(AddFailure.TOO_LARGE)
             FeedParser.Result.NotAFeed -> AddResult.Failed(AddFailure.NOT_A_FEED)
         }
+    }
+
+    /** Whether the page read stands for a show: not one inside a site, nor one that says it's an article. */
+    private suspend fun isShowPage(
+        pasted: String,
+        body: FeedResponse.Body,
+    ): Boolean {
+        val url = LinkNormalizer.normalize(body.finalUrl)
+        // Both: a removed article often redirects to its site's home page, which isn't what was pasted.
+        if (!LinkScope.mayBeShowPage(LinkNormalizer.normalize(pasted)) || !LinkScope.mayBeShowPage(url)) return false
+        // With a query it may be an article (`/?p=123`).
+        val isHome = LinkNormalizer.parse(url)?.let { it.path.isEmpty() && it.query.isEmpty() } == true
+        return isHome ||
+            withContext(Dispatchers.Default) {
+                val metas = Html.metas(Html.decode(body.bytes, body.contentType))
+                Html.meta(metas, "og:type")?.trim()?.equals("article", ignoreCase = true) != true
+            }
     }
 
     /** A page instead of a feed: its announced feeds, or failing those the ones it links or names. */
@@ -178,10 +230,14 @@ class Shows internal constructor(
         return when (val outcome = FeedAnswers.outcomeOf(body)) {
             CheckOutcome.OK -> Fetched.Answer(body)
             CheckOutcome.SIGN_IN_FAILED ->
-                if (credentials == null) {
-                    Fetched.Refused(AddResult.NeedsSignIn(FeedUrls.host(body.finalUrl).orEmpty()))
-                } else {
-                    signedIn(url, body, credentials)
+                when {
+                    credentials != null -> signedIn(url, body, credentials)
+                    // No way to sign in was offered, so no password could work: not worth asking for one.
+                    body.wwwAuthenticate.isEmpty() -> Fetched.Refused(AddResult.Failed(AddFailure.SERVER_ERROR))
+                    else ->
+                        Fetched.Refused(
+                            AddResult.NeedsSignIn(FeedUrls.origin(body.finalUrl).orEmpty(), body.finalUrl),
+                        )
                 }
             else -> Fetched.Refused(AddResult.Failed(failureOf(outcome)))
         }

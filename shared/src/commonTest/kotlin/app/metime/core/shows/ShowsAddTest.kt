@@ -383,7 +383,7 @@ class ShowsAddTest {
             assertEquals(AddResult.Failed(AddFailure.GONE), t.core.shows.add(feed))
             t.responses[feed] =
                 { ShowsTestSupport.body(feed, ByteArray(0), status = 401, challenge = listOf("Basic realm=\"x\"")) }
-            assertEquals(AddResult.NeedsSignIn("slow.example.com"), t.core.shows.add(feed))
+            assertEquals(AddResult.NeedsSignIn("slow.example.com", feed), t.core.shows.add(feed))
         }
 
     @Test

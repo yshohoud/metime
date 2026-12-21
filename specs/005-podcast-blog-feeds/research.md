@@ -132,6 +132,12 @@ header builder for parity; challenge-first avoids sending a password to a host t
    like a feed: `/rss`, `/feed`, `.rss`, `.atom`, `…feed….xml`) or names in its own data
    (`"feedUrl":"…"`); one is followed, several are offered. An Apple Podcasts show link pasted here
    asks Apple's lookup, as when it's shared (point 2), and isn't fetched itself.
+   Since 2026-12-18 the entry is "Add item" and takes any link (`AddLink`). A link to one post, video
+   or episode of a known app (`LinkScope.isSingleItem`) is saved through `Capture` at once,
+   with no request first. Any other address is read as above, but only a home page, a top-level page,
+   a podcast directory's page or a YouTube channel can become a show: articles and deeper pages
+   announce their site's feed too, and it's the page that was pasted (its card offers "Follow blog or
+   podcast"). Whatever gives no show is saved through `Capture`, offline included.
 2. **From the share sheet** (FR-013): `SourceRecognizer` gains the show forms: a feed address
    (feature 003's existing `rss` rule, now kind `show`), and an Apple Podcasts show link
    (`podcasts.apple.com/…/id<digits>` without `?i=`, which is an episode). Capture saves the item at

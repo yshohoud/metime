@@ -24,15 +24,15 @@ class AppCore {
 class LibraryFeed {
     /** The first page, newest first. */
     @Throws(Exception::class)
-    suspend fun firstPage(limit: Int = PAGE_SIZE): FeedPage
+    suspend fun firstPage(limit: Int = PAGE_SIZE, filter: LibraryFilter = NONE): FeedPage
 
     /** The page after [cursor]: items saved earlier, or saved at the same time with a smaller id. */
     @Throws(Exception::class)
-    suspend fun pageAfter(cursor: FeedCursor, limit: Int = PAGE_SIZE): FeedPage
+    suspend fun pageAfter(cursor: FeedCursor, limit: Int = PAGE_SIZE, filter: LibraryFilter = NONE): FeedPage
 
     /** The up to [limit] newer items closest to [cursor], newest first (Android Paging prepends). */
     @Throws(Exception::class)
-    suspend fun pageBefore(cursor: FeedCursor, limit: Int = PAGE_SIZE): FeedPage
+    suspend fun pageBefore(cursor: FeedCursor, limit: Int = PAGE_SIZE, filter: LibraryFilter = NONE): FeedPage
 
     /**
      * Every item from the top down to and including [anchor]'s position, then up to [limit] more
@@ -42,7 +42,7 @@ class LibraryFeed {
      * last item returned.
      */
     @Throws(Exception::class)
-    suspend fun pagesThrough(anchor: FeedCursor, limit: Int = PAGE_SIZE): FeedPage
+    suspend fun pagesThrough(anchor: FeedCursor, limit: Int = PAGE_SIZE, filter: LibraryFilter = NONE): FeedPage
 
     /**
      * Emits whenever items or notes change. Collect only while the Library is on screen. It
@@ -56,12 +56,30 @@ class LibraryFeed {
 
 /** next: older items continue after it (null: end). previous: newer items before it (null: top). */
 data class FeedPage(val items: List<FeedItem>, val next: FeedCursor?, val previous: FeedCursor? = null)
+
+/** FR-020: an empty group allows everything; choices in a group widen it; groups narrow each other. */
+data class LibraryFilter(
+    val statuses: Set<LibraryStatusFilter>,   // NOT_STARTED, IN_PROGRESS, FINISHED
+    val types: Set<LibraryTypeFilter>,        // VIDEO, AUDIO, ARTICLE
+    val lengths: Set<LibraryLengthFilter>,    // UNDER_10_MIN, FROM_10_TO_30_MIN, FROM_30_TO_60_MIN, FROM_60_MIN
+) {
+    val isActive: Boolean
+    fun toggling(status / type / length): LibraryFilter
+    companion object { val NONE: LibraryFilter }
+}
 ```
 
 Rules:
 
 - Every item appears exactly once across pages, newest first; equal `savedAt` values are ordered
   by `id` descending (FR-001, FR-002).
+- With `lengths` chosen, items of unknown length come after all the others, in the same order
+  among themselves, and their `FeedItem.length` is `ItemLength.Unknown` (FR-020).
+  `FeedCursor.unknownLength` says which of the two sections a position is in;
+  `isBelow` compares two positions. Lists key their cards by `FeedItem.listKey`, which changes
+  with the section: an item whose length becomes known moves up, and the list stays in place.
+- Pages of one list are all read with the same filter. A filtered read goes on through the library until it has `limit` matches or reaches the end, so a
+  short page always means the end.
 - All reads run on the core's library thread; callers never block (review invariant 17).
 - `limit` must be at least 1 (IllegalArgumentException otherwise).
 - Storage or corruption errors are thrown as exceptions (not empty pages); the UI shows them
@@ -150,6 +168,8 @@ old picture stays on screen. `AppCore.eraseAll` calls `cardColors.clear()` befor
 | Picture shown (tests only) | Android: the card's `PictureShown` semantics property; iOS: `picture_shown_<id>` with `-metime-test-markers YES` (debug builds) |
 | Load error banner / screen | `banner_feed_error`, `screen_feed_error`, Try again `button_feed_retry` |
 | Empty state (feature 001) | `empty_library` |
+| Filters (FR-020) | `library_filters`; menus `filter_status`, `filter_type`, `filter_length`; `filter_clear`; Android options `filter_option_<value>` |
+| Nothing matches the filters | `library_no_matches`, `button_clear_filters` |
 
 Each card is **one** accessibility element, so its parts (picture, badge, progress bar, source icon,
 notes mark) have no identifiers of their own: tests check the card's label, and screenshots check

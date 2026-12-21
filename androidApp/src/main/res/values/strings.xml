@@ -180,6 +180,8 @@ It never contains which features you use, your library, titles, links, notes, fi
     <string name="saved_on">Saved %1$s</string>
     <string name="card_details">%1$s · %2$s</string>
     <string name="reading_time">%d min read</string>
+    <!-- Where a card shows its length, while the Library is filtered by length. -->
+    <string name="length_unknown">Length unknown</string>
     <plurals name="reading_time_spoken">
         <item quantity="one">%d minute read</item>
         <item quantity="other">%d minute read</item>
@@ -206,6 +208,24 @@ It never contains which features you use, your library, titles, links, notes, fi
     <string name="unavailable_action">Why it\'s unavailable</string>
     <string name="unavailable_title">This item is unavailable</string>
     <string name="unavailable_file_missing">This file is no longer in its folder.</string>
+    <string name="filter_status">Status</string>
+    <string name="filter_type">Type</string>
+    <string name="filter_length">Length</string>
+    <string name="filter_not_started">Not started</string>
+    <string name="filter_in_progress">In progress</string>
+    <string name="filter_finished">Finished</string>
+    <string name="filter_video">Video</string>
+    <string name="filter_audio">Audio</string>
+    <string name="filter_article">Article</string>
+    <string name="filter_under_10">Under 10 min</string>
+    <string name="filter_10_to_30">10–30 min</string>
+    <string name="filter_30_to_60">30–60 min</string>
+    <string name="filter_from_60">60 min or more</string>
+    <!-- A filter with several choices, e.g. "Status (2)". -->
+    <string name="filter_several">%1$s (%2$d)</string>
+    <string name="filter_clear">Clear</string>
+    <string name="filter_clear_all">Clear filters</string>
+    <string name="filter_no_matches">Nothing matches these filters</string>
     <string name="feed_error_title">Your library couldn\'t be loaded</string>
     <string name="feed_error_body">Your saved items are safe. Try again, and if it keeps happening, restart Me Time.</string>
     <string name="feed_error_banner">Some of your library couldn\'t be loaded.</string>

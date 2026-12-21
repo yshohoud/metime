@@ -29,13 +29,15 @@ internal class FeedItemMapper(
     private val testPictures: TestPictureAddresses?,
     private val picturesDir: Path? = null,
 ) {
+    /** [inUnknownLengths]: the item is listed among those of unknown length (FR-020), and its card says so. */
     fun map(
         item: ContentItem,
         hasNotes: Boolean,
         now: Long,
         show: ShowSummary? = null,
+        inUnknownLengths: Boolean = false,
     ): FeedItem {
-        val length = length(item)
+        val length = length(item) ?: ItemLength.Unknown.takeIf { inUnknownLengths }
         return FeedItem(
             id = item.id,
             title = item.title,
@@ -48,7 +50,7 @@ internal class FeedItemMapper(
             savedAgo = savedAgo(item.savedAt, now),
             hasNotes = hasNotes,
             availability = availability(item),
-            cursor = FeedCursor(item.savedAt, item.id),
+            cursor = FeedCursor(item.savedAt, item.id, inUnknownLengths),
             keptPicturePath =
                 picturesDir
                     ?.takeIf {
@@ -82,7 +84,8 @@ internal class FeedItemMapper(
         return Byline(name, kind)
     }
 
-    private fun length(item: ContentItem): ItemLength? =
+    /** The length a card shows, or null when it isn't known. */
+    fun length(item: ContentItem): ItemLength? =
         when (item.kind) {
             ItemKind.Article -> readingMinutes(item.metadata)?.let { ItemLength.ReadingTime(it) }
             ItemKind.Link -> null

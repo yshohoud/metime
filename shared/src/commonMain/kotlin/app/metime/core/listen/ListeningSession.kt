@@ -142,9 +142,15 @@ class ListeningSession internal constructor(
         val sessionPlayed = sessionPlayedMillis + (playingSince?.let { (at - it).coerceAtLeast(0) } ?: 0)
         // Unplayed or finished, an episode keeps a place once this session has played it for 10 s:
         // a replayed finished episode is in progress again (as feature 004's viewing, US1 review).
-        if (sessionPlayed >= ListeningRules.ENGAGED_MILLIS) state = ItemState.InProgress
+        val started = sessionPlayed >= ListeningRules.ENGAGED_MILLIS && state != ItemState.InProgress
+        if (started) state = ItemState.InProgress
         if (state != ItemState.InProgress) return
-        write { database.feedEpisodeQueries.setPlayback(state.raw, seconds.coerceAtLeast(0), at, episodeId) }
+        write {
+            database.feedEpisodeQueries.setPlayback(state.raw, seconds.coerceAtLeast(0), at, episodeId)
+            // The show's own row, so a Library filtered by status reads again (feature 002 FR-020): once,
+            // not with every save of the place.
+            if (started) ShowsRepository(this).recount(showId)
+        }
     }
 
     private fun finish(at: Long) {

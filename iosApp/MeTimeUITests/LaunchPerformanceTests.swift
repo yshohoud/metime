@@ -18,7 +18,7 @@ final class LaunchPerformanceTests: XCTestCase {
         options.iterationCount = 5
         measure(metrics: [XCTApplicationLaunchMetric(waitUntilResponsive: true)], options: options) {
             let app = XCUIApplication()
-            app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+            app.launchArguments = AppLauncher.baseArguments // Without the splash picture's extra second (SC-001).
             app.launch()
             // Only checks the app came up; the launch time itself is the metric above. A simulator
             // can be slow to answer queries once the Library shows a screen of cards.

@@ -194,14 +194,23 @@ sealed interface AddResult {
         val itemId: String,
     ) : AddResult
 
+    /** The link isn't a show: it was saved to the Library as sharing saves it, or was already there (FR-012). */
+    data class LinkSaved(
+        val alreadySaved: Boolean,
+    ) : AddResult
+
     /** The address was a page that announced these feeds (research R6). */
     data class ChooseFeed(
         val feeds: List<FoundFeed>,
     ) : AddResult
 
-    /** The server asked for a username and password (scenario 2.2). */
+    /**
+     * The server asked for a username and password (scenario 2.2). [address] is what asked, which may
+     * be a feed the pasted page announced: go on with [Shows.follow] there, not with the page.
+     */
     data class NeedsSignIn(
         val host: String,
+        val address: String,
     ) : AddResult
 
     data class Failed(

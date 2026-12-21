@@ -3,10 +3,12 @@ package app.metime.android.shows
 import android.content.res.Resources
 import android.database.SQLException
 import android.util.Log
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -63,16 +65,19 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.io.IOException
 
-/** "Add podcast or blog"'s fields and its one add at a time; closing cancels a read in progress. */
+/** "Add item"'s fields and its one add at a time; closing cancels a read in progress. */
 @Stable
 private class AddShowState(
     private val core: AppCore,
     private val scope: CoroutineScope,
     private val res: Resources,
-    private val onShow: (String) -> Unit,
-    initialAddress: String?,
+    private val done: AddDone,
+    /** "Follow blog or podcast": the page's feed is wanted, never the page. */
+    private val following: Boolean,
+    initialAddress: String,
 ) {
-    var address by mutableStateOf(initialAddress.orEmpty())
+    var address by mutableStateOf(initialAddress)
+        private set
     var adding by mutableStateOf(false)
         private set
     var found by mutableStateOf<List<FoundFeed>>(emptyList())
@@ -82,8 +87,15 @@ private class AddShowState(
     var needsSignIn by mutableStateOf(false)
     var signInHost by mutableStateOf<String?>(null)
         private set
+
+    /** Asked to pick a feed or sign in: the link itself can be saved instead. */
+    var offersLink by mutableStateOf(false)
+        private set
     var username by mutableStateOf("")
     var password by mutableStateOf("")
+
+    /** What asked for the sign-in: the page, or a feed it announced, maybe on another host. */
+    private var signInAddress: String? = null
     private var job: Job? = null
 
     /** No sign-in asked for, or both its fields filled. */
@@ -99,21 +111,58 @@ private class AddShowState(
         if (!on) password = ""
     }
 
+    /** Another address: what the last one offered or asked for no longer applies. */
+    fun editAddress(text: String) {
+        if (text == address) return
+        address = text
+        found = emptyList()
+        offersLink = false
+        message = null
+        if (signInHost != null) {
+            signInHost = null
+            signInAddress = null
+            setSignIn(false)
+        }
+    }
+
     fun cancel() {
         job?.cancel()
         password = ""
     }
 
     fun add(text: String) {
+        val credentials = if (needsSignIn && username.isNotEmpty()) Credentials(username, password) else null
+        val asked = signInAddress
+        val host = signInHost
+        start {
+            when {
+                // The password typed is for what asked, never for the page that led there.
+                credentials != null && asked != null && host != null ->
+                    core.shows.follow(FoundFeed(null, asked), credentials, host)
+                following -> core.shows.add(text, credentials)
+                else -> core.addLink.add(text, credentials)
+            }
+        }
+    }
+
+    /** A feed the user picked: followed, whatever its address looks like. */
+    fun follow(feed: FoundFeed) {
+        val credentials = if (needsSignIn && username.isNotEmpty()) Credentials(username, password) else null
+        val givenFor = signInHost ?: address
+        start { core.shows.follow(feed, credentials, givenFor) }
+    }
+
+    fun saveLink() = start { core.addLink.saveLink(address) }
+
+    private fun start(block: suspend () -> AddResult) {
         if (adding) return
         adding = true
         message = null
         job =
             scope.launch {
-                val credentials = if (needsSignIn && username.isNotEmpty()) Credentials(username, password) else null
                 val result =
                     try {
-                        core.shows.add(text, credentials)
+                        block()
                     } catch (e: CancellationException) {
                         throw e // Not a library error: the caller went.
                     } catch (e: IllegalStateException) {
@@ -140,10 +189,21 @@ private class AddShowState(
         when (result) {
             is AddResult.Added -> finish(result.itemId)
             is AddResult.AlreadyThere -> finish(result.itemId)
-            is AddResult.ChooseFeed -> found = result.feeds
+            is AddResult.LinkSaved -> {
+                password = ""
+                done.onSaved(result.alreadySaved)
+            }
+            is AddResult.ChooseFeed -> {
+                found = result.feeds
+                offersLink = !following
+            }
             is AddResult.NeedsSignIn -> {
+                offersLink = !following
                 signInHost = result.host
+                signInAddress = result.address
                 needsSignIn = true
+                // Typed for another host, if at all.
+                password = ""
                 message = res.getString(R.string.add_show_asked, result.host)
             }
             is AddResult.Failed -> message = ShowText.addFailure(res, result.reason)
@@ -153,21 +213,27 @@ private class AddShowState(
     /** The show added, or already there: the password is emptied and its screen opens. */
     private fun finish(itemId: String) {
         password = ""
-        onShow(itemId)
+        done.onShow(itemId)
     }
 }
 
+/** What "Add item" did: a show to open, or a link saved to the Library (or there already). */
+class AddDone(
+    val onShow: (itemId: String) -> Unit,
+    val onSaved: (alreadySaved: Boolean) -> Unit,
+)
+
 /**
- * "Add podcast or blog" (feature 005 T083, FR-010–FR-014, FR-072): an address field, progress while
- * MeTime reads it, then the show, the feeds a page announces to choose from, or a plain message
- * saying what went wrong and what to try. Closing the sheet cancels a read in progress.
+ * "Add item" (feature 005 T083, FR-010–FR-014, FR-072): a field for any link, progress while MeTime
+ * reads it, then the link saved, the show, the feeds a page announces to choose from, or a plain
+ * message saying what went wrong and what to try. Closing the sheet cancels a read in progress.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddShowSheet(
     core: AppCore,
     request: AddShowRequest,
-    onShow: (String) -> Unit,
+    done: AddDone,
     onDismiss: () -> Unit,
 ) {
     val res = LocalResources.current
@@ -175,7 +241,7 @@ fun AddShowSheet(
     // The address outlives a rotation (never the password); "Follow"'s read is started once.
     var savedAddress by rememberSaveable(request) { mutableStateOf(request.address.orEmpty()) }
     var followed by rememberSaveable(request) { mutableStateOf(false) }
-    val state = remember(request) { AddShowState(core, scope, res, onShow, savedAddress) }
+    val state = remember(request) { AddShowState(core, scope, res, done, request.address != null, savedAddress) }
     LaunchedEffect(state) { snapshotFlow { state.address }.collect { savedAddress = it } }
     val focus = remember { FocusRequester() }
     val close = {
@@ -194,6 +260,9 @@ fun AddShowSheet(
         onDismissRequest = close,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         modifier = Modifier.testTag("add_show_sheet"),
+        // The content pads itself for the navigation bar and keyboard (below); Material's own insets
+        // padding would end the sheet above the gesture bar, leaving a sliver of backdrop there.
+        contentWindowInsets = { WindowInsets(0) },
     ) {
         Column(
             Modifier
@@ -206,29 +275,54 @@ fun AddShowSheet(
         ) {
             // In the sheet's own window, once it's there.
             LaunchedEffect(Unit) { if (request.address == null) focus.requestFocus() }
-            Text(stringResource(R.string.add_show), style = MaterialTheme.typography.titleLarge)
-            AddressField(state, focus)
+            val following = request.address != null
+            Text(
+                stringResource(if (following) R.string.menu_follow else R.string.add_item),
+                style = MaterialTheme.typography.titleLarge,
+            )
+            AddressField(state, focus, if (following) R.string.add_show_address_help else R.string.add_item_help)
             SignInSection(state)
             AddProgress(state)
-            if (state.found.isNotEmpty()) {
-                FoundFeeds(
-                    state.found,
-                    enabled = !state.adding && state.signInReady,
-                    onPick = { state.add(it.url) },
-                )
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(
-                    onClick = close,
-                    Modifier.testTag("add_show_cancel"),
-                ) { Text(stringResource(R.string.cancel)) }
-                Button(
-                    onClick = { state.add(state.address) },
-                    enabled = state.canAdd,
-                    modifier = Modifier.testTag("add_show_confirm"),
-                ) { Text(stringResource(R.string.add_show_confirm)) }
-            }
+            AddChoices(state)
+            AddButtons(state, onCancel = close)
         }
+    }
+}
+
+/** The feeds to pick from, and saving the link itself instead. */
+@Composable
+private fun AddChoices(state: AddShowState) {
+    if (state.found.isNotEmpty()) {
+        FoundFeeds(
+            state.found,
+            enabled = !state.adding && state.signInReady,
+            onPick = state::follow,
+        )
+    }
+    if (state.offersLink) {
+        TextButton(
+            onClick = state::saveLink,
+            enabled = !state.adding && state.address.isNotBlank(),
+            modifier = Modifier.testTag("add_save_link"),
+        ) { Text(stringResource(R.string.add_save_link)) }
+    }
+}
+
+@Composable
+private fun AddButtons(
+    state: AddShowState,
+    onCancel: () -> Unit,
+) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+        TextButton(
+            onClick = onCancel,
+            Modifier.testTag("add_show_cancel"),
+        ) { Text(stringResource(R.string.cancel)) }
+        Button(
+            onClick = { state.add(state.address) },
+            enabled = state.canAdd,
+            modifier = Modifier.testTag("add_show_confirm"),
+        ) { Text(stringResource(R.string.add_show_confirm)) }
     }
 }
 
@@ -236,12 +330,13 @@ fun AddShowSheet(
 private fun AddressField(
     state: AddShowState,
     focus: FocusRequester,
+    @StringRes help: Int,
 ) {
     OutlinedTextField(
         value = state.address,
-        onValueChange = { state.address = it },
-        label = { Text(stringResource(R.string.add_show_address)) },
-        supportingText = { Text(stringResource(R.string.add_show_address_help)) },
+        onValueChange = state::editAddress,
+        label = { Text(stringResource(R.string.add_item_link)) },
+        supportingText = { Text(stringResource(help)) },
         singleLine = true,
         keyboardOptions =
             KeyboardOptions(

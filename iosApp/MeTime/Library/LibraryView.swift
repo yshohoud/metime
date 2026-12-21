@@ -9,10 +9,9 @@ import SwiftUI
 struct LibraryView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let model: LibraryFeedModel
     @State private var unavailable: FeedItem?
-    /// This window's place: each window keeps its own, the tab keeps it while switching areas.
-    @State private var topItemID: String?
     @State private var windowID = UUID()
     /// The core's time, ticking each minute, so "Saved 2 min ago" stays true without re-reading.
     @State private var now: Int64 = 0
@@ -35,13 +34,17 @@ struct LibraryView: View {
     }
 
     var body: some View {
-        Group {
+        // A ZStack, not a Group: the filter bar above it stays the same view whatever is shown, so a
+        // filter's menu stays open while its choices change the list.
+        ZStack {
             if model.error == .firstPage && model.items.isEmpty {
                 FeedErrorScreen { Task { await model.retry() } }
-            } else if model.loaded && model.items.isEmpty {
+            } else if model.isEmptyLibrary {
                 LibraryEmptyState()
+            } else if model.nothingMatches {
+                NoFilterMatches { model.show(LibraryFilter.companion.NONE) }
             } else {
-                ScrollView {
+                FeedScroll(model: model, windowID: windowID) {
                     LazyVGrid(
                         columns: [GridItem(.adaptive(minimum: 320), spacing: Tokens.Spacing.m, alignment: .top)],
                         spacing: Tokens.Spacing.m
@@ -71,22 +74,26 @@ struct LibraryView: View {
                             },
                             checkShows: { [app] ids in app.core.feedChecks.libraryShowing(visibleItemIds: ids) }
                         )
-                        ForEach(model.items, id: \.id) { @Sendable item in
+                        ForEach(model.items, id: \.listKey) { @Sendable item in
                             FeedCell(item: item, context: cell)
                         }
                     }
                     .scrollTargetLayout()
                     .padding(Tokens.Spacing.m)
                 }
-                .scrollPosition(id: $topItemID, anchor: .top)
-                .onChange(of: topItemID) { _, top in model.setTop(top, window: windowID) }
-                .accessibilityIdentifier("library_feed")
+                // Another filter's list is a new one, starting from its top.
+                .id(model.listVersion)
                 // Errors are shown, never a blank or silently short list (R11, Constitution XI).
                 .safeAreaInset(edge: .top, spacing: 0) {
                     if model.error != nil {
                         FeedErrorBanner { Task { await model.retry() } }
                     }
                 }
+            }
+        }
+        .safeAreaBar(edge: .top, spacing: 0) {
+            if model.showsFilters {
+                LibraryFilterBar(filter: model.filter) { model.show($0) }
             }
         }
         .task(id: ObjectIdentifier(model)) {
@@ -143,7 +150,7 @@ struct LibraryView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if let offer = deletes?.offer {
                 UndoCapsule(title: offer.title) { Task { await deletes?.undo(offer) } }
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
             }
         }
         .animation(.easeInOut(duration: Tokens.Motion.medium), value: deletes?.offer)
@@ -169,6 +176,22 @@ struct LibraryView: View {
                 Text(CardText.unavailableReason(gone.reason))
             }
         }
+    }
+}
+
+/// The scrolling list and this window's place in it: each window keeps its own, and the tab keeps it
+/// while switching areas (FR-012).
+private struct FeedScroll<Content: View>: View {
+    let model: LibraryFeedModel
+    let windowID: UUID
+    @ViewBuilder let content: Content
+    @State private var topKey: String?
+
+    var body: some View {
+        ScrollView { content }
+            .scrollPosition(id: $topKey, anchor: .top)
+            .onChange(of: topKey) { _, top in model.setTop(top, window: windowID) }
+            .accessibilityIdentifier("library_feed")
     }
 }
 
@@ -226,13 +249,16 @@ private struct FeedCell: View {
     }
 }
 
-/// Feature 005 in the Library: "Add podcast or blog", a show's screen, and checking shows on screen
+/// Feature 005 in the Library: "Add item", a show's screen, and checking shows on screen
 /// when they're stale (research R11, the 4-hour rule).
 private struct LibraryShows: ViewModifier {
     @Environment(AppModel.self) private var app
     let model: LibraryFeedModel
     let opener: OpenCoordinator?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var addingShow = false
+    /// "Saved to Me Time" after "Add item" saved a link.
+    @State private var savedNotice: SavedNotice?
 
     @Environment(\.scenePhase) private var scenePhase
 
@@ -250,14 +276,28 @@ private struct LibraryShows: ViewModifier {
             .toolbar {
                 if app.core.supportsShows {
                     ToolbarItem(placement: .primaryAction) {
-                        Button(String(localized: "Add podcast or blog"), systemImage: "plus") { addingShow = true }
+                        Button(String(localized: "Add item"), systemImage: "plus") { addingShow = true }
                             .accessibilityIdentifier("add_show")
                     }
                 }
             }
             .sheet(isPresented: $addingShow) {
-                AddShowSheet { [opener] itemId in opener?.openedShow = itemId }
+                AddShowSheet(
+                    onShow: { [opener] itemId in opener?.openedShow = itemId },
+                    onSaved: { [app] already in
+                        savedNotice = SavedNotice(alreadySaved: already)
+                        // Its title and picture are looked up as a share's are.
+                        Task { await app.runDueLookups() }
+                    }
+                )
             }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if let notice = savedNotice {
+                    SavedNoticeCapsule(notice: notice) { if savedNotice == notice { savedNotice = nil } }
+                        .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                }
+            }
+            .animation(.easeInOut(duration: Tokens.Motion.medium), value: savedNotice)
             .sheet(item: Binding(get: { opener?.followFeed }, set: { opener?.followFeed = $0 })) { follow in
                 AddShowSheet(onShow: { [opener] itemId in opener?.openedShow = itemId }, initialAddress: follow.address)
             }

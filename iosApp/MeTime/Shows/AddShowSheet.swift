@@ -1,14 +1,16 @@
 @preconcurrency import MeTimeCore
 import SwiftUI
 
-/// "Add podcast or blog" (feature 005 T032, FR-010–FR-014, FR-072): an address field, progress while
-/// MeTime reads it, then the show, the feeds a page announces to choose from, or a plain message
-/// saying what went wrong and what to try.
+/// "Add item" (feature 005 T032, FR-010–FR-014, FR-072): a field for any link, progress while MeTime
+/// reads it, then the link saved, the show, the feeds a page announces to choose from, or a plain
+/// message saying what went wrong and what to try.
 struct AddShowSheet: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
     /// The show added, or already there: the Library opens it.
     let onShow: (String) -> Void
+    /// The link was saved to the Library, or (true) was already there.
+    var onSaved: (Bool) -> Void = { _ in }
     /// "Follow blog or podcast" on a web link: its page's feed, read as the sheet opens (scenario 5.3).
     var initialAddress: String?
     @State private var address = ""
@@ -16,13 +18,20 @@ struct AddShowSheet: View {
     /// The add in progress; closing the sheet cancels it (US1 review).
     @State private var task: Task<Void, Never>?
     @State private var found: [FoundFeed] = []
+    /// Asked to pick a feed or sign in: the link itself can be saved instead.
+    @State private var offersLink = false
     @State private var message: String?
     /// "This feed needs a sign-in": set up front, or when the feed asked (scenarios 2.1, 2.2).
     @State private var needsSignIn = false
     @State private var signInHost: String?
+    /// What asked for the sign-in: the page, or a feed it announced, maybe on another host.
+    @State private var signInAddress: String?
     @State private var username = ""
     @State private var password = ""
     @FocusState private var focused: Bool
+
+    /// "Follow blog or podcast": the page's feed is wanted, never the page.
+    private var following: Bool { initialAddress != nil }
 
     /// An address, nothing in progress, and both sign-in fields when a sign-in is asked for.
     private var canAdd: Bool {
@@ -34,7 +43,7 @@ struct AddShowSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField(String(localized: "Feed or website address"), text: $address)
+                    TextField(String(localized: "Link"), text: $address)
                         .keyboardType(.URL)
                         .textContentType(.URL)
                         .textInputAutocapitalization(.never)
@@ -42,9 +51,27 @@ struct AddShowSheet: View {
                         .submitLabel(.go)
                         .focused($focused)
                         .onSubmit { if canAdd { add(address) } }
+                        // What the last address offered or asked for no longer applies.
+                        .onChange(of: address) { _, _ in
+                            found = []
+                            offersLink = false
+                            message = nil
+                            if signInHost != nil {
+                                signInHost = nil
+                                signInAddress = nil
+                                needsSignIn = false
+                            }
+                        }
                         .accessibilityIdentifier("add_show_address")
                 } footer: {
-                    Text(String(localized: "Paste a podcast's feed address, or a blog's website."))
+                    Text(
+                        following
+                            ? String(localized: "Paste a podcast's feed address, or a blog's website.")
+                            : String(localized: """
+                                Paste a link to a post, video, article or anything else. \
+                                To follow a podcast or blog, paste its feed or website.
+                                """)
+                    )
                 }
                 Section {
                     Toggle(String(localized: "This feed needs a sign-in"), isOn: $needsSignIn)
@@ -74,7 +101,7 @@ struct AddShowSheet: View {
                 if !found.isEmpty {
                     Section(String(localized: "This page offers more than one feed")) {
                         ForEach(found, id: \.url) { feed in
-                            Button { add(feed.url) } label: {
+                            Button { follow(feed) } label: {
                                 VStack(alignment: .leading) {
                                     Text(feed.title ?? feed.url)
                                     if feed.title != nil {
@@ -86,10 +113,15 @@ struct AddShowSheet: View {
                         }
                     }
                 }
+                if offersLink {
+                    Button(String(localized: "Save this link instead")) { saveLink() }
+                        .disabled(adding || address.trimmingCharacters(in: .whitespaces).isEmpty)
+                        .accessibilityIdentifier("add_save_link")
+                }
             }
             // No swipe away with a password typed: iOS would offer to save it (R5, US2 review).
             .interactiveDismissDisabled(!password.isEmpty)
-            .navigationTitle(String(localized: "Add podcast or blog"))
+            .navigationTitle(following ? String(localized: "Follow blog or podcast") : String(localized: "Add item"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -116,7 +148,57 @@ struct AddShowSheet: View {
         }
     }
 
+    /// The sign-in as typed. Kotlin's `Credentials` can't cross into the async call, so each makes its own.
+    private struct TypedSignIn: Sendable {
+        let username: String
+        let password: String
+
+        var credentials: Credentials { Credentials(username: username, password: password) }
+    }
+
+    private var signIn: TypedSignIn? {
+        needsSignIn && !username.isEmpty ? TypedSignIn(username: username, password: password) : nil
+    }
+
     private func add(_ text: String) {
+        let core = app.core
+        let signIn = signIn
+        let following = following
+        let asked = signInAddress
+        let host = signInHost
+        start {
+            // The password typed is for what asked, never for the page that led there.
+            if let signIn, let asked, let host {
+                return try await core.shows.follow(
+                    feed: FoundFeed(title: nil, url: asked), credentials: signIn.credentials, givenFor: host
+                )
+            }
+            return following
+                ? try await core.shows.add(address: text, credentials: signIn?.credentials)
+                : try await core.addLink.add(text: text, credentials: signIn?.credentials)
+        }
+    }
+
+    /// A feed the user picked: followed, whatever its address looks like.
+    private func follow(_ feed: FoundFeed) {
+        let core = app.core
+        let signIn = signIn
+        let givenFor = signInHost ?? address
+        let url = feed.url
+        start {
+            try await core.shows.follow(
+                feed: FoundFeed(title: nil, url: url), credentials: signIn?.credentials, givenFor: givenFor
+            )
+        }
+    }
+
+    private func saveLink() {
+        let core = app.core
+        let text = address
+        start { try await core.addLink.saveLink(text: text) }
+    }
+
+    private func start(_ operation: @escaping @MainActor () async throws -> AddResult) {
         guard !adding else { return }
         adding = true
         message = nil
@@ -124,8 +206,7 @@ struct AddShowSheet: View {
             defer { adding = false }
             let result: AddResult
             do {
-                let credentials = needsSignIn && !username.isEmpty ? Credentials(username: username, password: password) : nil
-                result = try await app.core.shows.add(address: text, credentials: credentials)
+                result = try await operation()
             } catch is CancellationError {
                 return
             } catch {
@@ -138,10 +219,20 @@ struct AddShowSheet: View {
             switch onEnum(of: result) {
             case .added(let added): finish(added.itemId)
             case .alreadyThere(let there): finish(there.itemId)
-            case .chooseFeed(let choose): found = choose.feeds
+            case .linkSaved(let saved):
+                password = ""
+                dismiss()
+                onSaved(saved.alreadySaved)
+            case .chooseFeed(let choose):
+                found = choose.feeds
+                offersLink = !following
             case .needsSignIn(let asked):
+                offersLink = !following
                 signInHost = asked.host
+                signInAddress = asked.address
                 needsSignIn = true
+                // Typed for another host, if at all.
+                password = ""
                 message = String(localized: "This feed needs a sign-in. Enter the username and password for \(asked.host).")
             case .failed(let failed): message = Self.text(failed.reason)
             }
@@ -165,8 +256,8 @@ struct AddShowSheet: View {
         case .serverError: String(localized: "The site didn't answer properly. Try again later.")
         case .tooLarge: String(localized: "This feed is too large for MeTime to read.")
         case .signInFailed: String(localized: "The username or password wasn't accepted.")
-        case .notWebAddress: String(localized: "That doesn't look like a web address. It should look like example.com/feed.")
-        case .storage: String(localized: "Couldn't save the show. Your device may be out of space.")
+        case .notWebAddress: String(localized: "That doesn't look like a web address. It should look like example.com/page.")
+        case .storage: String(localized: "Couldn't save it. Your device may be out of space.")
         case .gone: String(localized: "There's nothing at this address any more.")
         }
     }

@@ -339,7 +339,12 @@ first-launch state.
 
 - **SC-001**: On a mid-range device, the app shows a usable Library within 2 seconds of a cold
   start and within 1 second of returning from the background. Launches that repair or upgrade the
-  library are excluded; those are bounded by FR-010 (30 seconds) and show progress.
+  library are excluded; those are bounded by FR-010 (30 seconds) and show progress. The splash
+  screen then stays 1 second longer by the owner's choice (2026-12-18), so a cold start may take
+  3 seconds in all; the 2 seconds above are measured without it. On iOS this, and the app's
+  picture on the launch screen, go against Apple's guidance that a launch screen carry no branding
+  and pass quickly (Human Interface Guidelines, Launching:
+  https://developer.apple.com/design/human-interface-guidelines/launching); the owner chose both.
 - **SC-002**: 100% of the app's functions in this feature work in airplane mode with no account.
   Links that open external web pages (privacy policy, support) are excluded; offline, they show
   the platform's standard "no connection" behavior.

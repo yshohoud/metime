@@ -21,6 +21,14 @@ final class LibraryFeedModel {
     }
 
     private let feed: LibraryFeed
+    /// Which items are listed (feature 002, FR-020). Every window shares it; a new session starts without one.
+    private(set) var filter = LibraryFilter.companion.NONE
+    /// The filter `items` were read with; behind `filter` while a new choice is being read.
+    private var listedFilter = LibraryFilter.companion.NONE
+    /// The read for the latest filter chosen.
+    @ObservationIgnored private(set) var showing: Task<Void, Never>?
+    /// Changes when another filter's items replace the list, which then starts from the top.
+    private(set) var listVersion = 0
     private(set) var items: [FeedItem] = []
     /// True once the first page has been read (empty or not).
     private(set) var loaded = false
@@ -49,7 +57,7 @@ final class LibraryFeedModel {
         defer { Self.signposter.endInterval("LibraryFirstPage", interval) }
         do {
             try BuildOverrides.simulatedFeedFailure(firstPage: true)
-            let page = try await feed.firstPage(limit: Self.pageSize)
+            let page = try await feed.firstPage(limit: Self.pageSize, filter: filter)
             items = page.items
             next = page.next
             loaded = true
@@ -61,6 +69,7 @@ final class LibraryFeedModel {
 
     /// Loads the next page when `item` is near the end of what's loaded.
     func loadMore(after item: FeedItem) async {
+        let asked = filter
         guard let next, !loadingMore, error == nil,
               let index = items.lastIndex(where: { $0.id == item.id }),
               index >= items.count - Self.prefetch else { return }
@@ -68,45 +77,90 @@ final class LibraryFeedModel {
         defer { loadingMore = false }
         do {
             try BuildOverrides.simulatedFeedFailure(firstPage: false)
-            let page = try await feed.pageAfter(cursor: next, limit: Self.pageSize)
+            let page = try await feed.pageAfter(cursor: next, limit: Self.pageSize, filter: asked)
             // A reload may have replaced the list meanwhile; only append to the list this page continues.
-            guard self.next == next else { return }
+            guard self.next == next, filter == asked else { return }
             items += page.items
             self.next = page.next
         } catch {
+            guard filter == asked else { return }
             failed(error, at: .laterPage)
         }
     }
 
     /// Records the item at the top of a window, so reloads keep that window's place too.
-    func setTop(_ itemID: String?, window: UUID) {
-        guard let itemID else { return }
-        if let cursor = items.last(where: { $0.id == itemID })?.cursor { windowTops[window] = cursor }
+    func setTop(_ listKey: String?, window: UUID) {
+        guard let listKey else { return }
+        if let cursor = items.last(where: { $0.listKey == listKey })?.cursor { windowTops[window] = cursor }
     }
 
-    /// The deepest place any window is at (the oldest position): reloads must reach it.
+    /// The deepest place any window is at: reloads must reach it.
     private var deepestAnchor: FeedCursor? {
-        windowTops.values.min { lhs, rhs in
-            lhs.savedAt != rhs.savedAt ? lhs.savedAt < rhs.savedAt : lhs.id < rhs.id
+        windowTops.values.max { $1.isBelow(other: $0) }
+    }
+
+    /// Nothing is saved at all, as far as the last read knows.
+    var isEmptyLibrary: Bool { loaded && items.isEmpty && !listedFilter.isActive }
+    /// Items may be saved, but the filters keep none of them.
+    var nothingMatches: Bool { loaded && items.isEmpty && listedFilter.isActive }
+    /// There's nothing to filter in an empty library, or when nothing could be read.
+    var showsFilters: Bool { filter.isActive || listedFilter.isActive || !items.isEmpty }
+
+    /// Lists what `newFilter` keeps, from the top. The old list stays until the new one is read; if
+    /// it can't be, the error screen shows rather than items the filter may not allow.
+    func show(_ newFilter: LibraryFilter) {
+        guard newFilter != filter else { return }
+        filter = newFilter
+        // A read for an earlier choice stops: nobody is waiting for it.
+        showing?.cancel()
+        showing = Task { await startList(filteredBy: newFilter) }
+    }
+
+    private func startList(filteredBy newFilter: LibraryFilter) async {
+        do {
+            let page = try await feed.firstPage(limit: Self.pageSize, filter: newFilter)
+            // Another choice was made meanwhile: its own read fills the list.
+            guard !Task.isCancelled else { return }
+            replaceList(page.items, next: page.next)
+            loaded = true
+            error = nil
+        } catch {
+            guard !Task.isCancelled else { return }
+            replaceList([], next: nil)
+            failed(error, at: .firstPage)
         }
+    }
+
+    /// Replaces the list with another filter's: no window's place carries over.
+    private func replaceList(_ newItems: [FeedItem], next newNext: FeedCursor?) {
+        listedFilter = filter
+        windowTops = [:]
+        items = newItems
+        next = newNext
+        listVersion += 1
     }
 
     /// Reloads everything down to the deepest window's top item (and a page more), keeping every
     /// window's place.
     func reload() async {
         let anchor = deepestAnchor
+        let asked = filter
         do {
             if items.isEmpty { try BuildOverrides.simulatedFeedFailure(firstPage: true) }
             let page = if let anchor {
-                try await feed.pagesThrough(anchor: anchor, limit: Self.pageSize)
+                try await feed.pagesThrough(anchor: anchor, limit: Self.pageSize, filter: asked)
             } else {
-                try await feed.firstPage(limit: Self.pageSize)
+                try await feed.firstPage(limit: Self.pageSize, filter: asked)
             }
+            guard filter == asked else { return }
+            // This read may have come back before `show`'s own, for the same new filter.
+            listedFilter = asked
             items = page.items
             next = page.next
             loaded = true
             error = nil
         } catch {
+            guard filter == asked else { return }
             failed(error, at: items.isEmpty ? .firstPage : .laterPage)
         }
     }

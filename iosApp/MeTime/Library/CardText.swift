@@ -78,9 +78,10 @@ enum CardText {
         Date(timeIntervalSince1970: Double(epochMillis) / 1_000).formatted(.dateTime.day().month(.abbreviated))
     }
 
-    /// The badge on the picture: "12:34", "1:02:03" or "6 min read".
+    /// The badge on the picture: "12:34", "1:02:03", "6 min read" or "Length unknown".
     static func badge(_ length: ItemLength) -> String {
         switch onEnum(of: length) {
+        case .unknown: return String(localized: "Length unknown")
         case .readingTime(let reading): return String(localized: "\(Int(reading.minutes)) min read")
         case .duration(let duration):
             let total = Int(duration.seconds)
@@ -94,6 +95,7 @@ enum CardText {
     /// The length as VoiceOver says it: "12 minutes", "1 hour, 5 minutes", "6 minute read".
     static func spokenLength(_ length: ItemLength) -> String {
         switch onEnum(of: length) {
+        case .unknown: return String(localized: "Length unknown")
         case .readingTime(let reading): return String(localized: "\(Int(reading.minutes)) minute read")
         case .duration(let duration):
             let formatter = DateComponentsFormatter()
@@ -159,6 +161,7 @@ enum CardText {
             showKind(show),
             item.title,
             showCount(show),
+            item.length.map(spokenLength),
             show.newCount > 0 ? String(localized: "\(Int(show.newCount)) new") : nil,
             show.needsSignIn
                 ? (show.hasCredentials ? String(localized: "Sign-in failed") : String(localized: "Needs sign-in"))

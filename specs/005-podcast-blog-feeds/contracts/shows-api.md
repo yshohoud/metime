@@ -9,12 +9,23 @@ the caller. Errors are typed results, never swallowed (Constitution XI).
 ```kotlin
 // AppCore
 val shows: Shows
+val addLink: AddLink         // "Add item": any link (FR-010, FR-012)
 val listening: Listening
 val feedChecks: FeedChecks   // apps drive the fetches the core plans (contracts/feed-fetch.md)
 
+interface AddLink {
+    /** Follows a show, or saves any other link as sharing does. Text around the link is kept with it. */
+    suspend fun add(text: String, credentials: Credentials? = null): AddResult
+    /** Saves the link itself, instead of picking a feed or signing in. */
+    suspend fun saveLink(text: String): AddResult
+}
+
 interface Shows {
-    /** Adds from an address typed or pasted in the app (FR-010–FR-014). */
+    /** Follows the show at an address ("Follow blog or podcast", a picked feed; FR-010–FR-014). */
     suspend fun add(address: String, credentials: Credentials? = null): AddResult
+
+    /** Follows a feed picked from ChooseFeed; credentials go only to the host they were typed for. */
+    suspend fun follow(feed: FoundFeed, credentials: Credentials?, givenFor: String): AddResult
 
     /** The show and its episodes for the show's screen, from the library at once (FR-031). */
     fun show(itemId: String): Flow<ShowScreen?>
@@ -37,8 +48,9 @@ interface Shows {
 sealed interface AddResult {
     data class Added(val itemId: String) : AddResult
     data class AlreadyThere(val itemId: String) : AddResult                  // FR-014
+    data class LinkSaved(val alreadySaved: Boolean) : AddResult              // not a show (AddLink only)
     data class ChooseFeed(val feeds: List<FoundFeed>) : AddResult            // page announced feeds
-    data class NeedsSignIn(val host: String) : AddResult                     // scenario 2.2
+    data class NeedsSignIn(val host: String, val address: String) : AddResult // scenario 2.2; go on with follow(address)
     data class Failed(val reason: AddFailure) : AddResult
 }
 enum class AddFailure { NOT_A_FEED, INSECURE, OFFLINE, SERVER_ERROR, TOO_LARGE, SIGN_IN_FAILED, NOT_WEB_ADDRESS, STORAGE }

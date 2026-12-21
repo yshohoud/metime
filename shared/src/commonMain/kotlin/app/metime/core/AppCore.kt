@@ -1,5 +1,6 @@
 package app.metime.core
 
+import app.metime.core.capture.AddLink
 import app.metime.core.capture.CaptureService
 import app.metime.core.capture.DrainReport
 import app.metime.core.capture.IdentityBackfill
@@ -162,6 +163,9 @@ class AppCore(
     /** Podcasts and blogs followed through their feeds (feature 005). Usable once the library is open. */
     val shows: Shows = Shows(platform, libraryDispatcher, { library }, feedChecks, listening::closeIfLive)
 
+    /** "Add item": any link pasted in the app (feature 005 FR-010). Usable once the library is open. */
+    val addLink: AddLink
+
     /** Whether this app offers podcasts and blogs yet (feature 005, research R15). */
     val supportsShows: Boolean get() = platform.supportsShows
 
@@ -201,6 +205,7 @@ class AppCore(
 
     init {
         capture = CaptureService(platform, libraryDispatcher, { library }, lookups)
+        addLink = AddLink(shows, capture, platform.supportsShows)
         // An interrupted erase is finished before anything else opens (T097), then leftover
         // temporary exports are removed (T096).
         startupSteps +=
