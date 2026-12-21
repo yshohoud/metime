@@ -70,6 +70,30 @@ object AlbumGrouping {
         return byKey.map { (key, tracks) -> album(key, tracks) }
     }
 
+    /**
+     * Files that can't play here and have no tags of their own (a WMA beside MP3s) are counted on the
+     * one album in their folder, when there is exactly one, so it can say what it skipped (FR-044).
+     */
+    fun withStraysCounted(groups: List<GroupedAlbum>): List<GroupedAlbum> {
+        val strays = groups.filter { group -> group.playableCount == 0 && group.tracks.all { it.tags.album == null } }
+        if (strays.isEmpty()) return groups
+        val result = groups.filter { it !in strays }.toMutableList()
+        for (stray in strays) {
+            val place = stray.tracks.first().let { it.folderId to it.dirRef }
+            val homes =
+                result.withIndex().filter { (_, group) ->
+                    group.playableCount > 0 && group.tracks.any { (it.folderId to it.dirRef) == place }
+                }
+            val home = homes.singleOrNull()
+            if (home == null) {
+                result += stray
+            } else {
+                result[home.index] = home.value.copy(tracks = home.value.tracks + stray.tracks)
+            }
+        }
+        return result
+    }
+
     /** The details of an album made of [tracks] under [key]: also used when an album's tracks change. */
     fun album(
         key: String,

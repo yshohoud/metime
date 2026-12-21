@@ -42,8 +42,16 @@ a newer version writes survive (mapped to Unknown).
 | track_count | INTEGER NOT NULL DEFAULT 0 | Playable tracks. |
 | skipped_unplayable | INTEGER NOT NULL DEFAULT 0 | |
 | skipped_unreadable | INTEGER NOT NULL DEFAULT 0 | |
-| resume_track_id | TEXT | The track "Continue" resumes. |
+| resume_track_id | TEXT | The track "Continue" resumes; cleared when the last playable track ends, so Play starts again from track 1. |
 | created_at, updated_at | INTEGER NOT NULL | |
+| emptied_at | INTEGER | Set when MeTime put the album away because its files went and it had history (listened to, a note, a playlist entry); the album comes back when its files do. |
+
+## music_removed_album (new)
+
+| Column | Type | Notes |
+|---|---|---|
+| album_key | TEXT PK | An album deleted from the Library, written by the `music_album_removed` trigger, so a rescan doesn't add it again (US3). MeTime clears the mark when it removes an emptied album itself; picking an already-added folder again clears every mark. |
+| removed_at | INTEGER NOT NULL | |
 
 ## music_track (new)
 
@@ -55,7 +63,7 @@ a newer version writes survive (mapped to Unknown).
 | file_ref | TEXT NOT NULL | Android document id; iOS path relative to the folder. Opaque to the core. |
 | sort_path | TEXT NOT NULL | Relative path, only to order untagged tracks (R2). Never shown, logged or exported. |
 | file_size | INTEGER NOT NULL | |
-| file_modified_at | INTEGER NOT NULL | |
+| file_modified_at | INTEGER NOT NULL | -1 after a failed read: the old tags are kept and the file is read again next scan. |
 | title | TEXT | NULL: placeholder ("Track N" / "Untitled track"). ≤ 500 chars. |
 | artist | TEXT | |
 | album_title, album_artist, release_date, genre | TEXT | The file's own tags, cleaned (research R8), kept so a folder is regrouped without re-reading unchanged files (research R3). |

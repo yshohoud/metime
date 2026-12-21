@@ -2,6 +2,8 @@
 -- album_key is the normalised album and album artist (research R2), unique, so a rescan finds it again.
 -- artist_kind: tag, various, unknown. release_date: ISO 8601 at its precision ('1987', '2005-01',
 -- '2005-01-25'). resume_track_id has no foreign key: the track may go before the album is played again.
+-- emptied_at: MeTime put the album away when its files went (it had history), so it comes back with them.
+-- music_removed_album: albums deleted from the Library, by key, so a rescan doesn't add them again (US3).
 CREATE TABLE music_album (
     item_id TEXT NOT NULL PRIMARY KEY REFERENCES content_item (id) ON DELETE CASCADE,
     album_key TEXT NOT NULL,
@@ -15,10 +17,22 @@ CREATE TABLE music_album (
     skipped_unreadable INTEGER NOT NULL DEFAULT 0 CHECK (skipped_unreadable >= 0),
     resume_track_id TEXT,
     created_at INTEGER NOT NULL,
-    updated_at INTEGER NOT NULL
+    updated_at INTEGER NOT NULL,
+    emptied_at INTEGER
 );
 
 CREATE UNIQUE INDEX music_album_key ON music_album (album_key);
+
+CREATE TABLE music_removed_album (
+    album_key TEXT NOT NULL PRIMARY KEY,
+    removed_at INTEGER NOT NULL
+);
+
+CREATE TRIGGER music_album_removed AFTER DELETE ON music_album
+BEGIN
+    INSERT OR REPLACE INTO music_removed_album (album_key, removed_at)
+    VALUES (old.album_key, CAST(strftime('%s', 'now') AS INTEGER) * 1000);
+END;
 
 insert:
 INSERT INTO music_album VALUES ?;
@@ -52,7 +66,21 @@ SELECT deleted_at, metadata FROM content_item WHERE id = ?;
 hasHistory:
 SELECT EXISTS (SELECT 1 FROM engagement_event WHERE item_id = :id)
     OR EXISTS (SELECT 1 FROM note WHERE item_id = :id)
-    OR EXISTS (SELECT 1 FROM playlist_entry WHERE item_id = :id);
+    OR EXISTS (SELECT 1 FROM playlist_entry WHERE item_id = :id)
+    OR EXISTS (SELECT 1 FROM content_item WHERE id = :id AND state != 'unplayed')
+    OR EXISTS (SELECT 1 FROM music_album WHERE item_id = :id AND resume_track_id IS NOT NULL);
+
+setEmptied:
+UPDATE music_album SET emptied_at = :emptiedAt, updated_at = :updatedAt WHERE item_id = :itemId;
+
+isRemoved:
+SELECT EXISTS (SELECT 1 FROM music_removed_album WHERE album_key = ?);
+
+forgetRemoved:
+DELETE FROM music_removed_album WHERE album_key = ?;
+
+forgetAllRemoved:
+DELETE FROM music_removed_album;
 
 -- What Library cards show about albums (feature 007 FR-020): one query per page.
 summaries:

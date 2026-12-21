@@ -8,6 +8,7 @@ import app.metime.android.player.EpisodeFacts
 import app.metime.android.player.EpisodePlayer
 import app.metime.android.player.PlayerDisplay
 import app.metime.core.AppCore
+import app.metime.core.listen.ListeningRules
 import app.metime.core.music.AlbumDetail
 import app.metime.core.music.AlbumTrack
 import app.metime.core.shows.MediaKind
@@ -35,8 +36,13 @@ class AlbumPlayback(
         if (tracks.isEmpty()) return
         val start =
             tracks.indexOfFirst { it.id == (trackId ?: album.resumeTrackId) }.takeIf { it >= 0 } ?: 0
-        // A track picked starts at its beginning; carrying on resumes where it was.
-        val at = if (trackId == null) tracks[start].progressSeconds else 0
+        // A track picked starts at its beginning; carrying on resumes a few seconds before it stopped.
+        val at =
+            if (trackId == null) {
+                (tracks[start].progressSeconds - ListeningRules.RESUME_BACK_SECONDS).coerceAtLeast(0)
+            } else {
+                0
+            }
         load(album, tracks, start, at)
     }
 
@@ -104,7 +110,8 @@ class AlbumPlayback(
 
         override fun next(): Boolean {
             if (index + 1 >= tracks.size) return false
-            load(album, tracks, index + 1, 0)
+            // "Play next automatically" off: the album stops after this track (FR-031).
+            if (core.music.playsNext()) load(album, tracks, index + 1, 0)
             return true
         }
     }

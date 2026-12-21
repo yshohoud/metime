@@ -300,4 +300,7 @@ It never contains which features you use, your library, titles, links, notes, fi
     <string name="add_music_folder">Add music from a folder</string>
     <string name="add_music_folder_help">Choose the folder with your music, such as Music on your memory card. Each album in it is added.</string>
     <string name="music_reading">Reading your music: %1$d of %2$d</string>
+    <string name="music_folder_already_added">This folder is already in your Library. Checking it for new music.</string>
+    <string name="music_folder_not_kept">MeTime couldn\'t keep access to that folder. Try choosing it again.</string>
+    <string name="music_nothing_playable">No music this phone can play was found in that folder.</string>
 </resources>

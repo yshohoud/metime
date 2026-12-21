@@ -74,6 +74,7 @@ class Music internal constructor(
     private val platform: PlatformServices,
     private val dispatcher: CoroutineDispatcher,
     private val connection: () -> LibraryConnection?,
+    private val autoPlayNext: () -> Boolean = { true },
 ) {
     private val pictures = KeptPictures(platform)
     private val tickets = AtomicLong(0)
@@ -92,7 +93,10 @@ class Music internal constructor(
 
     private fun now(): Long = platform.clock.now().toEpochMilliseconds()
 
-    private fun repository(): MusicRepository? = connection()?.let { MusicRepository(it, ::keepCover) }
+    private fun repository(): MusicRepository? = connection()?.let { MusicRepository(it, ::keepCover, ::dropCover) }
+
+    /** Whether a track that ends is followed by the album's next one ("Play next automatically", FR-031). */
+    fun playsNext(): Boolean = autoPlayNext()
 
     /** Where the apps write reduced covers for [ReadFile.cover]; the core removes them once read. */
     val coverDirectory: String get() = (platform.locations.workDir / MUSIC_COVER_DIR).toString()
@@ -104,7 +108,11 @@ class Music internal constructor(
     ): AddFolderResult =
         withContext(dispatcher) {
             val repository = checkNotNull(repository()) { "the library isn't open" }
-            repository.folderByRef(platformRef)?.let { return@withContext AddFolderResult.AlreadyAdded(it.id) }
+            repository.folderByRef(platformRef)?.let {
+                // Picking a folder again brings back albums deleted from the Library (US3).
+                repository.forgetRemovedAlbums()
+                return@withContext AddFolderResult.AlreadyAdded(it.id)
+            }
             AddFolderResult.Added(repository.addFolder(platformRef, displayName, now()))
         }
 
@@ -242,6 +250,14 @@ class Music internal constructor(
                 pictures.store(itemId, platform.fileSystem.read(path) { readByteArray() })
         } catch (_: IOException) {
             false
+        }
+    }
+
+    private fun dropCover(itemId: String) {
+        try {
+            pictures.remove(itemId)
+        } catch (_: IOException) {
+            // Left behind: the next erase or repair removes it.
         }
     }
 

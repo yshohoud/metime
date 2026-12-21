@@ -85,7 +85,8 @@ class AlbumScreenTest {
             tracks.forEach { support.music.played(it.id, atSeconds = 200, ended = true) }
             assertEquals(ItemState.InProgress.raw, support.item(support.album("Quiet Hours")).state)
             val after = assertNotNull(support.music.album(itemId))
-            assertEquals(tracks.last().id, after.resumeTrackId)
+            assertNull(after.resumeTrackId, "after the last track it starts again from the first")
+            assertTrue(support.tracks(support.album("Quiet Hours")).none { it.state == "finished" })
         }
 
     @Test

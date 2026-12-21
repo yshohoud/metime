@@ -1,0 +1,19 @@
+-- Library schema 6 -> 7 (feature 007 review fixes, data-model.md): what MeTime needs so a scan never
+-- loses an album. Runs inside LibraryMigrator's transaction after a backup (invariant 2). Only adds:
+-- one nullable column, one table and a trigger; no existing row changes.
+-- emptied_at: MeTime put the album away when its files went, so it comes back with them.
+-- music_removed_album remembers albums deleted from the Library (by the trigger), so a rescan doesn't
+-- add them again (US3); MeTime forgets the mark when it removes an emptied album itself.
+
+ALTER TABLE music_album ADD COLUMN emptied_at INTEGER;
+
+CREATE TABLE music_removed_album (
+    album_key TEXT NOT NULL PRIMARY KEY,
+    removed_at INTEGER NOT NULL
+);
+
+CREATE TRIGGER music_album_removed AFTER DELETE ON music_album
+BEGIN
+    INSERT OR REPLACE INTO music_removed_album (album_key, removed_at)
+    VALUES (old.album_key, CAST(strftime('%s', 'now') AS INTEGER) * 1000);
+END;

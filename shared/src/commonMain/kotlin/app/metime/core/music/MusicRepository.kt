@@ -38,6 +38,8 @@ internal class MusicRepository(
     connection: LibraryConnection,
     /** Keeps [cover] as the album's picture; false when it can't be used. */
     private val keepCover: (itemId: String, cover: CoverCandidate) -> Boolean = { _, _ -> false },
+    /** Removes the picture kept for an album MeTime removed. */
+    private val dropCover: (itemId: String) -> Unit = {},
 ) {
     private val db = connection.database
 
@@ -56,6 +58,8 @@ internal class MusicRepository(
         db.musicFolderQueries.insert(id, ref, TagText.clean(displayName), now, now)
         return id
     }
+
+    fun forgetRemovedAlbums() = db.musicAlbumQueries.forgetAllRemoved()
 
     fun setAccess(
         folderId: String,
@@ -83,12 +87,27 @@ internal class MusicRepository(
                 .filesInFolder(folderId)
                 .executeAsList()
                 .associateBy { it.file_ref }
+        val elsewhere = refsElsewhere(folderId, listed.map { it.fileRef })
         return listed
             .filter { file ->
                 val row = known[file.fileRef]
-                row == null || row.file_size != file.size || row.file_modified_at != file.modifiedAt
+                file.fileRef !in elsewhere &&
+                    (row == null || row.file_size != file.size || row.file_modified_at != file.modifiedAt)
             }.map { it.fileRef }
     }
+
+    /** Which of [refs] are already in the Library through another folder (FR-005). */
+    private fun refsElsewhere(
+        folderId: String,
+        refs: List<String>,
+    ): Set<String> =
+        refs
+            .chunked(MUSIC_QUERY_CHUNK)
+            .flatMap { db.musicTrackQueries.refsElsewhere(folderId, it).executeAsList() }
+            .toSet()
+
+    /** A read that failed (not a format that can't play here): the file's old tags are kept. */
+    private fun ScannedFile.failed(): Boolean = read.tags == null && read.skip != SkipReason.CantPlayHere
 
     /** Merges one batch: its files regrouped with the rest of their subfolders (research R2, R3). */
     fun merge(
@@ -97,42 +116,43 @@ internal class MusicRepository(
         now: Long,
     ): MergeOutcome =
         db.transactionWithResult {
-            val batch = files.associateBy { it.listed.fileRef }
-            val dirs = files.map { dirOf(it.listed.sortPath) }.distinct()
-            val existing =
-                dirs.chunked(MUSIC_QUERY_CHUNK).flatMap { db.musicTrackQueries.inDirs(folderId, it).executeAsList() }
+            val existing = knownRows(folderId, files)
             val existingByRef = existing.associateBy { it.file_ref }
+            // A known file that couldn't be read this time keeps what was read before (and is read again).
+            val retry = files.filter { it.failed() && it.listed.fileRef in existingByRef }
+            retry.forEach { db.musicTrackQueries.markReread(now, existingByRef.getValue(it.listed.fileRef).id) }
+            val elsewhere = refsElsewhere(folderId, files.map { it.listed.fileRef })
+            val batch =
+                (files - retry.toSet())
+                    .filter { it.listed.fileRef !in elsewhere }
+                    .associateBy { it.listed.fileRef }
             val inputs =
                 existing.filter { it.file_ref !in batch }.map(::inputOf) +
-                    files.map { inputOf(folderId, it) }
+                    batch.values.map { inputOf(folderId, it) }
             var added = 0
             var skipped = 0
             val touched = LinkedHashSet<String>()
-            for (group in AlbumGrouping.group(inputs)) {
+            for (group in AlbumGrouping.withStraysCounted(AlbumGrouping.group(inputs))) {
+                val found = db.musicAlbumQueries.byKey(group.key).executeAsOneOrNull()
                 val album =
-                    db.musicAlbumQueries.byKey(group.key).executeAsOneOrNull()
-                        ?: if (group.playableCount == 0) {
-                            skipped += group.tracks.count { it.fileRef in batch }
-                            continue
-                        } else {
-                            added++
-                            createAlbum(group, now)
-                        }
-                touched += album.item_id
-                for (track in group.tracks) {
-                    val row = existingByRef[track.fileRef]
-                    val scanned = batch[track.fileRef]
                     when {
-                        scanned != null && row != null -> {
-                            row.album_id.takeIf { it != album.item_id }?.let(touched::add)
-                            updateFile(row.id, album.item_id, track, scanned, now)
+                        found != null -> found.also { restoreIfEmptied(it, now) }
+                        group.playableCount == 0 || db.musicAlbumQueries.isRemoved(group.key).executeAsOne() -> {
+                            skipped += group.tracks.count { it.fileRef in batch && !it.playable }
+                            continue
                         }
-                        scanned != null -> insertTrack(album.item_id, track, scanned, now)
-                        row != null && row.album_id != album.item_id -> {
-                            touched += row.album_id
-                            db.musicTrackQueries.setAlbum(album.item_id, now, row.id)
-                        }
+                        else -> createAlbum(group, now).also { added++ }
                     }
+                touched += album.item_id
+                group.tracks.forEach {
+                    place(
+                        it,
+                        album.item_id,
+                        existingByRef[it.fileRef],
+                        batch[it.fileRef],
+                        touched,
+                        now,
+                    )
                 }
                 coverFor(album, group, batch, now)
             }
@@ -143,6 +163,47 @@ internal class MusicRepository(
                 skippedWithoutAlbum = skipped,
             )
         }
+
+    /** The rows a batch may touch: every track in its subfolders, and its own files wherever they were. */
+    private fun knownRows(
+        folderId: String,
+        files: List<ScannedFile>,
+    ): List<Music_track> {
+        val dirs = files.map { dirOf(it.listed.sortPath) }.distinct()
+        val inDirs =
+            dirs
+                .chunked(
+                    MUSIC_QUERY_CHUNK,
+                ).flatMap { db.musicTrackQueries.inDirs(folderId, it).executeAsList() }
+        val moved =
+            files.map { it.listed.fileRef }.chunked(MUSIC_QUERY_CHUNK).flatMap {
+                db.musicTrackQueries.byRefs(folderId, it).executeAsList()
+            }
+        return (inDirs + moved).distinctBy { it.id }
+    }
+
+    /** Puts one track in [albumId]: a new file added, a re-read one updated, a regrouped one moved. */
+    @Suppress("LongParameterList") // One track's place, from merge's loop.
+    private fun place(
+        track: GroupInput,
+        albumId: String,
+        row: Music_track?,
+        scanned: ScannedFile?,
+        touched: MutableSet<String>,
+        now: Long,
+    ) {
+        when {
+            scanned != null && row != null -> {
+                row.album_id.takeIf { it != albumId }?.let(touched::add)
+                updateFile(row.id, albumId, track, scanned, now)
+            }
+            scanned != null -> insertTrack(albumId, track, scanned, now)
+            row != null && row.album_id != albumId -> {
+                touched += row.album_id
+                db.musicTrackQueries.setAlbum(albumId, now, row.id)
+            }
+        }
+    }
 
     /** The album for its screen, or null when it isn't one (or was deleted). */
     fun album(
@@ -198,13 +259,16 @@ internal class MusicRepository(
         now: Long,
     ) = db.transaction {
         val track = db.musicTrackQueries.byId(trackId).executeAsOneOrNull() ?: return@transaction
+        // Played to its end, a track stays in progress: only the user marks things finished (FR-032).
         db.musicTrackQueries.setPlayed(
             progressSeconds = if (ended) 0 else atSeconds.coerceAtLeast(0),
-            state = if (ended) MUSIC_PLAYED else MUSIC_IN_PROGRESS,
+            state = MUSIC_IN_PROGRESS,
             playedAt = now,
             id = trackId,
         )
-        db.musicAlbumQueries.setResume(trackId, now, track.album_id)
+        // After the last track the album starts again from its first (FR-033).
+        val atEnd = ended && db.musicTrackQueries.lastPlayable(track.album_id).executeAsOneOrNull() == trackId
+        db.musicAlbumQueries.setResume(trackId.takeUnless { atEnd }, now, track.album_id)
         val item = db.contentItemQueries.selectById(track.album_id).executeAsOneOrNull() ?: return@transaction
         if (item.state == MUSIC_UNPLAYED) db.contentItemQueries.setState(MUSIC_IN_PROGRESS, now, item.id)
     }
@@ -225,6 +289,16 @@ internal class MusicRepository(
             gone.map { it.album_id }.distinct().forEach { refresh(it, now) }
             MergeOutcome(tracksRemoved = gone.size)
         }
+
+    /** An album MeTime put away when its files went comes back with them (US3); one the user deleted doesn't. */
+    private fun restoreIfEmptied(
+        album: Music_album,
+        now: Long,
+    ) {
+        if (album.emptied_at == null) return
+        db.contentItemQueries.restoreDeleted(null, now, album.item_id)
+        db.musicAlbumQueries.setEmptied(null, now, album.item_id)
+    }
 
     private fun createAlbum(
         group: GroupedAlbum,
@@ -264,6 +338,7 @@ internal class MusicRepository(
                 resume_track_id = null,
                 created_at = now,
                 updated_at = now,
+                emptied_at = null,
             )
         db.musicAlbumQueries.insert(album)
         return album
@@ -281,9 +356,14 @@ internal class MusicRepository(
         val tracks = db.musicTrackQueries.forAlbum(itemId).executeAsList()
         if (tracks.isEmpty()) {
             if (db.musicAlbumQueries.hasHistory(itemId).executeAsOne()) {
+                // Put away, not removed: it comes back with its files (US3).
                 db.contentItemQueries.markDeleted(now, now, itemId)
+                db.musicAlbumQueries.setEmptied(now, now, itemId)
             } else {
                 db.contentItemQueries.deleteById(itemId)
+                // MeTime removed it, not the user: it may be added again.
+                db.musicAlbumQueries.forgetRemoved(album.album_key)
+                dropCover(itemId)
             }
             return false
         }
@@ -349,7 +429,7 @@ internal class MusicRepository(
                 file_ref = track.fileRef,
                 sort_path = track.sortPath,
                 file_size = scanned.listed.size.coerceAtLeast(0),
-                file_modified_at = scanned.listed.modifiedAt,
+                file_modified_at = if (scanned.failed()) MUSIC_READ_AGAIN else scanned.listed.modifiedAt,
                 title = tags.title,
                 artist = tags.artist,
                 album_title = tags.album,
@@ -446,11 +526,13 @@ internal class MusicRepository(
         const val MUSIC_LOCAL_REF_PREFIX = "album:"
         const val MUSIC_UNPLAYED = "unplayed"
         const val MUSIC_IN_PROGRESS = "in_progress"
-        const val MUSIC_PLAYED = "finished"
 
         /** content_item.title can't be empty: the apps show their own "Unknown album" (title_missing). */
         const val MUSIC_UNKNOWN_ALBUM_TITLE = "Unknown album"
         private const val PICTURE_KEPT = "picture_kept"
+
+        /** A file's time that matches no listing, so the file is read again (a failed read). */
+        private const val MUSIC_READ_AGAIN = -1L
 
         /** Keeps each IN (…) list well under SQLite's bound-parameter limit. */
         private const val MUSIC_QUERY_CHUNK = 500

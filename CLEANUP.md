@@ -511,3 +511,5 @@ Low findings from the code review of PR #14 (2026-12-03); the medium-or-higher o
 - [ ] Android's connected tests and the startup benchmark include the 1 second splash hold (iOS UI tests skip it with `-metime-skip-splash-hold`); add a debug switch, or subtract it in the benchmark's notes.
 - [ ] Neither app has a UI test that the splash hold ends, or that a repair's progress isn't held back; only the hold's logic is unit tested.
 - [ ] Bare `catch` after `Task.sleep` predates this change in `LibraryView.swift`, `UndoCapsule.swift`, `ShowChecks.swift`, `SavedNotice.swift`, `FeedCheckRunner.swift`, `AudioPlayerController.swift` and `AppModel+Sharing.swift`: catch `CancellationError` as `SplashHold` now does.
+
+- **Library repair skips feature 007's v7 additions** (`LibraryRepairer` ALBUM_COLUMNS): `music_album.emptied_at` and the `music_removed_album` table aren't copied. After a repair, an album MeTime put away won't come back with its files on its own, and an album the user deleted may be added again by a rescan. Copy both (the column is missing in v6 sources).

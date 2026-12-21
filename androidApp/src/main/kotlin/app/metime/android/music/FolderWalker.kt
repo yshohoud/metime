@@ -5,6 +5,7 @@ import android.database.Cursor
 import android.net.Uri
 import android.provider.DocumentsContract
 import app.metime.core.music.ListedFile
+import java.io.FileNotFoundException
 
 /** An audio file found in a picked folder, and the folder it's in (feature 007, research R5). */
 internal data class FoundFile(
@@ -40,9 +41,18 @@ internal class FolderWalker(
 ) {
     val pictures = mutableListOf<FolderPicture>()
 
-    /** Every audio file below the tree's root, in pages of [MUSIC_LIST_PAGE] for [onPage]. */
-    fun walk(onPage: (List<FoundFile>) -> Unit) {
+    /**
+     * Every audio file below the tree's root, in pages of [MUSIC_LIST_PAGE] for [onPage]. True when
+     * the whole tree was listed. Throws [SecurityException] when the grant is gone and
+     * [FileNotFoundException] when the folder can't be reached (the card taken out), so a folder out
+     * of reach is never read as an empty one (contracts/folder-scan.md).
+     */
+    fun walk(onPage: (List<FoundFile>) -> Unit): Boolean {
+        if (resolver.persistedUriPermissions.none { it.uri == treeUri && it.isReadPermission }) {
+            throw SecurityException("no persisted grant")
+        }
         val root = DocumentsContract.getTreeDocumentId(treeUri)
+        checkReachable(root)
         val stack = ArrayDeque<Pair<String, String>>().apply { add(root to "") }
         val page = Pager(onPage)
         var visited = 0
@@ -60,6 +70,7 @@ internal class FolderWalker(
             }
         }
         page.flush()
+        return stack.isEmpty()
     }
 
     /** Hands found files on [MUSIC_LIST_PAGE] at a time. */
@@ -80,13 +91,18 @@ internal class FolderWalker(
         }
     }
 
+    /** The picked folder itself answers: a card taken out or a folder deleted doesn't. */
+    private fun checkReachable(root: String) {
+        val found = resolver.query(documentUri(root), COLUMNS, null, null, null)?.use { it.moveToFirst() } ?: false
+        if (!found) throw FileNotFoundException("folder out of reach")
+    }
+
     private fun children(folderId: String): List<Child> {
         val uri = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, folderId)
-        return resolver
-            .query(uri, COLUMNS, null, null, null)
-            ?.use { cursor ->
-                buildList { while (cursor.moveToNext()) Child.read(cursor)?.let(::add) }
-            }.orEmpty()
+        // A provider answers null when the folder can't be found: out of reach, never "empty".
+        val cursor =
+            resolver.query(uri, COLUMNS, null, null, null) ?: throw FileNotFoundException("folder out of reach")
+        return cursor.use { buildList { while (it.moveToNext()) Child.read(it)?.let(::add) } }
     }
 
     fun documentUri(documentId: String): Uri = DocumentsContract.buildDocumentUriUsingTree(treeUri, documentId)

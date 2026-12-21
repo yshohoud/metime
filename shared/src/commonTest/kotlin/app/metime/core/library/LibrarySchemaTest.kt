@@ -283,9 +283,9 @@ class LibrarySchemaTest {
         }
 
     @Test
-    fun schemaVersionIsSix() =
+    fun schemaVersionIsSeven() =
         runTest {
             val driver = driver()
-            assertEquals(6L, LibraryConnection.schemaVersion(driver))
+            assertEquals(7L, LibraryConnection.schemaVersion(driver))
         }
 }

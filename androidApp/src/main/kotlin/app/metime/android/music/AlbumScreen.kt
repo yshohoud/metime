@@ -32,7 +32,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -67,7 +66,6 @@ fun AlbumScreen(
     onBack: () -> Unit,
 ) {
     val res = LocalResources.current
-    val scope = rememberCoroutineScope()
     var album by remember(itemId) { mutableStateOf<AlbumDetail?>(null) }
     var loaded by remember(itemId) { mutableStateOf(false) }
     BackHandler(onBack = onBack)
@@ -89,7 +87,7 @@ fun AlbumScreen(
     }
     val playback =
         remember(session) {
-            session.episodes?.let { AlbumPlayback(it, session.core, scope, res) }
+            session.albumPlayback(res)
         }
     AlbumScaffold(album, loaded, onBack) { shown, trackId -> playback?.play(shown, trackId) }
 }

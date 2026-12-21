@@ -100,6 +100,7 @@ class MusicSchemaTest {
                     "resume_track_id",
                     "created_at",
                     "updated_at",
+                    "emptied_at",
                 ),
                 driver().columns("music_album"),
             )

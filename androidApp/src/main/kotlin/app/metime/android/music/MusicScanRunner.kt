@@ -2,18 +2,23 @@ package app.metime.android.music
 
 import android.content.Context
 import android.content.Intent
+import android.database.sqlite.SQLiteException
 import android.net.Uri
 import android.util.Log
+import app.metime.android.R
 import app.metime.core.AppCore
 import app.metime.core.music.AddFolderResult
 import app.metime.core.music.FolderAccess
 import app.metime.core.music.ReadFile
 import app.metime.core.music.ScanReason
+import app.metime.core.music.ScanSummary
 import app.metime.core.music.ScanTicket
 import app.metime.core.music.SkipReason
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -47,6 +52,9 @@ class MusicScanRunner(
     private val running = Mutex()
     private val shown = MutableStateFlow<MusicScanProgress?>(null)
 
+    /** Short messages about picking a folder, shown over any area. */
+    val notices = MutableSharedFlow<String>(extraBufferCapacity = 4)
+
     /** Non-null while a folder is being read. */
     val progress: StateFlow<MusicScanProgress?> = shown.asStateFlow()
 
@@ -56,15 +64,22 @@ class MusicScanRunner(
             resolver.takePersistableUriPermission(treeUri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
         } catch (e: SecurityException) {
             Log.w(TAG, "Folder access not kept: ${e::class.simpleName}")
+            notices.tryEmit(app.getString(R.string.music_folder_not_kept))
             return
         }
         scope.launch {
             val folderId =
                 when (val added = core.music.addFolder(treeUri.toString(), null)) {
                     is AddFolderResult.Added -> added.folderId
-                    is AddFolderResult.AlreadyAdded -> added.folderId
+                    is AddFolderResult.AlreadyAdded -> {
+                        notices.tryEmit(app.getString(R.string.music_folder_already_added))
+                        added.folderId
+                    }
                 }
-            scan(folderId, treeUri, ScanReason.ADDED)
+            val summary = scan(folderId, treeUri, ScanReason.ADDED)
+            if (summary != null && summary.albumsAdded == 0 && summary.skipped > 0) {
+                notices.tryEmit(app.getString(R.string.music_nothing_playable))
+            }
         }
     }
 
@@ -86,9 +101,19 @@ class MusicScanRunner(
         folderId: String,
         treeUri: Uri,
         reason: ScanReason,
-    ) = running.withLock {
-        val ticket = core.music.beginScan(folderId, reason) ?: return@withLock
+    ): ScanSummary? =
+        running.withLock {
+            scanLocked(folderId, treeUri, reason)
+        }
+
+    private suspend fun scanLocked(
+        folderId: String,
+        treeUri: Uri,
+        reason: ScanReason,
+    ): ScanSummary? {
+        val ticket = core.music.beginScan(folderId, reason) ?: return null
         var complete = false
+        var summary: ScanSummary? = null
         try {
             withContext(Dispatchers.IO) { complete = read(ticket, treeUri) }
             core.music.setAccess(folderId, FolderAccess.Ok)
@@ -104,12 +129,17 @@ class MusicScanRunner(
             // A tree that's gone (the card taken out) can read as a bad document ID.
             Log.w(TAG, "Folder out of reach: ${e::class.simpleName}")
             core.music.setAccess(folderId, FolderAccess.Unreachable)
+        } catch (e: SQLiteException) {
+            // The library couldn't take the batch (a full disk): what was merged stays; nothing is removed.
+            Log.w(TAG, "Music not saved: ${e::class.simpleName}")
+            complete = false
         } finally {
-            withContext(kotlinx.coroutines.NonCancellable) {
-                core.music.finishScan(ticket, complete)
+            withContext(NonCancellable) {
+                summary = core.music.finishScan(ticket, complete)
                 shown.value = null
             }
         }
+        return summary
     }
 
     /** True when the whole folder was listed and read. */
@@ -119,17 +149,18 @@ class MusicScanRunner(
     ): Boolean {
         val walker = FolderWalker(resolver, treeUri)
         val found = mutableListOf<FoundFile>()
-        walker.walk { found += it }
+        val listedAll = walker.walk { found += it }
         val wanted =
             found.chunked(FolderWalker.MUSIC_LIST_PAGE).flatMap { page ->
                 val need = core.music.listing(ticket, page.map { it.listed }).toSet()
                 page.filter { it.listed.fileRef in need }
             }
         val covers = CoverWriter(resolver, File(core.music.coverDirectory))
-        val coveredFolders = mutableSetOf<String>()
         shown.value = MusicScanProgress(0, wanted.size)
         var done = 0
         for (batch in wanted.chunked(MUSIC_BATCH)) {
+            // Offered once per folder in every batch: a batch can regroup a folder into a new album.
+            val coveredFolders = mutableSetOf<String>()
             val reads =
                 batch.map { file ->
                     if (!file.playable) {
@@ -155,7 +186,7 @@ class MusicScanRunner(
             done += batch.size
             shown.value = MusicScanProgress(done, wanted.size)
         }
-        return true
+        return listedAll
     }
 
     /** The folder's own picture, once per folder, when its files have none (research R6). */

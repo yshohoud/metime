@@ -107,8 +107,19 @@ class AppSession(
     /** Feature 007: reads the music folders the user picked; null where they're off. */
     val musicScans: MusicScanRunner? = music?.takeIf { core.supportsMusicFolders }?.invoke(core, sessionScope)
 
+    /**
+     * Feature 007: plays an album in the session's scope, so its place is still saved after the
+     * album's screen closes (FR-032); null without a player.
+     */
+    fun albumPlayback(res: android.content.res.Resources): app.metime.android.music.AlbumPlayback? =
+        episodes?.let {
+            app.metime.android.music
+                .AlbumPlayback(it, core, sessionScope, res)
+        }
+
     init {
         opening?.onShow = { showRoute.value = ShowRoute(it) }
+        musicScans?.let { scans -> sessionScope.launch { scans.notices.collect { notices.emit(it) } } }
     }
 
     /** The area on screen, published by the shell; the app records it when the user leaves (T135). */

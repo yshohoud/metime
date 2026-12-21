@@ -165,7 +165,8 @@ class AppCore(
     val shows: Shows = Shows(platform, libraryDispatcher, { library }, feedChecks, listening::closeIfLive)
 
     /** Feature 007: music albums from folders the user picked. */
-    val music: Music = Music(platform, libraryDispatcher, { library })
+    val music: Music =
+        Music(platform, libraryDispatcher, { library }) { settingsRepository?.current?.value?.autoPlayNext == true }
 
     /** "Add item": any link pasted in the app (feature 005 FR-010). Usable once the library is open. */
     val addLink: AddLink

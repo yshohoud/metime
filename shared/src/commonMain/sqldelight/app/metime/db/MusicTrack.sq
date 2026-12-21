@@ -1,7 +1,8 @@
 -- Feature 007, data-model.md music_track: an album's tracks. Never content_item rows, so no Library
 -- query can list one (research R1). file_ref is the Android document id or the iOS path relative to the
 -- folder, opaque to the core; sort_path orders untagged tracks only (research R2), and neither is ever
--- shown, logged or exported (FR-050). state: unplayed, in_progress, finished (by the user only, FR-032).
+-- shown, logged or exported (FR-050). state: unplayed, in_progress, finished (by the user only, FR-032);
+-- a track played to its end stays in_progress. file_modified_at -1: read again next scan (a failed read).
 -- skip_reason: cant_play_here, cant_read. album_title, album_artist, release_date and genre are the
 -- file's own tags (cleaned), kept so a folder can be regrouped without reading unchanged files again;
 -- dir_ref is the folder the file sits in, relative to the picked folder (grouping only, research R2).
@@ -58,6 +59,24 @@ DELETE FROM music_track WHERE id IN ?;
 inAlbum:
 SELECT * FROM music_track WHERE album_id = ?
 ORDER BY coalesce(disc_number, 1), track_number IS NULL, track_number, sort_path, file_ref;
+
+-- Files already in the Library through another picked folder (the same file reached twice, FR-005).
+refsElsewhere:
+SELECT file_ref FROM music_track WHERE folder_id != :folderId AND file_ref IN :refs;
+
+-- A batch's files already known, wherever in the folder they were (a file moved between subfolders).
+byRefs:
+SELECT * FROM music_track WHERE folder_id = :folderId AND file_ref IN :refs;
+
+-- A file that couldn't be read this time: its old tags are kept and it's read again next scan.
+markReread:
+UPDATE music_track SET file_modified_at = -1, updated_at = :updatedAt WHERE id = :id;
+
+-- The album's last playable track in play order (inAlbum's order, reversed).
+lastPlayable:
+SELECT id FROM music_track WHERE album_id = ? AND playable = 1
+ORDER BY coalesce(disc_number, 1) DESC, track_number IS NULL DESC, track_number DESC, sort_path DESC, file_ref DESC
+LIMIT 1;
 
 -- What a scan compares a listing against (research R3).
 filesInFolder:
