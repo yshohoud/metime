@@ -5,6 +5,7 @@ import app.metime.core.AppCore
 import app.metime.core.StartupState
 import app.metime.core.fakes.LibraryFixtures
 import app.metime.core.fakes.TestPlatformServices
+import app.metime.core.fakes.feedItems
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -28,7 +29,7 @@ class MigrationSafetyTest {
                 it
         }
 
-    /** The next schema version after the app's, used only by these tests. */
+    /** The next schema version after the app's, used only by these tests (a migration writes the schema directly). */
     private class TestSchemaV2(private val fail: Boolean) : LibrarySchema {
         override val version: Long = NEXT
 
@@ -50,7 +51,7 @@ class MigrationSafetyTest {
     private suspend fun createV1Library(items: Int) {
         val v1 = core()
         assertIs<StartupState.Ready>(v1.start())
-        LibraryFixtures.populate(v1.connection, items)
+        LibraryFixtures.populate(v1, platform.clock, items)
         v1.close()
     }
 
@@ -71,12 +72,9 @@ class MigrationSafetyTest {
             // Previous data is intact and still at the app's version.
             val check = core()
             assertIs<StartupState.Ready>(check.start())
-            assertEquals(
-                20L,
-                check.connection.database.contentItemQueries
-                    .count()
-                    .executeAsOne(),
-            )
+            assertEquals(20, check.libraryCounts().items)
+            assertEquals(20, check.feedItems().size)
+            // The stored schema version has no app-visible equivalent: this is a migration test.
             assertEquals(CURRENT, LibraryConnection.schemaVersion(check.connection.driver))
         }
 
@@ -87,6 +85,7 @@ class MigrationSafetyTest {
 
             val migrating = core(TestSchemaV2(fail = false))
             assertIs<StartupState.Ready>(migrating.start())
+            // The stored schema version has no app-visible equivalent: this is a migration test.
             assertEquals(NEXT, LibraryConnection.schemaVersion(migrating.connection.driver))
             assertTrue(fs.exists(backup()), "backup is taken before migrating")
             migrating.close()
@@ -94,12 +93,8 @@ class MigrationSafetyTest {
             val next = core(TestSchemaV2(fail = false))
             assertIs<StartupState.Ready>(next.start())
             assertFalse(fs.exists(backup()), "backup is deleted after the next successful launch")
-            assertEquals(
-                5L,
-                next.connection.database.contentItemQueries
-                    .count()
-                    .executeAsOne(),
-            )
+            assertEquals(5, next.libraryCounts().items)
+            assertEquals(5, next.feedItems().size)
         }
 
     @Test

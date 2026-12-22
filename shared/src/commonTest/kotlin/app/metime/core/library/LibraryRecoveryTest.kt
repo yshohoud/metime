@@ -9,6 +9,8 @@ import app.metime.core.StartupProgress
 import app.metime.core.StartupState
 import app.metime.core.fakes.LibraryFixtures
 import app.metime.core.fakes.TestPlatformServices
+import app.metime.core.fakes.exported
+import app.metime.core.fakes.feedItems
 import app.metime.core.platform.DatabaseDriverFactory
 import kotlinx.coroutines.test.runTest
 import okio.ByteString
@@ -19,6 +21,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
@@ -46,7 +49,7 @@ class LibraryRecoveryTest {
     private suspend fun createLibrary(items: Int) {
         val c = core()
         assertIs<StartupState.Ready>(c.start())
-        LibraryFixtures.populate(c.connection, items)
+        LibraryFixtures.populate(c, platform.clock, items)
         c.close()
     }
 
@@ -69,12 +72,13 @@ class LibraryRecoveryTest {
 
             // The damaged copy is kept, byte for byte (never deleted or modified).
             assertEquals(damagedHash, hash(quarantined()))
-            // Counts match what is actually in the new library.
-            val db = repaired.connection.database
-            assertEquals(report.recovered.items.toLong(), db.contentItemQueries.count().executeAsOne())
-            assertEquals(report.recovered.notes.toLong(), db.noteQueries.count().executeAsOne())
-            assertEquals(report.recovered.engagementEvents.toLong(), db.engagementEventQueries.count().executeAsOne())
-            assertEquals(report.recovered.playlists.toLong(), db.playlistQueries.countPlaylists().executeAsOne())
+            // Counts match what the app shows of the new library.
+            val counts = repaired.libraryCounts()
+            assertEquals(report.recovered.items, counts.items)
+            assertEquals(report.recovered.items, repaired.feedItems().size)
+            assertEquals(report.recovered.notes, counts.notes)
+            assertEquals(report.recovered.engagementEvents, counts.engagementEvents)
+            assertEquals(report.recovered.playlists, counts.playlists)
             assertTrue(
                 report.recovered.items in 1 until 300,
                 "some, but not all, items survive: ${report.recovered.items}",
@@ -94,19 +98,16 @@ class LibraryRecoveryTest {
             val report = assertIs<StartupState.LibraryRecovered>(c.start()).report
 
             assertTrue(report.nothingRecovered)
-            assertEquals(
-                0L,
-                c.connection.database.contentItemQueries
-                    .count()
-                    .executeAsOne(),
-            )
+            assertEquals(emptyList(), c.feedItems())
+            assertEquals(0, c.libraryCounts().items)
             assertTrue(fs.exists(quarantined()))
         }
 
     @Test
     fun invalidRowsAndOrphansAreSkippedAndCounted() =
         runTest {
-            // A source library written without constraints, holding rows the validators reject.
+            // A source library written without constraints, holding rows the validators reject: rows
+            // today's app can't write (an unsafe address, an empty title, orphans), so written directly.
             val source = platform.root / "source.db"
             val driver = platform.drivers.open(source)
             listOf(
@@ -195,26 +196,23 @@ class LibraryRecoveryTest {
             assertIs<StartupState.Ready>(target.start())
             val report = LibraryRepairer(platform.services).repair(platform.locations.libraryDb, target.connection) { }
 
-            val db = target.connection.database
             assertEquals(1, report.recovered.shows)
             assertEquals(episodes.size, report.recovered.episodes)
             assertEquals(0, report.skipped.shows + report.skipped.episodes)
-            val show = db.feedShowQueries.selectById(showId).executeAsOne()
-            assertEquals(feed, show.feed_url)
-            assertEquals(episodes.size.toLong(), show.episode_count)
+            // What the app shows of the repaired library: the show, its feed, its episodes and history.
             assertEquals(
-                "finished",
-                db.feedEpisodeQueries
-                    .selectById(played.id)
-                    .executeAsOne()
-                    .state,
+                episodes.size,
+                target.shows
+                    .episodes(showId)
+                    .episodes.size,
             )
-            val event =
-                db.engagementEventQueries
-                    .listByItem(showId)
-                    .executeAsList()
-                    .single()
-            assertEquals(played.id, event.episode_id)
+            val exported = target.exported()
+            val show = exported.item(showId)
+            assertEquals(feed, show.show?.feedUrl)
+            val exportedEpisodes = checkNotNull(show.episodes)
+            assertEquals(episodes.size, exportedEpisodes.size)
+            assertEquals("finished", exportedEpisodes.single { it.id == played.id }.state)
+            assertEquals(played.id, exported.events(showId).single().episodeId)
         }
 
     @Test
@@ -249,12 +247,7 @@ class LibraryRecoveryTest {
             val report = assertIs<StartupState.LibraryRecovered>(c.start()).report
 
             assertTrue(report.timedOut)
-            assertEquals(
-                report.recovered.items.toLong(),
-                c.connection.database.contentItemQueries
-                    .count()
-                    .executeAsOne(),
-            )
+            assertEquals(report.recovered.items, c.libraryCounts().items)
         }
 
     @Test
@@ -290,6 +283,7 @@ class LibraryRecoveryTest {
     fun repairTurnsUnprovenConsentOff() =
         runTest {
             createLibrary(items = 3)
+            // A consent with no consent time, as an older version could store; today's app can't.
             val driver = platform.drivers.open(platform.locations.libraryDb)
             driver.execute(
                 null,
@@ -305,11 +299,7 @@ class LibraryRecoveryTest {
             assertIs<StartupState.Ready>(target.start())
             LibraryRepairer(platform.services).repair(source, target.connection) { }
 
-            val stored =
-                target.connection.database.settingQueries
-                    .get("privacy.crash_reports")
-                    .executeAsOne()
-                    .value_
+            val stored = assertNotNull(target.exported().settings["privacy.crash_reports"]).toString()
             assertFalse(stored.contains("\"enabled\":true"), stored)
         }
 }

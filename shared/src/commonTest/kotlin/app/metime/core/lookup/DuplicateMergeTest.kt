@@ -6,13 +6,20 @@ import app.metime.core.capture.CaptureOutcome
 import app.metime.core.capture.SharePayload
 import app.metime.core.fakes.LibraryFixtures
 import app.metime.core.fakes.TestPlatformServices
-import app.metime.core.library.model.toDomain
+import app.metime.core.fakes.exported
+import app.metime.core.fakes.feedItem
+import app.metime.core.fakes.feedItemOrNull
+import app.metime.core.fakes.feedItems
+import app.metime.core.fakes.testResource
 import app.metime.core.library.model.toRow
+import app.metime.core.open.OpenResult
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration
 
@@ -29,70 +36,86 @@ class DuplicateMergeTest {
 
     private val video = "https://www.tiktok.com/@someone/video/7234567890123456789"
 
+    /** A video whose player reports its place, so playing it saves progress in the app. */
+    private val youtube = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+
     private suspend fun share(text: String): String =
         assertIs<CaptureOutcome.Saved>(core.capture.capture(SharePayload(text = text))).itemId
 
-    /** Runs the short link's lookup to its own page, which redirects to [finalUrl]. */
-    private suspend fun resolveShortLink(finalUrl: String) {
-        var request = core.lookups.due().single { it.url.contains("vm.tiktok.com") }
+    /** Runs the short link's lookup ([host]) to its own page, which redirects to [finalUrl]. */
+    private suspend fun resolveShortLink(
+        finalUrl: String,
+        host: String = "vm.tiktok.com",
+    ) {
+        var request = core.lookups.due().single { it.url.contains(host) }
         while (request.step != LookupStep.OWN_PAGE) {
             request = core.lookups.complete(request, status(404)).next ?: error("no own-page step")
         }
         core.lookups.complete(request, ok("<title>A video</title>", finalUrl = finalUrl))
     }
 
-    private fun live() =
-        core.connection.database.contentItemQueries
-            .listBySavedAt(100, 0)
-            .executeAsList()
-            .map { it.toDomain() }
-            .filter { it.deletedAt == null }
+    /** The one due lookup matching [which]; the others handed out with it are handed back. */
+    private suspend fun takeDue(which: (LookupRequest) -> Boolean): LookupRequest {
+        val (taken, others) = core.lookups.due().partition(which)
+        others.forEach { core.lookups.skippedOffline(it) }
+        return taken.single()
+    }
+
+    /** Plays [id] in the app's player to [seconds] of [length], as the YouTube player reports it. */
+    private suspend fun play(
+        id: String,
+        seconds: Int,
+        length: Int,
+    ) {
+        val session = assertIs<OpenResult.Opened>(core.opener.open(id)).session
+        session.shown()
+        session.playerMessage("""{"type":"ready","duration":$length}""")
+        session.playerMessage("""{"type":"playing","position":0}""")
+        // The same length reported twice is confirmed as the item's length.
+        session.playerMessage("""{"type":"position","position":${seconds - 2},"duration":$length}""")
+        session.playerMessage("""{"type":"position","position":$seconds,"duration":$length}""")
+        session.playerMessage("""{"type":"paused","position":$seconds}""")
+        session.close()
+    }
+
+    /** There is no notes API in the app yet: a note is the one thing written directly. */
+    private fun addNote(
+        n: Int,
+        itemId: String,
+    ) = core.connection.database.noteQueries
+        .insert(LibraryFixtures.note(n, itemId).toRow())
 
     @Test
     fun aShortLinkToAnItemAlreadySavedIsMergedIntoIt() =
         runTest {
             assertIs<StartupState.Ready>(core.start())
-            val older = share("First time $video")
-            core.connection.driver.execute(null, "UPDATE content_item SET progress_seconds = 40 WHERE id = ?", 1) {
-                bindString(0, older)
-            }
-            core.connection.database.noteQueries
-                .insert(LibraryFixtures.note(1, older).toRow())
+            val older = share("First time $youtube")
             // The older item's own lookup is done, so only the short link's is waiting.
-            core.lookups.due().forEach { core.lookups.complete(it, ok("<title>A video</title>", finalUrl = video)) }
+            core.lookups.due().forEach { core.lookups.complete(it, ok("<title>A video</title>", finalUrl = youtube)) }
+            play(older, seconds = 40, length = 300)
+            assertEquals(40, core.exported().item(older).progressSeconds)
+            addNote(1, older)
             platform.clock.advance(Duration.parse("2h"))
-            val newer = share("Again, short https://vm.tiktok.com/ZMabc123/")
-            core.connection.database.noteQueries
-                .insert(LibraryFixtures.note(2, newer).toRow())
-            val newerSavedAt = live().single { it.id == newer }.savedAt
+            val newer = share("Again, short https://t.co/abc123")
+            addNote(2, newer)
+            val newerSavedAt = core.feedItem(newer).savedAt
 
-            resolveShortLink(video)
+            resolveShortLink(youtube, host = "t.co")
 
-            val item = live().single()
-            assertEquals(older, item.id, "the older item is kept")
+            val shown = core.feedItems().single()
+            assertEquals(older, shown.id, "the older item is kept")
+            assertEquals(newerSavedAt, shown.savedAt, "the later save time")
+            val exported = core.exported()
+            val item = exported.item(older)
             assertEquals(40, item.progressSeconds)
-            assertEquals(newerSavedAt, item.savedAt, "the later save time")
             assertEquals("First time\n\nAgain, short", item.sharedText)
-            val events =
-                core.connection.database.engagementEventQueries
-                    .listByItem(older)
-                    .executeAsList()
-            assertEquals(2, events.size, "both saves count")
-            assertEquals(
-                2,
-                core.connection.database.noteQueries
-                    .listByItem(older)
-                    .executeAsList()
-                    .size,
-                "both notes kept",
-            )
-            assertEquals(0, core.lookupsFor(older).count { it.itemId == newer })
-            assertEquals(
-                null,
-                core.connection.database.contentItemQueries
-                    .selectById(newer)
-                    .executeAsOneOrNull(),
-            )
+            assertEquals(2, exported.eventTypes(older).count { it == "saved" }, "both saves count")
+            assertEquals(2, item.notes.size, "both notes kept")
+            // The newer item is gone, not just marked deleted: its history and lookups went with it.
+            assertNull(exported.itemOrNull(newer))
+            assertNull(exported.deleted(newer))
+            assertEquals(emptyList(), exported.events(newer))
+            assertTrue(core.waitingLookups(platform.clock).none { it.itemId == newer })
         }
 
     @Test
@@ -101,7 +124,9 @@ class DuplicateMergeTest {
             assertIs<StartupState.Ready>(core.start())
             val id = share("https://vm.tiktok.com/ZMabc123/")
             resolveShortLink(video)
-            assertEquals("tiktok:7234567890123456789", live().single { it.id == id }.identityKey)
+            // It is now that video: sharing its full link finds it.
+            val again = assertIs<CaptureOutcome.AlreadySaved>(core.capture.capture(SharePayload(text = video)))
+            assertEquals(id, again.itemId)
         }
 
     /**
@@ -112,34 +137,41 @@ class DuplicateMergeTest {
     fun aNewerItemMergedIntoAnOlderShortLinkHandsOverEverything() =
         runTest {
             assertIs<StartupState.Ready>(core.start())
-            val short = share("https://vm.tiktok.com/ZMabc123/")
+            val short = share("https://t.co/abc123")
             platform.clock.advance(Duration.parse("1d"))
-            val full = share(video)
-            core.connection.driver.execute(
-                null,
-                "UPDATE content_item SET progress_seconds = 90, state = 'in_progress', title = 'Real title', " +
-                    "duration_seconds = 120, enrichment_status = 'done' WHERE id = ?",
-                1,
-            ) { bindString(0, full) }
-            core.lookups.keepShownPicture(full, "IMG-full".encodeToByteArray())
-            // Only the short link's lookup is left to run.
-            core.lookups
-                .due() // Looking hands every due lookup out, so all are handed back.
-                .forEach { core.lookups.skippedOffline(it) }
-            core.connection.driver.execute(
-                null,
-                "DELETE FROM details_lookup WHERE item_id = ?",
-                1,
-            ) { bindString(0, full) }
+            val full = share(youtube)
+            // The full link's details are found, and its picture kept.
+            val details = takeDue { it.itemId == full }
+            core.lookups.complete(
+                details,
+                FetchResponse.Body(
+                    details.url,
+                    200,
+                    "application/json",
+                    testResource("lookup/youtube-oembed.json"),
+                    false,
+                ),
+            )
+            val picture = takeDue { it.itemId == full && it.step == LookupStep.KEEP_PICTURE }
+            core.lookups.complete(
+                picture,
+                FetchResponse.Body(picture.url, 200, "image/jpeg", "IMG-full".encodeToByteArray(), false),
+            )
+            play(full, seconds = 90, length = 120)
+            val left = core.lookups.due()
+            assertEquals(listOf(short), left.map { it.itemId }, "only the short link's lookup is left to run")
+            left.forEach { core.lookups.skippedOffline(it) }
 
-            resolveShortLink(video)
+            resolveShortLink(youtube, host = "t.co")
 
-            val item = live().single()
-            assertEquals(short, item.id, "the older item is kept")
+            assertEquals(listOf(short), core.feedItems().map { it.id }, "the older item is kept")
+            val item = core.exported().item(short)
             assertEquals(90, item.progressSeconds)
-            assertEquals("in_progress", item.state.raw)
+            assertEquals("in_progress", item.state)
             assertEquals(120, item.durationSeconds)
-            assertTrue(Metadata.isPictureKept(item.metadata), "the kept picture came along")
+            assertTrue("\"picture_kept\":true" in item.metadata.toString(), "the kept picture came along")
+            assertNotNull(core.feedItem(short).keptPicturePath)
             assertTrue(platform.services.fileSystem.exists(KeptPictures(platform.services).path(short)))
+            assertNull(core.feedItemOrNull(full))
         }
 }

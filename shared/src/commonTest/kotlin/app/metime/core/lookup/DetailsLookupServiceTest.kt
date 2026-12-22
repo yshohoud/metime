@@ -5,19 +5,23 @@ import app.metime.core.StartupState
 import app.metime.core.capture.CaptureOutcome
 import app.metime.core.capture.SharePayload
 import app.metime.core.fakes.TestPlatformServices
+import app.metime.core.fakes.feedItem
+import app.metime.core.fakes.feedItemOrNull
 import app.metime.core.fakes.testResource
-import app.metime.core.library.model.EnrichmentStatus
+import app.metime.core.feed.DeleteResult
+import app.metime.core.feed.UndoResult
 import app.metime.core.library.model.ItemKind
-import app.metime.core.library.model.LookupPurpose
 import app.metime.core.library.model.Visibility
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Instant
 
 /** T029: found details are kept with the item at once; failures leave it saved (FR-015, FR-015b, FR-016). */
 class DetailsLookupServiceTest {
@@ -55,10 +59,9 @@ class DetailsLookupServiceTest {
             val item = core.item(id)
             assertEquals("Rick Astley - Never Gonna Give You Up (Official Video) (4K Remaster)", item.title)
             assertEquals("https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg", item.thumbnailUrl)
-            assertEquals(EnrichmentStatus.Done, item.enrichmentStatus)
-            assertTrue("\"author\":\"Rick Astley\"" in item.metadata, item.metadata)
+            assertTrue("\"author\":\"Rick Astley\"" in core.details(id), core.details(id))
             assertEquals("https://youtu.be/dQw4w9WgXcQ", item.url, "the saved link never changes")
-            assertEquals(listOf(LookupPurpose.KeepPicture), core.lookupsFor(id).map { it.purpose })
+            // The details are done: only the picture is left to fetch.
             val picture = core.lookups.due().single()
             assertEquals(LookupStep.KEEP_PICTURE, picture.step)
             assertEquals("https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg", picture.url)
@@ -87,7 +90,7 @@ class DetailsLookupServiceTest {
             assertNull(core.lookups.complete(next, page).next)
             assertEquals("just setting up my twttr", core.item(id).title, "a later step only fills what's missing")
             assertEquals("https://pbs.twimg.com/a.jpg", core.item(id).thumbnailUrl)
-            assertEquals(EnrichmentStatus.Done, core.item(id).enrichmentStatus)
+            assertEquals(emptyList(), core.waitingLookups(platform.clock).detailsFor(id), "the details are done")
         }
 
     @Test
@@ -99,9 +102,8 @@ class DetailsLookupServiceTest {
                 request,
                 ok(testResource("lookup/article.html").decodeToString(), finalUrl = request.url),
             )
-            val item = core.item(id)
-            assertEquals(ItemKind.Article, item.kind)
-            assertTrue("\"word_count\":1840" in item.metadata, item.metadata)
+            assertEquals(ItemKind.Article.raw, core.item(id).kind)
+            assertTrue("\"word_count\":1840" in core.details(id), core.details(id))
         }
 
     @Test
@@ -112,13 +114,15 @@ class DetailsLookupServiceTest {
             val progress = core.lookups.complete(request, FetchResponse.Failure(FetchFailure.TIMEOUT))
             assertIs<LookupResult.Retry>(progress.result)
             assertNull(progress.next)
-            val lookup = core.lookupsFor(id).single()
-            assertEquals(1, lookup.attempts)
-            assertEquals("timeout", lookup.lastOutcome)
-            assertTrue(lookup.nextAttemptAt > platform.clock.current.toEpochMilliseconds())
+            val nextAttemptAt = assertNotNull(core.lookups.nextDueAt())
+            assertTrue(nextAttemptAt > platform.clock.current.toEpochMilliseconds())
             assertTrue(core.lookups.due().isEmpty(), "not due again yet")
-            assertEquals(lookup.nextAttemptAt, core.lookups.nextDueAt())
-            assertEquals(EnrichmentStatus.Pending, core.item(id).enrichmentStatus)
+            assertNotNull(core.feedItemOrNull(id), "the item stays saved")
+            platform.clock.current = Instant.fromEpochMilliseconds(nextAttemptAt)
+            val retry = core.lookups.due().single()
+            assertEquals(id, retry.itemId)
+            assertNotEquals(LookupStep.KEEP_PICTURE, retry.step, "its details are still to find")
+            assertEquals(2, retry.attempt, "the failed attempt counted")
         }
 
     @Test
@@ -127,9 +131,8 @@ class DetailsLookupServiceTest {
             val id = save("https://example.com/a")
             val request = core.lookups.due().single()
             assertIs<LookupResult.Gone>(core.lookups.complete(request, status(404)).result)
-            assertEquals(EnrichmentStatus.Failed, core.item(id).enrichmentStatus)
-            assertTrue(core.lookupsFor(id).isEmpty())
-            assertNull(core.lookups.nextDueAt())
+            assertNull(core.lookups.nextDueAt(), "nothing left to look up")
+            assertNotNull(core.feedItemOrNull(id), "the item stays saved")
         }
 
     @Test
@@ -138,8 +141,7 @@ class DetailsLookupServiceTest {
             val id = save("https://example.com/a")
             val request = core.lookups.due().single()
             assertIs<LookupResult.NothingUsable>(core.lookups.complete(request, ok("<html></html>")).result)
-            assertEquals(EnrichmentStatus.Done, core.item(id).enrichmentStatus)
-            assertTrue(core.lookupsFor(id).isEmpty())
+            assertNull(core.lookups.nextDueAt(), "the lookup ended")
         }
 
     @Test
@@ -147,9 +149,11 @@ class DetailsLookupServiceTest {
         runTest {
             val id = save("https://example.com/a")
             val request = core.lookups.due().single()
-            core.connection.driver.execute(null, "UPDATE content_item SET deleted_at = 1 WHERE id = '$id'", 0)
             val before = core.item(id)
+            assertEquals(DeleteResult.Deleted, core.items.delete(id))
             core.lookups.complete(request, ok("<title>New title</title>"))
+            // Undo brings it back exactly as it was when deleted: nothing the lookup found was kept.
+            assertEquals(UndoResult.Restored, core.items.undoDelete(id))
             assertEquals(before.title, core.item(id).title)
         }
 
@@ -201,10 +205,12 @@ class DetailsLookupServiceTest {
                     }
                 request = core.lookups.complete(request, response).next
             }
-            assertEquals("instagram:ABC", core.item(id).identityKey)
-            assertIs<CaptureOutcome.AlreadySaved>(
-                core.capture.capture(SharePayload(text = "https://www.instagram.com/p/ABC/")),
-            )
+            // Still the post it was: sharing it again finds it.
+            val again =
+                assertIs<CaptureOutcome.AlreadySaved>(
+                    core.capture.capture(SharePayload(text = "https://www.instagram.com/p/ABC/")),
+                )
+            assertEquals(id, again.itemId)
         }
 
     /** H4: a short link takes the identity of where it leads. */
@@ -214,7 +220,12 @@ class DetailsLookupServiceTest {
             val id = save("https://vm.tiktok.com/ZMabc/")
             val request = core.lookups.due().single()
             core.lookups.complete(request, ok("<title>v</title>", finalUrl = "https://www.tiktok.com/@a/video/123"))
-            assertEquals("tiktok:123", core.item(id).identityKey)
+            // It is now the video it leads to: sharing that video's full link finds it.
+            val again =
+                assertIs<CaptureOutcome.AlreadySaved>(
+                    core.capture.capture(SharePayload(text = "https://www.tiktok.com/@a/video/123")),
+                )
+            assertEquals(id, again.itemId)
         }
 
     /** M2: a source's details service saying 404 falls through to the next step. */
@@ -225,7 +236,7 @@ class DetailsLookupServiceTest {
             val first = core.lookups.due().single()
             val progress = core.lookups.complete(first, status(404))
             assertEquals(LookupStep.OWN_PAGE, progress.next?.step)
-            assertEquals(EnrichmentStatus.Pending, core.item(id).enrichmentStatus)
+            assertEquals(1, core.waitingLookups(platform.clock).detailsFor(id).size, "the lookup goes on")
         }
 
     /** M3: a login page's title never replaces the shared title for sites that hide their pages. */
@@ -306,7 +317,7 @@ class DetailsLookupServiceTest {
                 request = core.lookups.complete(request, response).next
             }
             assertEquals("Starting a reading habit again", core.item(id).title)
-            assertEquals(Visibility.Public, core.item(id).visibility, "its page shows it signed out")
+            assertEquals(Visibility.Public.raw, core.item(id).visibility, "its page shows it signed out")
             assertEquals(false, core.item(id).embeddable, "Facebook's player can't show it")
         }
 
@@ -319,7 +330,7 @@ class DetailsLookupServiceTest {
                 embed = testText("lookup/facebook-reel-not-embeddable.html"),
                 page = """<meta property="og:title" content="12K views · A morning run | Facebook">""",
             )
-            assertEquals(Visibility.Public, core.item(id).visibility)
+            assertEquals(Visibility.Public.raw, core.item(id).visibility)
             assertEquals(false, core.item(id).embeddable)
             assertEquals("12K views · A morning run", core.item(id).title)
         }
@@ -333,9 +344,9 @@ class DetailsLookupServiceTest {
                 embed = testText("lookup/facebook-embed.html"),
                 page = testText("lookup/facebook-login-page.html"),
             )
-            assertEquals(Visibility.Private, core.item(id).visibility)
+            assertEquals(Visibility.Private.raw, core.item(id).visibility)
             assertEquals(false, core.item(id).embeddable)
-            assertEquals(EnrichmentStatus.Done, core.item(id).enrichmentStatus)
+            assertEquals(emptyList(), core.waitingLookups(platform.clock).detailsFor(id), "the lookup ended")
         }
 
     /** The player showed it signed out: embeddable, and so public, without asking for its page. */
@@ -344,7 +355,7 @@ class DetailsLookupServiceTest {
         runTest {
             val id = save("https://www.facebook.com/watch/?v=1000000000000001")
             val steps = runFacebookLookup(embed = testText("lookup/facebook-video-captioned-embed.html"), page = "")
-            assertEquals(Visibility.Public, core.item(id).visibility)
+            assertEquals(Visibility.Public.raw, core.item(id).visibility)
             assertEquals(true, core.item(id).embeddable)
             assertTrue(LookupStep.SOURCE_DETAILS in steps)
         }
@@ -365,7 +376,11 @@ class DetailsLookupServiceTest {
                 request = core.lookups.complete(request, response).next
             }
             assertEquals(false, core.item(id).embeddable, "kept even so")
-            assertEquals(1, core.lookupsFor(id).size, "the title is still to find: tried again later")
+            assertEquals(
+                1,
+                core.waitingLookups(platform.clock).detailsFor(id).size,
+                "the title is still to find: tried again later",
+            )
         }
 
     /** Review M2: Facebook sends public pages' signed-out visitors to log in too; the player's proof wins. */
@@ -389,7 +404,7 @@ class DetailsLookupServiceTest {
                     }
                 request = core.lookups.complete(request, response).next
             }
-            assertEquals(Visibility.Public, core.item(id).visibility)
+            assertEquals(Visibility.Public.raw, core.item(id).visibility)
             assertEquals(true, core.item(id).embeddable)
         }
 
@@ -423,7 +438,9 @@ class DetailsLookupServiceTest {
                         }
                     request = ios.lookups.complete(request, response).next
                 }
-                assertEquals(EnrichmentStatus.Done, ios.item(id).enrichmentStatus)
+                // The picture found counts: it's kept with the item, and the lookup ended.
+                assertNotNull(ios.feedItem(id).keptPicturePath, "the preview's picture is kept")
+                assertEquals(emptyList(), ios.waitingLookups(iosPlatform.clock).detailsFor(id))
             } finally {
                 ios.close()
             }
@@ -435,23 +452,18 @@ class DetailsLookupServiceTest {
         runTest {
             val id = save("https://www.facebook.com/somepage/posts/1")
             runFacebookLookup(embed = testText("lookup/facebook-reel-embed.html"), page = "")
-            assertEquals(EnrichmentStatus.Done, core.item(id).enrichmentStatus)
+            val found = core.item(id).title
             FacebookAccessRequeue(core.connection) { platform.clock.now().toEpochMilliseconds() }.let {
+                // A one-time upgrade of rows an older version wrote: its done-marker is cleared, and
+                // the item loses what that version didn't record (visibility, embedding, details).
                 core.connection.database.libraryMetaQueries
                     .setValue(FacebookAccessRequeue.FACEBOOK_ACCESS_DONE_KEY, "")
-                core.connection.database.contentItemQueries.updateDetails(
-                    kind = "link",
-                    title = core.item(id).title,
-                    thumbnailUrl = null,
-                    durationSeconds = null,
-                    metadata = "{}",
-                    enrichmentStatus = "done",
-                    identityKey = core.item(id).identityKey,
-                    visibility = null,
-                    embeddable = null,
-                    updatedAt = 1,
-                    id = id,
-                )
+                core.connection.driver.execute(
+                    null,
+                    "UPDATE content_item SET kind = 'link', thumbnail_url = NULL, duration_seconds = NULL, " +
+                        "metadata = '{}', visibility = NULL, embeddable = NULL, updated_at = 1 WHERE id = ?",
+                    1,
+                ) { bindString(0, id) }
                 assertEquals(1, it.runIfNeeded())
             }
             var request: LookupRequest? = core.lookups.due().single()
@@ -463,7 +475,9 @@ class DetailsLookupServiceTest {
                             FetchResponse.Body(request.url, 404, "text/html", ByteArray(0), false),
                         ).next
             }
-            assertEquals(EnrichmentStatus.Done, core.item(id).enrichmentStatus)
+            // What it found before stays, and the failed new attempt isn't retried.
+            assertEquals(found, core.item(id).title)
+            assertEquals(emptyList(), core.waitingLookups(platform.clock).detailsFor(id))
         }
 
     /** Runs a Facebook lookup with these bodies for the embed and the page; returns the steps asked. */
@@ -491,9 +505,10 @@ class DetailsLookupServiceTest {
     fun aRunningLookupIsntHandedOutTwice() =
         runTest {
             val id = save("https://example.com/a")
-            assertEquals(1, core.lookups.due().size)
+            val handedOut = core.lookups.due().single()
+            assertEquals(id, handedOut.itemId)
+            assertEquals(1, handedOut.attempt)
             assertTrue(core.lookups.due().isEmpty(), "leased")
-            assertEquals(1, core.lookupsFor(id).single().attempts)
             platform.clock.advance(kotlin.time.Duration.parse("11m"))
             assertEquals(
                 2,
@@ -529,8 +544,9 @@ class DetailsLookupServiceTest {
             val id = save("https://example.com/a")
             repeat(8) {
                 val request = core.lookups.due().single()
+                assertEquals(id, request.itemId)
+                assertEquals(1, request.attempt, "no attempt used up so far")
                 core.lookups.skippedOffline(request)
-                assertEquals(0, core.lookupsFor(id).single().attempts)
             }
             assertEquals(
                 1,
@@ -551,8 +567,8 @@ class DetailsLookupServiceTest {
                 platform.clock.advance(kotlin.time.Duration.parse("11m"))
             }
             assertTrue(core.lookups.due().isEmpty())
-            assertTrue(core.lookupsFor(id).isEmpty())
-            assertEquals(EnrichmentStatus.Failed, core.item(id).enrichmentStatus)
+            assertNull(core.lookups.nextDueAt(), "the lookup ended")
+            assertNotNull(core.feedItemOrNull(id), "the item stays saved")
         }
 
     /** Re-review L6: content found earlier in the attempt isn't thrown away by a later 404. */
@@ -571,7 +587,8 @@ class DetailsLookupServiceTest {
                 )
             val next = core.lookups.complete(first, syndication).next!!
             core.lookups.complete(next, status(404))
-            assertEquals(EnrichmentStatus.Done, core.item(id).enrichmentStatus)
+            assertEquals("just setting up my twttr", core.item(id).title)
+            assertEquals(emptyList(), core.waitingLookups(platform.clock).detailsFor(id), "not retried")
         }
 
     /** Re-review M5: a short link that leads to an ordinary page is matched to that page. */
@@ -583,7 +600,10 @@ class DetailsLookupServiceTest {
                 core.lookups.due().single(),
                 ok("<title>News</title>", finalUrl = "https://news.example/a?utm_source=x"),
             )
-            assertEquals("https://news.example/a", core.item(id).identityKey)
-            assertIs<CaptureOutcome.AlreadySaved>(core.capture.capture(SharePayload(text = "https://news.example/a")))
+            val again =
+                assertIs<CaptureOutcome.AlreadySaved>(
+                    core.capture.capture(SharePayload(text = "https://news.example/a")),
+                )
+            assertEquals(id, again.itemId)
         }
 }

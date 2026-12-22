@@ -5,21 +5,24 @@ import app.metime.core.StartupState
 import app.metime.core.capture.CaptureOutcome
 import app.metime.core.capture.SharePayload
 import app.metime.core.fakes.TestPlatformServices
-import app.metime.core.library.model.EnrichmentStatus
+import app.metime.core.fakes.feedItemOrNull
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 
 /**
- * T064 (FR-016): when lookups are retried and when they end, through `details_lookup.attempts`,
- * `next_attempt_at` and `last_outcome` (data-model.md).
+ * T064 (FR-016): when lookups are retried and when they end, as the app hands them out
+ * (`details_lookup.attempts` and `next_attempt_at`, data-model.md).
  */
 class RetryScheduleTest {
     private val platform = TestPlatformServices()
@@ -53,11 +56,13 @@ class RetryScheduleTest {
             val id = save("https://example.com/a")
             val start = core.nowMillis()
             core.lookups.complete(core.lookups.due().single(), status(503))
-            val row = core.lookupsFor(id).single()
-            assertEquals(1, row.attempts)
-            assertEquals(start + 5.minutes.inWholeMilliseconds, row.nextAttemptAt)
-            assertTrue(row.lastOutcome.orEmpty().isNotEmpty(), "the outcome is recorded")
-            assertEquals(EnrichmentStatus.Pending, core.item(id).enrichmentStatus)
+            assertEquals(start + 5.minutes.inWholeMilliseconds, core.lookups.nextDueAt())
+            assertTrue(core.lookups.due().isEmpty(), "not before then")
+            platform.clock.current = Instant.fromEpochMilliseconds(start + 5.minutes.inWholeMilliseconds)
+            val retry = core.lookups.due().single()
+            assertEquals(id, retry.itemId)
+            assertNotEquals(LookupStep.KEEP_PICTURE, retry.step, "its details are still to find")
+            assertEquals(2, retry.attempt, "the failure counted as the first attempt")
         }
 
     @Test
@@ -66,8 +71,12 @@ class RetryScheduleTest {
             for (code in listOf(404, 410)) {
                 val id = save("https://example.com/gone-$code")
                 core.lookups.complete(core.lookups.due().single(), status(code))
-                assertEquals(EnrichmentStatus.Failed, core.item(id).enrichmentStatus, "$code")
-                assertTrue(core.lookupsFor(id).isEmpty(), "$code: nothing left to retry")
+                assertEquals(
+                    emptyList(),
+                    core.waitingLookups(platform.clock).detailsFor(id),
+                    "$code: nothing left to retry",
+                )
+                assertNotNull(core.feedItemOrNull(id), "$code: the item stays saved")
             }
         }
 
@@ -76,8 +85,8 @@ class RetryScheduleTest {
         runTest {
             val id = save("https://example.com/a")
             core.lookups.complete(core.lookups.due().single(), ok("<html><body></body></html>"))
-            assertEquals(EnrichmentStatus.Done, core.item(id).enrichmentStatus)
-            assertTrue(core.lookupsFor(id).isEmpty())
+            assertNull(core.lookups.nextDueAt(), "the lookup ended")
+            assertNotNull(core.feedItemOrNull(id))
         }
 
     @Test
@@ -90,8 +99,8 @@ class RetryScheduleTest {
                 core.lookups.complete(request, FetchResponse.Failure(FetchFailure.TIMEOUT))
                 platform.clock.advance(Duration.parse("25h"))
             }
-            assertEquals(EnrichmentStatus.Failed, core.item(id).enrichmentStatus)
-            assertTrue(core.lookupsFor(id).isEmpty(), "the row is removed")
+            assertNull(core.lookups.nextDueAt(), "nothing left to retry")
             assertTrue(core.lookups.due().isEmpty())
+            assertNotNull(core.feedItemOrNull(id), "the item stays saved")
         }
 }

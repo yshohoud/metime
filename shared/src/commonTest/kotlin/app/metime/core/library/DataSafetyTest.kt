@@ -43,7 +43,7 @@ class DataSafetyTest {
     ) {
         val c = core(schema = schema)
         assertIs<StartupState.Ready>(c.start())
-        LibraryFixtures.populate(c.connection, items)
+        LibraryFixtures.populate(c, platform.clock, items)
         c.close()
     }
 
@@ -80,12 +80,7 @@ class DataSafetyTest {
             val report = assertIs<StartupState.LibraryRecovered>(resumed.start()).report
             val reference = referenceRepair()
             assertEquals(reference.recovered, report.recovered)
-            assertEquals(
-                report.recovered.items.toLong(),
-                resumed.connection.database.contentItemQueries
-                    .count()
-                    .executeAsOne(),
-            )
+            assertEquals(report.recovered.items, resumed.libraryCounts().items)
             assertTrue(report.recovered.items > 0)
         }
 
@@ -215,12 +210,7 @@ class DataSafetyTest {
             )
             val check = core()
             assertIs<StartupState.Ready>(check.start())
-            assertEquals(
-                20L,
-                check.connection.database.contentItemQueries
-                    .count()
-                    .executeAsOne(),
-            )
+            assertEquals(20, check.libraryCounts().items)
         }
 
     // T114 ---------------------------------------------------------------------------------------
@@ -231,10 +221,10 @@ class DataSafetyTest {
             createLibrary(items = 30)
             val migrated = core(schema = TestSchemaV2(rebuildContentItem = true))
             assertIs<StartupState.Ready>(migrated.start())
-            val db = migrated.connection.database
-            assertEquals(30L, db.noteQueries.count().executeAsOne())
-            assertEquals(30L, db.engagementEventQueries.count().executeAsOne())
-            assertEquals(30L, db.playlistQueries.countEntries().executeAsOne())
+            val counts = migrated.libraryCounts()
+            assertEquals(30, counts.notes)
+            assertEquals(30, counts.engagementEvents)
+            assertEquals(30, counts.playlistEntries)
         }
 
     // Low findings in the same files (CLEANUP.md) -------------------------------------------------
@@ -264,6 +254,7 @@ class DataSafetyTest {
     fun missingSchemaRecordWithExistingTablesIsTreatedAsDamaged() =
         runTest {
             createLibrary(items = 5)
+            // Damage no version of the app writes: the schema record is lost while the tables remain.
             val driver = platform.drivers.open(platform.locations.libraryDb)
             driver.execute(null, "DELETE FROM library_meta", 0)
             driver.close()
@@ -297,8 +288,10 @@ class DataSafetyTest {
         val other = TestPlatformServices()
         val c = core(other)
         assertIs<StartupState.Ready>(c.start())
-        LibraryFixtures.populate(c.connection, items)
+        LibraryFixtures.populate(c, other.clock, items)
         if (deleteEvery > 0) {
+            // The source is a damaged file's stand-in: rows missing from the middle of the table leave
+            // gaps in the rowids the repairer reads in ranges. Today's app never removes rows that way.
             c.connection.driver.execute(null, "DELETE FROM content_item WHERE rowid % $deleteEvery = 0", 0)
         }
         c.close()
@@ -321,6 +314,10 @@ class DataSafetyTest {
         return report
     }
 
+    /**
+     * A damaged library's stand-in, written directly: older versions' tables (without newer columns)
+     * holding rows today's app can't write, such as a title with a control character.
+     */
     private fun rawSource(includeEnrichmentStatus: Boolean): Path {
         val source = platform.root / "raw.db"
         fs.createDirectories(platform.root)

@@ -27,7 +27,7 @@ class LibraryCountsTest {
     fun countsEveryTable() =
         runTest {
             assertIs<StartupState.Ready>(core.start())
-            LibraryFixtures.populate(core.connection, items = 12)
+            LibraryFixtures.populate(core, platform.clock, items = 12)
             core.settings.setCrashReports(enabled = false, consentedAt = null)
             assertEquals(
                 TableCounts(

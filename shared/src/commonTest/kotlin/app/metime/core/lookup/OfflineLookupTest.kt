@@ -5,12 +5,14 @@ import app.metime.core.StartupState
 import app.metime.core.capture.CaptureOutcome
 import app.metime.core.capture.SharePayload
 import app.metime.core.fakes.TestPlatformServices
-import app.metime.core.library.model.EnrichmentStatus
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlin.time.Duration
 
 /** T065 (FR-005, FR-017): saving needs no connection, and being offline never uses up an attempt. */
@@ -33,15 +35,15 @@ class OfflineLookupTest {
                 core.lookups.due().forEach { core.lookups.skippedOffline(it) }
                 platform.clock.advance(Duration.parse("1h"))
             }
-            assertEquals(0, core.lookupsFor(saved.itemId).single().attempts)
-            assertEquals(EnrichmentStatus.Pending, core.item(saved.itemId).enrichmentStatus)
 
-            // The connection returns: the lookup runs as its first attempt and finds the details.
+            // The connection returns: the lookup, still waiting, runs as its first attempt and finds the details.
             val request = core.lookups.due().single()
-            assertEquals(1, request.attempt)
+            assertEquals(saved.itemId, request.itemId)
+            assertNotEquals(LookupStep.KEEP_PICTURE, request.step)
+            assertEquals(1, request.attempt, "no attempt was used up offline")
             core.lookups.complete(request, ok("<title>Why Slow Mornings Matter</title>"))
             assertEquals("Why Slow Mornings Matter", core.item(saved.itemId).title)
-            assertEquals(EnrichmentStatus.Done, core.item(saved.itemId).enrichmentStatus)
+            assertNull(core.lookups.nextDueAt(), "the lookup is done")
         }
 
     @Test
@@ -53,14 +55,11 @@ class OfflineLookupTest {
                     core.capture.capture(SharePayload(text = "https://youtu.be/dQw4w9WgXcQ")),
                 )
             val first = core.lookups.due().single()
+            assertEquals(saved.itemId, first.itemId)
             core.lookups.skippedOffline(first)
-            assertEquals(
-                first.url,
-                core.lookups
-                    .due()
-                    .single()
-                    .url,
-            )
-            assertEquals(1, core.lookupsFor(saved.itemId).single().attempts, "leased again by the second due()")
+            val again = core.lookups.due().single()
+            assertEquals(first.url, again.url)
+            assertEquals(1, again.attempt, "the handed-back step didn't use up an attempt")
+            assertTrue(core.lookups.due().isEmpty(), "leased again by the second due()")
         }
 }

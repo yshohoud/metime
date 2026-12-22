@@ -20,6 +20,7 @@ class LibrarySchemaTest {
     @AfterTest
     fun tearDown() = core.close()
 
+    /** A schema test: it reads the database's own catalogue (tables, columns, indexes), which only SQL shows. */
     private suspend fun driver(): SqlDriver {
         assertIs<StartupState.Ready>(core.start())
         return core.connection.driver
