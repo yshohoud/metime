@@ -3,6 +3,7 @@ package app.metime.core.navigation
 import app.metime.core.AppCore
 import app.metime.core.StartupState
 import app.metime.core.fakes.TestPlatformServices
+import app.metime.core.fakes.exported
 import app.metime.core.settings.SettingKeys
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
@@ -27,11 +28,12 @@ class NavigationStateStoreTest {
         return core.navigation
     }
 
-    private fun stored(): String? =
-        core.connection.database.settingQueries
-            .get(SettingKeys.LAST_AREA)
-            .executeAsOneOrNull()
-            ?.value_
+    /** The last area as the app exports it, or null when none is kept. */
+    private suspend fun stored(): String? =
+        core
+            .exported()
+            .settings[SettingKeys.LAST_AREA]
+            ?.toString()
 
     @Test
     fun noSavedAreaOpensLibrary() =
@@ -125,6 +127,7 @@ class NavigationStateStoreTest {
     fun unknownFieldsWrittenByANewerVersionSurvive() =
         runTest {
             val store = store()
+            // A value with a field only a newer version writes: today's app can't produce it.
             core.connection.database.settingQueries.upsert(
                 SettingKeys.LAST_AREA,
                 """{"area":"playlists","at":1,"scroll":42}""",

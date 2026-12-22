@@ -1,5 +1,8 @@
 package app.metime.core.fakes
 
+import app.metime.core.AppCore
+import app.metime.core.feed.ChangeResult
+import app.metime.core.feed.NewItem
 import app.metime.core.library.LibraryConnection
 import app.metime.core.library.model.ContentItem
 import app.metime.core.library.model.EngagementEvent
@@ -9,9 +12,15 @@ import app.metime.core.library.model.Note
 import app.metime.core.library.model.Playlist
 import app.metime.core.library.model.PlaylistEntry
 import app.metime.core.library.model.toRow
+import app.metime.core.playlists.PlaylistAddResult
+import app.metime.core.playlists.PlaylistCreateResult
+import app.metime.core.playlists.PlaylistTarget
 import okio.FileSystem
 import okio.Path
 import okio.use
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.Uuid
 
 /** Deterministic test data (Constitution IX: tests create their own data). */
@@ -68,7 +77,52 @@ object LibraryFixtures {
                 BASE_TIME + n,
         )
 
-    /** Fills an open library with [items] items, one note and one event per item, and two playlists. */
+    /**
+     * Fills [core]'s open library the way the app does (the user's rule: tests act through the app's
+     * own code): [items] items saved one second apart by [clock], each marked finished once (its
+     * "finished" event) and placed in one of two playlists. Each item also gets one note, the one
+     * thing written directly: the app has no way to write a note yet. Returns the items' ids, oldest
+     * first; item n of [item] is at index n - 1, with the same kind, source, address and title.
+     */
+    suspend fun populate(
+        core: AppCore,
+        clock: FakeClock,
+        items: Int,
+        longTitles: Boolean = true,
+    ): List<String> {
+        val playlists =
+            listOf(playlist(1), playlist(2)).map {
+                assertIs<PlaylistCreateResult.Created>(core.playlists.create(it.name)).playlistId
+            }
+        return (1..items).map { n ->
+            clock.advance(1.seconds)
+            val fixture = item(n, longTitles)
+            val id =
+                core.items.add(
+                    NewItem(
+                        fixture.kind,
+                        fixture.source,
+                        fixture.url!!,
+                        fixture.title,
+                        fixture.thumbnailUrl,
+                        fixture.durationSeconds,
+                    ),
+                )
+            assertEquals(ChangeResult.Changed, core.items.markFinished(id))
+            assertIs<PlaylistAddResult.Added>(core.playlists.add(playlists[n % 2], PlaylistTarget.Item(id)))
+            // No notes API in the app yet: the note is the one row written directly.
+            core.connection.database.noteQueries
+                .insert(note(n, id).toRow())
+            id
+        }
+    }
+
+    /**
+     * Fills an open library with [items] items, one note and one event per item, and two playlists,
+     * by writing rows directly. Only for bulk fixtures (thousands of items, performance and size
+     * tests), where saving each through the app would be impractically slow; everything else uses
+     * the [populate] that goes through the app.
+     */
     fun populate(
         connection: LibraryConnection,
         items: Int,

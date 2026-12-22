@@ -7,6 +7,7 @@ import app.metime.core.AppCore
 import app.metime.core.StartupState
 import app.metime.core.fakes.LibraryFixtures
 import app.metime.core.fakes.TestPlatformServices
+import app.metime.core.fakes.feedItems
 import app.metime.core.fakes.testDriverFactory
 import app.metime.core.library.model.toRow
 import app.metime.core.platform.DatabaseDriverFactory
@@ -15,6 +16,7 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertTrue
 
 /**
  * T087 (research.md R9): after the upgrade to schema 2, existing items get recognised identities on
@@ -62,31 +64,41 @@ class IdentityBackfillTest {
             assertIs<StartupState.Ready>(it.start())
         }
 
-    /** A library as the v1 → v2 migration leaves it: each item's identity is its own link. */
+    /**
+     * A library as the v1 → v2 migration leaves it: each item's identity is its own link. Written
+     * directly: these are rows an older version wrote, which today's app can't produce (it saves
+     * every item with its recognised identity), and the pending backfill marker the migration sets.
+     */
     private suspend fun upgradedLibrary(vararg urls: String): List<String> {
         val core = started()
-        val db = core.connection.database
-        val ids =
-            urls.mapIndexed { n, url ->
-                val item =
-                    LibraryFixtures
-                        .item(
-                            n,
-                            longTitle = false,
-                        ).copy(url = url, identityKey = url, createdAt = 1_000L + n)
-                db.contentItemQueries.insert(item.toRow())
-                item.id
-            }
-        db.libraryMetaQueries.setValue(IdentityBackfill.DONE_KEY, "")
+        val ids = core.insertOldItems(urls.toList())
+        core.connection.database.libraryMetaQueries
+            .setValue(IdentityBackfill.DONE_KEY, "")
         core.close()
+        cores.remove(core)
         return ids
     }
 
-    private fun AppCore.keyOf(id: String): String? =
-        connection.database.contentItemQueries
-            .selectById(id)
-            .executeAsOne()
-            .identity_key
+    /** Items as an older version saved them, keyed by their plain link (see [upgradedLibrary]). */
+    private fun AppCore.insertOldItems(
+        urls: List<String>,
+        first: Int = 0,
+    ): List<String> =
+        urls.mapIndexed { n, url ->
+            val item =
+                LibraryFixtures
+                    .item(
+                        first + n,
+                        longTitle = false,
+                    ).copy(url = url, identityKey = url, createdAt = 1_000L + first + n)
+            connection.database.contentItemQueries
+                .insert(item.toRow())
+            item.id
+        }
+
+    /** What sharing [url] finds: the item it's already saved as, or null when it's saved anew. */
+    private suspend fun AppCore.sharing(url: String): String? =
+        (capture.capture(SharePayload(text = url)) as? CaptureOutcome.AlreadySaved)?.itemId
 
     @Test
     fun existingItemsGetRecognisedIdentities() =
@@ -94,13 +106,10 @@ class IdentityBackfillTest {
             val (video, article) =
                 upgradedLibrary("https://youtu.be/dQw4w9WgXcQ?si=abc", "https://example.com/a?utm_source=x&id=7")
             val core = started()
-            assertEquals("youtube:dQw4w9WgXcQ", core.keyOf(video))
-            assertEquals("https://example.com/a?id=7", core.keyOf(article))
-            // Sharing the same video in another form now finds it.
-            assertEquals(
-                CaptureOutcome.AlreadySaved(video),
-                core.capture.capture(SharePayload(text = "https://www.youtube.com/watch?v=dQw4w9WgXcQ")),
-            )
+            // Sharing the same video in another form now finds it (identity youtube:dQw4w9WgXcQ) ...
+            assertEquals(video, core.sharing("https://www.youtube.com/watch?v=dQw4w9WgXcQ"))
+            // ... and the article without its tracking parameter (identity https://example.com/a?id=7).
+            assertEquals(article, core.sharing("https://example.com/a?id=7"))
         }
 
     @Test
@@ -109,20 +118,23 @@ class IdentityBackfillTest {
             val (older, newer) =
                 upgradedLibrary("https://youtu.be/dQw4w9WgXcQ", "https://www.youtube.com/watch?v=dQw4w9WgXcQ")
             val core = started()
-            assertEquals("youtube:dQw4w9WgXcQ", core.keyOf(older), "the older one gets the identity")
-            assertEquals(
-                "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-                core.keyOf(newer),
-                "the other keeps its plain key",
-            )
-            assertEquals(
-                2L,
-                core.connection.database.contentItemQueries
-                    .count()
-                    .executeAsOne(),
-                "never merged",
-            )
             assertEquals(1, core.identityBackfillCollisions)
+            assertEquals(setOf(older, newer), core.feedItems().map { it.id }.toSet(), "never merged")
+            // The older one gets the identity: the video shared in any form finds it, never the other
+            // (which keeps its plain key) and never a third card.
+            assertEquals(
+                older,
+                core.sharing("https://youtu.be/dQw4w9WgXcQ?si=again"),
+                "the older one gets the identity",
+            )
+            assertEquals(
+                older,
+                core.sharing("https://www.youtube.com/watch?v=dQw4w9WgXcQ"),
+                "even its plain address finds the older one",
+            )
+            // The newer item's own key (its plain link, kept) isn't checked: no app path reads it back,
+            // since every share of that link now finds the older item. That both stay is checked below.
+            assertEquals(setOf(older, newer), core.feedItems().map { it.id }.toSet())
         }
 
     @Test
@@ -137,14 +149,17 @@ class IdentityBackfillTest {
                 }
             val ids = upgradedLibrary(*urls.toTypedArray())
             val core = started()
-            assertEquals("youtube:vid00000000", core.keyOf(ids.first()))
-            assertEquals("youtube:vid${(urls.size - 1).toString().padStart(8, '0')}", core.keyOf(ids.last()))
-            assertEquals(
-                "done",
-                core.connection.database.libraryMetaQueries
-                    .getValue(IdentityBackfill.DONE_KEY)
-                    .executeAsOne(),
-            )
+            assertEquals(ids.first(), core.sharing("https://www.youtube.com/watch?v=vid00000000"))
+            val last = (urls.size - 1).toString().padStart(8, '0')
+            assertEquals(ids.last(), core.sharing("https://www.youtube.com/watch?v=vid$last"))
+            // Done: an old-style row that turns up afterwards (written directly, as an older version
+            // would) is left as it is on the next start, so the backfill didn't run again.
+            val straggler = core.insertOldItems(listOf("https://youtu.be/late0000000"), first = urls.size).single()
+            core.close()
+            cores.remove(core)
+            val again = started()
+            assertEquals(null, again.sharing("https://www.youtube.com/watch?v=late0000000"), "not run again")
+            assertTrue(again.feedItems().any { it.id == straggler })
         }
 
     /** Batch 7 review: a full disk (or any storage failure) during the backfill never stops the app opening. */
@@ -158,6 +173,10 @@ class IdentityBackfillTest {
             cores.clear()
             failingKeys.failures = 0
             val core = started()
-            assertEquals("youtube:dQw4w9WgXcQ", core.keyOf(video), "finished on the next start")
+            assertEquals(
+                video,
+                core.sharing("https://www.youtube.com/watch?v=dQw4w9WgXcQ"),
+                "finished on the next start",
+            )
         }
 }

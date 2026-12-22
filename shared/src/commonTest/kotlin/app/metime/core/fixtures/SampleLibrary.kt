@@ -76,7 +76,11 @@ object SampleLibrary {
             "Field recording: dawn chorus in an old orchard",
         )
 
-    /** Fills an open, empty library with [items] items. */
+    /**
+     * Fills an open, empty library with [items] items. A bulk fixture (thousands of items, for
+     * performance checks and debug builds): rows are written directly, since saving each through
+     * the app would be impractically slow.
+     */
     fun populate(
         connection: LibraryConnection,
         items: Int,

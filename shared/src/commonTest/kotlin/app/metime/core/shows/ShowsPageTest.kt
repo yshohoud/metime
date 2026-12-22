@@ -1,5 +1,6 @@
 package app.metime.core.shows
 
+import app.metime.core.fakes.exported
 import app.metime.core.library.model.ItemState
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
@@ -13,7 +14,6 @@ import kotlin.test.assertTrue
 /** T051 (research R10, FR-050): a post's page, and how each kind of episode opens. */
 class ShowsPageTest {
     private val t = ShowsTestSupport()
-    private val db get() = t.core.connection.database
     private val blog = "https://notes.example.org/atom.xml"
     private val podcast = "https://slow.example.com/feed.xml"
 
@@ -77,27 +77,31 @@ class ShowsPageTest {
 
             session.shown(at = 1_000)
             session.hidden(at = 6_000)
-            assertEquals(ItemState.Unplayed.raw, row(post.id).state, "5 s isn't reading yet")
-            assertEquals(0L, row(post.id).is_new, "seen once shown")
+            assertEquals(ItemState.Unplayed, t.episode(id, post.id).state, "5 s isn't reading yet")
+            assertFalse(t.episode(id, post.id).isNew, "seen once shown")
             session.shown(at = 10_000)
             session.close(at = 16_000)
-            assertEquals(ItemState.InProgress.raw, row(post.id).state, "11 s on screen in all (feature 004's rule)")
+            assertEquals(
+                ItemState.InProgress,
+                t.episode(id, post.id).state,
+                "11 s on screen in all (feature 004's rule)",
+            )
 
-            val events = db.engagementEventQueries.listByItem(id).executeAsList()
+            val events = t.core.exported().events(id)
             assertEquals(listOf("opened", "time_spent"), events.map { it.type }.sorted())
-            assertTrue(events.all { it.episode_id == post.id })
+            assertTrue(events.all { it.episodeId == post.id })
             val time = events.single { it.type == "time_spent" }
-            assertEquals(11L, time.duration_seconds)
-            assertEquals(1L, time.is_estimated, "time on screen is an estimate")
+            assertEquals(11L, time.durationSeconds)
+            assertTrue(time.isEstimated, "time on screen is an estimate")
 
             // Closed: nothing more is recorded.
             session.shown(at = 20_000)
             session.close(at = 60_000)
             assertEquals(
                 2,
-                db.engagementEventQueries
-                    .listByItem(id)
-                    .executeAsList()
+                t.core
+                    .exported()
+                    .events(id)
                     .size,
             )
         }
@@ -112,7 +116,7 @@ class ShowsPageTest {
             val session = assertIs<EpisodeOpenResult.Reader>(t.core.shows.openEpisode(post.id)).session
             session.shown(at = 0)
             session.close(at = 30_000)
-            assertEquals(ItemState.Finished.raw, row(post.id).state)
+            assertEquals(ItemState.Finished, t.episode(id, post.id).state)
         }
 
     @Test
@@ -139,8 +143,6 @@ class ShowsPageTest {
             assertIs<EpisodeOpenResult.Reader>(t.core.shows.openEpisode(pdf.id))
             assertEquals(EpisodeOpenResult.NotFound, t.core.shows.openEpisode("no-such-episode"))
         }
-
-    private fun row(id: String) = db.feedEpisodeQueries.selectById(id).executeAsOne()
 
     private fun assertIsNotNull(page: EpisodePage?): EpisodePage {
         assertTrue(page != null)

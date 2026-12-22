@@ -30,7 +30,7 @@ class ExportAtomicityTest {
         AppCore(platform.services).also {
             cores += it
             assertIs<StartupState.Ready>(it.start())
-            if (items > 0) LibraryFixtures.populate(it.connection, items, longTitles = false)
+            if (items > 0) LibraryFixtures.populate(it, platform.clock, items, longTitles = false)
         }
 
     private fun files() = if (fs.exists(exports)) fs.list(exports).map { it.name } else emptyList()
@@ -38,7 +38,10 @@ class ExportAtomicityTest {
     @Test
     fun cancellingMidwayLeavesNothingBehind() =
         runTest {
-            val core = started(items = 2_000)
+            val core = started()
+            // A bulk fixture: enough items that the export reports progress before it ends, too many
+            // to save one by one through the app in a unit test.
+            LibraryFixtures.populate(core.connection, items = 2_000, longTitles = false)
             // first() stops collecting after the first progress update, which cancels the export.
             assertIs<ExportProgress.Writing>(core.export.export().first())
             assertEquals(emptyList(), files())

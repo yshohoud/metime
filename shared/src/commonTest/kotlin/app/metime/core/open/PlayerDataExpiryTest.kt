@@ -73,6 +73,7 @@ class PlayerDataExpiryTest {
             t.start()
             val bad = watched()
             val good = watched("9bZkp7q19f0")
+            // A row breaking a newer rule: today's app never saves a non-web address, so it is written directly.
             t.core.connection.driver.execute(
                 null,
                 "UPDATE content_item SET url = 'ftp://example.com/a' WHERE id = '$bad'",

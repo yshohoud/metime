@@ -1,8 +1,8 @@
 package app.metime.core.capture
 
+import app.metime.core.fakes.exported
 import app.metime.core.fakes.testResource
 import app.metime.core.library.model.ItemKind
-import app.metime.core.library.model.toDomain
 import app.metime.core.shows.AddFailure
 import app.metime.core.shows.AddResult
 import app.metime.core.shows.Credentials
@@ -32,11 +32,8 @@ class AddLinkTest {
         credentials: Credentials? = null,
     ) = t.core.addLink.add(text, credentials)
 
-    private fun items() =
-        t.core.connection.database.contentItemQueries
-            .listBySavedAt(100, 0)
-            .executeAsList()
-            .map { it.toDomain() }
+    /** The library's items as the app exports them. */
+    private suspend fun items() = t.core.exported().items
 
     private fun page(
         url: String,
@@ -111,7 +108,7 @@ class AddLinkTest {
             page("https://blog.example.com", announcesFeed)
             val id = assertIs<AddResult.Added>(add("blog.example.com")).itemId
             assertEquals(AddResult.AlreadyThere(id), add(feed))
-            assertEquals(ItemKind.Show, items().single().kind)
+            assertEquals(ItemKind.Show.raw, items().single().kind)
         }
 
     /** YouTube's channels announce a feed: following one still works. */
@@ -152,7 +149,7 @@ class AddLinkTest {
             val plain = "https://blog.example.com?p=123"
             page(plain, """<meta property="og:type" content="article">$announcesFeed""")
             assertEquals(saved, add(plain))
-            assertEquals(2, items().count { it.kind != ItemKind.Show })
+            assertEquals(2, items().count { it.kind != ItemKind.Show.raw })
         }
 
     /** Review M3: a 401 that offers no way to sign in isn't a private feed. */
@@ -270,7 +267,7 @@ class AddLinkTest {
             val failing = "https://busy.example.com/feed.xml"
             page(failing, status = 500)
             assertEquals(saved, add(failing))
-            assertTrue(items().all { it.kind == ItemKind.Show })
+            assertTrue(items().all { it.kind == ItemKind.Show.raw })
         }
 
     /** It would be saved as a show that can never update: the reason is said instead. */
@@ -334,10 +331,9 @@ class AddLinkTest {
             assertNull(item.thumbnailUrl)
             assertEquals(
                 1,
-                t.core.connection.database.detailsLookupQueries
-                    .forItem(item.id)
-                    .executeAsList()
-                    .size,
+                t.core.lookups
+                    .due()
+                    .count { it.itemId == item.id },
             )
         }
 }

@@ -9,6 +9,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -25,6 +26,24 @@ class ShowRefresherTest {
     private suspend fun added(): String {
         t.serve(feed, "cases/rss-podcast.xml", etag = "\"v1\"")
         return assertIs<AddResult.Added>(t.core.shows.add(feed)).itemId.also { t.nextOutcome() }
+    }
+
+    /** A show added with a user and password in its address: the app keeps them for its host. */
+    private suspend fun addedWithSignIn(): String {
+        t.serve(feed, "cases/rss-podcast.xml", etag = "\"v1\"")
+        val id =
+            assertIs<AddResult.Added>(t.core.shows.add("https://u:p@slow.example.com/feed.xml")).itemId.also {
+                t.nextOutcome()
+            }
+        val stored =
+            t.platform.credentials.entries
+                .getValue(id)
+        assertEquals("slow.example.com", stored.host)
+        assertEquals(Credentials("u", "p"), stored.credentials)
+        val show = t.core.shows.show(id)!!
+        assertTrue(show.hasCredentials)
+        assertFalse(show.needsSignIn)
+        return id
     }
 
     private suspend fun check(id: String): CheckStatus.Done {
@@ -145,10 +164,7 @@ class ShowRefresherTest {
     fun aPermanentRedirectMovesTheFeedAndDropsCredentialsForAnotherHost() =
         runTest {
             t.start().runFetcher(backgroundScope)
-            val id = added()
-            t.platform.credentials.entries[id] = StoredCredentials("slow.example.com", Credentials("u", "p"))
-            t.core.connection.database.feedShowQueries
-                .setSignIn(0, 1, 0, id)
+            val id = addedWithSignIn()
             val moved = "https://new.example.net/feed.xml"
             t.responses[feed] = {
                 body(
@@ -160,13 +176,7 @@ class ShowRefresherTest {
                 )
             }
             assertEquals(CheckOutcome.OK, check(id).outcome)
-            assertEquals(
-                moved,
-                t.core.connection.database.feedShowQueries
-                    .selectById(id)
-                    .executeAsOne()
-                    .feed_url,
-            )
+            assertEquals(moved, t.feedUrl(id))
             assertTrue(id !in t.platform.credentials.entries)
             assertTrue(
                 t.core.shows
@@ -285,7 +295,7 @@ class ShowRefresherTest {
                     .replaceFirst("<channel>", "<channel><itunes:new-feed-url>$moved</itunes:new-feed-url>")
             t.responses[feed] = { body(feed, text.encodeToByteArray()) }
             assertEquals(CheckOutcome.OK, check(id).outcome)
-            assertEquals(moved, row(id).feed_url)
+            assertEquals(moved, t.feedUrl(id))
             assertEquals(id, (t.core.shows.add(moved) as AddResult.AlreadyThere).itemId, "found at its new address")
         }
 
@@ -293,10 +303,7 @@ class ShowRefresherTest {
     fun aMoveOnTheSameHostKeepsTheSignIn() =
         runTest {
             t.start().runFetcher(backgroundScope)
-            val id = added()
-            t.platform.credentials.entries[id] = StoredCredentials("slow.example.com", Credentials("u", "p"))
-            t.core.connection.database.feedShowQueries
-                .setSignIn(0, 1, 0, id)
+            val id = addedWithSignIn()
             val moved = "https://slow.example.com/podcast/feed.xml"
             t.responses[feed] = {
                 body(
@@ -308,19 +315,18 @@ class ShowRefresherTest {
                 )
             }
             assertEquals(CheckOutcome.OK, check(id).outcome)
-            assertEquals(moved, row(id).feed_url)
+            assertEquals(moved, t.feedUrl(id))
             assertTrue(id in t.platform.credentials.entries)
-            assertEquals(0L, row(id).needs_sign_in)
+            val show = t.core.shows.show(id)!!
+            assertFalse(show.needsSignIn)
+            assertTrue(show.hasCredentials)
         }
 
     @Test
     fun aMoveToAnotherPortOfTheHostDropsTheSignIn() =
         runTest {
             t.start().runFetcher(backgroundScope)
-            val id = added()
-            t.platform.credentials.entries[id] = StoredCredentials("slow.example.com", Credentials("u", "p"))
-            t.core.connection.database.feedShowQueries
-                .setSignIn(0, 1, 0, id)
+            val id = addedWithSignIn()
             val moved = "https://slow.example.com:8443/feed.xml"
             t.responses[feed] = {
                 body(
@@ -332,15 +338,14 @@ class ShowRefresherTest {
                 )
             }
             assertEquals(CheckOutcome.OK, check(id).outcome)
-            assertEquals(moved, row(id).feed_url)
+            assertEquals(moved, t.feedUrl(id))
             assertTrue(id !in t.platform.credentials.entries, "another port is another site (US4 review)")
-            assertEquals(1L, row(id).needs_sign_in)
+            assertTrue(
+                t.core.shows
+                    .show(id)!!
+                    .needsSignIn,
+            )
         }
-
-    private fun row(id: String) =
-        t.core.connection.database.feedShowQueries
-            .selectById(id)
-            .executeAsOne()
 
     @Test
     fun aDeletedShowIsNeverFetched() =

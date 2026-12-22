@@ -189,8 +189,8 @@ class ShowsTest {
         assertNull(lookup.headers["Referer"])
         assertTrue(lookup.headers["User-Agent"].orEmpty().startsWith("MeTime/"))
         // The Apple link's show merged into the shared feed's (FR-014): one item.
-        compose.waitUntil(TIMEOUT_MS) { LibraryRows.items(TestApp.app).size == 1 }
-        assertEquals("Fake Mornings", LibraryRows.items(TestApp.app).single().title)
+        compose.waitUntil(TIMEOUT_MS) { LibraryRows.items().size == 1 }
+        assertEquals("Fake Mornings", LibraryRows.items().single().title)
     }
 
     @Test
@@ -208,7 +208,7 @@ class ShowsTest {
         launch()
         add("/plain/")
         compose.awaitNode(hasText("Saved to Me Time"))
-        val item = LibraryRows.items(TestApp.app).single()
+        val item = LibraryRows.items().single()
         assertEquals(feeds.url("/plain/"), item.url)
         compose.awaitTag("feed_item_${item.id}")
     }
@@ -220,7 +220,7 @@ class ShowsTest {
         compose.awaitTag("add_save_link")
         compose.onNodeWithTag("add_save_link").performScrollTo().performClick()
         compose.awaitNode(hasText("Saved to Me Time"))
-        assertEquals(feeds.url("/two/"), LibraryRows.items(TestApp.app).single().url)
+        assertEquals(feeds.url("/two/"), LibraryRows.items().single().url)
     }
 
     @Test
@@ -234,7 +234,7 @@ class ShowsTest {
         compose.onNodeWithTag("show_back").performClick()
         // The first fill makes only the newest new (R7): the card says "1 new" until all are seen.
         compose.awaitNode(card("1 new"))
-        val id = LibraryRows.items(TestApp.app).single().id
+        val id = LibraryRows.items().single().id
         compose.onNodeWithTag("feed_item_$id").performTouchInput { longClick() }
         compose.onNodeWithTag("menu_mark_all_seen").performClick()
         compose.waitUntil(TIMEOUT_MS) { compose.onAllNodes(card("1 new")).fetchSemanticsNodes().isEmpty() }
@@ -282,12 +282,12 @@ class ShowsTest {
         share(feeds.url("/blog/"))
         runBlocking { TestListenableWorkerBuilder<DetailsLookupWorker>(TestApp.app).build().doWork() }
         launch()
-        val page = LibraryRows.items(TestApp.app).single().id
+        val page = LibraryRows.items().single().id
         compose.awaitTag("feed_item_$page")
         compose.onNodeWithTag("feed_item_$page").performTouchInput { longClick() }
         compose.onNodeWithTag("menu_follow").performClick()
         compose.awaitEpisode("Episode 3")
-        compose.waitUntil(TIMEOUT_MS) { LibraryRows.items(TestApp.app).size == 2 }
+        compose.waitUntil(TIMEOUT_MS) { LibraryRows.items().size == 2 }
     }
 
     private fun share(text: String) {

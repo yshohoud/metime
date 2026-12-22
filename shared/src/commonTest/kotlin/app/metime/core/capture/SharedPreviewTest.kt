@@ -3,14 +3,15 @@ package app.metime.core.capture
 import app.metime.core.AppCore
 import app.metime.core.StartupState
 import app.metime.core.fakes.TestPlatformServices
-import app.metime.core.library.model.toDomain
+import app.metime.core.fakes.exported
+import app.metime.core.fakes.feedItem
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
-import kotlin.test.assertTrue
 
 /** T031: what the sharing app hands over is used first, with no request (FR-015 step 1, research.md R6a). */
 class SharedPreviewTest {
@@ -20,11 +21,8 @@ class SharedPreviewTest {
     @AfterTest
     fun tearDown() = core.close()
 
-    private fun item(id: String) =
-        core.connection.database.contentItemQueries
-            .selectById(id)
-            .executeAsOne()
-            .toDomain()
+    /** The item's details as the app exports them. */
+    private suspend fun metadata(id: String) = core.exported().item(id).metadata
 
     @Test
     fun theSharedPictureIsKeptWhenTheItemIsSaved() =
@@ -38,8 +36,9 @@ class SharedPreviewTest {
             val id = assertIs<CaptureOutcome.Saved>(core.capture.capture(payload)).itemId
             val picture = platform.locations.picturesDir / "$id.jpg"
             assertEquals("JPEG:IMG-preview", platform.services.fileSystem.read(picture) { readUtf8() })
-            val metadata = item(id).metadata
-            assertTrue("\"picture_kept\":true" in metadata && "\"picture_step\":1" in metadata, metadata)
+            val metadata = metadata(id)
+            assertEquals(JsonPrimitive(true), metadata["picture_kept"], metadata.toString())
+            assertEquals(JsonPrimitive(1), metadata["picture_step"], metadata.toString())
             assertFalse(
                 platform.services.fileSystem
                     .list(platform.locations.inboxDir)
@@ -57,7 +56,7 @@ class SharedPreviewTest {
                         SharePayload(url = "https://example.com/a", preview = SharedPreview("From the app", null)),
                     ),
                 ).itemId
-            assertEquals("From the app", item(id).title)
+            assertEquals("From the app", core.feedItem(id).title)
         }
 
     @Test
@@ -71,6 +70,6 @@ class SharedPreviewTest {
                 )
             val id = assertIs<CaptureOutcome.Saved>(core.capture.capture(payload)).itemId
             assertFalse(platform.services.fileSystem.exists(platform.locations.picturesDir / "$id.jpg"))
-            assertFalse("picture_kept" in item(id).metadata)
+            assertFalse("picture_kept" in metadata(id))
         }
 }

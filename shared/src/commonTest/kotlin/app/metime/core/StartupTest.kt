@@ -1,6 +1,7 @@
 package app.metime.core
 
 import app.metime.core.fakes.TestPlatformServices
+import app.metime.core.fakes.feedItems
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -30,12 +31,7 @@ class StartupTest {
             val state = assertIs<StartupState.ReadyLowStorage>(core.start())
             assertEquals(49L * 1024 * 1024, state.freeBytes)
             // The library still opened.
-            assertEquals(
-                0L,
-                core.connection.database.contentItemQueries
-                    .count()
-                    .executeAsOne(),
-            )
+            assertTrue(core.feedItems().isEmpty())
         }
 
     /** Constitution III v2.0: startup starts only crash reports and usage diagnostics, nothing else. */

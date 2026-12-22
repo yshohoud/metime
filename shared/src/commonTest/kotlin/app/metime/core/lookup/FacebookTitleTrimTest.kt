@@ -5,6 +5,7 @@ import app.metime.core.StartupState
 import app.metime.core.capture.CaptureOutcome
 import app.metime.core.capture.SharePayload
 import app.metime.core.fakes.TestPlatformServices
+import app.metime.core.fakes.feedItem
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -36,6 +37,7 @@ class FacebookTitleTrimTest {
                 save("https://www.facebook.com/reel/1000000000000001/", "48K views · 91K reactions | A morning run")
             val plain = save("https://www.facebook.com/somepage/posts/1", "Fresh bread today")
             val other = save("https://example.com/a", "Prices | Example shop")
+            // A one-time upgrade of rows an older version wrote: run it again by clearing its done-marker.
             core.connection.database.libraryMetaQueries
                 .setValue(FacebookTitleTrim.FACEBOOK_TRIM_DONE_KEY, "")
 
@@ -50,6 +52,7 @@ class FacebookTitleTrimTest {
     fun aTitleThatIsOnlyFacebooksPageTitleKeepsItsName() =
         runTest {
             val post = save("https://www.facebook.com/somepage/posts/2", "Jane's 40th birthday | Facebook")
+            // A one-time upgrade of rows an older version wrote: run it again by clearing its done-marker.
             core.connection.database.libraryMetaQueries
                 .setValue(FacebookTitleTrim.FACEBOOK_TRIM_DONE_KEY, "")
 
@@ -62,18 +65,15 @@ class FacebookTitleTrimTest {
         runTest {
             val reel = save("https://www.facebook.com/reel/1000000000000002/", "12 views | A run")
             val good = save("https://www.facebook.com/reel/1000000000000003/", "9 views | A swim")
+            // A row an older version wrote that breaks a newer rule (details that aren't an object), and
+            // the upgrade's done-marker cleared so it runs again: neither can today's app write.
             val db = core.connection.database
             db.contentItemQueries.setMetadata("[]", 1L, reel)
             db.libraryMetaQueries.setValue(FacebookTitleTrim.FACEBOOK_TRIM_DONE_KEY, "")
 
             assertEquals(1, trim())
-            assertEquals(
-                "12 views | A run",
-                db.contentItemQueries
-                    .selectById(reel)
-                    .executeAsOne()
-                    .title,
-            )
+            assertEquals("12 views | A run", core.feedItem(reel).title)
+            assertEquals("12 views | A run", core.item(reel).title)
             assertEquals("A swim", core.item(good).title)
         }
 }

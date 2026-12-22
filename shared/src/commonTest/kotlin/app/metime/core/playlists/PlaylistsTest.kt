@@ -1,6 +1,8 @@
 package app.metime.core.playlists
 
+import app.metime.core.fakes.feedItems
 import app.metime.core.library.model.ItemKind
+import app.metime.core.shows.CheckOutcome
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
@@ -19,6 +21,15 @@ class PlaylistsTest {
 
     private suspend fun create(name: String): String =
         assertIs<PlaylistCreateResult.Created>(playlists.create(name)).playlistId
+
+    /** Saves [count] articles and adds each to [list], as the user would one by one. */
+    private suspend fun fill(
+        list: String,
+        count: Int,
+    ) = (1..count).forEach {
+        val item = support.item(1_000 + it, kind = ItemKind.Article, source = "web", url = "https://example.com/a/$it")
+        assertIs<PlaylistAddResult.Added>(playlists.add(list, PlaylistTarget.Item(item)))
+    }
 
     private suspend fun entryIds(playlistId: String): List<String> = playlists.entries(playlistId).entries.map { it.id }
 
@@ -92,21 +103,8 @@ class PlaylistsTest {
         runTest {
             support.start()
             val list = create("Big")
-            val db = support.core.connection.database
-            lateinit var episodes: List<String>
-            db.transaction { episodes = support.show(1, episodes = PlaylistRules.PLAYLIST_ENTRY_LIMIT + 1).second }
-            db.transaction {
-                episodes.take(PlaylistRules.PLAYLIST_ENTRY_LIMIT).forEachIndexed { i, id ->
-                    db.playlistQueries.insertEntryAt(
-                        "00000000-0000-4000-8000-${i.toString().padStart(12, '0')}",
-                        list,
-                        null,
-                        id,
-                        i.toLong(),
-                        0,
-                    )
-                }
-            }
+            fill(list, PlaylistRules.PLAYLIST_ENTRY_LIMIT)
+            val (_, episodes) = support.show(1, episodes = 1)
             assertEquals(
                 PlaylistAddResult.Full(PlaylistRules.PLAYLIST_ENTRY_LIMIT),
                 playlists.add(list, PlaylistTarget.Episode(episodes.last())),
@@ -177,10 +175,12 @@ class PlaylistsTest {
             val removed = assertIs<PlaylistRemoveResult.Removed>(playlists.remove(list, e3)).token
             assertEquals(listOf(e2, e1), entryIds(list))
             assertEquals(
-                3L,
-                support.core.connection.database.contentItemQueries
-                    .countLive()
-                    .executeAsOne(),
+                items.toSet(),
+                support.core
+                    .feedItems()
+                    .map { it.id }
+                    .toSet(),
+                "the Library keeps all three",
             )
             assertEquals(PlaylistUndoResult.Restored, playlists.undoRemove(removed))
             assertEquals(listOf(e2, e3, e1), entryIds(list))
@@ -221,18 +221,14 @@ class PlaylistsTest {
             support.start()
             val list = create("Old name")
             val other = create("Other")
-            playlists.add(list, PlaylistTarget.Item(support.item(1)))
+            val item = support.item(1)
+            playlists.add(list, PlaylistTarget.Item(item))
             assertEquals(PlaylistRenameResult.NameTaken, playlists.rename(list, "other"))
             assertEquals(PlaylistRenameResult.Renamed, playlists.rename(list, "New name"))
             assertEquals("New name", playlists.get(list).first()?.name)
             assertEquals(PlaylistDeleteResult.Deleted, playlists.delete(list))
             assertEquals(null, playlists.get(list).first())
-            assertEquals(
-                1L,
-                support.core.connection.database.contentItemQueries
-                    .countLive()
-                    .executeAsOne(),
-            )
+            assertEquals(listOf(item), support.core.feedItems().map { it.id }, "the Library keeps the item")
             assertEquals(PlaylistUndoResult.Restored, playlists.undoDelete(list))
             assertEquals(1, playlists.get(list).first()?.entryCount)
             assertEquals(PlaylistRenameResult.NotFound, playlists.rename("00000000-0000-4000-8000-00000000dead", "x"))
@@ -255,14 +251,14 @@ class PlaylistsTest {
             val list = create("Keep")
             playlists.add(list, PlaylistTarget.Episode(episodes[0]))
 
-            fun inPlaylist() =
-                support.core.connection.database.feedEpisodeQueries
-                    .mergeRows(show)
-                    .executeAsList()
-                    .associate { it.id to it.in_playlist }
-            assertEquals(mapOf(episodes[0] to true, episodes[1] to false), inPlaylist())
+            suspend fun stored() = support.episodesOf(show).associate { it.id to it.inFeed }
+            // Both leave the feed: only the one in a live playlist is kept, as a used episode is (FR-061).
+            assertEquals(CheckOutcome.OK, support.refreshShow(1, show, episodes = listOf(3)).outcome)
+            assertEquals(false, stored()[episodes[0]], "kept, marked as no longer in the feed")
+            assertEquals(null, stored()[episodes[1]], "removed with the refresh")
             playlists.delete(list)
-            assertEquals(mapOf(episodes[0] to false, episodes[1] to false), inPlaylist())
+            assertEquals(CheckOutcome.OK, support.refreshShow(1, show, episodes = listOf(4)).outcome)
+            assertEquals(null, stored()[episodes[0]], "a deleted playlist keeps nothing")
         }
 
     /** Research R2: how each entry plays. */
@@ -274,6 +270,8 @@ class PlaylistsTest {
             val video = support.item(1)
             val article = support.item(2, kind = ItemKind.Article, source = "web", url = "https://example.com/post")
             val gone = support.item(3, kind = ItemKind.Article, source = "web", url = "https://example.com/gone")
+            // Kept direct: no code in today's app marks an item unavailable; the value comes from
+            // another version of the app (the column and its reading are there for it).
             support.core.connection.driver.execute(
                 null,
                 "UPDATE content_item SET availability = 'unavailable' WHERE id = '$gone'",
@@ -344,21 +342,8 @@ class PlaylistsTest {
         runTest {
             support.start()
             val list = create("Full")
-            val db = support.core.connection.database
-            lateinit var episodes: List<String>
-            db.transaction { episodes = support.show(1, episodes = PlaylistRules.PLAYLIST_ENTRY_LIMIT).second }
-            db.transaction {
-                episodes.take(PlaylistRules.PLAYLIST_ENTRY_LIMIT - 1).forEachIndexed { i, id ->
-                    db.playlistQueries.insertEntryAt(
-                        "00000000-0000-4000-8000-${i.toString().padStart(12, '0')}",
-                        list,
-                        null,
-                        id,
-                        i.toLong(),
-                        0,
-                    )
-                }
-            }
+            fill(list, PlaylistRules.PLAYLIST_ENTRY_LIMIT - 1)
+            val (_, episodes) = support.show(1, episodes = 1)
             val item = support.item(1)
             playlists.add(list, PlaylistTarget.Item(item))
             val secondToLast = (PlaylistRules.PLAYLIST_ENTRY_LIMIT - 2).toLong()

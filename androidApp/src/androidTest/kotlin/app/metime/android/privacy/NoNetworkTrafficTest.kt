@@ -154,7 +154,7 @@ class NoNetworkTrafficTest {
                     (
                         core.playlists.create("Quiet") as app.metime.core.playlists.PlaylistCreateResult.Created
                     ).playlistId
-                LibraryRows.items(TestApp.app).take(3).forEach {
+                LibraryRows.items().take(3).forEach {
                     core.playlists.add(
                         id,
                         app.metime.core.playlists.PlaylistTarget
@@ -235,7 +235,7 @@ class NoNetworkTrafficTest {
                     .capture(SharePayload(text = site.url("/article/a")))
                 TestListenableWorkerBuilder<DetailsLookupWorker>(TestApp.app).build().doWork()
             }
-            assertEquals("Why Slow Mornings Matter", LibraryRows.items(TestApp.app).single().title)
+            assertEquals("Why Slow Mornings Matter", LibraryRows.items().single().title)
             val paths = site.requests.map { it.url.encodedPath }
             assertTrue(paths.toString(), paths.all { it.startsWith("/article") || it == "/picture.jpg" })
             assertTrue(site.requests.all { it.headers["Cookie"] == null && it.headers["Referer"] == null })

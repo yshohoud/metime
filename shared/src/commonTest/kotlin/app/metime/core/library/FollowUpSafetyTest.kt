@@ -34,7 +34,7 @@ class FollowUpSafetyTest {
     private suspend fun createLibrary(items: Int) {
         val c = core()
         assertIs<StartupState.Ready>(c.start())
-        LibraryFixtures.populate(c.connection, items)
+        LibraryFixtures.populate(c, platform.clock, items)
         c.close()
     }
 
@@ -138,7 +138,7 @@ class FollowUpSafetyTest {
             val other = TestPlatformServices()
             val source = core(other)
             assertIs<StartupState.Ready>(source.start())
-            LibraryFixtures.populate(source.connection, items = 30)
+            LibraryFixtures.populate(source, other.clock, items = 30)
             source.close()
             val sourceDb = platform.root / "source.db"
             fs.createDirectories(platform.root)

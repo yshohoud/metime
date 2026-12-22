@@ -9,6 +9,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -17,7 +18,6 @@ import kotlin.test.assertTrue
 class ShowsSignInTest {
     private val t = ShowsTestSupport()
     private val store get() = t.platform.credentials
-    private val db get() = t.core.connection.database
     private val feed = "https://private.example.com/feed.xml"
     private val good = Credentials("ana", "right")
     private val goodHeader = "Basic " + okio.ByteString.Companion.run { "ana:right".encodeUtf8().base64() }
@@ -40,7 +40,7 @@ class ShowsSignInTest {
         }
     }
 
-    private fun row(id: String) = db.feedShowQueries.selectById(id).executeAsOne()
+    private suspend fun show(id: String): Show = t.core.shows.show(id)!!
 
     private suspend fun addPrivate(): String {
         servePrivate()
@@ -60,7 +60,7 @@ class ShowsSignInTest {
             servePrivate()
             assertEquals(AddResult.NeedsSignIn("private.example.com", feed), t.core.shows.add(feed))
             assertTrue(t.requests.all { it.authorization == null })
-            assertEquals(0L, db.feedShowQueries.count().executeAsOne())
+            assertTrue(t.noShows(), "nothing saved")
         }
 
     @Test
@@ -74,8 +74,8 @@ class ShowsSignInTest {
             assertEquals("private.example.com", t.requests[1].authorizationHost)
             assertEquals(1, t.requests[1].attempt)
             assertEquals("private.example.com", store.entries[id]?.host)
-            assertEquals(1L, row(id).has_credentials)
-            assertEquals(0L, row(id).needs_sign_in)
+            assertTrue(show(id).hasCredentials)
+            assertFalse(show(id).needsSignIn)
         }
 
     @Test
@@ -110,7 +110,7 @@ class ShowsSignInTest {
             t.core.feedChecks.refresh(id)
             t.nextOutcome()
             assertEquals(CheckOutcome.SIGN_IN_FAILED, t.nextOutcome().outcome)
-            assertEquals(1L, row(id).needs_sign_in)
+            assertTrue(show(id).needsSignIn)
             assertEquals(2, t.requests.size)
 
             // Nothing more is sent until the user signs in again.
@@ -131,14 +131,14 @@ class ShowsSignInTest {
             t.core.feedChecks.refresh(id)
             t.nextOutcome()
             t.nextOutcome()
-            assertEquals(1L, row(id).needs_sign_in)
+            assertTrue(show(id).needsSignIn)
 
             assertEquals(SignInResult.Rejected, t.core.shows.signIn(id, Credentials("ana", "nope")))
             assertEquals("right", store.entries[id]?.credentials?.password, "a rejected sign-in keeps nothing")
             assertEquals(SignInResult.Ok, t.core.shows.signIn(id, Credentials("ana", "new")))
             assertEquals("new", store.entries[id]?.credentials?.password)
-            assertEquals(0L, row(id).needs_sign_in)
-            assertEquals(1L, row(id).has_credentials)
+            assertFalse(show(id).needsSignIn)
+            assertTrue(show(id).hasCredentials)
         }
 
     @Test
@@ -148,7 +148,7 @@ class ShowsSignInTest {
             val id = addPrivate()
             assertEquals(ChangeResult.Changed, t.core.shows.removeSignIn(id))
             assertNull(store.entries[id])
-            assertEquals(0L, row(id).has_credentials)
+            assertFalse(show(id).hasCredentials)
         }
 
     @Test
@@ -162,7 +162,7 @@ class ShowsSignInTest {
             assertEquals(CheckOutcome.SIGN_IN_FAILED, t.nextOutcome().outcome)
             pause(300)
             assertEquals(1, t.requests.size, "no retry without credentials")
-            assertEquals(1L, row(id).needs_sign_in)
+            assertTrue(show(id).needsSignIn)
             assertEquals(SignInResult.Failed(AddFailure.STORAGE), t.core.shows.signIn(id, good))
         }
 
@@ -185,8 +185,8 @@ class ShowsSignInTest {
             t.core.feedChecks.refresh(id)
             assertEquals(CheckOutcome.OK, t.nextOutcome().outcome)
             assertNull(store.entries[id])
-            assertEquals(0L, row(id).has_credentials)
-            assertEquals(1L, row(id).needs_sign_in)
+            assertFalse(show(id).hasCredentials)
+            assertTrue(show(id).needsSignIn)
         }
 
     @Test
@@ -198,7 +198,7 @@ class ShowsSignInTest {
             assertNull(store.entries[id], "removed from the store at once")
             assertEquals(UndoResult.Restored, t.core.items.undoDelete(id))
             assertEquals("right", store.entries[id]?.credentials?.password)
-            assertEquals(1L, row(id).has_credentials)
+            assertTrue(show(id).hasCredentials)
         }
 
     @Test

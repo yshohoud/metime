@@ -1,11 +1,8 @@
 package app.metime.core.feed
 
-import app.metime.core.library.model.EngagementEvent
-import app.metime.core.library.model.EventType
+import app.metime.core.fakes.watch
 import app.metime.core.library.model.ItemKind
 import app.metime.core.library.model.ItemState
-import app.metime.core.library.model.Validation
-import app.metime.core.library.model.toRow
 import app.metime.core.open.OpenTestSupport
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
@@ -20,15 +17,13 @@ class LibraryItemsFinishTest {
     @AfterTest
     fun tearDown() = t.close()
 
-    private fun timeSpent(
+    /** The user opens [id] and reads it for [seconds] (after finishing it: the state stays finished). */
+    private suspend fun timeSpent(
         id: String,
         seconds: Long,
     ) {
-        t.core.connection.database.engagementEventQueries.insert(
-            Validation
-                .validate(EngagementEvent(Validation.newId(), id, EventType.TimeSpent, t.now(), seconds, true, t.now()))
-                .toRow(),
-        )
+        t.advance("1s") // after the finish, so the history's order is certain
+        t.read(id, seconds)
     }
 
     @Test
@@ -52,7 +47,7 @@ class LibraryItemsFinishTest {
             timeSpent(id, 9)
             assertEquals(ChangeResult.Changed, t.core.items.markNotFinished(id))
             assertEquals(ItemState.Unplayed, t.row(id).state)
-            assertEquals(listOf("finished", "time_spent"), t.eventTypes(id), "nothing recorded, history kept")
+            assertEquals(listOf("finished", "opened", "time_spent"), t.eventTypes(id), "nothing recorded, history kept")
         }
 
     @Test
@@ -66,8 +61,15 @@ class LibraryItemsFinishTest {
             assertEquals(ItemState.InProgress, t.row(read).state)
 
             val watched =
-                t.add("https://example.com/v", source = "youtube", kind = ItemKind.Video, durationSeconds = 300)
-            t.setState(watched, ItemState.Finished, progressSeconds = 120)
+                t.add(
+                    "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+                    source = "youtube",
+                    kind = ItemKind.Video,
+                    durationSeconds = 300,
+                )
+            t.core.watch(watched, 120, length = 300)
+            assertEquals(ChangeResult.Changed, t.core.items.markFinished(watched))
+            assertEquals(ItemState.Finished, t.row(watched).state)
             t.core.items.markNotFinished(watched)
             assertEquals(ItemState.InProgress, t.row(watched).state)
             assertEquals(120, t.row(watched).progressSeconds)
@@ -87,7 +89,10 @@ class LibraryItemsFinishTest {
         runTest {
             t.start()
             val id = t.add()
-            t.sql("UPDATE content_item SET state = 'paused_forever' WHERE id = ?", id)
+            // A newer version's state: today's app can't write it, so it is written directly.
+            t.core.connection.driver.execute(null, "UPDATE content_item SET state = 'paused_forever' WHERE id = ?", 1) {
+                bindString(0, id)
+            }
             assertEquals(ChangeResult.Unchanged, t.core.items.markFinished(id))
             assertEquals(ChangeResult.Unchanged, t.core.items.markNotFinished(id))
             assertEquals(ItemState.Unknown("paused_forever"), t.row(id).state)

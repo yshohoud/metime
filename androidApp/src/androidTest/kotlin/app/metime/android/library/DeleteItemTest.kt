@@ -16,6 +16,7 @@ import app.metime.android.MainActivity
 import app.metime.android.R
 import app.metime.android.library.SampleItemsInLibrary.NEWEST_TITLE
 import app.metime.android.library.SampleItemsInLibrary.id
+import app.metime.android.shell.AppExport
 import app.metime.android.shell.TestApp
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -53,20 +54,8 @@ class DeleteItemTest {
 
     private fun shown(n: Int) = compose.onAllNodes(hasTestTag(card(n))).fetchSemanticsNodes().isNotEmpty()
 
-    private fun deletedInLibrary(n: Int): Boolean =
-        TestApp.app.filesDir.resolve("metime/library.db").let {
-            android.database.sqlite.SQLiteDatabase
-                .openDatabase(
-                    it.path,
-                    null,
-                    android.database.sqlite.SQLiteDatabase.OPEN_READONLY,
-                ).use { db ->
-                    db.rawQuery("SELECT deleted_at FROM content_item WHERE id = ?", arrayOf(id(n))).use { c ->
-                        c.moveToFirst() &&
-                            !c.isNull(0)
-                    }
-                }
-        }
+    /** Deleted as the app sees it: its export lists the item among deleted items' history. */
+    private fun deletedInLibrary(n: Int): Boolean = id(n) in AppExport.read().deletedIds
 
     @Test
     fun longPressDeleteHidesTheCardAndUndoBringsItBack() {

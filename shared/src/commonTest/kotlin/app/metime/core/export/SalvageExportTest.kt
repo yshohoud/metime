@@ -6,6 +6,7 @@ import app.metime.core.fakes.FullDiskFileSystem
 import app.metime.core.fakes.LibraryFixtures
 import app.metime.core.fakes.TestPlatformServices
 import app.metime.core.fakes.TestSchemaV2
+import app.metime.core.feed.NewItem
 import app.metime.core.library.DefaultLibrarySchema
 import app.metime.core.library.model.toRow
 import kotlinx.coroutines.flow.last
@@ -23,6 +24,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
 
 /** T090: "Export what can be read" after a failed migration or a repair (FR-010). */
 class SalvageExportTest {
@@ -42,7 +44,7 @@ class SalvageExportTest {
     ) {
         val c = core()
         assertIs<StartupState.Ready>(c.start())
-        LibraryFixtures.populate(c.connection, items)
+        LibraryFixtures.populate(c, platform.clock, items)
         extra(c)
         c.close()
     }
@@ -79,7 +81,8 @@ class SalvageExportTest {
     fun afterARepairTheQuarantinedCopyIsExportedIncludingRowsRepairSkipped() =
         runTest {
             createLibrary(items = 40) { c ->
-                // Progress past the duration: repair rejects it, but the export schema allows it.
+                // Progress past the duration: repair rejects it, but the export schema allows it. A row
+                // breaking a newer rule, as an older version could leave; today's app can't write it.
                 c.connection.database.contentItemQueries.run {
                     val odd =
                         LibraryFixtures.item(9_999, longTitle = false).copy(
@@ -253,8 +256,9 @@ class SalvageExportTest {
             assertIs<StartupState.Ready>(c0.start())
             // Saved after the backup was made.
             (100 until 127).forEach { n ->
-                c0.connection.database.contentItemQueries
-                    .insert(LibraryFixtures.item(n).toRow())
+                platform.clock.advance(1.seconds)
+                val item = LibraryFixtures.item(n)
+                c0.items.add(NewItem(item.kind, item.source, item.url!!, item.title, null, item.durationSeconds))
             }
             c0.close()
             val c = core(TestSchemaV2(fail = true))
@@ -268,7 +272,8 @@ class SalvageExportTest {
     fun rowsThatCantBeIncludedAreCounted() =
         runTest {
             createLibrary(items = 4) { c ->
-                // An ID the database accepts but the export format can't hold (upper case).
+                // An ID the database accepts but the export format can't hold (upper case): the app
+                // never makes one, so this row is written directly, as a damaged or foreign library's.
                 c.connection.driver.execute(
                     null,
                     "INSERT INTO content_item (id, kind, source, url, title, saved_at, created_at, updated_at) " +

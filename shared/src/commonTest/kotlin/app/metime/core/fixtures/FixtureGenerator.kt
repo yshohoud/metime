@@ -9,6 +9,10 @@ import okio.Path
 /**
  * Builds fixture databases (T034). Test-only: nothing here ships in release builds
  * (Constitution X). Debug builds get the sample library as a bundled file (T051, T052).
+ *
+ * Rows are written directly: a schema fixture must hold every column and value each schema version
+ * can store (values from newer versions included, for the migration tests, T102), and the sample
+ * library is a bulk fixture of thousands of items, impractically slow to save one by one.
  */
 object FixtureGenerator {
     /** Items in each schema fixture (every table populated), for migration tests (T102). */

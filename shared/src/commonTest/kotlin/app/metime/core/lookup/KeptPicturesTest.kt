@@ -6,12 +6,15 @@ import app.metime.core.capture.CaptureOutcome
 import app.metime.core.capture.SharePayload
 import app.metime.core.fakes.LibraryFixtures
 import app.metime.core.fakes.TestPlatformServices
+import app.metime.core.fakes.feedItem
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** T030: every item's picture is kept with it, once (FR-015a, FR-015b, Constitution III). */
@@ -50,8 +53,9 @@ class KeptPicturesTest {
             )
             assertEquals("JPEG:IMG-bytes", fs.read(kept(id)) { readUtf8() })
             assertEquals(listOf(1_280), platform.pictures.calls)
-            assertTrue("\"picture_kept\":true" in core.item(id).metadata)
-            assertTrue(core.lookupsFor(id).isEmpty())
+            assertTrue("\"picture_kept\":true" in core.details(id))
+            assertNotNull(core.feedItem(id).keptPicturePath, "the Library card shows the kept picture")
+            assertNull(core.lookups.nextDueAt(), "nothing left to fetch")
             assertTrue(core.lookups.due().isEmpty())
         }
 
@@ -64,7 +68,9 @@ class KeptPicturesTest {
                 FetchResponse.Body(request.url, 200, "image/png", "garbage".encodeToByteArray(), false),
             )
             assertFalse(fs.exists(kept(id)))
-            assertEquals(1, core.lookupsFor(id).single().attempts)
+            val retry = core.waitingLookups(platform.clock).single()
+            assertEquals(LookupStep.KEEP_PICTURE, retry.step, "tried again later")
+            assertEquals(2, retry.attempt, "the unusable picture counted as an attempt")
         }
 
     @Test
@@ -83,13 +89,12 @@ class KeptPicturesTest {
     fun olderItemsKeepTheirPictureWhenShownAndAreNeverFetchedInBulk() =
         runTest {
             assertIs<StartupState.Ready>(core.start())
-            LibraryFixtures.populate(core.connection, items = 20)
+            val older = LibraryFixtures.populate(core, platform.clock, items = 20).first()
             assertTrue(core.lookups.due().isEmpty(), "no requests for items nobody looks at")
-            val older = LibraryFixtures.item(1).id
             core.lookups.keepShownPicture(older, "IMG-shown".encodeToByteArray())
             assertEquals("JPEG:IMG-shown", fs.read(kept(older)) { readUtf8() })
-            assertTrue("\"picture_kept\":true" in core.item(older).metadata)
-            assertTrue(core.lookupsFor(older).isEmpty())
+            assertTrue("\"picture_kept\":true" in core.details(older))
+            assertNull(core.lookups.nextDueAt(), "nothing queued for it")
         }
 
     @Test
