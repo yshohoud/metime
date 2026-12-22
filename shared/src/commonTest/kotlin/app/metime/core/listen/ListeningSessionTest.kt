@@ -1,6 +1,9 @@
 package app.metime.core.listen
 
+import app.metime.core.fakes.exported
+import app.metime.core.fakes.testResource
 import app.metime.core.shows.AddResult
+import app.metime.core.shows.CheckOutcome
 import app.metime.core.shows.Episode
 import app.metime.core.shows.MediaKind
 import app.metime.core.shows.NotPlayableReason
@@ -26,9 +29,10 @@ class ListeningSessionTest {
     @AfterTest
     fun tearDown() = t.close()
 
+    private val url = "https://slow.example.com/feed.xml"
+
     private suspend fun setUp(scope: kotlinx.coroutines.CoroutineScope) {
         t.start().runFetcher(scope)
-        val url = "https://slow.example.com/feed.xml"
         t.serve(url, "cases/rss-podcast.xml")
         showId = assertIs<AddResult.Added>(t.core.shows.add(url)).itemId
         episodes =
@@ -39,16 +43,19 @@ class ListeningSessionTest {
 
     private fun episode(title: String) = episodes.single { it.title.startsWith(title) }
 
-    private fun row(id: String) =
-        t.core.connection.database.feedEpisodeQueries
-            .selectById(id)
-            .executeAsOne()
+    /** The episode as the show's screen lists it. */
+    private suspend fun row(id: String) =
+        t.core.shows
+            .episodes(showId)
+            .episodes
+            .single { it.id == id }
 
-    private fun events(id: String) =
-        t.core.connection.database.engagementEventQueries
-            .listByItem(showId)
-            .executeAsList()
-            .filter { it.episode_id == id }
+    /** The episode's history, as the app's export holds it. */
+    private suspend fun events(id: String) =
+        t.core
+            .exported()
+            .events(showId)
+            .filter { it.episodeId == id }
 
     private suspend fun stream(id: String) = assertIs<PlayPlan.Stream>(t.core.listening.play(id))
 
@@ -73,8 +80,8 @@ class ListeningSessionTest {
             session.started(3)
             session.settled()
             assertEquals(listOf("opened"), events(three.id).filter { it.type == "opened" }.map { it.type })
-            assertEquals(showId, events(three.id).first().item_id)
-            assertEquals(0L, row(three.id).is_new)
+            assertEquals(showId, events(three.id).first().itemId)
+            assertFalse(row(three.id).isNew)
             assertEquals(
                 0,
                 t.core.shows
@@ -98,13 +105,13 @@ class ListeningSessionTest {
             advance(5)
             session.position(5, null)
             session.settled()
-            assertEquals("unplayed", row(id).state)
-            assertEquals(0L, row(id).progress_seconds)
+            assertEquals("unplayed", row(id).state.raw)
+            assertEquals(0L, row(id).progressSeconds)
             advance(6)
             session.position(11, null)
             session.settled()
-            assertEquals("in_progress", row(id).state)
-            assertEquals(11L, row(id).progress_seconds)
+            assertEquals("in_progress", row(id).state.raw)
+            assertEquals(11L, row(id).progressSeconds)
         }
 
     /** Feature 002 FR-020: a Library filtered by status hears that the show was started, and only that. */
@@ -143,7 +150,7 @@ class ListeningSessionTest {
             advance(100)
             first.paused(100)
             first.settled()
-            assertEquals(100L, row(id).progress_seconds, "saved at pause")
+            assertEquals(100L, row(id).progressSeconds, "saved at pause")
             assertEquals(95L, stream(id).startAtSeconds)
             val second = t.core.listening.play(id) as PlayPlan.Stream
             second.session.started(95)
@@ -163,8 +170,8 @@ class ListeningSessionTest {
             session.position(2_690, 2_700)
             session.ended()
             session.settled()
-            assertEquals("finished", row(id).state)
-            assertEquals(0L, row(id).progress_seconds)
+            assertEquals("finished", row(id).state.raw)
+            assertEquals(0L, row(id).progressSeconds)
             assertEquals(1, events(id).count { it.type == "finished" })
             assertEquals(0L, stream(id).startAtSeconds)
         }
@@ -179,7 +186,7 @@ class ListeningSessionTest {
             advance(20)
             s1.stopped(2_650)
             s1.settled()
-            assertEquals("finished", row(short).state)
+            assertEquals("finished", row(short).state.raw)
 
             val other = episode("Episode 1").id // 2,730 s.
             val s2 = stream(other).session
@@ -187,8 +194,8 @@ class ListeningSessionTest {
             advance(20)
             s2.stopped(2_600)
             s2.settled()
-            assertEquals("in_progress", row(other).state, "130 s from the end isn't the end")
-            assertEquals(2_600L, row(other).progress_seconds)
+            assertEquals("in_progress", row(other).state.raw, "130 s from the end isn't the end")
+            assertEquals(2_600L, row(other).progressSeconds)
         }
 
     @Test
@@ -214,8 +221,8 @@ class ListeningSessionTest {
             session.paused(46) // 1 s: too short to record.
             session.settled()
             val spent = events(id).filter { it.type == "time_spent" }
-            assertEquals(listOf(30L), spent.map { it.duration_seconds })
-            assertEquals(0L, spent.single().is_estimated)
+            assertEquals(listOf(30L), spent.map { it.durationSeconds })
+            assertFalse(spent.single().isEstimated)
         }
 
     @Test
@@ -227,7 +234,7 @@ class ListeningSessionTest {
             session.started(0)
             session.position(1, 2_712)
             session.settled()
-            assertEquals(2_712L, row(id).duration_seconds)
+            assertEquals(2_712L, row(id).durationSeconds)
         }
 
     @Test
@@ -243,13 +250,13 @@ class ListeningSessionTest {
             stream(b).session.started(0)
             first.position(500, null) // Late fact from the closed session: ignored.
             first.settled()
-            assertEquals(20L, row(a).progress_seconds)
+            assertEquals(20L, row(a).progressSeconds)
             assertEquals(
                 b,
                 t.core.listening.nowPlaying.value
                     ?.episodeId,
             )
-            assertEquals(listOf(20L), events(a).filter { it.type == "time_spent" }.map { it.duration_seconds })
+            assertEquals(listOf(20L), events(a).filter { it.type == "time_spent" }.map { it.durationSeconds })
         }
 
     @Test
@@ -274,8 +281,8 @@ class ListeningSessionTest {
             advance(12)
             session.markFinished()
             session.settled()
-            assertEquals("finished", row(id).state)
-            assertEquals(0L, row(id).progress_seconds)
+            assertEquals("finished", row(id).state.raw)
+            assertEquals(0L, row(id).progressSeconds)
             assertNull(t.core.listening.nowPlaying.value)
         }
 
@@ -293,8 +300,8 @@ class ListeningSessionTest {
             advance(8)
             session.paused(16)
             session.settled()
-            assertEquals("in_progress", row(id).state)
-            assertEquals(16L, row(id).progress_seconds)
+            assertEquals("in_progress", row(id).state.raw)
+            assertEquals(16L, row(id).progressSeconds)
         }
 
     /** US1 review: replaying a finished episode keeps its place again (FR-043). */
@@ -309,8 +316,8 @@ class ListeningSessionTest {
             advance(20)
             session.stopped(20)
             session.settled()
-            assertEquals("in_progress", row(id).state)
-            assertEquals(20L, row(id).progress_seconds)
+            assertEquals("in_progress", row(id).state.raw)
+            assertEquals(20L, row(id).progressSeconds)
         }
 
     /** US1 review: "Mark as finished" in the list isn't undone by the playing session. */
@@ -328,8 +335,8 @@ class ListeningSessionTest {
             session.position(30, null)
             session.paused(30)
             session.settled()
-            assertEquals("finished", row(id).state)
-            assertEquals(0L, row(id).progress_seconds)
+            assertEquals("finished", row(id).state.raw)
+            assertEquals(0L, row(id).progressSeconds)
             assertNull(t.core.listening.nowPlaying.value)
         }
 
@@ -340,8 +347,22 @@ class ListeningSessionTest {
             setUp(backgroundScope)
             val id = episode("Episode 2").id
             val session = stream(id).session
-            t.core.connection.database.feedEpisodeQueries
-                .deleteById(id)
+            // The feed drops the episode, still unplayed, and a check removes it (research R7).
+            val without =
+                testResource("feeds/cases/rss-podcast.xml")
+                    .decodeToString()
+                    .replace(Regex("<item>\\s*<title>Episode 2</title>[\\s\\S]*?</item>"), "")
+            t.responses[url] = { ShowsTestSupport.body(url, without.encodeToByteArray()) }
+            t.nextOutcome() // the follow's own check
+            t.core.feedChecks.refresh(showId)
+            assertEquals(CheckOutcome.OK, t.nextOutcome().outcome)
+            assertTrue(
+                t.core.shows
+                    .episodes(showId)
+                    .episodes
+                    .none { it.id == id },
+                "the check removed it",
+            )
             session.started(0)
             advance(15)
             session.paused(15)

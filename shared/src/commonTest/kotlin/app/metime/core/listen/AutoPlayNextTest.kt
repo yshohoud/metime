@@ -1,6 +1,6 @@
 package app.metime.core.listen
 
-import app.metime.core.library.model.ItemState
+import app.metime.core.feed.ChangeResult
 import app.metime.core.settings.SettingKeys
 import app.metime.core.settings.SettingsRegistry
 import app.metime.core.shows.AddResult
@@ -42,9 +42,9 @@ class AutoPlayNextTest {
 
     private fun id(title: String) = episodes.single { it.title.startsWith(title) }.id
 
-    private fun finish(title: String) =
-        t.core.connection.database.feedEpisodeQueries
-            .setPlayback(ItemState.Finished.raw, 0, 0, id(title))
+    /** "Mark as finished" on the show's episode list. */
+    private suspend fun finish(title: String) =
+        assertEquals(ChangeResult.Changed, t.core.shows.setEpisodeFinished(id(title), finished = true))
 
     @Test
     fun onByDefaultAndKeptWhenTurnedOff() =

@@ -18,15 +18,12 @@ class PlaylistsRepositoryTest {
     @AfterTest
     fun tearDown() = support.close()
 
-    private fun positions(playlistId: String): List<Long> =
-        support.core.connection.driver
-            .executeQuery(null, "SELECT position FROM playlist_entry WHERE playlist_id = ? ORDER BY position", {
-                val out = mutableListOf<Long>()
-                while (it.next().value) out += it.getLong(0)!!
-                app.cash.sqldelight.db.QueryResult
-                    .Value(out)
-            }, 1) { bindString(0, playlistId) }
-            .value
+    /** The stored places of the playlist's entries, as the app pages through them (keyset on the place). */
+    private suspend fun positions(playlistId: String): List<Long> =
+        support.core.playlists
+            .entries(playlistId)
+            .entries
+            .map { it.position }
 
     private fun PlaylistsRepository.visible(playlistId: String): List<String> = queue(playlistId).map { it.id }
 
@@ -71,6 +68,8 @@ class PlaylistsRepositoryTest {
             assertIs<PlaylistsRepository.Added>(repo.add(list, PlaylistTarget.Episode(episodes[0])))
             assertIs<PlaylistsRepository.AlreadyThere>(repo.add(list, PlaylistTarget.Episode(episodes[0])))
             assertEquals(2, repo.visible(list).size)
+            // Kept direct: a schema check. The app can't make an entry with two targets; the table must
+            // refuse one whatever writes it.
             val bothTargets =
                 runCatching {
                     support.core.connection.driver.execute(
@@ -133,7 +132,7 @@ class PlaylistsRepositoryTest {
             val repo = support.repository()
             val list = repo.create("Totals")
             repo.add(list, PlaylistTarget.Item(support.item(1, durationSeconds = 100)))
-            repo.add(list, PlaylistTarget.Item(support.item(2, durationSeconds = 200, state = "finished")))
+            repo.add(list, PlaylistTarget.Item(support.item(2, durationSeconds = 200, finished = true)))
             var summary = repo.summaries(list).single()
             assertEquals(2, summary.entryCount)
             assertEquals(300L, summary.totalSeconds)
@@ -178,6 +177,8 @@ class PlaylistsRepositoryTest {
             assertTrue(repo.softDelete(list))
             support.platform.clock.advance(25.hours)
             assertEquals(1, repo.purge())
+            assertEquals(PlaylistsRepository.UndoOutcome.GONE, repo.undelete(list), "purged: nothing to bring back")
+            assertEquals(emptyList(), repo.queue(list))
             assertEquals(emptyList(), positions(list))
         }
 

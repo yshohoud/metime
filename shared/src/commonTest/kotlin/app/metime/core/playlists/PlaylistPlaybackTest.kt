@@ -1,6 +1,9 @@
 package app.metime.core.playlists
 
+import app.metime.core.fakes.exported
 import app.metime.core.library.model.ItemKind
+import app.metime.core.shows.MediaKind
+import app.metime.core.shows.ShowType
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
@@ -37,10 +40,11 @@ class PlaylistPlaybackTest {
 
     private fun step() = playback.state.value?.step
 
-    private fun events(): Long =
-        support.core.connection.database.engagementEventQueries
-            .count()
-            .executeAsOne()
+    /** The history the library holds, as the app's export shows it. */
+    private suspend fun events(): Int =
+        support.core
+            .exported()
+            .engagementEvents.size
 
     @Test
     fun playsThroughListenWatchAndOpenThenEnds() =
@@ -238,7 +242,7 @@ class PlaylistPlaybackTest {
             val empty = assertIs<PlaylistCreateResult.Created>(playlists.create("Empty")).playlistId
             assertEquals(PlaylistPlayResult.Empty, playback.play(empty))
             val done = assertIs<PlaylistCreateResult.Created>(playlists.create("Done")).playlistId
-            playlists.add(done, PlaylistTarget.Item(support.item(1, state = "finished")))
+            playlists.add(done, PlaylistTarget.Item(support.item(1, finished = true)))
             assertEquals(PlaylistPlayResult.AllFinished, playback.play(done))
             assertEquals(PlaylistPlayResult.Started, playback.play(done, fromBeginning = true))
             assertEquals(true, playback.state.value?.fromBeginning)
@@ -310,9 +314,15 @@ class PlaylistPlaybackTest {
         runTest {
             support.start()
             val list = assertIs<PlaylistCreateResult.Created>(playlists.create("Reading")).playlistId
-            val (showId, posts) = support.show(5, episodes = 1)
-            support.core.connection.driver
-                .execute(null, "UPDATE feed_show SET show_type = 'blog' WHERE item_id = '$showId'", 0)
+            // Twenty newer posts without a file: the show reads as a blog, whose one old post has audio.
+            val (showId, posts) = support.show(5, episodes = 1, newerPosts = 20)
+            assertEquals(
+                ShowType.BLOG,
+                support.core.shows
+                    .show(showId)
+                    ?.type,
+            )
+            assertEquals(MediaKind.AUDIO, support.episodesOf(showId).single { it.id == posts[0] }.media)
             playlists.add(list, PlaylistTarget.Episode(posts[0]))
             playback.play(list)
             assertEquals(PlayStep.OpenAndWait(PlaylistTarget.Episode(posts[0])), step())
@@ -337,18 +347,14 @@ class PlaylistPlaybackTest {
             val list = mixed()
             val printed =
                 playlists.entries(list, null, 10).entries.joinToString() +
-                    support.core.connection.database.playlistQueries
-                        .selectPlaylist(list)
-                        .executeAsOne()
-                        .let {
-                            app.metime.core.library.model.Playlist(
-                                it.id,
-                                it.name,
-                                it.sort_index,
-                                it.created_at,
-                                it.updated_at,
-                            )
-                        }
+                    playlists.list().first().joinToString() +
+                    playlists.get(list).first() +
+                    playlists.choices(PlaylistTarget.Item(video)).joinToString() +
+                    // The stored playlist as the core holds it, made here from what the app shows.
+                    playlists.get(list).first()!!.let {
+                        app.metime.core.library.model
+                            .Playlist(it.id, it.name, 0, it.updatedAt, it.updatedAt)
+                    }
             kotlin.test.assertFalse("Drive" in printed || "Episode 1" in printed || "Show 1" in printed, printed)
         }
 }
