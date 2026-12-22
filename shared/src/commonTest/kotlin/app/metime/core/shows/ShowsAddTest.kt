@@ -1,7 +1,13 @@
 package app.metime.core.shows
 
+import app.metime.core.capture.CaptureOutcome
+import app.metime.core.capture.SharePayload
+import app.metime.core.fakes.exported
+import app.metime.core.fakes.feedItem
+import app.metime.core.fakes.feedItems
 import app.metime.core.fakes.testResource
 import app.metime.core.feed.ChangeResult
+import app.metime.core.library.model.ItemKind
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -19,7 +25,6 @@ class ShowsAddTest {
     fun tearDown() = t.close()
 
     private val feed = "https://slow.example.com/feed.xml"
-    private val db get() = t.core.connection.database
 
     private fun page(
         url: String,
@@ -36,19 +41,19 @@ class ShowsAddTest {
             t.start().runFetcher(backgroundScope)
             t.serve(feed, "cases/rss-podcast.xml")
             val id = assertIs<AddResult.Added>(t.core.shows.add(feed)).itemId
-            val item = db.contentItemQueries.selectById(id).executeAsOne()
-            assertEquals("show", item.kind)
+            val item = t.core.feedItem(id)
+            assertEquals(ItemKind.Show, item.kind)
             assertEquals("Slow Mornings", item.title)
-            assertEquals("show:$feed", item.identity_key, "set explicitly, not the address")
+            // Its identity is the show, not the address as a link: shared, the feed is this show.
+            assertEquals(
+                id,
+                assertIs<CaptureOutcome.AlreadySaved>(t.core.capture.capture(SharePayload(url = feed))).itemId,
+                "set explicitly, not the address",
+            )
+            assertEquals(1, t.core.feedItems().size)
             val show = t.core.shows.show(id)!!
             assertEquals(ShowType.PODCAST, show.type)
-            assertEquals(
-                feed,
-                db.feedShowQueries
-                    .selectById(id)
-                    .executeAsOne()
-                    .feed_url,
-            )
+            assertEquals(feed, t.feedUrl(id))
             assertTrue(show.episodeCount >= 4)
             assertEquals(1, show.newCount, "only the newest is new on the first fill (R7)")
         }
@@ -76,13 +81,7 @@ class ShowsAddTest {
             assertEquals(AppleLookup.MAX_BYTES, t.requests.first().maxBytes)
             assertEquals(AppleLookup.ACCEPT, t.requests.first().accept)
             assertEquals(FetchPurpose.FEED, t.requests.last().purpose)
-            assertEquals(
-                feed,
-                db.feedShowQueries
-                    .selectById(id)
-                    .executeAsOne()
-                    .feed_url,
-            )
+            assertEquals(feed, t.feedUrl(id))
             // The same show, pasted again either way, is already there.
             assertEquals(AddResult.AlreadyThere(id), t.core.shows.add(feed))
             assertEquals(AddResult.AlreadyThere(id), t.core.shows.add(apple))
@@ -130,13 +129,7 @@ class ShowsAddTest {
                 { ShowsTestSupport.body(old, testResource("feeds/cases/rss-podcast.xml"), finalUrl = feed) }
             t.serve(feed, "cases/rss-podcast.xml")
             val id = assertIs<AddResult.Added>(t.core.shows.add(old)).itemId
-            assertEquals(
-                feed,
-                db.feedShowQueries
-                    .selectById(id)
-                    .executeAsOne()
-                    .feed_url,
-            )
+            assertEquals(feed, t.feedUrl(id))
             assertEquals(AddResult.AlreadyThere(id), t.core.shows.add(feed))
             assertEquals(AddResult.AlreadyThere(id), t.core.shows.add(old), "FR-014: after the redirect")
         }
@@ -180,7 +173,8 @@ class ShowsAddTest {
             val json = "https://plain.example.com/data"
             page(json, "cases/not-a-feed.json")
             assertEquals(AddResult.Failed(AddFailure.NOT_A_FEED), t.core.shows.add(json))
-            assertEquals(0L, db.feedShowQueries.count().executeAsOne(), "nothing saved")
+            assertTrue(t.noShows(), "nothing saved")
+            assertTrue(t.core.feedItems().isEmpty(), "nothing saved")
         }
 
     private fun html(
@@ -317,19 +311,11 @@ class ShowsAddTest {
             assertEquals("slow.example.com", stored.host)
             assertEquals("me", stored.credentials.username)
             assertEquals("p@ss", stored.credentials.password)
-            assertEquals(
-                feed,
-                db.feedShowQueries
-                    .selectById(id)
-                    .executeAsOne()
-                    .feed_url,
-            )
-            assertEquals(
-                1L,
-                db.feedShowQueries
-                    .selectById(id)
-                    .executeAsOne()
-                    .has_credentials,
+            assertEquals(feed, t.feedUrl(id))
+            assertTrue(
+                t.core.shows
+                    .show(id)!!
+                    .hasCredentials,
             )
         }
 
@@ -348,12 +334,10 @@ class ShowsAddTest {
                 t.platform.credentials.entries
                     .isEmpty(),
             )
-            assertEquals(
-                0L,
-                db.feedShowQueries
-                    .selectById(id)
-                    .executeAsOne()
-                    .has_credentials,
+            assertFalse(
+                t.core.shows
+                    .show(id)!!
+                    .hasCredentials,
             )
         }
 
@@ -391,6 +375,8 @@ class ShowsAddTest {
         runTest {
             t.start().runFetcher(backgroundScope)
             t.serve(feed, "cases/rss-podcast.xml")
+            // Exception to the app-only rule: a full disk can't be caused through the app, so a
+            // trigger makes the show's insert fail the way SQLite does when the disk is full.
             t.core.connection.driver.execute(
                 null,
                 "CREATE TRIGGER full BEFORE INSERT ON feed_show " +
@@ -398,9 +384,12 @@ class ShowsAddTest {
                 0,
             )
             assertEquals(AddResult.Failed(AddFailure.STORAGE), t.core.shows.add(feed))
-            assertEquals(
-                0L,
-                db.contentItemQueries.count().executeAsOne(),
+            assertTrue(t.core.feedItems().isEmpty(), "the item went with the show (one transaction)")
+            assertTrue(
+                t.core
+                    .exported()
+                    .items
+                    .isEmpty(),
                 "the item went with the show (one transaction)",
             )
         }
@@ -433,9 +422,9 @@ class ShowsAddTest {
                     .first()
             assertEquals(app.metime.core.library.model.ItemState.Finished, finished.state)
             assertEquals(0L, finished.progressSeconds)
-            val events = db.engagementEventQueries.listByItem(id).executeAsList()
+            val events = t.core.exported().events(id)
             assertEquals(listOf("finished"), events.map { it.type })
-            assertEquals(episode.id, events.single().episode_id)
+            assertEquals(episode.id, events.single().episodeId)
             assertEquals(ChangeResult.Unchanged, t.core.shows.setEpisodeFinished(episode.id, finished = true))
 
             assertEquals(ChangeResult.Changed, t.core.shows.setEpisodeFinished(episode.id, finished = false))
@@ -467,13 +456,7 @@ class ShowsAddTest {
             try {
                 t.core.testFeedAddresses = TestFeedAddresses { it.startsWith("http://127.0.0.1:") }
                 val id = assertIs<AddResult.Added>(t.core.shows.add(local)).itemId
-                assertEquals(
-                    local,
-                    db.feedShowQueries
-                        .selectById(id)
-                        .executeAsOne()
-                        .feed_url,
-                )
+                assertEquals(local, t.feedUrl(id))
             } finally {
                 t.core.testFeedAddresses = null
             }
