@@ -170,7 +170,6 @@ class CaptureServiceTest {
         length: Int,
     ) {
         val session = assertIs<OpenResult.Opened>(core.opener.open(id)).session
-        println("PLAN " + session.plan)
         session.shown()
         session.playerMessage("""{"type":"ready","duration":$length}""")
         session.playerMessage("""{"type":"playing","position":0}""")
@@ -208,7 +207,6 @@ class CaptureServiceTest {
             // Its details arrived, it was watched part way, and it has a note.
             detailsArrive(first, "Found title")
             watch(first, position = 120, length = 300)
-            println("AFTER " + core.exported().item(first))
             // The app has no way to write a note yet (no notes API in shared/src/commonMain), so the
             // note is written directly, as the notes feature will.
             core.connection.database.noteQueries
