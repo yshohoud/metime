@@ -7,7 +7,7 @@ Format: `- [ ] YYYY-MM-DD – where – what is wrong – why it matters`
 
 ## Open
 
-- [ ] 2026-12-22 – `androidApp/src/androidTest/.../privacy/NoNetworkTrafficTest.kt` `playlistsSendNothing` – fails on emulator-5554 (API 33), also when run alone: the playlist is created and filled, but its row (`playlist_<id>`) never shows on the Playlists screen within 10 s (line 168). Seen while working on album covers (review M3), which doesn't touch playlists – the no-network guard for playlists (feature 006 T060) isn't running.
+- [ ] 2026-12-22 – `androidApp/src/androidTest/.../privacy/NoNetworkTrafficTest.kt` `playlistsSendNothing` – fails on emulator-5554 (API 33), also when run alone: the playlist is created and filled, but its row (`playlist_<id>`) never shows on the Playlists screen within 10 s (line 168). Seen while working on album covers (review M3), which doesn't touch playlists – the no-network guard for playlists (feature 006 T060) isn't running there. It passes on CI's emulator setup (emulator-5556, API 36, 320x640) and failed the same way on the commit before the covers work, so it's that local AVD (isc_pixel_api33), not the code.
 
 Low findings from the five-axis review of T001–T052 (2026-11-28). Medium-or-higher findings are
 tasks T109–T130 in `specs/001-app-core-settings/tasks.md`.
