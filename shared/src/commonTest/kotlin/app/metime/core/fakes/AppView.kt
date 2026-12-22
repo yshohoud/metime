@@ -54,7 +54,11 @@ internal data class ExportedLibrary(
 
     fun item(id: String): ItemDto = checkNotNull(itemOrNull(id)) { "The export has no item $id" }
 
-    /** The item's history, oldest first, as exported (a live item's, or a deleted one's). */
+    /**
+     * The item's history, oldest first, as exported (a live item's, or a deleted one's). Events at the
+     * same moment have no order the app shows, so tests move the clock between actions whose order
+     * they check.
+     */
     fun events(itemId: String): List<EventDto> =
         (engagementEvents + deletedItemHistory.flatMap { it.events })
             .filter { it.itemId == itemId }

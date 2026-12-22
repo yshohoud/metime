@@ -412,6 +412,8 @@ class ViewingSessionTest {
             t.start()
             val (id, session) = openVideo()
             session.say("""{"type":"playing","position":120}""")
+            // A moment later, so the history's order shows (the export orders events by when they happened).
+            t.advance("1s")
             assertEquals(ChangeResult.Changed, session.markFinished())
             t.advance("12s")
             session.say("""{"type":"position","position":132,"duration":300}""")
