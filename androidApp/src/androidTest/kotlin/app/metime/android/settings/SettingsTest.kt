@@ -59,6 +59,16 @@ class SettingsTest {
         compose.onNode(hasScrollAction()).performScrollToNode(hasTestTag(tag))
     }
 
+    /**
+     * Presses a switch the way TalkBack does, through its own click action. Scrolling to it leaves it at
+     * the top of the list, under the large top app bar on a small screen (CI's 320x640 emulator), where
+     * a simulated touch would land on the bar instead.
+     */
+    private fun click(tag: String) {
+        scrollTo(tag)
+        compose.onNodeWithTag(tag).performSemanticsAction(SemanticsActions.OnClick)
+    }
+
     private val settings get() = TestApp.app.session.value.core.settings.current.value
 
     /** Constitution III v2.0: both on by default, explained in the section, which comes last. */
@@ -74,7 +84,7 @@ class SettingsTest {
     @Test
     fun turningOffIsImmediateAndNeedsNoConfirmation() {
         openSettings()
-        compose.onNodeWithTag("switch_crash_reports").performClick()
+        click("switch_crash_reports")
         assertEquals(0, compose.onAllNodes(hasTestTag("dialog_disclosure")).fetchSemanticsNodes().size)
         compose.waitUntil(TIMEOUT_MS) { !settings.crashReports.enabled }
         compose.onNodeWithTag("switch_crash_reports").assertIsOff()
@@ -83,9 +93,9 @@ class SettingsTest {
     @Test
     fun turningBackOnNeedsTheDisclosureAndCancelLeavesItOff() {
         openSettings()
-        compose.onNodeWithTag("switch_crash_reports").performClick()
+        click("switch_crash_reports")
         compose.waitUntil(TIMEOUT_MS) { !settings.crashReports.enabled }
-        compose.onNodeWithTag("switch_crash_reports").performClick()
+        click("switch_crash_reports")
         compose.onNodeWithTag("dialog_disclosure").assertIsDisplayed()
         compose.onNodeWithTag("button_disclosure_cancel").performClick()
         compose.onNodeWithTag("switch_crash_reports").assertIsOff()
@@ -94,13 +104,13 @@ class SettingsTest {
     @Test
     fun choicesSurviveARestart() {
         openSettings()
-        compose.onNodeWithTag("switch_usage_diagnostics").performClick()
+        click("switch_usage_diagnostics")
         compose.waitUntil(TIMEOUT_MS) { !settings.usageDiagnostics.enabled }
-        compose.onNodeWithTag("switch_usage_diagnostics").performClick()
+        click("switch_usage_diagnostics")
         compose.onNodeWithTag("button_disclosure_confirm").performClick()
         compose.waitUntil(TIMEOUT_MS) { settings.usageDiagnostics.enabled }
         assertTrue("the confirmation time is stored", settings.usageDiagnostics.consentedAt != null)
-        compose.onNodeWithTag("switch_crash_reports").performClick()
+        click("switch_crash_reports")
         compose.waitUntil(TIMEOUT_MS) { !settings.crashReports.enabled }
 
         scenario?.close()
