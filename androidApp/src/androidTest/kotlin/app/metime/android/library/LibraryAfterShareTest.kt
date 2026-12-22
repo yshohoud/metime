@@ -64,7 +64,7 @@ class LibraryAfterShareTest {
             runCatching { compose.onNodeWithTag("library_feed").performScrollToKey(id(40)) }.isSuccess
         }
         compose.waitForIdle()
-        val before = LibraryRows.items(TestApp.app).size
+        val before = LibraryRows.items().size
 
         // Shared from another app while the Library is open: the share activity sits over it.
         val share =
@@ -73,14 +73,14 @@ class LibraryAfterShareTest {
                 .setType("text/plain")
                 .putExtra(Intent.EXTRA_TEXT, site.url("/article/mornings"))
         scenario!!.onActivity { it.startActivity(share) }
-        waitUntil { LibraryRows.items(TestApp.app).size == before + 1 && mainActivityResumed() }
+        waitUntil { LibraryRows.items().size == before + 1 && mainActivityResumed() }
         Thread.sleep(SETTLE_MS)
         compose.waitForIdle()
         assertEquals("what was on screen stays", "feed_item_${id(40)}", firstVisibleTag())
 
         // At the top: the new item, which fills in when its details arrive.
         compose.onNodeWithTag("library_feed").performScrollToIndex(0)
-        val newId = LibraryRows.items(TestApp.app).single { it.url == site.url("/article/mornings") }.id
+        val newId = LibraryRows.items().single { it.url == site.url("/article/mornings") }.id
         compose.waitUntil(TIMEOUT_MS) { firstVisibleTag() == "feed_item_$newId" }
         compose.waitUntil(DETAILS_MS) { label("feed_item_$newId").startsWith("Why Slow Mornings Matter") }
     }

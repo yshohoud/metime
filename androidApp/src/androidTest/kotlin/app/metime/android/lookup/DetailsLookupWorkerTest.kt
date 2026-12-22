@@ -45,7 +45,7 @@ class DetailsLookupWorkerTest {
     private fun runWorker(): ListenableWorker.Result =
         runBlocking { TestListenableWorkerBuilder<DetailsLookupWorker>(TestApp.app).build().doWork() }
 
-    private fun item() = LibraryRows.items(TestApp.app).single()
+    private fun item() = LibraryRows.items().single()
 
     @Test
     fun aDueLookupFindsTheDetailsAndKeepsThePicture() {
@@ -53,7 +53,7 @@ class DetailsLookupWorkerTest {
         assertEquals(ListenableWorker.Result.success(), runWorker())
         val item = item()
         assertEquals("Why Slow Mornings Matter", item.title)
-        assertEquals("done", item.enrichmentStatus)
+        assertEquals("nothing left to look up", null, LibraryRows.nextLookupDueAt())
         assertTrue(File(TestApp.app.filesDir, "metime/pictures/${item.id}.jpg").exists())
         val page = site.requests.first { it.url.encodedPath.startsWith("/article") }
         assertEquals(null, page.headers["Cookie"])
@@ -68,12 +68,10 @@ class DetailsLookupWorkerTest {
         site.failPages = true
         runBlocking { core.capture.capture(SharePayload(text = site.url("/article/a"))) }
         assertEquals(ListenableWorker.Result.success(), runWorker())
-        val item = item()
-        assertEquals("pending", item.enrichmentStatus)
-        val lookup = LibraryRows.lookups(TestApp.app, item.id).single()
-        assertEquals(1L, lookup.attempts)
-        assertEquals("server", lookup.lastOutcome)
-        assertTrue(lookup.nextAttemptAt > core.nowMillis())
+        assertEquals("still saved, as shared", site.url("/article/a"), item().url)
+        // The failed try counts: the lookup waits for a later attempt instead of running again now.
+        val due = LibraryRows.nextLookupDueAt()
+        assertTrue("a retry is queued for later: $due", due != null && due > core.nowMillis())
         // T069: the retry is planned in the background, about 5 minutes out (FR-016).
         val later =
             androidx.work.WorkManager

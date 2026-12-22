@@ -60,7 +60,7 @@ class ShareActivityTest {
         return ActivityScenario.launch(intent)
     }
 
-    private fun items() = LibraryRows.items(TestApp.app)
+    private fun items() = LibraryRows.items()
 
     private fun awaitFinished(
         scenario: ActivityScenario<ShareActivity>,
