@@ -4,6 +4,9 @@ import app.metime.core.AppCore
 import app.metime.core.StartupState
 import app.metime.core.fakes.TestPlatformServices
 import app.metime.core.fakes.TestSchemaV2
+import app.metime.core.fakes.exported
+import app.metime.core.fakes.feedItem
+import app.metime.core.fakes.feedItems
 import app.metime.core.lookup.FetchFailure
 import app.metime.core.lookup.FetchResponse
 import kotlinx.coroutines.test.runTest
@@ -45,11 +48,7 @@ class CaptureCoreTest {
                 assertIs<CaptureOutcome.Saved>(captureCore().capture(SharePayload(text = "https://a.example/x")))
             val app = AppCore(platform.services).also { closeables += it }
             assertIs<StartupState.Ready>(app.start())
-            val item =
-                app.connection.database.contentItemQueries
-                    .selectById(saved.itemId)
-                    .executeAsOne()
-            assertEquals("https://a.example/x", item.url)
+            assertEquals("https://a.example/x", app.exported().item(saved.itemId).url)
         }
 
     @Test
@@ -148,12 +147,18 @@ class CaptureCoreTest {
             val second = app.lookups.due().single()
             assertEquals(2, second.attempt)
             app.lookups.complete(background, FetchResponse.Failure(FetchFailure.NETWORK))
-            val row =
-                app.connection.database.detailsLookupQueries
-                    .forItem(id)
-                    .executeAsList()
+            // Attempt 2 still holds its lease, and when that runs out the next one is attempt 3: had the
+            // late answer counted, the lookup would be waiting out a retry delay as attempt 2.
+            assertTrue(app.lookups.due().isEmpty(), "the late answer to attempt 1 changed nothing")
+            platform.clock.advance(kotlin.time.Duration.parse("10m"))
+            assertEquals(
+                3,
+                app.lookups
+                    .due()
                     .single()
-            assertEquals(2L, row.attempts, "the late answer to attempt 1 changed nothing")
+                    .attempt,
+                "the late answer to attempt 1 changed nothing",
+            )
         }
 
     /** Batch 3 re-review: a background answer the extension receives itself is kept, and frees the lease. */
@@ -169,11 +174,7 @@ class CaptureCoreTest {
             share.closeAndWait()
             val app = AppCore(platform.services).also { closeables += it }
             assertIs<StartupState.Ready>(app.start())
-            val item =
-                app.connection.database.contentItemQueries
-                    .selectById(id)
-                    .executeAsOne()
-            assertEquals("Why Slow Mornings Matter", item.title)
+            assertEquals("Why Slow Mornings Matter", app.feedItem(id).title)
         }
 
     /** Batch 3 final check: a late lookup answer after closing doesn't leave the library held. */
@@ -227,12 +228,7 @@ class CaptureCoreTest {
             )
             val app = AppCore(platform.services).also { closeables += it }
             assertIs<StartupState.Ready>(app.start())
-            assertEquals(
-                1L,
-                app.connection.database.contentItemQueries
-                    .count()
-                    .executeAsOne(),
-            )
+            assertEquals(1, app.feedItems().size)
         }
 
     /** Review M6: while the app has the library locked (opening, repairing, erasing), shares wait. */

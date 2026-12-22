@@ -2,12 +2,16 @@ package app.metime.core.capture
 
 import app.metime.core.AppCore
 import app.metime.core.StartupState
+import app.metime.core.fakes.LibraryFixtures
 import app.metime.core.fakes.TestPlatformServices
-import app.metime.core.library.model.EnrichmentStatus
+import app.metime.core.fakes.exported
+import app.metime.core.fakes.feedItem
+import app.metime.core.fakes.feedItems
 import app.metime.core.library.model.ItemKind
-import app.metime.core.library.model.LookupPurpose
-import app.metime.core.library.model.toDomain
 import app.metime.core.library.model.toRow
+import app.metime.core.lookup.FetchResponse
+import app.metime.core.lookup.LookupStep
+import app.metime.core.open.OpenResult
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -25,11 +29,8 @@ class CaptureServiceTest {
 
     private suspend fun started(): AppCore = core.also { assertIs<StartupState.Ready>(it.start()) }
 
-    private fun items() =
-        core.connection.database.contentItemQueries
-            .listBySavedAt(100, 0)
-            .executeAsList()
-            .map { it.toDomain() }
+    /** The library's items as the app exports them. */
+    private suspend fun items() = core.exported().items
 
     private fun inboxFiles() =
         platform.services.fileSystem.let { fs ->
@@ -45,30 +46,26 @@ class CaptureServiceTest {
                     SharePayload(text = "Watch https://youtu.be/dQw4w9WgXcQ?si=x", subject = "Rick"),
                 )
             val saved = assertIs<CaptureOutcome.Saved>(outcome)
-            val item = items().single()
+            val exported = core.exported()
+            val item = exported.items.single()
             assertEquals(saved.itemId, item.id)
             assertEquals("https://youtu.be/dQw4w9WgXcQ", item.url)
-            assertEquals("youtube:dQw4w9WgXcQ", item.identityKey)
             assertEquals("youtube", item.source)
-            assertEquals(ItemKind.Video, item.kind)
+            assertEquals(ItemKind.Video.raw, item.kind)
             assertEquals("Rick", item.title)
             assertEquals("Watch", item.sharedText)
-            assertEquals(EnrichmentStatus.Pending, item.enrichmentStatus)
-            assertEquals(platform.clock.current.toEpochMilliseconds(), item.savedAt)
-            val events =
-                core.connection.database.engagementEventQueries
-                    .listByItem(item.id)
-                    .executeAsList()
-            assertEquals(listOf("saved"), events.map { it.type })
-            val lookup =
-                core.connection.database.detailsLookupQueries
-                    .forItem(item.id)
-                    .executeAsList()
-                    .map { it.toDomain() }
-                    .single()
-            assertEquals(LookupPurpose.Details, lookup.purpose)
-            assertEquals(0, lookup.attempts)
-            assertTrue(lookup.nextAttemptAt <= platform.clock.current.toEpochMilliseconds())
+            assertEquals(platform.clock.current.toEpochMilliseconds(), core.feedItem(item.id).savedAt)
+            assertEquals(listOf("saved"), exported.eventTypes(item.id))
+            // Its details lookup is waiting, due now, as a first attempt (enrichment pending).
+            val lookup = core.lookups.due().single()
+            assertEquals(item.id, lookup.itemId)
+            assertEquals(LookupStep.SOURCE_DETAILS, lookup.step, "a details lookup, not a picture download")
+            assertEquals(1, lookup.attempt)
+            // Saved with the video's identity: the same video in another form is the same item.
+            assertEquals(
+                CaptureOutcome.AlreadySaved(item.id),
+                core.capture.capture(SharePayload(text = "https://www.youtube.com/watch?v=dQw4w9WgXcQ")),
+            )
             assertTrue(inboxFiles().isEmpty(), "the inbox entry is removed once saved")
         }
 
@@ -85,9 +82,9 @@ class CaptureServiceTest {
             assertEquals(1, items().size)
             assertEquals(
                 entry.id,
-                core.connection.database.engagementEventQueries
-                    .listByItem(first.itemId)
-                    .executeAsList()
+                core
+                    .exported()
+                    .events(first.itemId)
                     .single()
                     .id,
             )
@@ -149,7 +146,8 @@ class CaptureServiceTest {
             platform.freeSpace.bytes = 1_000
             val full = assertIs<CaptureOutcome.Failed>(core.capture.capture(SharePayload(text = "https://a.example/x")))
             assertEquals(CaptureFailure.OUT_OF_SPACE, full.reason)
-            assertTrue(items().isEmpty())
+            // Read through the Library: an export needs free space this test has taken away.
+            assertTrue(core.feedItems().isEmpty())
         }
 
     /** Re-review M4: a link after long text is saved exactly, whatever the inbox keeps of the text. */
@@ -165,17 +163,38 @@ class CaptureServiceTest {
             assertEquals(1, core.capture.drainInbox().quarantined)
         }
 
-    private fun sql(
-        statement: String,
+    /** Watches [id] in the app's YouTube player to [position] of [length] seconds, as the viewer reports it. */
+    private suspend fun watch(
         id: String,
+        position: Int,
+        length: Int,
     ) {
-        core.connection.driver.execute(null, statement, 1) { bindString(0, id) }
+        val session = assertIs<OpenResult.Opened>(core.opener.open(id)).session
+        println("PLAN " + session.plan)
+        session.shown()
+        session.playerMessage("""{"type":"ready","duration":$length}""")
+        session.playerMessage("""{"type":"playing","position":0}""")
+        // The player reports the same length twice, which confirms it.
+        session.playerMessage("""{"type":"position","position":${position / 2},"duration":$length}""")
+        session.playerMessage("""{"type":"position","position":$position,"duration":$length}""")
+        session.playerMessage("""{"type":"paused","position":$position}""")
+        session.close()
     }
 
-    private fun savedEvents() =
-        core.connection.database.engagementEventQueries
-            .count()
-            .executeAsOne()
+    /** Runs [id]'s details lookup with YouTube's answer giving [title]. */
+    private suspend fun detailsArrive(
+        id: String,
+        title: String,
+    ) {
+        val request = core.lookups.due().single { it.itemId == id }
+        val oembed = """{"title":"$title","author_name":"Someone","type":"video"}"""
+        core.lookups.complete(
+            request,
+            FetchResponse.Body(request.url, 200, "application/json", oembed.encodeToByteArray(), false),
+        )
+    }
+
+    private suspend fun savedEvents(id: String) = core.exported().eventTypes(id).count { it == "saved" }
 
     /** T085 (FR-011, FR-012): the same video in another form is a repeat share of the same item. */
     @Test
@@ -186,36 +205,27 @@ class CaptureServiceTest {
                 assertIs<CaptureOutcome.Saved>(
                     core.capture.capture(SharePayload(text = "Great talk https://www.youtube.com/watch?v=dQw4w9WgXcQ")),
                 ).itemId
-            // Watched part of it, wrote a note, and its details arrived.
-            sql(
-                "UPDATE content_item SET progress_seconds = 120, title = 'Found title', " +
-                    "duration_seconds = 300 WHERE id = ?",
-                first,
-            )
+            // Its details arrived, it was watched part way, and it has a note.
+            detailsArrive(first, "Found title")
+            watch(first, position = 120, length = 300)
+            println("AFTER " + core.exported().item(first))
+            // The app has no way to write a note yet (no notes API in shared/src/commonMain), so the
+            // note is written directly, as the notes feature will.
             core.connection.database.noteQueries
-                .insert(
-                    app.metime.core.fakes.LibraryFixtures
-                        .note(1, first)
-                        .toRow(),
-                )
-            val before = items().single()
+                .insert(LibraryFixtures.note(1, first).toRow())
+            val before = core.feedItem(first)
             platform.clock.advance(kotlin.time.Duration.parse("1h"))
 
             val again = core.capture.capture(SharePayload(text = "Watch this one https://youtu.be/dQw4w9WgXcQ?si=abc"))
             assertEquals(CaptureOutcome.AlreadySaved(first), again)
+            assertTrue(core.feedItem(first).savedAt > before.savedAt, "moved to the top")
             val item = items().single()
-            assertTrue(item.savedAt > before.savedAt, "moved to the top")
             assertEquals(120, item.progressSeconds)
             assertEquals("Found title", item.title)
             assertEquals(300, item.durationSeconds)
             assertEquals("Great talk\n\nWatch this one", item.sharedText)
-            assertEquals(2, savedEvents(), "another save")
-            assertEquals(
-                1,
-                core.connection.database.noteQueries
-                    .count()
-                    .executeAsOne(),
-            )
+            assertEquals(2, savedEvents(first), "another save")
+            assertEquals(1, item.notes.size)
 
             // The same text again isn't repeated.
             core.capture.capture(SharePayload(text = "Great talk https://youtu.be/dQw4w9WgXcQ"))
@@ -241,7 +251,7 @@ class CaptureServiceTest {
                 assertIs<CaptureOutcome.Saved>(
                     core.capture.capture(SharePayload(text = "https://example.com/a")),
                 ).itemId
-            sql("UPDATE content_item SET deleted_at = 1 WHERE id = ?", first)
+            core.items.delete(first)
             val second =
                 assertIs<CaptureOutcome.Saved>(
                     core.capture.capture(SharePayload(text = "https://example.com/a")),

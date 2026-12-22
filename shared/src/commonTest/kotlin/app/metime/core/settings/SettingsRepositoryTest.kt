@@ -3,6 +3,7 @@ package app.metime.core.settings
 import app.metime.core.AppCore
 import app.metime.core.StartupState
 import app.metime.core.fakes.TestPlatformServices
+import app.metime.core.fakes.exported
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -32,6 +33,9 @@ class SettingsRepositoryTest {
         core = AppCore(platform.services)
         return started()
     }
+
+    /** A setting's stored value as the app exports it, or null when none is kept. */
+    private suspend fun stored(key: String): String? = core.exported().settings[key]?.toString()
 
     /** Constitution III v2.0: crash reports and usage diagnostics are on by default (opt-out). */
     @Test
@@ -94,14 +98,15 @@ class SettingsRepositoryTest {
             val repository = started()
             val consent = platform.clock.now()
             repository.setCrashReports(enabled = true, consentedAt = consent)
-            // The emitted value must already be on disk: a fresh reader sees it.
+            // The emitted value must already be on disk: the export, and a fresh start, see it.
             assertTrue(repository.current.value.crashReports.enabled)
-            val stored =
-                core.connection.database.settingQueries
-                    .get(SettingKeys.CRASH_REPORTS)
-                    .executeAsOne()
-            assertEquals("""{"enabled":true,"consented_at":${consent.toEpochMilliseconds()}}""", stored.value_)
-            assertEquals(platform.clock.current.toEpochMilliseconds() >= stored.updated_at, true)
+            assertEquals(
+                """{"enabled":true,"consented_at":${consent.toEpochMilliseconds()}}""",
+                stored(SettingKeys.CRASH_REPORTS),
+            )
+            val reloaded = restart().current.value.crashReports
+            assertTrue(reloaded.enabled)
+            assertEquals(consent, reloaded.consentedAt)
         }
 
     @Test
@@ -121,16 +126,11 @@ class SettingsRepositoryTest {
     fun unknownKeysAreKept() =
         runTest {
             started()
+            // A setting only a newer version knows: today's app can't write it.
             core.connection.database.settingQueries
                 .upsert("future.feature", """{"x":1}""", 1L)
             restart().setCrashReports(enabled = false, consentedAt = null)
-            assertEquals(
-                """{"x":1}""",
-                core.connection.database.settingQueries
-                    .get("future.feature")
-                    .executeAsOne()
-                    .value_,
-            )
+            assertEquals("""{"x":1}""", stored("future.feature"))
         }
 
     /**
@@ -147,6 +147,7 @@ class SettingsRepositoryTest {
                 "garbage",
                 """{"enabled":"yes"}""",
             ).forEach { stored ->
+                // Damaged values, or ones a newer version wrote: today's app can't write them.
                 core.connection.database.settingQueries
                     .upsert(SettingKeys.CRASH_REPORTS, stored, 1L)
                 assertFalse(
@@ -161,17 +162,14 @@ class SettingsRepositoryTest {
     fun unknownFieldsInAConsentValueSurviveARewrite() =
         runTest {
             started()
+            // A field only a newer version writes: today's app can't produce it.
             core.connection.database.settingQueries.upsert(
                 SettingKeys.USAGE_DIAGNOSTICS,
                 """{"enabled":false,"region":"eu"}""",
                 1L,
             )
             restart().setUsageDiagnostics(enabled = true, consentedAt = platform.clock.now())
-            val stored =
-                core.connection.database.settingQueries
-                    .get(SettingKeys.USAGE_DIAGNOSTICS)
-                    .executeAsOne()
-                    .value_
+            val stored = stored(SettingKeys.USAGE_DIAGNOSTICS).orEmpty()
             assertTrue(stored.contains("\"region\":\"eu\""), stored)
             assertTrue(stored.contains("\"enabled\":true"), stored)
         }

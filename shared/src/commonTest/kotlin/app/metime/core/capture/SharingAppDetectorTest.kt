@@ -3,6 +3,7 @@ package app.metime.core.capture
 import app.metime.core.AppCore
 import app.metime.core.StartupState
 import app.metime.core.fakes.TestPlatformServices
+import app.metime.core.fakes.exported
 import app.metime.core.library.model.SharingBasis
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -114,12 +115,9 @@ class SharingAppDetectorTest {
                             SharePayload(text = "https://example.com/a", reportedApp = "com.android.chrome"),
                         ),
                     ).itemId
-                val row =
-                    core.connection.database.contentItemQueries
-                        .selectById(id)
-                        .executeAsOne()
-                assertEquals("chrome", row.shared_from_app)
-                assertEquals("reported", row.shared_from_basis)
+                val item = core.exported().item(id)
+                assertEquals("chrome", item.sharedFromApp)
+                assertEquals("reported", item.sharedFromBasis)
             } finally {
                 core.close()
             }
