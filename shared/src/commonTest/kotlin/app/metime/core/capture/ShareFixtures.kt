@@ -14,6 +14,8 @@ object ShareFixtures {
         val source: String,
         val kind: ItemKind,
         val identityKey: String,
+        /** Another form of the same link (no tracking, the canonical address, another share id): the same item. */
+        val otherForm: String,
     )
 
     val all: List<Fixture> =
@@ -29,6 +31,7 @@ object ShareFixtures {
                 "youtube",
                 ItemKind.Video,
                 "youtube:dQw4w9WgXcQ",
+                "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
             ),
             Fixture(
                 "YouTube Short, iOS",
@@ -36,6 +39,7 @@ object ShareFixtures {
                 "youtube",
                 ItemKind.Video,
                 "youtube:aqz-KE-bpKQ",
+                "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
             ),
             // TikTok: a short vm. link, sometimes inside a sentence.
             Fixture(
@@ -43,6 +47,7 @@ object ShareFixtures {
                 SharePayload(text = "Check out this video https://vm.tiktok.com/ZMh7AbCdE/"),
                 "tiktok",
                 ItemKind.Video,
+                "https://vm.tiktok.com/ZMh7AbCdE",
                 "https://vm.tiktok.com/ZMh7AbCdE",
             ),
             Fixture(
@@ -55,6 +60,7 @@ object ShareFixtures {
                 "tiktok",
                 ItemKind.Video,
                 "tiktok:6718335390845095173",
+                "https://www.tiktok.com/@scout2015/video/6718335390845095173",
             ),
             // Instagram: reels and posts with an igsh share id.
             Fixture(
@@ -63,6 +69,7 @@ object ShareFixtures {
                 "instagram",
                 ItemKind.Video,
                 "instagram:C0aBcDeFgHi",
+                "https://www.instagram.com/reel/C0aBcDeFgHi/?igsh=ZGlmZmVyZW50c2hhcmU=",
             ),
             Fixture(
                 "Instagram post",
@@ -70,6 +77,7 @@ object ShareFixtures {
                 "instagram",
                 ItemKind.Link,
                 "instagram:CUbHfhpswxt",
+                "https://www.instagram.com/p/CUbHfhpswxt/?igsh=xyz",
             ),
             // Facebook: watch links and the newer /share/ redirect links.
             Fixture(
@@ -78,6 +86,7 @@ object ShareFixtures {
                 "facebook",
                 ItemKind.Video,
                 "facebook:video:1234567890123456",
+                "https://www.facebook.com/watch/?v=1234567890123456&mibextid=xyz",
             ),
             Fixture(
                 "Facebook reel share link",
@@ -85,6 +94,7 @@ object ShareFixtures {
                 "facebook",
                 ItemKind.Video,
                 "https://facebook.com/share/r/1AbCdEfGhI",
+                "https://www.facebook.com/share/r/1AbCdEfGhI/",
             ),
             // X: a post link with share tracking (s, t).
             Fixture(
@@ -96,6 +106,7 @@ object ShareFixtures {
                 "x",
                 ItemKind.Link,
                 "x:20",
+                "https://x.com/jack/status/20?s=20",
             ),
             Fixture(
                 "X post, old domain",
@@ -103,6 +114,7 @@ object ShareFixtures {
                 "x",
                 ItemKind.Link,
                 "x:20",
+                "https://twitter.com/jack/status/20?s=21",
             ),
             // Spotify: podcast episodes with a share id, and short links.
             Fixture(
@@ -111,6 +123,7 @@ object ShareFixtures {
                 "spotify",
                 ItemKind.PodcastEpisode,
                 "spotify:episode:7makk4oTQel546B0PZlDM5",
+                "https://open.spotify.com/episode/7makk4oTQel546B0PZlDM5",
             ),
             Fixture(
                 "Spotify episode, localised link",
@@ -118,6 +131,7 @@ object ShareFixtures {
                 "spotify",
                 ItemKind.PodcastEpisode,
                 "spotify:episode:7makk4oTQel546B0PZlDM5",
+                "https://open.spotify.com/intl-fr/episode/7makk4oTQel546B0PZlDM5",
             ),
             // Browsers: the page link, with the page title as the subject (Chrome on Android).
             Fixture(
@@ -130,6 +144,7 @@ object ShareFixtures {
                 "web",
                 ItemKind.Link,
                 "https://example.com/articles/slow-mornings",
+                "https://example.com/articles/slow-mornings",
             ),
             Fixture(
                 "Safari page, iOS",
@@ -137,6 +152,7 @@ object ShareFixtures {
                 "web",
                 ItemKind.Link,
                 "https://example.com/articles/slow-mornings",
+                "https://www.example.com/articles/slow-mornings?utm_campaign=spring",
             ),
         )
 
@@ -149,6 +165,7 @@ object ShareFixtures {
                 "rss",
                 ItemKind.Show,
                 "show:https://blog.example/feed",
+                "https://blog.example/feed",
             ),
             Fixture(
                 "Apple Podcasts show, iOS",
@@ -160,6 +177,7 @@ object ShareFixtures {
                 "rss",
                 ItemKind.Show,
                 "applepodcasts:show:1234567890",
+                "https://podcasts.apple.com/gb/podcast/slow-mornings/id1234567890",
             ),
         )
 }

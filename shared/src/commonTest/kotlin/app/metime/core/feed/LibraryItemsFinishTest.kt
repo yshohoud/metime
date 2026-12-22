@@ -1,5 +1,6 @@
 package app.metime.core.feed
 
+import app.metime.core.fakes.watch
 import app.metime.core.library.model.ItemKind
 import app.metime.core.library.model.ItemState
 import app.metime.core.open.OpenTestSupport
@@ -66,7 +67,7 @@ class LibraryItemsFinishTest {
                     kind = ItemKind.Video,
                     durationSeconds = 300,
                 )
-            t.watchTo(watched, 120, duration = 300)
+            t.core.watch(watched, 120, length = 300)
             assertEquals(ChangeResult.Changed, t.core.items.markFinished(watched))
             assertEquals(ItemState.Finished, t.row(watched).state)
             t.core.items.markNotFinished(watched)

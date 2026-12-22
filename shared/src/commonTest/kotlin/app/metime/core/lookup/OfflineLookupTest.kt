@@ -9,6 +9,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
@@ -44,6 +45,7 @@ class OfflineLookupTest {
             core.lookups.complete(request, ok("<title>Why Slow Mornings Matter</title>"))
             assertEquals("Why Slow Mornings Matter", core.item(saved.itemId).title)
             assertNull(core.lookups.nextDueAt(), "the lookup is done")
+            assertFalse(core.detailsStillPending(saved.itemId), "done, not pending")
         }
 
     @Test

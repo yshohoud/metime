@@ -10,6 +10,7 @@ import app.metime.core.StartupState
 import app.metime.core.fakes.LibraryFixtures
 import app.metime.core.fakes.TestPlatformServices
 import app.metime.core.fakes.exported
+import app.metime.core.fakes.feedItem
 import app.metime.core.fakes.feedItems
 import app.metime.core.platform.DatabaseDriverFactory
 import kotlinx.coroutines.test.runTest
@@ -206,6 +207,9 @@ class LibraryRecoveryTest {
                     .episodes(showId)
                     .episodes.size,
             )
+            // The count the show's screen and card give, kept with the show, survives the repair.
+            assertEquals(episodes.size, checkNotNull(target.shows.show(showId)).episodeCount)
+            assertEquals(episodes.size, target.feedItem(showId).show?.episodeCount)
             val exported = target.exported()
             val show = exported.item(showId)
             assertEquals(feed, show.show?.feedUrl)

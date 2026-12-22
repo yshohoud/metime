@@ -11,6 +11,7 @@ import androidx.work.WorkManager
 import app.metime.android.shell.TestApp
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -72,6 +73,7 @@ class OfflineShareTest {
         val closeBy = System.currentTimeMillis() + CONFIRM_MILLIS + card
         while (scenario.state != Lifecycle.State.DESTROYED && System.currentTimeMillis() < closeBy) Thread.sleep(20)
         assertEquals("saved and confirmed without a connection", Lifecycle.State.DESTROYED, scenario.state)
+        // The share is the library's only item, so the library-wide lookup checks below are about it.
         val saved = LibraryRows.items().single()
         // Its details are still to come: no title from the page yet, and a lookup is waiting for it.
         assertTrue("no details yet", saved.title != "Why Slow Mornings Matter")
@@ -117,6 +119,8 @@ class OfflineShareTest {
         }
         assertEquals("Why Slow Mornings Matter", item.title)
         assertTrue("the picture is kept with the item", picture.exists())
+        assertEquals("still the only item", listOf(saved.id), LibraryRows.items().map { it.id })
+        assertFalse("its details are done, not pending", LibraryRows.detailsStillPending(saved.id))
     }
 
     private companion object {

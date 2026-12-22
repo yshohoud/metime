@@ -4,6 +4,9 @@ import app.metime.core.AppCore
 import app.metime.core.export.ItemDto
 import app.metime.core.fakes.FakeClock
 import app.metime.core.fakes.exported
+import app.metime.core.feed.DeleteResult
+import app.metime.core.feed.UndoResult
+import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.days
 
 // Helpers shared by the lookup tests. They read what the app shows, never library rows.
@@ -23,6 +26,18 @@ internal suspend fun AppCore.details(id: String): String = item(id).metadata.toS
 internal suspend fun AppCore.waitingLookups(clock: FakeClock): List<LookupRequest> {
     clock.advance(2.days)
     return lookups.due(limit = 1_000)
+}
+
+/**
+ * Whether [id]'s details are still pending, as the app tells: Undo after a delete queues the details
+ * lookup again only for an item whose details are still pending (LibraryItems.undoDelete), so after
+ * delete and Undo, a details step is due for it only then. A lookup that ended (done or failed)
+ * queues nothing. Hands out what's due (each counts as an attempt): call it only at the end.
+ */
+internal suspend fun AppCore.detailsStillPending(id: String): Boolean {
+    assertEquals(DeleteResult.Deleted, items.delete(id))
+    assertEquals(UndoResult.Restored, items.undoDelete(id))
+    return lookups.due(limit = 1_000).detailsFor(id).isNotEmpty()
 }
 
 /** Whether [id] still has its details to look up (a lookup step other than keeping its picture). */

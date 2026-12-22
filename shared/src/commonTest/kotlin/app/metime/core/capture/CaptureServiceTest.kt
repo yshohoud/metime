@@ -7,11 +7,11 @@ import app.metime.core.fakes.TestPlatformServices
 import app.metime.core.fakes.exported
 import app.metime.core.fakes.feedItem
 import app.metime.core.fakes.feedItems
+import app.metime.core.fakes.watch
 import app.metime.core.library.model.ItemKind
 import app.metime.core.library.model.toRow
 import app.metime.core.lookup.FetchResponse
 import app.metime.core.lookup.LookupStep
-import app.metime.core.open.OpenResult
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -163,23 +163,6 @@ class CaptureServiceTest {
             assertEquals(1, core.capture.drainInbox().quarantined)
         }
 
-    /** Watches [id] in the app's YouTube player to [position] of [length] seconds, as the viewer reports it. */
-    private suspend fun watch(
-        id: String,
-        position: Int,
-        length: Int,
-    ) {
-        val session = assertIs<OpenResult.Opened>(core.opener.open(id)).session
-        session.shown()
-        session.playerMessage("""{"type":"ready","duration":$length}""")
-        session.playerMessage("""{"type":"playing","position":0}""")
-        // The player reports the same length twice, which confirms it.
-        session.playerMessage("""{"type":"position","position":${position / 2},"duration":$length}""")
-        session.playerMessage("""{"type":"position","position":$position,"duration":$length}""")
-        session.playerMessage("""{"type":"paused","position":$position}""")
-        session.close()
-    }
-
     /** Runs [id]'s details lookup with YouTube's answer giving [title]. */
     private suspend fun detailsArrive(
         id: String,
@@ -193,7 +176,7 @@ class CaptureServiceTest {
         )
     }
 
-    private suspend fun savedEvents(id: String) = core.exported().eventTypes(id).count { it == "saved" }
+    private suspend fun savedEvents(id: String) = core.exported().eventsInAnyOrder(id).count { it.type == "saved" }
 
     /** T085 (FR-011, FR-012): the same video in another form is a repeat share of the same item. */
     @Test
@@ -206,7 +189,7 @@ class CaptureServiceTest {
                 ).itemId
             // Its details arrived, it was watched part way, and it has a note.
             detailsArrive(first, "Found title")
-            watch(first, position = 120, length = 300)
+            core.watch(first, 120, length = 300)
             // The app has no way to write a note yet (no notes API in shared/src/commonMain), so the
             // note is written directly, as the notes feature will.
             core.connection.database.noteQueries

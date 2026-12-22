@@ -130,8 +130,10 @@ class IdentityBackfillTest {
             assertEquals(
                 older,
                 core.sharing("https://www.youtube.com/watch?v=dQw4w9WgXcQ"),
-                "the other keeps its plain key",
+                "even its plain address finds the older one",
             )
+            // The newer item's own key (its plain link, kept) isn't checked: no app path reads it back,
+            // since every share of that link now finds the older item. That both stay is checked below.
             assertEquals(setOf(older, newer), core.feedItems().map { it.id }.toSet())
         }
 

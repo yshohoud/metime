@@ -50,11 +50,11 @@ class ListeningSessionTest {
             .episodes
             .single { it.id == id }
 
-    /** The episode's history, as the app's export holds it. */
+    /** The episode's history, as the app's export holds it; the checks here don't depend on its order. */
     private suspend fun events(id: String) =
         t.core
             .exported()
-            .events(showId)
+            .eventsInAnyOrder(showId)
             .filter { it.episodeId == id }
 
     private suspend fun stream(id: String) = assertIs<PlayPlan.Stream>(t.core.listening.play(id))

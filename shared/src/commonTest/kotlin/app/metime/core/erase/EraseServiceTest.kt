@@ -146,6 +146,7 @@ class EraseServiceTest {
             assertIs<StartupState.Ready>(c.start())
             assertEquals(emptyList(), c.playlists.list().first())
             assertEquals(emptyList(), c.playlists.entries(list).entries, "its entries are gone")
+            assertEquals(0, c.libraryCounts().playlistEntries, "no playlist entry is left anywhere")
             assertEquals(emptyList(), c.exported().playlists)
         }
 

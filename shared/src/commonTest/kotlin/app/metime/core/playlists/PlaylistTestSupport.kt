@@ -9,6 +9,7 @@ import app.metime.core.shows.AddResult
 import app.metime.core.shows.Episode
 import app.metime.core.shows.FeedCheckOutcome
 import app.metime.core.shows.ShowsTestSupport
+import app.metime.core.shows.answerFeedChecks
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -145,17 +146,13 @@ internal class PlaylistTestSupport(
         coroutineScope {
             val loop =
                 launch {
-                    while (true) {
-                        var fetch = core.feedChecks.next() ?: break
-                        while (true) {
-                            val answer =
-                                feeds[fetch.url]?.let { ShowsTestSupport.body(fetch.url, it) }
-                                    ?: ShowsTestSupport.body(fetch.url, ByteArray(0), status = 404)
-                            val outcome = core.feedChecks.complete(fetch, answer)
-                            outcomes?.send(outcome)
-                            fetch = outcome.next ?: break
-                        }
-                    }
+                    core.answerFeedChecks(
+                        answer = { fetch ->
+                            feeds[fetch.url]?.let { ShowsTestSupport.body(fetch.url, it) }
+                                ?: ShowsTestSupport.body(fetch.url, ByteArray(0), status = 404)
+                        },
+                        onOutcome = { outcomes?.send(it) },
+                    )
                 }
             try {
                 block()

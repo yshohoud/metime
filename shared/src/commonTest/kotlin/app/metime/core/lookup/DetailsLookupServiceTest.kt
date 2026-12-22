@@ -16,6 +16,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
@@ -133,15 +134,17 @@ class DetailsLookupServiceTest {
             assertIs<LookupResult.Gone>(core.lookups.complete(request, status(404)).result)
             assertNull(core.lookups.nextDueAt(), "nothing left to look up")
             assertNotNull(core.feedItemOrNull(id), "the item stays saved")
+            assertFalse(core.detailsStillPending(id), "it ended: Undo after a delete doesn't look it up again")
         }
 
     @Test
-    fun aPageWithNothingUsableEndsTheLookupAsDone() =
+    fun aPageWithNothingUsableEndsTheLookup() =
         runTest {
             val id = save("https://example.com/a")
             val request = core.lookups.due().single()
             assertIs<LookupResult.NothingUsable>(core.lookups.complete(request, ok("<html></html>")).result)
             assertNull(core.lookups.nextDueAt(), "the lookup ended")
+            assertFalse(core.detailsStillPending(id), "not pending: Undo after a delete doesn't look it up again")
         }
 
     @Test
@@ -237,6 +240,7 @@ class DetailsLookupServiceTest {
             val progress = core.lookups.complete(first, status(404))
             assertEquals(LookupStep.OWN_PAGE, progress.next?.step)
             assertEquals(1, core.waitingLookups(platform.clock).detailsFor(id).size, "the lookup goes on")
+            assertTrue(core.detailsStillPending(id), "still pending: Undo after a delete looks it up again")
         }
 
     /** M3: a login page's title never replaces the shared title for sites that hide their pages. */
@@ -441,14 +445,15 @@ class DetailsLookupServiceTest {
                 // The picture found counts: it's kept with the item, and the lookup ended.
                 assertNotNull(ios.feedItem(id).keptPicturePath, "the preview's picture is kept")
                 assertEquals(emptyList(), ios.waitingLookups(iosPlatform.clock).detailsFor(id))
+                assertFalse(ios.detailsStillPending(id), "the lookup ended")
             } finally {
                 ios.close()
             }
         }
 
-    /** An item looked up again (a requeue) keeps Done when the new attempt fails. */
+    /** An item looked up again (a requeue) keeps what it found when the new attempt fails, and isn't left pending. */
     @Test
-    fun anItemLookedUpAgainStaysDoneWhenThatFails() =
+    fun anItemLookedUpAgainKeepsWhatItFoundWhenThatFails() =
         runTest {
             val id = save("https://www.facebook.com/somepage/posts/1")
             runFacebookLookup(embed = testText("lookup/facebook-reel-embed.html"), page = "")
@@ -478,6 +483,7 @@ class DetailsLookupServiceTest {
             // What it found before stays, and the failed new attempt isn't retried.
             assertEquals(found, core.item(id).title)
             assertEquals(emptyList(), core.waitingLookups(platform.clock).detailsFor(id))
+            assertFalse(core.detailsStillPending(id), "the lookup ended")
         }
 
     /** Runs a Facebook lookup with these bodies for the embed and the page; returns the steps asked. */
@@ -569,6 +575,7 @@ class DetailsLookupServiceTest {
             assertTrue(core.lookups.due().isEmpty())
             assertNull(core.lookups.nextDueAt(), "the lookup ended")
             assertNotNull(core.feedItemOrNull(id), "the item stays saved")
+            assertFalse(core.detailsStillPending(id), "given up, not left pending")
         }
 
     /** Re-review L6: content found earlier in the attempt isn't thrown away by a later 404. */
@@ -589,6 +596,7 @@ class DetailsLookupServiceTest {
             core.lookups.complete(next, status(404))
             assertEquals("just setting up my twttr", core.item(id).title)
             assertEquals(emptyList(), core.waitingLookups(platform.clock).detailsFor(id), "not retried")
+            assertFalse(core.detailsStillPending(id), "the lookup ended")
         }
 
     /** Re-review M5: a short link that leads to an ordinary page is matched to that page. */

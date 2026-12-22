@@ -10,6 +10,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
@@ -77,16 +78,18 @@ class RetryScheduleTest {
                     "$code: nothing left to retry",
                 )
                 assertNotNull(core.feedItemOrNull(id), "$code: the item stays saved")
+                assertFalse(core.detailsStillPending(id), "$code: ended, not pending")
             }
         }
 
     @Test
-    fun aPageWithNothingUsableEndsDone() =
+    fun aPageWithNothingUsableEndsTheLookup() =
         runTest {
             val id = save("https://example.com/a")
             core.lookups.complete(core.lookups.due().single(), ok("<html><body></body></html>"))
             assertNull(core.lookups.nextDueAt(), "the lookup ended")
             assertNotNull(core.feedItemOrNull(id))
+            assertFalse(core.detailsStillPending(id), "ended, not pending")
         }
 
     @Test
@@ -102,5 +105,6 @@ class RetryScheduleTest {
             assertNull(core.lookups.nextDueAt(), "nothing left to retry")
             assertTrue(core.lookups.due().isEmpty())
             assertNotNull(core.feedItemOrNull(id), "the item stays saved")
+            assertFalse(core.detailsStillPending(id), "given up, not left pending")
         }
 }

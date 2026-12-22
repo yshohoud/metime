@@ -11,8 +11,8 @@ import app.metime.core.fakes.feedItem
 import app.metime.core.fakes.feedItemOrNull
 import app.metime.core.fakes.feedItems
 import app.metime.core.fakes.testResource
+import app.metime.core.fakes.watch
 import app.metime.core.library.model.toRow
-import app.metime.core.open.OpenResult
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -61,23 +61,6 @@ class DuplicateMergeTest {
         return taken.single()
     }
 
-    /** Plays [id] in the app's player to [seconds] of [length], as the YouTube player reports it. */
-    private suspend fun play(
-        id: String,
-        seconds: Int,
-        length: Int,
-    ) {
-        val session = assertIs<OpenResult.Opened>(core.opener.open(id)).session
-        session.shown()
-        session.playerMessage("""{"type":"ready","duration":$length}""")
-        session.playerMessage("""{"type":"playing","position":0}""")
-        // The same length reported twice is confirmed as the item's length.
-        session.playerMessage("""{"type":"position","position":${seconds - 2},"duration":$length}""")
-        session.playerMessage("""{"type":"position","position":$seconds,"duration":$length}""")
-        session.playerMessage("""{"type":"paused","position":$seconds}""")
-        session.close()
-    }
-
     /** There is no notes API in the app yet: a note is the one thing written directly. */
     private fun addNote(
         n: Int,
@@ -85,14 +68,83 @@ class DuplicateMergeTest {
     ) = core.connection.database.noteQueries
         .insert(LibraryFixtures.note(n, itemId).toRow())
 
+    /** Runs [first] and every step after it, answering each with [answer], until the lookup ends. */
+    private suspend fun runToEnd(
+        first: LookupRequest,
+        answer: (LookupRequest) -> FetchResponse,
+    ) {
+        var request: LookupRequest? = first
+        while (request != null) request = core.lookups.complete(request, answer(request)).next
+    }
+
+    /**
+     * Saves an older short link and a newer full YouTube link whose lookup ends with [fullAnswer],
+     * then resolves the short link to that video with a page that names no title, so the merged
+     * item's title is the one the merge chose. Returns the short link's id and its title before.
+     */
+    private suspend fun mergeAfterTheFullLinksLookup(
+        fullAnswer: (LookupRequest) -> FetchResponse,
+    ): Pair<String, String> {
+        assertIs<StartupState.Ready>(core.start())
+        val short = share("https://t.co/abc123")
+        val shortTitle = core.feedItem(short).title
+        platform.clock.advance(Duration.parse("1d"))
+        val full = share(youtube)
+        runToEnd(takeDue { it.itemId == full }, fullAnswer)
+        var request = takeDue { it.itemId == short }
+        while (request.step != LookupStep.OWN_PAGE) {
+            request = core.lookups.complete(request, status(404)).next ?: error("no own-page step")
+        }
+        core.lookups.complete(request, ok("""<meta property="og:site_name" content="YouTube">""", finalUrl = youtube))
+        assertEquals(listOf(short), core.feedItems().map { it.id }, "merged into the older short link")
+        return short to shortTitle
+    }
+
+    /** A lookup that found the item's details ends done: a merge hands those details to the kept item. */
+    @Test
+    fun aMergedItemWhoseLookupFoundItsDetailsHandsThemOver() =
+        runTest {
+            val (short, _) =
+                mergeAfterTheFullLinksLookup { request ->
+                    FetchResponse.Body(
+                        request.url,
+                        200,
+                        "application/json",
+                        testResource("lookup/youtube-oembed.json"),
+                        false,
+                    )
+                }
+            assertEquals(
+                "Rick Astley - Never Gonna Give You Up (Official Video) (4K Remaster)",
+                core.feedItem(short).title,
+            )
+        }
+
+    /** A lookup that found nothing ends failed: a merge then keeps the kept item's own details. */
+    @Test
+    fun aMergedItemWhoseLookupFailedLeavesTheKeptItemsDetails() =
+        runTest {
+            val (short, shortTitle) =
+                mergeAfterTheFullLinksLookup { request ->
+                    FetchResponse.Body(request.url, 404, "text/html", ByteArray(0), false)
+                }
+            assertEquals(shortTitle, core.feedItem(short).title)
+        }
+
     @Test
     fun aShortLinkToAnItemAlreadySavedIsMergedIntoIt() =
         runTest {
             assertIs<StartupState.Ready>(core.start())
             val older = share("First time $youtube")
-            // The older item's own lookup is done, so only the short link's is waiting.
-            core.lookups.due().forEach { core.lookups.complete(it, ok("<title>A video</title>", finalUrl = youtube)) }
-            play(older, seconds = 40, length = 300)
+            // The older item's own lookup is run to its end, so only the short link's is waiting.
+            core.lookups.due().forEach {
+                runToEnd(
+                    it,
+                ) { request -> ok("<title>A video</title>", finalUrl = request.url) }
+            }
+            // Played a moment after saving, so its history has an order.
+            platform.clock.advance(Duration.parse("1s"))
+            core.watch(older, 40, length = 300)
             assertEquals(40, core.exported().item(older).progressSeconds)
             addNote(1, older)
             platform.clock.advance(Duration.parse("2h"))
@@ -157,7 +209,7 @@ class DuplicateMergeTest {
                 picture,
                 FetchResponse.Body(picture.url, 200, "image/jpeg", "IMG-full".encodeToByteArray(), false),
             )
-            play(full, seconds = 90, length = 120)
+            core.watch(full, 90, length = 120)
             val left = core.lookups.due()
             assertEquals(listOf(short), left.map { it.itemId }, "only the short link's lookup is left to run")
             left.forEach { core.lookups.skippedOffline(it) }

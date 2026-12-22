@@ -1,6 +1,8 @@
 package app.metime.core.open
 
 import app.metime.core.StartupState
+import app.metime.core.fakes.exported
+import app.metime.core.fakes.watch
 import app.metime.core.feed.ChangeResult
 import app.metime.core.feed.UndoResult
 import app.metime.core.library.model.ItemKind
@@ -252,7 +254,7 @@ class ViewingSessionTest {
         duration: Long? = 300,
     ): Pair<String, ViewingSession> {
         val id = t.add("https://www.youtube.com/watch?v=dQw4w9WgXcQ", "youtube", ItemKind.Video, duration)
-        if (progress > 0) t.watchTo(id, progress)
+        if (progress > 0) t.core.watch(id, progress)
         return id to open(id)
     }
 
@@ -299,7 +301,13 @@ class ViewingSessionTest {
             val (id, session) = openVideo(200)
             assertEquals(ViewerUpdate.Finished, session.playerMessage("""{"type":"ended"}"""))
             assertEquals(ItemState.Finished, t.row(id).state)
-            assertTrue("finished" in t.eventTypes(id))
+            assertTrue(
+                "finished" in
+                    t.core
+                        .exported()
+                        .eventsInAnyOrder(id)
+                        .map { it.type },
+            )
             session.close()
 
             val replay = open(id)

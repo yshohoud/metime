@@ -42,6 +42,12 @@ class ShareFixturesTest {
                 val sameIdentity = saved.getOrPut(fixture.identityKey) { id }
                 assertEquals(sameIdentity, id, "${fixture.name}: the same identity is the same item")
                 assertEquals(CaptureOutcome.AlreadySaved(id), core.capture.capture(fixture.payload), fixture.name)
+                // The identity it was saved with is the one expected: another form of the link finds it.
+                assertEquals(
+                    CaptureOutcome.AlreadySaved(id),
+                    core.capture.capture(SharePayload(text = fixture.otherForm)),
+                    "${fixture.name}: ${fixture.otherForm}",
+                )
             }
             assertEquals(saved.size, saved.values.toSet().size, "different identities are different items")
             assertEquals(saved.size, core.exported().items.size)

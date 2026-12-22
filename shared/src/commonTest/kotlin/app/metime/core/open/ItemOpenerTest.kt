@@ -42,6 +42,7 @@ class ItemOpenerTest {
             assertSame(first, again)
             assertEquals(listOf("opened"), t.eventTypes(id))
             first.close()
+            t.advance("1s")
             assertIs<OpenResult.Opened>(t.core.opener.open(id))
             assertEquals(listOf("opened", "opened"), t.eventTypes(id))
         }

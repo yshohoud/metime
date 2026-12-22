@@ -14,6 +14,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import okio.Path.Companion.toPath
 import kotlin.test.assertIs
+import kotlin.time.Instant
 
 /**
  * How tests see the library the way the app does (the user's rule: tests act and check through the
@@ -56,13 +57,27 @@ internal data class ExportedLibrary(
 
     /**
      * The item's history, oldest first, as exported (a live item's, or a deleted one's). Events at the
-     * same moment have no order the app shows, so tests move the clock between actions whose order
-     * they check.
+     * same moment have no order the app shows, so two of one item at the same moment fail here: tests
+     * move the clock between actions that record history.
      */
-    fun events(itemId: String): List<EventDto> =
+    fun events(itemId: String): List<EventDto> {
+        val events = eventsInAnyOrder(itemId)
+        val moments = events.map { Instant.parse(it.occurredAt) }
+        check(moments.toSet().size == moments.size) {
+            "Events of item $itemId at the same moment have no order: move the test clock between them"
+        }
+        return events
+    }
+
+    /**
+     * The item's history by time, for checks that don't depend on order (counts, filters, contains):
+     * one action can record two events at the same moment (an ended episode is finished and its time
+     * spent), and those have no order.
+     */
+    fun eventsInAnyOrder(itemId: String): List<EventDto> =
         (engagementEvents + deletedItemHistory.flatMap { it.events })
             .filter { it.itemId == itemId }
-            .sortedBy { it.occurredAt }
+            .sortedBy { Instant.parse(it.occurredAt) }
 
     fun eventTypes(itemId: String): List<String> = events(itemId).map { it.type }
 
