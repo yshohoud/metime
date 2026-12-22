@@ -74,6 +74,7 @@ fun SettingsScreen(
         LazyColumn(contentPadding = padding) {
             openingSection(state, withLicenses)
             playingSection(state, withLicenses)
+            if (state.showMusic) musicSection(state, withLicenses)
             storageSection(state)
             yourDataSection(withLicenses)
             aboutSection(state, withLicenses)

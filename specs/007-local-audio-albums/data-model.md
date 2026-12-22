@@ -15,6 +15,16 @@ a newer version writes survive (mapped to Unknown).
 - `duration_seconds`: sum of playable tracks. `state`: `unplayed` → `in_progress` (first track
   engaged, `ListeningRules.ENGAGED_MILLIS`) → `finished` only by the user (FR-032).
 - `availability`: `available`, or `unavailable` when none of the album's folders can be reached.
+- `metadata` (JSON, unknown keys kept): `picture_kept` (a cover is in `pictures/<id>.jpg`);
+  `cover_side` (the kept cover's long side in pixels before it was reduced, 0 when unknown;
+  1200 or 500 for a cover found online, the size the Cover Art Archive sent); `cover_lookup`
+  (`"found"` or `"none"`: the cover was looked up online, research R14); `cover_lookup_v` (the
+  matching rules' version a `"none"` was recorded by; none means older, looked up again when
+  `MUSIC_COVER_MATCHER_VERSION` rises; cleared with `"none"` when the folder is picked again);
+  `cover_attempts` (runs in a row in which the Internet Archive failed to serve the picture, 5xx;
+  `"none"` after 3); `cover_found_at`
+  (when the cover was found online, ms: the card's picture version, so a replaced picture is
+  loaded again). No schema change: the existing `metadata` column holds them.
 
 ## music_folder (new)
 

@@ -32,6 +32,13 @@ object BuildVariantHooks {
     /** Release builds: whether an app is installed comes only from the system (feature 004). */
     fun fakeInstalledApps(): Set<String>? = null
 
+    /**
+     * Release builds: no album covers online until MetaBrainz confirms in writing that a paid app
+     * may use the Cover Art Archive (constitution 2.6.0; docs/roadmap.md): no lookup after scans and
+     * no setting. Set to true once it does.
+     */
+    const val MUSIC_COVERS_ONLINE_ALLOWED: Boolean = false
+
     /** Release builds: lookups reach only public addresses (contracts/details-lookup.md). */
     const val LOOKUP_ALLOWS_LOCAL_ADDRESSES: Boolean = false
 

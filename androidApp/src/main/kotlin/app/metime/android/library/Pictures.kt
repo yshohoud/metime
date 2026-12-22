@@ -10,6 +10,7 @@ import coil3.ImageLoader
 import coil3.disk.DiskCache
 import coil3.memory.MemoryCache
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
+import coil3.request.addLastModifiedToFileCacheKey
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.ResponseBody.Companion.asResponseBody
@@ -91,7 +92,11 @@ object Pictures {
                 .components {
                     add(OkHttpNetworkFetcherFactory(callFactory = { client }))
                     extraComponents()
-                }.memoryCache { MemoryCache.Builder().maxSizePercent(context, MEMORY_SHARE).build() }
+                }
+                // A kept picture replaced at the same path (an album's cover found online, feature 007)
+                // is loaded again: Coil 3 leaves the file's time out of its cache key unless asked.
+                .addLastModifiedToFileCacheKey(true)
+                .memoryCache { MemoryCache.Builder().maxSizePercent(context, MEMORY_SHARE).build() }
                 .diskCache {
                     DiskCache
                         .Builder()

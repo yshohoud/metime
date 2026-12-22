@@ -32,6 +32,11 @@ data class FeedItem(
      * [pictureAddress] and hands the bytes back to be kept again.
      */
     val keptPicturePath: String? = null,
+    /**
+     * Changes when the kept picture is replaced at the same path (an album's cover found online,
+     * feature 007 R14), so the card loads it again. Null for pictures that are never replaced.
+     */
+    val pictureVersion: String? = null,
     /** The stored state, so the card menu offers Mark as finished or Mark as not finished (feature 004 FR-040). */
     val state: ItemState = ItemState.Unplayed,
     /**

@@ -91,6 +91,9 @@ It never contains which features you use, your library, titles, links, notes, fi
     <string name="disclosure_cancel">Cancel</string>
     <string name="settings_playing">Playing</string>
     <string name="settings_auto_play_next">Play next automatically</string>
+    <string name="settings_music">Music</string>
+    <string name="settings_music_covers_online">Find album covers online</string>
+    <string name="settings_music_covers_online_summary">For albums from your folders without a sharp cover, look one up on Wikidata and the Cover Art Archive. Only the album and artist names are sent.</string>
     <string name="settings_auto_play_next_summary">When something ends, play the next item in the playlist, or the next newer episode of the podcast.</string>
     <string name="settings_opening">Opening items</string>
     <string name="settings_open_in_source_app">Open items in their apps</string>

@@ -3,18 +3,23 @@ package app.metime.core.music
 import app.metime.core.AppCore
 import app.metime.core.StartupState
 import app.metime.core.fakes.TestPlatformServices
-import app.metime.db.Music_album
-import app.metime.db.Music_track
+import app.metime.core.feed.DeleteResult
+import app.metime.core.feed.FeedItem
+import app.metime.core.library.model.ItemKind
+import okio.Path.Companion.toPath
+import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 
-/** A core and the fixture music folder of research R12, as an app would hand it over. */
+/**
+ * A core and the fixture music folder of research R12, as an app would hand it over. Tests act and
+ * look only through what the apps use: the Library feed, an album's screen and the Library's Delete.
+ */
 internal class MusicTestSupport(
     val platform: TestPlatformServices = TestPlatformServices(),
 ) {
     val core = AppCore(platform.services)
     val music: Music get() = core.music
-    private val db get() = core.connection.database
 
     suspend fun start(): MusicTestSupport = also { assertIs<StartupState.Ready>(core.start()) }
 
@@ -38,6 +43,7 @@ internal class MusicTestSupport(
         unplayable: Set<String> = emptySet(),
         sizes: Map<String, Long> = emptyMap(),
         batch: Int = 25,
+        covers: Map<String, Int> = emptyMap(),
     ): ScanSummary {
         val ticket = assertNotNull(music.beginScan(folder, ScanReason.ADDED))
         val listed =
@@ -56,6 +62,7 @@ internal class MusicTestSupport(
                         ReadFile(
                             fileRef = it.fileRef,
                             tags = files.getValue(it.sortPath),
+                            cover = covers[it.sortPath]?.let { side -> cover(it.sortPath, side) },
                             playable = playable,
                             skip = if (playable) null else SkipReason.CantPlayHere,
                         )
@@ -65,21 +72,43 @@ internal class MusicTestSupport(
         return music.finishScan(ticket, complete = true)
     }
 
-    fun albums(): List<Music_album> = db.musicAlbumQueries.all().executeAsList()
+    /** A cover the app reduced from a picture [side] pixels on its long side, written where the app writes them. */
+    private fun cover(
+        path: String,
+        side: Int,
+    ): CoverCandidate {
+        val dir = music.coverDirectory.toPath()
+        platform.fileSystem.createDirectories(dir)
+        val file = dir / (path.replace('/', '_') + ".jpg")
+        platform.fileSystem.write(file) { writeUtf8("IMG-$path") }
+        return CoverCandidate(file.toString(), side)
+    }
 
-    fun album(title: String): Music_album =
-        albums().single {
-            db.contentItemQueries
-                .selectById(it.item_id)
-                .executeAsOne()
-                .title == title
-        }
+    /** The albums the Library shows (deleted ones aren't there). */
+    suspend fun libraryAlbums(): List<FeedItem> =
+        core.libraryFeed
+            .firstPage(limit = MUSIC_TEST_LIBRARY_LIMIT)
+            .items
+            .filter { it.kind == ItemKind.Album }
 
-    fun tracks(album: Music_album): List<Music_track> = db.musicTrackQueries.inAlbum(album.item_id).executeAsList()
+    /** The Library card of the album titled [title]; there must be exactly one. */
+    suspend fun album(title: String): FeedItem = libraryAlbums().single { it.title == title }
 
-    fun item(album: Music_album) = db.contentItemQueries.selectById(album.item_id).executeAsOne()
+    /** What the album's screen shows; it must still be there. */
+    suspend fun detail(album: FeedItem): AlbumDetail = assertNotNull(music.album(album.id))
+
+    suspend fun detail(title: String): AlbumDetail = detail(album(title))
+
+    /** Whether the Library shows the album with [itemId]. */
+    suspend fun inLibrary(itemId: String): Boolean = libraryAlbums().any { it.id == itemId }
+
+    /** What the Library's Delete does. */
+    suspend fun delete(album: FeedItem) = assertEquals(DeleteResult.Deleted, core.items.delete(album.id))
 
     companion object {
+        /** More than any test adds, so the first page is the whole Library. */
+        private const val MUSIC_TEST_LIBRARY_LIMIT = 500
+
         @Suppress("LongParameterList") // A file's tags, each with a default, named at each call.
         fun tags(
             title: String?,

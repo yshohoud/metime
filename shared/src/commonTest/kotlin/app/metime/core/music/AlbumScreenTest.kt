@@ -1,11 +1,13 @@
 package app.metime.core.music
 
+import app.metime.core.feed.Progress
 import app.metime.core.library.model.ItemState
 import app.metime.core.music.MusicTestSupport.Companion.FIXTURE
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -22,7 +24,7 @@ class AlbumScreenTest {
         runTest {
             support.start()
             support.addAndScan(FIXTURE, unplayable = setOf("Loose/old.wma"))
-            val sides = assertNotNull(support.music.album(support.album("Two Sides").item_id))
+            val sides = support.detail("Two Sides")
             assertEquals("Two Sides", sides.title)
             assertEquals("Split Band", sides.artist)
             assertEquals(ReleaseDate(2005, 1, 25), sides.releaseDate)
@@ -31,7 +33,7 @@ class AlbumScreenTest {
             assertEquals(listOf(1, 1, 2), sides.tracks.map { it.discNumber })
             assertTrue(sides.tracks.all { it.folderRef == "content://tree/music" && it.fileRef.startsWith("ref:Disc") })
             assertEquals(FolderAccess.Ok, sides.folderAccess)
-            val quiet = assertNotNull(support.music.album(support.album("Quiet Hours").item_id))
+            val quiet = support.detail("Quiet Hours")
             assertEquals(1, quiet.skippedUnplayable)
             assertEquals("Rock", quiet.genre)
             assertTrue(quiet.tracks.single { it.title == "Not Playable" }.let { !it.playable })
@@ -42,8 +44,8 @@ class AlbumScreenTest {
         runTest {
             support.start()
             support.addAndScan(FIXTURE)
-            val unknown = support.albums().single { it.title_missing == 1L }
-            val album = assertNotNull(support.music.album(unknown.item_id))
+            val unknown = support.libraryAlbums().single { it.album?.titleMissing == true }
+            val album = support.detail(unknown)
             assertNull(album.title)
             assertNull(album.tracks.single().title)
         }
@@ -80,13 +82,15 @@ class AlbumScreenTest {
         runTest {
             support.start()
             support.addAndScan(FIXTURE)
-            val itemId = support.album("Quiet Hours").item_id
-            val tracks = assertNotNull(support.music.album(itemId)).tracks.filter { it.playable }
+            val album = support.album("Quiet Hours")
+            val tracks = support.detail(album).tracks.filter { it.playable }
             tracks.forEach { support.music.played(it.id, atSeconds = 200, ended = true) }
-            assertEquals(ItemState.InProgress.raw, support.item(support.album("Quiet Hours")).state)
-            val after = assertNotNull(support.music.album(itemId))
+            val card = support.album("Quiet Hours")
+            assertEquals(ItemState.InProgress, card.state)
+            assertNotEquals<Progress>(Progress.Finished, card.progress)
+            val after = support.detail(album)
             assertNull(after.resumeTrackId, "after the last track it starts again from the first")
-            assertTrue(support.tracks(support.album("Quiet Hours")).none { it.state == "finished" })
+            assertTrue(after.tracks.all { it.progressSeconds == 0L }, "every track starts again from its start")
         }
 
     @Test
@@ -94,10 +98,10 @@ class AlbumScreenTest {
         runTest {
             support.start()
             support.addAndScan(FIXTURE)
-            val itemId = support.album("Quiet Hours").item_id
-            val second = assertNotNull(support.music.album(itemId)).tracks[1]
+            val album = support.album("Quiet Hours")
+            val second = support.detail(album).tracks[1]
             support.music.played(second.id, atSeconds = 42, ended = false)
-            val after = assertNotNull(support.music.album(itemId))
+            val after = support.detail(album)
             assertEquals(second.id, after.resumeTrackId)
             assertEquals(42L, after.tracks[1].progressSeconds)
         }

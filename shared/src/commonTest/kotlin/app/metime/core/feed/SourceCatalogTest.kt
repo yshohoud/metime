@@ -23,6 +23,7 @@ class SourceCatalogTest {
                 "rss" to SourceIcon.RSS,
                 "web" to SourceIcon.WEB,
                 "local_folder" to SourceIcon.YOUR_FILES,
+                "your_files" to SourceIcon.YOUR_FILES,
             )
         expected.forEach { (key, icon) ->
             val info = SourceCatalog.lookup(key, ItemKind.Video)

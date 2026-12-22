@@ -261,6 +261,11 @@ folder can be played here.
   track that has one), else a picture file in the album's folder, else MeTime's placeholder cover.
   MeTime MUST keep a reduced copy of the cover so the album still shows it when its folder can't be
   reached.
+- **FR-014a**: When an album has no cover from its files, or only a small one, MeTime MAY look one up
+  online, sending only the album's and artist's names from its tags, to public sources whose terms
+  allow it in a paid app without a separate agreement, or that have confirmed so in writing
+  (constitution 2.6.0 III, "Album covers for local music"; research R14; the Cover Art Archive's
+  confirmation is a release blocker). Each album is looked up once; a setting, on by default, turns it off.
 - **FR-015**: Tracks MUST be ordered by disc number, then track number; tracks without a number
   MUST follow, in a stable order.
 - **FR-016**: MeTime MUST read only the tags it needs (title, artist, album, album artist, track and

@@ -212,6 +212,80 @@ for outside services). Sources are listed with each decision.
 - **Manual**: the owner's SD card on the Pixel 7 (via its card reader or a copy in Music) and the
   iPhone simulator (the card's folders copied into the simulator's Files).
 
+## R14 Album covers online (constitution 2.6.0, owner's decisions 2026-12-21 and 2026-12-22)
+
+Many files carry no cover, or one too small to look sharp (the test card's Pink Floyd albums: 100 and
+200 pixels, three with none). The owner asked for sharp covers from online sources that need no
+signed agreement for a paid app.
+
+- **Decision**: Wikidata's search, then the Cover Art Archive. One album at a time, one request at a
+  time with 1.5 s between them: (1) `www.wikidata.org/w/api.php?action=query&list=search` with the
+  album's tagged name (disc and edition marks left out) and its artist, limited to items that have a
+  MusicBrainz release group (`haswbstatement:P436`); (2) `wbgetentities` for the hits' names,
+  descriptions and release groups; the item chosen must be described as by the artist (what follows "by" in its
+  description, when it has one; the band's leader before "&" only when that name has two words or
+  more and no item is by the full artist), share at least half its name's words with the tagged
+  name, and have every number of the tagged name ("Now 45" is never "Now 47"; a short range such
+  as "1980–81" counts as both years); albums by "Various Artists" are not looked up; (3)
+  `coverartarchive.org/release-group/<id>/front-1200` (else `front-500`), which redirects to the
+  Internet Archive. Tested on the card's albums: 9 of 11 found, every Pink Floyd album included.
+- **Terms**: Wikidata's data is CC0 ("anyone can use it for any purpose", wikidata.org
+  Wikidata:Licensing). The Cover Art Archive needs no key or signup and has no rate limits ("There
+  are currently no rate limiting rules in place", musicbrainz.org/doc/Cover_Art_Archive/API); its
+  images stay their owners' ("Use the images at your own risk"). The images are served by the
+  Internet Archive, whose Terms of Use (archive.org/about/terms, read 2026-12-22) say access "is
+  granted for scholarship and research purposes only" and must be "noninfringing or fair use", so
+  the published terms don't clearly allow a paid app. Owner's decision (2026-12-22): keep the
+  Cover Art Archive in development builds and ask MetaBrainz (which runs it) in writing whether a
+  paid app may fetch covers for albums its users own; the answer is a release blocker
+  (docs/roadmap.md). If the answer is no, the lookup is turned off in the release (the setting's
+  default and the call after scans are the only switches) and covers come from the files only.
+  Wikimedia's User-Agent policy asks
+  for "an informative User-Agent string with contact information"; clients without one are
+  throttled hard (seen while testing: `Retry-After: 1000`). The app sends
+  `MeTime/<version> (<public contact>)`, nothing else about the device or user.
+- **Rejected**: MusicBrainz's own search ("Non-commercial use of this web service is free"; a paid
+  app needs a plan); Deezer ("absent a separate written agreement … shall not … derive … revenue"),
+  Spotify (cover art only with a link back to Spotify), Last.fm (non-commercial only), Discogs
+  (images are restricted data); the iTunes Search API (art only to promote iTunes purchases);
+  Wikipedia's covers (fair use on Wikipedia, not reusable); ListenBrainz (needs a user token).
+- **When**: after each scan, for albums in the Library with a tagged title and one artist, whose cover
+  from the files is missing, unknown in size or under 1,000 pixels, and that were never looked up.
+  "Found" and "none" are kept in the item's metadata (`cover_lookup`; "none" with the matching
+  rules' version, `cover_lookup_v`), so an album is asked about once: again only when the user
+  picks its folder again (the user asking again) or an update raises
+  `MUSIC_COVER_MATCHER_VERSION` (a "none" without a version counts as older). Only answers about
+  the album itself mean "none": a search that works and finds no usable hit, no matching item, a
+  404 from the search, no front cover in any size (404, too large or not a picture), the Internet
+  Archive refusing that one item (403), or an API error about the request ("request_too_long").
+  Anything that is the service's trouble ends the run with nothing recorded: busy (429, 5xx,
+  Wikidata's "ratelimited" or "maxlag"), unreachable (timeout, no network) or refusing the request
+  (any other 4xx from Wikidata or coverartarchive.org, a blocked redirect, a body too large or not
+  JSON); no run starts for 15 minutes, doubling after each such run in a row up to a day, or as
+  long as the service's Retry-After asks (seconds or a date, also at most a day; in memory). A 5xx
+  from the Internet Archive after the Cover Art Archive's redirect is about that album's picture
+  (review M4): the run goes on, the album is tried again on later runs (`cover_attempts`), and
+  after 3 such runs it counts as "none". The search text is cut to 200 characters.
+- **No `maxlag`**: Wikimedia's API etiquette suggests `maxlag` for bots; tried live on
+  2026-12-22, Wikidata refused every read with "maxlag: Waiting for wdqs1020: 27.15 seconds
+  lagged", because maxlag also waits for the query service's replicas, which only matters to
+  edits. The lookup only reads, one request at a time with 1.5 s between them, and stops on any
+  busy answer, honouring Retry-After. Cover requests let OkHttp negotiate gzip (Wikimedia asks
+  clients to); the byte cap counts the unpacked body. Details lookups still ask for the body as is. A found cover is stored only if the album still wants
+  one when it arrives (not deleted, no sharp cover from a rescan meanwhile, the setting still on);
+  closing the library or Erase all data cancels the run, request in flight included. The setting
+  "Find album covers online" (on by default) stops it at once: turning it off cancels the run and
+  its request, and the setting is read again before every request. Release builds don't run the
+  lookup or show the setting until MetaBrainz confirms (`BuildVariantHooks.MUSIC_COVERS_ONLINE_ALLOWED`,
+  checked by `scripts/check-release-android.sh`).
+- **What's sent**: only the album's and artist's names from the tags, in the search; never file or
+  folder names, paths, track lists or anything else from the library. No cookies, referrer or
+  language. Covered by `MusicCoversTest` (addresses asked, nothing when the setting is off).
+- **Later**: an artist + album → release group index built from MusicBrainz's CC0 data dumps,
+  hosted as a static file, would avoid Wikidata's search entirely (better coverage, no per-device
+  search). It needs a MeTime-hosted file, which the constitution treats as a MeTime server (its own
+  amendment).
+
 ## R13 Delivery
 
 - Both platforms in this feature (Constitution IV): core first, then iOS and Android in parallel,

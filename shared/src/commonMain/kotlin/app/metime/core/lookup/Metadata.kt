@@ -7,6 +7,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.longOrNull
 
 /** Reading and updating an item's metadata JSON (data-model.md content_item.metadata). */
 internal object Metadata {
@@ -32,6 +33,13 @@ internal object Metadata {
 
     fun isPictureKept(metadata: String): Boolean =
         (read(metadata)["picture_kept"] as? JsonPrimitive)?.booleanOrNull == true
+
+    /**
+     * When an album's cover was found online (feature 007 R14), as the kept picture's version: it
+     * changes each time the picture at the same path is replaced. Null when none was found.
+     */
+    fun coverVersion(metadata: String): String? =
+        (read(metadata)["cover_found_at"] as? JsonPrimitive)?.takeUnless { it.isString }?.longOrNull?.toString()
 
     /** The https feed a saved page announced (feature 005 scenario 5.3), or null. */
     fun followableFeed(metadata: String): String? =

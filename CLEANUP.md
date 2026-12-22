@@ -7,6 +7,8 @@ Format: `- [ ] YYYY-MM-DD – where – what is wrong – why it matters`
 
 ## Open
 
+- [ ] 2026-12-22 – `androidApp/src/androidTest/.../privacy/NoNetworkTrafficTest.kt` `playlistsSendNothing` – fails on emulator-5554 (API 33), also when run alone: the playlist is created and filled, but its row (`playlist_<id>`) never shows on the Playlists screen within 10 s (line 168). Seen while working on album covers (review M3), which doesn't touch playlists – the no-network guard for playlists (feature 006 T060) isn't running.
+
 Low findings from the five-axis review of T001–T052 (2026-11-28). Medium-or-higher findings are
 tasks T109–T130 in `specs/001-app-core-settings/tasks.md`.
 

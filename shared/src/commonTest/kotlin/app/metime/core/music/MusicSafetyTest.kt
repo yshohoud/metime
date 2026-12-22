@@ -1,5 +1,7 @@
 package app.metime.core.music
 
+import app.metime.core.feed.Progress
+import app.metime.core.library.model.ItemState
 import app.metime.core.music.MusicTestSupport.Companion.tags
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
@@ -7,6 +9,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -30,15 +33,22 @@ class MusicSafetyTest {
             support.start()
             val folder = support.addAndScan(quietHours)
             val album = support.album("Quiet Hours")
-            support.music.played(support.tracks(album).first().id, 30, ended = false)
+            support.music.played(
+                support
+                    .detail(album)
+                    .tracks
+                    .first()
+                    .id,
+                30,
+                ended = false,
+            )
             support.scan(folder, emptyMap())
-            val item =
-                support.core.connection.database.contentItemQueries
-                    .selectById(
-                        album.item_id,
-                    ).executeAsOneOrNull()
-            assertNotNull(item, "an album with listening history is never removed outright")
-            assertNotNull(item.deleted_at)
+            assertFalse(support.inLibrary(album.id), "gone from the Library while its files are")
+            assertNull(support.music.album(album.id))
+            support.scan(folder, quietHours)
+            val back = support.album("Quiet Hours")
+            assertEquals(album.id, back.id, "an album with listening history is never removed outright")
+            assertEquals(ItemState.InProgress, back.state, "it comes back with its history")
         }
 
     @Test
@@ -47,8 +57,12 @@ class MusicSafetyTest {
             support.start()
             support.addAndScan(quietHours)
             val album = support.album("Quiet Hours")
-            support.tracks(album).forEach { support.music.played(it.id, 0, ended = true) }
-            assertTrue(support.tracks(album).all { it.state == "in_progress" && it.progress_seconds == 0L })
+            support.detail(album).tracks.forEach { support.music.played(it.id, 200, ended = true) }
+            val card = support.album("Quiet Hours")
+            assertEquals(ItemState.InProgress, card.state)
+            assertNotEquals<Progress>(Progress.Finished, card.progress)
+            val tracks = support.detail(album).tracks
+            assertTrue(tracks.all { it.progressSeconds == 0L }, "each starts again from its start")
         }
 
     @Test
@@ -57,11 +71,11 @@ class MusicSafetyTest {
             support.start()
             support.addAndScan(quietHours)
             val album = support.album("Quiet Hours")
-            val (first, last) = support.tracks(album)
+            val (first, last) = support.detail(album).tracks
             support.music.played(first.id, 0, ended = true)
-            assertEquals(first.id, assertNotNull(support.music.album(album.item_id)).resumeTrackId)
+            assertEquals(first.id, support.detail(album).resumeTrackId)
             support.music.played(last.id, 0, ended = true)
-            assertNull(assertNotNull(support.music.album(album.item_id)).resumeTrackId)
+            assertNull(support.detail(album).resumeTrackId)
         }
 
     @Test
@@ -72,8 +86,8 @@ class MusicSafetyTest {
             val inner = assertIs<AddFolderResult.Added>(support.music.addFolder("content://tree/music-q", "Q")).folderId
             support.scan(inner, quietHours)
             val album = support.album("Quiet Hours")
-            assertEquals(2, support.tracks(album).size)
-            assertEquals(2L, album.track_count)
+            assertEquals(2, support.detail(album).tracks.size)
+            assertEquals(2, assertNotNull(album.album).trackCount)
         }
 
     @Test
@@ -83,8 +97,7 @@ class MusicSafetyTest {
             val folder = support.addAndScan(quietHours)
             val changed = quietHours + ("Q/1.mp3" to null)
             support.scan(folder, changed, sizes = mapOf("Q/1.mp3" to 200L))
-            val album = support.album("Quiet Hours")
-            assertEquals(listOf("First Light", "Second Wind"), support.tracks(album).map { it.title })
+            assertEquals(listOf("First Light", "Second Wind"), support.detail("Quiet Hours").tracks.map { it.title })
             val ticket = assertNotNull(support.music.beginScan(folder, ScanReason.ADDED))
             val listed = ListedFile("ref:Q/1.mp3", "Q/1.mp3", 200L, 1L)
             assertEquals(listOf("ref:Q/1.mp3"), support.music.listing(ticket, listOf(listed)))
@@ -107,6 +120,9 @@ class MusicSafetyTest {
         runTest {
             support.start()
             val folder = support.addAndScan(quietHours)
+            val album = support.album("Quiet Hours")
+            val first = support.detail(album).tracks.single { it.fileRef == "ref:Q/1.mp3" }
+            support.music.played(first.id, 30, ended = false)
             val ticket = assertNotNull(support.music.beginScan(folder, ScanReason.ADDED))
             val moved = ListedFile("ref:Q/1.mp3", "Elsewhere/1.mp3", 100L, 2L)
             val kept = ListedFile("ref:Q/2.mp3", "Q/2.mp3", 100L, 1L)
@@ -114,9 +130,11 @@ class MusicSafetyTest {
             assertEquals(listOf("ref:Q/1.mp3"), wanted)
             support.music.tags(ticket, listOf(ReadFile("ref:Q/1.mp3", quietHours.getValue("Q/1.mp3"))))
             support.music.finishScan(ticket, complete = true)
-            val tracks = support.tracks(support.album("Quiet Hours"))
+            val tracks = support.detail(album).tracks
             assertEquals(2, tracks.size)
-            assertEquals("Elsewhere", tracks.single { it.file_ref == "ref:Q/1.mp3" }.dir_ref)
+            val after = tracks.single { it.fileRef == "ref:Q/1.mp3" }
+            assertEquals(first.id, after.id, "the same track, updated")
+            assertEquals(30L, after.progressSeconds, "with its place kept")
         }
 
     @Test
@@ -125,8 +143,8 @@ class MusicSafetyTest {
             support.start()
             support.addAndScan(quietHours + ("Q/old.wma" to null), unplayable = setOf("Q/old.wma"))
             val album = support.album("Quiet Hours")
-            assertEquals(1L, album.skipped_unplayable)
-            assertEquals(2L, album.track_count)
+            assertEquals(1, support.detail(album).skippedUnplayable)
+            assertEquals(2, assertNotNull(album.album).trackCount)
         }
 
     @Test
@@ -135,28 +153,58 @@ class MusicSafetyTest {
             support.start()
             val folder = support.addAndScan(quietHours)
             val album = support.album("Quiet Hours")
-            support.music.played(support.tracks(album).first().id, 30, ended = false)
-            val retagged = quietHours.mapValues { (_, t) -> t?.copy(album = "Renamed") }
+            support.music.played(
+                support
+                    .detail(album)
+                    .tracks
+                    .first()
+                    .id,
+                30,
+                ended = false,
+            )
+            val retagged = quietHours.mapValues { (_, t) -> t.copy(album = "Renamed") }
             support.scan(folder, retagged, sizes = quietHours.keys.associateWith { 200L })
-            assertNotNull(support.item(album).deleted_at)
+            assertFalse(support.inLibrary(album.id))
+            assertNull(support.music.album(album.id))
             support.scan(folder, quietHours, sizes = quietHours.keys.associateWith { 300L })
-            assertNull(support.item(album).deleted_at, "MeTime put it away itself, so it comes back")
-            assertEquals(2, support.tracks(album).size)
+            assertTrue(support.inLibrary(album.id), "MeTime put it away itself, so it comes back")
+            assertEquals(2, support.detail(album).tracks.size)
         }
 
     @Test
-    fun anAlbumTheUserRemovedIsNotAddedAgainByARescan() =
+    fun anAlbumTheUserDeletedIsNotAddedAgainByARescan() =
         runTest {
             support.start()
             val folder = support.addAndScan(quietHours)
             val album = support.album("Quiet Hours")
-            support.core.connection.database.contentItemQueries
-                .deleteById(album.item_id)
+            support.delete(album)
             support.scan(folder, quietHours, sizes = quietHours.keys.associateWith { 200L })
-            assertTrue(support.albums().isEmpty(), "removed stays removed")
-            assertIs<AddFolderResult.AlreadyAdded>(support.music.addFolder("content://tree/music", "Music"))
-            support.scan(folder, quietHours, sizes = quietHours.keys.associateWith { 300L })
-            assertEquals(1, support.albums().size, "picking the folder again brings it back")
+            assertTrue(support.libraryAlbums().isEmpty(), "deleted stays deleted, even when its files change")
+            assertNull(support.music.album(album.id))
+            support.scan(folder, quietHours)
+            assertTrue(support.libraryAlbums().isEmpty())
+        }
+
+    @Test
+    fun anAlbumDeletedFromTheLibraryComesBackWhenItsFolderIsPickedAgain() =
+        runTest {
+            support.start()
+            val folder = support.addAndScan(quietHours)
+            val album = support.album("Quiet Hours")
+            val second = support.detail(album).tracks[1]
+            support.music.played(second.id, 42, ended = false)
+            support.delete(album)
+            support.scan(folder, quietHours)
+            assertFalse(support.inLibrary(album.id), "a rescan doesn't bring it back")
+            val again = assertIs<AddFolderResult.AlreadyAdded>(support.music.addFolder("content://tree/music", "Music"))
+            assertEquals(folder, again.folderId)
+            support.scan(folder, quietHours)
+            val back = support.album("Quiet Hours")
+            assertEquals(album.id, back.id, "picking the folder again brings it back")
+            assertEquals(1, support.libraryAlbums().size)
+            val detail = support.detail(back)
+            assertEquals(second.id, detail.resumeTrackId, "with its progress")
+            assertEquals(42L, detail.tracks[1].progressSeconds)
         }
 
     @Test
@@ -165,9 +213,9 @@ class MusicSafetyTest {
             support.start()
             val folder = support.addAndScan(quietHours)
             support.scan(folder, emptyMap())
-            assertTrue(support.albums().isEmpty())
+            assertTrue(support.libraryAlbums().isEmpty())
             support.scan(folder, quietHours)
-            assertEquals(1, support.albums().size)
+            assertEquals(1, support.libraryAlbums().size)
         }
 
     @Test

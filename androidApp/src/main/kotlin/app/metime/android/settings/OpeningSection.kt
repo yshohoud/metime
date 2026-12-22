@@ -38,6 +38,32 @@ fun LazyListScope.openingSection(
 }
 
 /**
+ * Music (feature 007): "Find album covers online", on by default. Albums from the user's folders
+ * without a sharp cover get one from public catalogues, sending only the album's and artist's names.
+ */
+fun LazyListScope.musicSection(
+    state: SettingsState,
+    actions: SettingsActions,
+) {
+    item { SectionHeader(R.string.settings_music) }
+    item {
+        ListItem(
+            headlineContent = { Text(stringResource(R.string.settings_music_covers_online)) },
+            supportingContent = { Text(stringResource(R.string.settings_music_covers_online_summary)) },
+            // The switch is part of the row: one control, labelled by the row's text.
+            trailingContent = { Switch(checked = state.musicCoversOnline, onCheckedChange = null) },
+            modifier =
+                Modifier
+                    .toggleable(
+                        value = state.musicCoversOnline,
+                        role = Role.Switch,
+                        onValueChange = actions::setMusicCoversOnline,
+                    ).testTag("switch_music_covers_online"),
+        )
+    }
+}
+
+/**
  * Playing: "Play next automatically", on by default. A playlist moves on when an item ends, and a
  * podcast episode played on its own is followed by its show's next newer one; off, playing stops.
  */

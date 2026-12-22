@@ -166,7 +166,13 @@ class AppCore(
 
     /** Feature 007: music albums from folders the user picked. */
     val music: Music =
-        Music(platform, libraryDispatcher, { library }) { settingsRepository?.current?.value?.autoPlayNext == true }
+        Music(
+            platform,
+            libraryDispatcher,
+            { library },
+            autoPlayNext = { settingsRepository?.current?.value?.autoPlayNext == true },
+            coversOnline = { settingsRepository?.current?.value?.musicCoversOnline == true },
+        )
 
     /** "Add item": any link pasted in the app (feature 005 FR-010). Usable once the library is open. */
     val addLink: AddLink
@@ -393,7 +399,11 @@ class AppCore(
         try {
             val settings = SettingsRepository(connection.database, platform.clock, libraryDispatcher)
             // A saved opt-in starts capture at launch; each change applies at once (FR-016).
-            settings.onChanged = diagnostics::apply
+            settings.onChanged = { changed ->
+                diagnostics.apply(changed)
+                // "Find album covers online" turned off stops the lookup at once, request and all.
+                if (!changed.musicCoversOnline) music.stopCovers()
+            }
             diagnostics.apply(settings.current.value)
             settingsRepository = settings
             navigationStore = NavigationStateStore(settings, platform.clock, libraryDispatcher)
@@ -522,6 +532,8 @@ class AppCore(
     }
 
     override fun close() {
+        // A cover lookup going on (minutes of requests) never holds up closing or erasing (feature 007).
+        music.stopCovers()
         // Sessions a viewer still holds must not write to a closed connection (batch 1 review).
         itemOpener?.closeAll()
         listening.abandon()

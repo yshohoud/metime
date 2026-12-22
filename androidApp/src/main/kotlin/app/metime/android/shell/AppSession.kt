@@ -235,6 +235,8 @@ class AppSession(
             player?.invoke()?.stop()
         }
         libraryScope.cancel()
+        // A cover lookup can take minutes; it is dropped rather than waited for (feature 007).
+        musicScans?.stop()
         sessionJob.complete()
         sessionJob.join()
         core.shutdown()

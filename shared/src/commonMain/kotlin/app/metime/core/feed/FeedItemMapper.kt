@@ -60,6 +60,7 @@ internal class FeedItemMapper(
                             item.metadata,
                         )
                     }?.let { (it / "${item.id}.jpg").toString() },
+            pictureVersion = Metadata.coverVersion(item.metadata).takeIf { item.kind == ItemKind.Album },
             state = item.state,
             byline = byline(item),
             show = show.takeIf { item.kind == ItemKind.Show },

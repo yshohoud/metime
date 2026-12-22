@@ -5,14 +5,21 @@ import app.metime.core.library.LibraryConnection
 import app.metime.core.lookup.KeptPictures
 import app.metime.core.platform.PlatformServices
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okio.IOException
 import okio.Path
 import okio.Path.Companion.toPath
+import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.concurrent.atomics.AtomicLong
+import kotlin.concurrent.atomics.AtomicReference
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.concurrent.atomics.incrementAndFetch
 
@@ -75,9 +82,28 @@ class Music internal constructor(
     private val dispatcher: CoroutineDispatcher,
     private val connection: () -> LibraryConnection?,
     private val autoPlayNext: () -> Boolean = { true },
+    /** "Find album covers online" (constitution III, "Album covers for local music"). */
+    private val coversOnline: () -> Boolean = { false },
 ) {
     private val pictures = KeptPictures(platform)
+    private val coverRun = AtomicBoolean(false)
+
+    /** Set when covers are asked for while a run is going: the run then makes another pass. */
+    private val coverAgain = AtomicBoolean(false)
+
+    /** The pass running, so [stopCovers] can cancel it. */
+    private val coverPass = AtomicReference<Job?>(null)
+
+    /** After a busy answer: no run before this time (ms), and how long the last wait was. */
+    private val coverWaitUntil = AtomicLong(0)
+    private val coverBackoff = AtomicLong(0)
     private val tickets = AtomicLong(0)
+
+    /**
+     * The cover matching rules' version ([MusicCoverSearch.MUSIC_COVER_MATCHER_VERSION]); albums
+     * not found by an older one are looked up again. Tests set it to stand for an app update.
+     */
+    internal var coverMatcherVersion: Int = MusicCoverSearch.MUSIC_COVER_MATCHER_VERSION
 
     /** Scans running, by folder; only touched on the library thread. */
     private val scans = HashMap<String, ScanState>()
@@ -110,7 +136,7 @@ class Music internal constructor(
             val repository = checkNotNull(repository()) { "the library isn't open" }
             repository.folderByRef(platformRef)?.let {
                 // Picking a folder again brings back albums deleted from the Library (US3).
-                repository.forgetRemovedAlbums()
+                repository.bringBackAlbums(it.id, now())
                 return@withContext AddFolderResult.AlreadyAdded(it.id)
             }
             AddFolderResult.Added(repository.addFolder(platformRef, displayName, now()))
@@ -236,6 +262,156 @@ class Music internal constructor(
         ended: Boolean,
     ) = withContext(dispatcher) { repository()?.played(trackId, atSeconds, ended, now()) }
 
+    /**
+     * Looks up covers online for albums that have none or only a small one (research R14), when
+     * "Find album covers online" is on. Returns how many covers it found. One run at a time: asked
+     * while one is going, that run makes another pass for albums added since, and this returns 0.
+     * A busy or unreachable service ends the run and leaves the services alone for a while (15
+     * minutes, doubling up to a day). The network requests run on the caller's thread, the
+     * library's work on the library thread; [stopCovers] (and closing the library) cancels the run.
+     */
+    suspend fun findCovers(fetcher: MusicCoverFetcher): Int {
+        var found = 0
+        while (true) {
+            if (!coversOnline() || now() < coverWaitUntil.load()) return found
+            if (!coverRun.compareAndSet(expectedValue = false, newValue = true)) {
+                // Flagged before trying again, so the run either sees it after its pass or has ended.
+                coverAgain.store(true)
+                if (!coverRun.compareAndSet(expectedValue = false, newValue = true)) return found
+            }
+            val pass =
+                try {
+                    coverAgain.store(false)
+                    cancellablePass(fetcher)
+                } finally {
+                    coverRun.store(false)
+                }
+            found += pass.found
+            if (pass.stopped || !coverAgain.load()) return found
+        }
+    }
+
+    /**
+     * Cancels the cover run going on, if any, and the request it's waiting on; the apps call it as
+     * they close, and closing the library and turning "Find album covers online" off do.
+     */
+    fun stopCovers() {
+        coverPass.load()?.cancel()
+    }
+
+    private class CoverPass(
+        val found: Int,
+        /** Ended early (busy, the setting off, the library closed, cancelled): no further pass. */
+        val stopped: Boolean,
+    )
+
+    private suspend fun cancellablePass(fetcher: MusicCoverFetcher): CoverPass =
+        coroutineScope {
+            var pass = CoverPass(0, stopped = true)
+            // Kept before it starts, so a close that comes while it runs always finds it.
+            val job = launch(start = CoroutineStart.LAZY) { pass = runCoverPass(fetcher) }
+            coverPass.store(job)
+            try {
+                job.join()
+            } finally {
+                coverPass.compareAndSet(job, null)
+            }
+            pass
+        }
+
+    private suspend fun runCoverPass(fetcher: MusicCoverFetcher): CoverPass {
+        val jobs =
+            withContext(dispatcher) { repository()?.coverJobs(coverMatcherVersion) }
+                ?: return CoverPass(0, stopped = true)
+        val covers = MusicCovers(fetcher, coversOnline)
+        var found = 0
+        for (job in jobs) {
+            when (if (coversOnline()) lookUpAndSave(covers, job) else CoverSaved.STOPPED) {
+                CoverSaved.STORED -> found++
+                CoverSaved.RECORDED -> Unit
+                CoverSaved.STOPPED, CoverSaved.NOT_STORED, CoverSaved.CLOSED -> return CoverPass(found, stopped = true)
+            }
+        }
+        return CoverPass(found, stopped = false)
+    }
+
+    private suspend fun lookUpAndSave(
+        covers: MusicCovers,
+        job: MusicCoverJob,
+    ): CoverSaved {
+        val outcome = covers.lookUp(job)
+        if (outcome is MusicCovers.Outcome.Stop) {
+            backOff(outcome.retryAfterSeconds)
+            return CoverSaved.STOPPED
+        }
+        if (outcome == MusicCovers.Outcome.Off) return CoverSaved.STOPPED
+        coverBackoff.store(0)
+        // Turned off while the album was looked up: what was found is dropped, nothing recorded.
+        if (!coversOnline()) return CoverSaved.STOPPED
+        // Stored and recorded together, even if the run is cancelled meanwhile: no picture left unrecorded.
+        return withContext(dispatcher + NonCancellable) { save(job, outcome) }
+    }
+
+    /**
+     * A busy, unreachable or refusing service: no run for 15 minutes, then twice as long after each
+     * such answer in a row, up to a day; or longer when the service's Retry-After asks for it (also
+     * at most a day).
+     */
+    private fun backOff(retryAfterSeconds: Long?) {
+        val wait = (coverBackoff.load() * 2).coerceIn(MUSIC_COVER_BACKOFF_FIRST_MILLIS, MUSIC_COVER_BACKOFF_MAX_MILLIS)
+        coverBackoff.store(wait)
+        val asked =
+            retryAfterSeconds
+                ?.coerceIn(0, MUSIC_COVER_BACKOFF_MAX_MILLIS / MILLIS_PER_SECOND)
+                ?.times(MILLIS_PER_SECOND) ?: 0
+        coverWaitUntil.store(now() + maxOf(wait, asked))
+    }
+
+    private enum class CoverSaved {
+        /** The cover is the album's picture now. */
+        STORED,
+
+        /** Recorded as not found, or the album no longer wants one (deleted, or a sharp cover meanwhile). */
+        RECORDED,
+
+        /** The picture couldn't be written (a full disk): nothing recorded, tried again another run. */
+        NOT_STORED,
+
+        /** The library closed. */
+        CLOSED,
+
+        /** The service was busy or out of reach, or the setting was turned off: the run ends. */
+        STOPPED,
+    }
+
+    /** On the library thread: stores what [outcome] found, if the album still wants it, and records it. */
+    private fun save(
+        job: MusicCoverJob,
+        outcome: MusicCovers.Outcome,
+    ): CoverSaved {
+        val repository = repository() ?: return CoverSaved.CLOSED
+        if (!repository.stillWantsCover(job.itemId, coverMatcherVersion)) return CoverSaved.RECORDED
+        if (outcome == MusicCovers.Outcome.TryAgain) {
+            repository.coverTryFailed(job.itemId, coverMatcherVersion, now())
+            return CoverSaved.RECORDED
+        }
+        if (outcome is MusicCovers.Outcome.Found) {
+            val stored =
+                try {
+                    pictures.store(job.itemId, outcome.picture)
+                } catch (_: IOException) {
+                    return CoverSaved.NOT_STORED
+                }
+            if (stored) {
+                repository.coverLookedUp(job.itemId, outcome.side, coverMatcherVersion, now())
+                return CoverSaved.STORED
+            }
+        }
+        // Not found, or a picture that can't be decoded: not asked about again (by these matching rules).
+        repository.coverLookedUp(job.itemId, foundSide = null, matcherVersion = coverMatcherVersion, now = now())
+        return CoverSaved.RECORDED
+    }
+
     private fun state(ticket: ScanTicket): ScanState? = scans[ticket.folderId]?.takeIf { it.ticket === ticket }
 
     /** Keeps a cover the app reduced (research R6); only files in [coverDirectory], at most 20 MB. */
@@ -280,5 +456,8 @@ class Music internal constructor(
         const val MUSIC_COVER_DIR = "music-covers"
         const val MUSIC_COVER_MAX_BYTES = 20L * 1024 * 1024
         const val MUSIC_RESCAN_MILLIS = 5L * 60 * 1000
+        const val MUSIC_COVER_BACKOFF_FIRST_MILLIS = 15L * 60 * 1000
+        const val MUSIC_COVER_BACKOFF_MAX_MILLIS = 24L * 60 * 60 * 1000
+        const val MILLIS_PER_SECOND = 1_000L
     }
 }

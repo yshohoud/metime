@@ -210,13 +210,19 @@ private class CardPictureSource(
 
 @Composable
 private fun rememberCardPicture(item: FeedItem): CardPictureSource? =
-    remember(item.keptPicturePath, item.pictureAddress) {
+    remember(item.keptPicturePath, item.pictureAddress, item.pictureVersion) {
         // A kept file can be missing after an Android cloud restore: then the web address is used
         // and the picture is kept again.
         val kept = item.keptPicturePath?.let(::File)?.takeIf(File::exists)
         val address = item.pictureAddress
         when {
-            kept != null -> CardPictureSource(kept, address ?: kept.path, kept = true)
+            // A replaced picture (pictureVersion) gets its own colours.
+            kept != null ->
+                CardPictureSource(
+                    kept,
+                    address ?: listOfNotNull(kept.path, item.pictureVersion).joinToString("#"),
+                    kept = true,
+                )
             address != null -> CardPictureSource(address, address, kept = false)
             else -> null
         }

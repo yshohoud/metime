@@ -23,6 +23,12 @@ object SettingKeys {
      * ends, and a podcast episode played on its own is followed by its show's next newer one.
      */
     const val AUTO_PLAY_NEXT = "playback.auto_play_next"
+
+    /**
+     * Feature 007: find covers online for albums from the user's folders, `{ "enabled": bool }`; on
+     * by default (constitution III, "Album covers for local music").
+     */
+    const val MUSIC_COVERS_ONLINE = "music.covers_online"
 }
 
 @Serializable
@@ -93,6 +99,7 @@ object SettingsRegistry {
             SettingKeys.YOUTUBE_NOTICE to null,
             SettingKeys.OPEN_IN_SOURCE_APP to settingsJson.encodeToString(EnabledValue(enabled = true)),
             SettingKeys.AUTO_PLAY_NEXT to settingsJson.encodeToString(EnabledValue(enabled = true)),
+            SettingKeys.MUSIC_COVERS_ONLINE to settingsJson.encodeToString(EnabledValue(enabled = true)),
         )
 
     val keys: Set<String> get() = defaults.keys

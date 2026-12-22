@@ -129,6 +129,8 @@ data class TrackTags(
 data class CoverCandidate(
     /** A JPEG of at most 1,024 px in the core's work folder. */
     val jpegPath: String,
+    /** The picture's long side before it was reduced, in pixels; 0 when unknown. */
+    val side: Int = 0,
 ) {
     override fun toString(): String = "CoverCandidate"
 }

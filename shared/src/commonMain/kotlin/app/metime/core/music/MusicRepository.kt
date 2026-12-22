@@ -10,7 +10,10 @@ import app.metime.core.lookup.Metadata
 import app.metime.db.Music_album
 import app.metime.db.Music_folder
 import app.metime.db.Music_track
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
 
 /** A listed file and what the app read from it, ready to merge (research R3). */
 internal data class ScannedFile(
@@ -18,6 +21,15 @@ internal data class ScannedFile(
     val read: ReadFile,
 ) {
     override fun toString(): String = "ScannedFile($read)"
+}
+
+/** An album whose cover is looked up online, by the names its tags give (research R14). */
+internal data class MusicCoverJob(
+    val itemId: String,
+    val title: String,
+    val artist: String,
+) {
+    override fun toString(): String = "MusicCoverJob"
 }
 
 /** What a merge did, for the scan's summary (contracts/local-music-api.md ScanSummary). */
@@ -59,7 +71,25 @@ internal class MusicRepository(
         return id
     }
 
-    fun forgetRemovedAlbums() = db.musicAlbumQueries.forgetAllRemoved()
+    /**
+     * Picking [folderId] again: its albums deleted from the Library come back, removed ones may be
+     * added, and its albums whose cover wasn't found online are looked up again (the user asking
+     * again, constitution III "Album covers for local music").
+     */
+    fun bringBackAlbums(
+        folderId: String,
+        now: Long,
+    ) = db.transaction {
+        db.musicAlbumQueries.forgetAllRemoved()
+        db.musicAlbumQueries.restoreDeletedInFolder(updatedAt = now, folderId = folderId)
+        db.musicAlbumQueries.albumItemsInFolder(folderId).executeAsList().forEach { row ->
+            val meta = Metadata.read(row.metadata)
+            if ((meta[MUSIC_COVER_LOOKUP] as? JsonPrimitive)?.contentOrNull == MUSIC_COVER_NONE) {
+                val cleared = meta - setOf(MUSIC_COVER_LOOKUP, MUSIC_COVER_MATCHER, MUSIC_COVER_ATTEMPTS)
+                db.contentItemQueries.setMetadata(JsonObject(cleared).toString(), now, row.item_id)
+            }
+        }
+    }
 
     fun setAccess(
         folderId: String,
@@ -406,12 +436,119 @@ internal class MusicRepository(
                 .metadata
         if (Metadata.isPictureKept(metadata)) return
         val offered = group.tracks.mapNotNull { batch[it.fileRef]?.read?.cover }
-        if (offered.none { keepCover(album.item_id, it) }) return
+        val kept = offered.firstOrNull { keepCover(album.item_id, it) } ?: return
         db.contentItemQueries.setMetadata(
-            Metadata.with(metadata, mapOf(PICTURE_KEPT to JsonPrimitive(true))),
+            Metadata.with(
+                metadata,
+                mapOf(
+                    PICTURE_KEPT to JsonPrimitive(true),
+                    MUSIC_COVER_SIDE to JsonPrimitive(kept.side),
+                ),
+            ),
             now,
             album.item_id,
         )
+    }
+
+    /**
+     * Albums whose cover is looked up online (research R14): not asked about before, and with no
+     * cover from their files or one under [MUSIC_COVER_GOOD_SIDE] pixels (or of unknown size).
+     */
+    fun coverJobs(matcherVersion: Int): List<MusicCoverJob> =
+        db.musicAlbumQueries.coverCandidates().executeAsList().mapNotNull { row ->
+            row.artist
+                .takeIf { wantsCover(row.metadata, matcherVersion) }
+                ?.let { MusicCoverJob(row.item_id, row.title, it) }
+        }
+
+    /** Whether the album still wants a cover from online: in the Library, not looked up, none sharp. */
+    fun stillWantsCover(
+        itemId: String,
+        matcherVersion: Int,
+    ): Boolean =
+        db.musicAlbumQueries
+            .coverCandidateById(itemId)
+            .executeAsOneOrNull()
+            ?.let { wantsCover(it.metadata, matcherVersion) } == true
+
+    /**
+     * Not looked up yet, or not found by older matching rules than [matcherVersion] (a "none" kept
+     * without a version counts as older); and no cover from the files, or only a small one.
+     */
+    private fun wantsCover(
+        metadata: String,
+        matcherVersion: Int,
+    ): Boolean {
+        val meta = Metadata.read(metadata)
+        val side = (meta[MUSIC_COVER_SIDE] as? JsonPrimitive)?.intOrNull ?: 0
+        val lookedUp =
+            when ((meta[MUSIC_COVER_LOOKUP] as? JsonPrimitive)?.contentOrNull) {
+                null -> false
+                MUSIC_COVER_NONE -> ((meta[MUSIC_COVER_MATCHER] as? JsonPrimitive)?.intOrNull ?: 0) >= matcherVersion
+                else -> true
+            }
+        return !lookedUp && (!Metadata.isPictureKept(metadata) || side < MUSIC_COVER_GOOD_SIDE)
+    }
+
+    /**
+     * The Internet Archive failed to serve the album's picture: counted, and after
+     * [MUSIC_COVER_TRIES] such runs the album counts as not found.
+     */
+    fun coverTryFailed(
+        itemId: String,
+        matcherVersion: Int,
+        now: Long,
+    ) {
+        val metadata =
+            db.musicAlbumQueries
+                .itemState(itemId)
+                .executeAsOneOrNull()
+                ?.metadata ?: return
+        val tries = ((Metadata.read(metadata)[MUSIC_COVER_ATTEMPTS] as? JsonPrimitive)?.intOrNull ?: 0) + 1
+        if (tries >= MUSIC_COVER_TRIES) {
+            coverLookedUp(itemId, foundSide = null, matcherVersion = matcherVersion, now = now)
+        } else {
+            db.contentItemQueries.setMetadata(
+                Metadata.with(metadata, mapOf(MUSIC_COVER_ATTEMPTS to JsonPrimitive(tries))),
+                now,
+                itemId,
+            )
+        }
+    }
+
+    /**
+     * Records what the lookup found: [foundSide] is the long side of the cover stored as the album's
+     * picture, or null when none was. The time it was found names the picture's version, so the apps
+     * load it again rather than show the one it replaced.
+     */
+    fun coverLookedUp(
+        itemId: String,
+        foundSide: Int?,
+        matcherVersion: Int,
+        now: Long,
+    ) {
+        val metadata =
+            db.musicAlbumQueries
+                .itemState(itemId)
+                .executeAsOneOrNull()
+                ?.metadata ?: return
+        val updates =
+            if (foundSide != null) {
+                mapOf(
+                    PICTURE_KEPT to JsonPrimitive(true),
+                    MUSIC_COVER_LOOKUP to JsonPrimitive("found"),
+                    MUSIC_COVER_SIDE to JsonPrimitive(foundSide),
+                    MUSIC_COVER_FOUND_AT to JsonPrimitive(now),
+                    MUSIC_COVER_ATTEMPTS to JsonPrimitive(0),
+                )
+            } else {
+                mapOf(
+                    MUSIC_COVER_LOOKUP to JsonPrimitive(MUSIC_COVER_NONE),
+                    MUSIC_COVER_MATCHER to JsonPrimitive(matcherVersion),
+                    MUSIC_COVER_ATTEMPTS to JsonPrimitive(0),
+                )
+            }
+        db.contentItemQueries.setMetadata(Metadata.with(metadata, updates), now, itemId)
     }
 
     private fun insertTrack(
@@ -530,6 +667,29 @@ internal class MusicRepository(
         /** content_item.title can't be empty: the apps show their own "Unknown album" (title_missing). */
         const val MUSIC_UNKNOWN_ALBUM_TITLE = "Unknown album"
         private const val PICTURE_KEPT = "picture_kept"
+
+        /** The kept cover's long side before it was reduced (0: unknown) (research R14). */
+        private const val MUSIC_COVER_SIDE = "cover_side"
+
+        /** "found" or "none": the album's cover was looked up online (research R14). */
+        private const val MUSIC_COVER_LOOKUP = "cover_lookup"
+
+        private const val MUSIC_COVER_NONE = "none"
+
+        /** The matching rules' version a "none" was recorded by (MusicCoverSearch.MUSIC_COVER_MATCHER_VERSION). */
+        private const val MUSIC_COVER_MATCHER = "cover_lookup_v"
+
+        /** Runs in a row in which the Internet Archive failed to serve the album's picture. */
+        private const val MUSIC_COVER_ATTEMPTS = "cover_attempts"
+
+        /** Such runs before the album counts as not found (review M4). */
+        private const val MUSIC_COVER_TRIES = 3
+
+        /** When the cover was found online (ms); the picture's version for the apps (Metadata.coverVersion). */
+        private const val MUSIC_COVER_FOUND_AT = "cover_found_at"
+
+        /** A cover from the files at least this sharp is kept; a smaller one is looked up online. */
+        const val MUSIC_COVER_GOOD_SIDE = 1_000
 
         /** A file's time that matches no listing, so the file is read again (a failed read). */
         private const val MUSIC_READ_AGAIN = -1L

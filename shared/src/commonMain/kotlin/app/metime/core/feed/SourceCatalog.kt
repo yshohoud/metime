@@ -17,6 +17,8 @@ object SourceCatalog {
             "rss" to SourceIcon.RSS,
             "web" to SourceIcon.WEB,
             "local_folder" to SourceIcon.YOUR_FILES,
+            // Feature 007: albums from the user's music folders.
+            "your_files" to SourceIcon.YOUR_FILES,
         )
 
     fun lookup(

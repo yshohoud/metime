@@ -69,7 +69,8 @@ enum LookupHTTP {
                 status: Int32(http.statusCode),
                 contentType: type,
                 bytes: data.toKotlinByteArray(),
-                truncated: false
+                truncated: false,
+                retryAfterSeconds: nil
             )
         } catch let error as CocoaError {
             log.error("A background lookup's file couldn't be read: \(error.code.rawValue, privacy: .public)")

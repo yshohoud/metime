@@ -11,6 +11,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.inspector.MetadataRetriever
+import app.metime.core.music.CoverBytes
 import app.metime.core.music.CoverCandidate
 import app.metime.core.music.TrackTags
 import java.io.File
@@ -108,12 +109,13 @@ internal class CoverWriter(
     private val resolver: ContentResolver,
     private val directory: File,
 ) {
-    fun fromBytes(bytes: ByteArray): CoverCandidate? {
+    fun fromBytes(embedded: ByteArray): CoverCandidate? {
+        val bytes = CoverBytes.usable(embedded) ?: return null
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
         val options = BitmapFactory.Options().apply { inSampleSize = sample(bounds.outWidth, bounds.outHeight) }
         val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options) ?: return null
-        return write(bitmap)
+        return write(bitmap, maxOf(bounds.outWidth, bounds.outHeight))
     }
 
     fun fromDocument(uri: Uri): CoverCandidate? =
@@ -122,20 +124,24 @@ internal class CoverWriter(
             resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
             val options = BitmapFactory.Options().apply { inSampleSize = sample(bounds.outWidth, bounds.outHeight) }
             val bitmap = resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
-            bitmap?.let(::write)
+            bitmap?.let { write(it, maxOf(bounds.outWidth, bounds.outHeight)) }
         } catch (_: FileNotFoundException) {
             null
         } catch (_: SecurityException) {
             null
         }
 
-    private fun write(bitmap: Bitmap): CoverCandidate? {
+    /** [side]: the picture's long side before it was reduced, so the core knows how sharp it is. */
+    private fun write(
+        bitmap: Bitmap,
+        side: Int,
+    ): CoverCandidate? {
         val scaled = scaled(bitmap)
         return try {
             directory.mkdirs()
             val file = File(directory, "${UUID.randomUUID()}.jpg")
             file.outputStream().use { scaled.compress(Bitmap.CompressFormat.JPEG, MUSIC_COVER_QUALITY, it) }
-            CoverCandidate(file.path)
+            CoverCandidate(file.path, side)
         } catch (_: IOException) {
             null
         } finally {

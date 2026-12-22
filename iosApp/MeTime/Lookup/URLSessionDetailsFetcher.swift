@@ -50,7 +50,8 @@ final class URLSessionDetailsFetcher: NSObject, URLSessionTaskDelegate, @uncheck
                 status: Int32(http.statusCode),
                 contentType: type,
                 bytes: data.toKotlinByteArray(),
-                truncated: truncated
+                truncated: truncated,
+                retryAfterSeconds: nil
             )
         } catch let error as URLError where LookupHTTP.offlineCodes.contains(error.code) {
             return nil

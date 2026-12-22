@@ -82,6 +82,40 @@ DELETE FROM music_removed_album WHERE album_key = ?;
 forgetAllRemoved:
 DELETE FROM music_removed_album;
 
+-- Albums the user deleted from the Library (only marked, so Undo works) with tracks in a folder:
+-- picking that folder again brings them back with their progress (US3, FR-042).
+restoreDeletedInFolder:
+UPDATE content_item SET deleted_at = NULL, updated_at = :updatedAt
+WHERE deleted_at IS NOT NULL AND id IN (
+    SELECT a.item_id FROM music_album a
+    WHERE a.emptied_at IS NULL
+        AND EXISTS (SELECT 1 FROM music_track t WHERE t.album_id = a.item_id AND t.folder_id = :folderId)
+);
+
+-- Albums with tracks in a folder, and their items' metadata: picking the folder again asks about
+-- covers not found online again (research R14).
+albumItemsInFolder:
+SELECT a.item_id, c.metadata
+FROM music_album a JOIN content_item c ON c.id = a.item_id
+WHERE EXISTS (SELECT 1 FROM music_track t WHERE t.album_id = a.item_id AND t.folder_id = :folderId);
+
+-- Albums whose cover may be looked up online (research R14): in the Library, with a title and one
+-- artist from their tags. The core reads their metadata to see which still need one.
+coverCandidates:
+SELECT a.item_id, c.title, a.artist, c.metadata
+FROM music_album a JOIN content_item c ON c.id = a.item_id
+WHERE c.deleted_at IS NULL AND a.emptied_at IS NULL AND a.title_missing = 0 AND a.artist_kind = 'tag'
+    AND a.artist IS NOT NULL
+ORDER BY a.created_at, a.item_id;
+
+-- One of those albums, checked again just before its found cover is stored (it may have been
+-- deleted, or given a sharp cover by a rescan, while the cover was being fetched).
+coverCandidateById:
+SELECT a.item_id, c.title, a.artist, c.metadata
+FROM music_album a JOIN content_item c ON c.id = a.item_id
+WHERE a.item_id = ? AND c.deleted_at IS NULL AND a.emptied_at IS NULL AND a.title_missing = 0
+    AND a.artist_kind = 'tag' AND a.artist IS NOT NULL;
+
 -- What Library cards show about albums (feature 007 FR-020): one query per page.
 summaries:
 SELECT item_id, title_missing, artist, artist_kind, release_date, track_count, skipped_unplayable, skipped_unreadable
