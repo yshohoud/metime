@@ -2,6 +2,7 @@ package app.metime.core.open
 
 import app.metime.core.StartupState
 import app.metime.core.feed.ChangeResult
+import app.metime.core.feed.UndoResult
 import app.metime.core.library.model.ItemKind
 import app.metime.core.library.model.ItemState
 import kotlinx.coroutines.awaitCancellation
@@ -36,7 +37,7 @@ class ViewingSessionTest {
             t.advance("5s")
             session.close()
             val spent = t.events(id).last()
-            assertEquals("time_spent", spent.type.raw)
+            assertEquals("time_spent", spent.type)
             assertEquals(5, spent.durationSeconds)
             assertTrue(spent.isEstimated)
         }
@@ -103,12 +104,13 @@ class ViewingSessionTest {
         runTest {
             t.start()
             val id = t.add()
-            t.setState(id, ItemState.Finished)
+            assertEquals(ChangeResult.Changed, t.core.items.markFinished(id))
+            t.advance("1s")
             val session = open(id)
             t.advance("30s")
             session.close()
             assertEquals(ItemState.Finished, t.row(id).state)
-            assertEquals(listOf("opened", "time_spent"), t.eventTypes(id))
+            assertEquals(listOf("finished", "opened", "time_spent"), t.eventTypes(id))
         }
 
     @Test
@@ -137,7 +139,9 @@ class ViewingSessionTest {
             t.core.items.delete(id)
             session.close()
             assertEquals(listOf("opened"), t.eventTypes(id))
-            assertEquals(ItemState.Unplayed, t.row(id).state)
+            assertEquals(UndoResult.Restored, t.core.items.undoDelete(id))
+            assertEquals(ItemState.Unplayed, t.row(id).state, "brought back as it was")
+            assertEquals(listOf("opened"), t.eventTypes(id))
         }
 
     @Test
@@ -242,13 +246,13 @@ class ViewingSessionTest {
             assertIs<OpenResult.Opened>(t.core.opener.open(id))
         }
 
+    /** A YouTube video, watched earlier up to [progress] (so in progress) when that is above zero, now open. */
     private suspend fun openVideo(
-        state: ItemState = ItemState.Unplayed,
         progress: Long = 0,
         duration: Long? = 300,
     ): Pair<String, ViewingSession> {
         val id = t.add("https://www.youtube.com/watch?v=dQw4w9WgXcQ", "youtube", ItemKind.Video, duration)
-        if (state != ItemState.Unplayed || progress > 0) t.setState(id, state, progress)
+        if (progress > 0) t.watchTo(id, progress)
         return id to open(id)
     }
 
@@ -258,7 +262,7 @@ class ViewingSessionTest {
     fun aVideoOpensInThePlayerAtItsSavedPlace() =
         runTest {
             t.start()
-            val (_, session) = openVideo(ItemState.InProgress, 90)
+            val (_, session) = openVideo(90)
             assertEquals(90, assertIs<ViewerPlan.Embedded>(session.plan).startAtSeconds)
         }
 
@@ -292,7 +296,7 @@ class ViewingSessionTest {
     fun playingToTheEndFinishesAndReplayingStartsOver() =
         runTest {
             t.start()
-            val (id, session) = openVideo(ItemState.InProgress, 200)
+            val (id, session) = openVideo(200)
             assertEquals(ViewerUpdate.Finished, session.playerMessage("""{"type":"ended"}"""))
             assertEquals(ItemState.Finished, t.row(id).state)
             assertTrue("finished" in t.eventTypes(id))
@@ -329,7 +333,7 @@ class ViewingSessionTest {
     fun theReportedLengthCorrectsTheSavedOneAndCapsThePlace() =
         runTest {
             t.start()
-            val (id, session) = openVideo(ItemState.InProgress, 250, duration = 300)
+            val (id, session) = openVideo(250, duration = 300)
             session.say("""{"type":"ready","duration":200}""")
             assertEquals(300, t.row(id).durationSeconds, "not from ready: it may not be known yet")
             session.say("""{"type":"position","position":190,"duration":200}""")
@@ -347,7 +351,7 @@ class ViewingSessionTest {
             t.advance("30s")
             session.say("""{"type":"position","position":3,"duration":300}""")
             session.close()
-            val spent = t.events(id).last { it.type.raw == "time_spent" }
+            val spent = t.events(id).last { it.type == "time_spent" }
             assertEquals(30, spent.durationSeconds)
             assertTrue(spent.isEstimated)
         }
@@ -383,7 +387,7 @@ class ViewingSessionTest {
     fun openInYouTubeBeforeThePlayerReportsStartsAtTheSavedPlace() =
         runTest {
             t.start()
-            val (_, session) = openVideo(ItemState.InProgress, 90)
+            val (_, session) = openVideo(90)
             assertEquals("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=90", session.appAddress())
         }
 
@@ -391,7 +395,7 @@ class ViewingSessionTest {
     fun playingToTheEndThenClosingStaysFinished() =
         runTest {
             t.start()
-            val (id, session) = openVideo(ItemState.InProgress, 200)
+            val (id, session) = openVideo(200)
             session.say("""{"type":"playing","position":200}""")
             t.advance("12s")
             session.say("""{"type":"position","position":298,"duration":300}""")

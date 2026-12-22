@@ -7,7 +7,7 @@ import app.metime.core.capture.CaptureOutcome
 import app.metime.core.capture.SharePayload
 import app.metime.core.fakes.LibraryFixtures
 import app.metime.core.fakes.TestPlatformServices
-import app.metime.core.library.model.ContentItem
+import app.metime.core.fakes.exported
 import app.metime.core.library.model.ItemKind
 import app.metime.core.library.model.toRow
 import app.metime.core.lookup.FetchResponse
@@ -22,6 +22,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 
 /** T005: keyset pages, newest first, every item once (FR-001, FR-002, FR-004; contracts/library-feed-api.md). */
 class LibraryFeedTest {
@@ -36,15 +37,40 @@ class LibraryFeedTest {
         return core.libraryFeed
     }
 
-    private fun item(
-        n: Int,
-        savedAt: Long,
-    ): ContentItem = LibraryFixtures.item(n, longTitle = false).copy(savedAt = savedAt)
+    private var saved = 0
 
-    private fun insert(vararg items: ContentItem) {
-        val db = core.connection.database
-        db.transaction { items.forEach { db.contentItemQueries.insert(it.toRow()) } }
-    }
+    /**
+     * The user saves [count] items, a millisecond apart (all at the same moment with [sameMoment]);
+     * their ids, oldest first.
+     */
+    private suspend fun save(
+        count: Int,
+        sameMoment: Boolean = false,
+    ): List<String> =
+        (1..count).map {
+            if (!sameMoment) platform.clock.advance(1.milliseconds)
+            saved++
+            core.items.add(
+                NewItem(
+                    ItemKind.Video,
+                    "youtube",
+                    "https://example.com/watch/$saved",
+                    "Sample item $saved",
+                    null,
+                    null,
+                ),
+            )
+        }
+
+    /**
+     * A note on [itemId]: the app has no notes API yet (nothing in commonMain writes one), so it is
+     * written directly.
+     */
+    private fun note(
+        n: Int,
+        itemId: String,
+    ) = core.connection.database.noteQueries
+        .insert(LibraryFixtures.note(n, itemId).toRow())
 
     /** Every item, page by page, from the top. */
     private suspend fun LibraryFeed.all(limit: Int = LibraryFeed.PAGE_SIZE): List<FeedItem> {
@@ -71,18 +97,18 @@ class LibraryFeedTest {
     fun theFirstPageHoldsTheNewestItems() =
         runTest {
             val feed = open()
-            LibraryFixtures.populate(core.connection, items = 100, longTitles = false)
+            val ids = save(100)
             val page = feed.firstPage()
             assertEquals(LibraryFeed.PAGE_SIZE, page.items.size)
-            // populate() saves item n at BASE_TIME + n, so the newest is item 100.
-            assertEquals(LibraryFixtures.id(100, 1), page.items.first().id)
-            assertEquals(LibraryFixtures.id(41, 1), page.items.last().id)
+            assertEquals(ids[99], page.items.first().id, "the newest")
+            assertEquals(ids[40], page.items.last().id)
         }
 
     @Test
     fun pagesCoverTenThousandItemsWithoutGapsOrRepeats() =
         runTest {
             val feed = open()
+            // Performance fixture: saving 10,000 items one by one through the app is impractically slow.
             LibraryFixtures.populate(core.connection, items = 10_000, longTitles = false)
             val all = feed.all()
             assertEquals(10_000, all.size)
@@ -94,8 +120,7 @@ class LibraryFeedTest {
     fun itemsSavedAtTheSameMomentAreOrderedByIdDescendingAndStayStable() =
         runTest {
             val feed = open()
-            val same = 1_764_000_500_000L
-            insert(*(1..7).map { item(it, same) }.toTypedArray())
+            save(7, sameMoment = true)
             val first = feed.all(limit = 3).map { it.id }
             val second = feed.all(limit = 2).map { it.id }
             assertEquals(first.sortedDescending(), first)
@@ -106,9 +131,9 @@ class LibraryFeedTest {
     fun anItemAddedWhilePagingAppearsOnlyAtTheTop() =
         runTest {
             val feed = open()
-            insert(*(1..10).map { item(it, 1_000L + it) }.toTypedArray())
+            save(10)
             val firstPage = feed.firstPage(limit = 4)
-            insert(item(99, 5_000L))
+            val newest = save(1).single()
             val rest = mutableListOf<FeedItem>()
             var cursor = firstPage.next
             while (cursor != null) {
@@ -120,7 +145,7 @@ class LibraryFeedTest {
             assertEquals(10, ids.size)
             assertEquals(10, ids.toSet().size)
             assertEquals(
-                LibraryFixtures.id(99, 1),
+                newest,
                 feed
                     .firstPage(limit = 4)
                     .items
@@ -133,7 +158,7 @@ class LibraryFeedTest {
     fun pagesThroughReturnsEverythingDownToTheAnchorThenFillsBelow() =
         runTest {
             val feed = open()
-            insert(*(1..20).map { item(it, 1_000L + it) }.toTypedArray())
+            save(20)
             val all = feed.all()
             val anchor = all[7]
             val page = feed.pagesThrough(anchor.cursor, limit = 5)
@@ -145,11 +170,10 @@ class LibraryFeedTest {
     fun pagesThroughStillWorksWhenTheAnchorItemWasRemoved() =
         runTest {
             val feed = open()
-            insert(*(1..20).map { item(it, 1_000L + it) }.toTypedArray())
+            save(20)
             val all = feed.all()
             val anchor = all[7]
-            core.connection.database.contentItemQueries
-                .deleteById(anchor.id)
+            assertEquals(DeleteResult.Deleted, core.items.delete(anchor.id))
             val page = feed.pagesThrough(anchor.cursor, limit = 5)
             val expected = (all.take(7) + all.subList(8, 13)).map { it.id }
             assertEquals(expected, page.items.map { it.id })
@@ -159,7 +183,7 @@ class LibraryFeedTest {
     fun pageBeforeReturnsTheNewerItemsClosestToTheCursorNewestFirst() =
         runTest {
             val feed = open()
-            insert(*(1..20).map { item(it, 1_000L + it) }.toTypedArray())
+            save(20)
             val all = feed.all()
             val page = feed.pageBefore(all[10].cursor, limit = 4)
             assertEquals(all.subList(6, 10).map { it.id }, page.items.map { it.id })
@@ -173,7 +197,7 @@ class LibraryFeedTest {
     fun theLastPageHasNoNext() =
         runTest {
             val feed = open()
-            insert(*(1..5).map { item(it, 1_000L + it) }.toTypedArray())
+            save(5)
             val page = feed.firstPage(limit = 5)
             assertEquals(5, page.items.size)
             // A full last page may still report a next cursor; the page after it is empty and ends.
@@ -197,11 +221,9 @@ class LibraryFeedTest {
     fun theNotesFlagReflectsNotes() =
         runTest {
             val feed = open()
-            val withNote = item(1, 2_000L)
-            val without = item(2, 1_000L)
-            insert(withNote, without)
-            core.connection.database.noteQueries
-                .insert(LibraryFixtures.note(1, withNote.id).toRow())
+            val (without, withNote) = save(2)
+            note(1, withNote)
+            assertTrue(without != withNote)
             val items = feed.firstPage().items
             assertEquals(listOf(true, false), items.map { it.hasNotes })
         }
@@ -210,13 +232,10 @@ class LibraryFeedTest {
     fun changesEmitWhenItemsOrNotesChange() =
         runTest {
             val feed = open()
-            insert(item(1, 1_000L))
-            val itemChange = async(start = CoroutineStart.UNDISPATCHED) { withTimeout(5_000) { feed.changes.first() } }
-            insert(item(2, 2_000L))
-            itemChange.await()
+            val first = save(1).single()
+            feed.changesDuring { save(1) }
             val noteChange = async(start = CoroutineStart.UNDISPATCHED) { withTimeout(5_000) { feed.changes.first() } }
-            core.connection.database.noteQueries
-                .insert(LibraryFixtures.note(1, LibraryFixtures.id(1, 1)).toRow())
+            note(1, first)
             noteChange.await()
         }
 
@@ -282,7 +301,8 @@ class LibraryFeedTest {
     fun aJustSavedItemIsFirstWithItsTitleAndAPlaceholder() =
         runTest {
             val feed = open()
-            insert(item(1, 1_000L))
+            save(1)
+            platform.clock.advance(1.milliseconds)
             core.capture.capture(SharePayload(text = "https://example.com/new", subject = "A shared title"))
             val first = feed.firstPage().items.first()
             assertEquals("A shared title", first.title)
@@ -295,9 +315,8 @@ class LibraryFeedTest {
     fun deletedItemsAreOnNoPage() =
         runTest {
             val feed = open()
-            val items = (0 until 30).map { item(it, 1_000L + it) }
-            insert(*items.toTypedArray())
-            val deleted = items.filterIndexed { n, _ -> n % 3 == 0 }.map { it.id }.toSet()
+            val items = save(30)
+            val deleted = items.filterIndexed { n, _ -> n % 3 == 0 }.toSet()
             deleted.forEach { assertEquals(DeleteResult.Deleted, core.items.delete(it)) }
 
             val all = feed.all(limit = 4).map { it.id }
@@ -315,8 +334,7 @@ class LibraryFeedTest {
     fun deletingTheLastItemLeavesAnEmptyFirstPage() =
         runTest {
             val feed = open()
-            insert(item(1, 1_000L))
-            core.items.delete(item(1, 1_000L).id)
+            assertEquals(DeleteResult.Deleted, core.items.delete(save(1).single()))
             assertTrue(feed.firstPage().items.isEmpty())
         }
 
@@ -324,7 +342,10 @@ class LibraryFeedTest {
     fun unknownKindsFromNewerVersionsStillAppear() =
         runTest {
             val feed = open()
-            insert(item(1, 1_000L).copy(kind = ItemKind.Unknown("hologram")))
+            // A kind from a newer version, saved through the app's own add (it keeps any kind it is given).
+            core.items.add(
+                NewItem(ItemKind.Unknown("hologram"), "web", "https://example.com/h", "A hologram", null, null),
+            )
             assertEquals(
                 ItemKind.Unknown("hologram"),
                 feed
@@ -336,8 +357,4 @@ class LibraryFeedTest {
         }
 }
 
-private fun AppCore.urlOf(id: String): String? =
-    connection.database.contentItemQueries
-        .selectById(id)
-        .executeAsOne()
-        .url
+private suspend fun AppCore.urlOf(id: String): String? = exported().item(id).url

@@ -2,8 +2,13 @@ package app.metime.core.erase
 
 import app.metime.core.AppCore
 import app.metime.core.StartupState
-import app.metime.core.fakes.LibraryFixtures
 import app.metime.core.fakes.TestPlatformServices
+import app.metime.core.fakes.exported
+import app.metime.core.feed.NewItem
+import app.metime.core.library.model.ItemKind
+import app.metime.core.open.OpenResult
+import app.metime.core.playlists.PlaylistCreateResult
+import app.metime.core.playlists.PlaylistTarget
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import okio.Path
@@ -14,6 +19,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
 /** T091: erase removes every MeTime file and nothing else, and finishes if interrupted (FR-022, FR-023, SC-007). */
@@ -39,7 +45,7 @@ class EraseServiceTest {
     private suspend fun populatedCore(): AppCore {
         val c = core()
         assertIs<StartupState.Ready>(c.start())
-        LibraryFixtures.populate(c.connection, items = 20)
+        fill(c)
         c.settings.setCrashReports(true, Instant.fromEpochMilliseconds(1))
         listOf(
             at.backupsDir / "library-backup-v1.db",
@@ -56,6 +62,23 @@ class EraseServiceTest {
         ).forEach(::write)
         write(userFile)
         return c
+    }
+
+    /** Twenty saved items, each opened once, split between two playlists, as the user makes them. */
+    private suspend fun fill(c: AppCore) {
+        val lists =
+            listOf("Playlist 1", "Playlist 2").map {
+                assertIs<PlaylistCreateResult.Created>(c.playlists.create(it)).playlistId
+            }
+        for (n in 1..20) {
+            platform.clock.advance(1.milliseconds)
+            val id =
+                c.items.add(
+                    NewItem(ItemKind.Article, "web", "https://example.com/watch/$n", "Sample item $n", null, null),
+                )
+            assertIs<OpenResult.Opened>(c.opener.open(id)).session.close()
+            c.playlists.add(lists[n % 2], PlaylistTarget.Item(id))
+        }
     }
 
     private fun everythingUnderRoot(): List<Path> =
@@ -99,22 +122,21 @@ class EraseServiceTest {
     @Test
     fun eraseRemovesPlaylistsAndStopsOneThatIsPlaying() =
         runTest {
-            val support =
-                app.metime.core.playlists
-                    .PlaylistTestSupport(platform)
-                    .start()
-            val c = support.core.also { cores += it }
-            val list =
-                (
-                    c.playlists.create(
-                        "Commute",
-                    ) as app.metime.core.playlists.PlaylistCreateResult.Created
-                ).playlistId
-            c.playlists.add(
-                list,
-                app.metime.core.playlists.PlaylistTarget
-                    .Item(support.item(1)),
-            )
+            val c = core()
+            assertIs<StartupState.Ready>(c.start())
+            val list = assertIs<PlaylistCreateResult.Created>(c.playlists.create("Commute")).playlistId
+            val video =
+                c.items.add(
+                    NewItem(
+                        ItemKind.Video,
+                        "youtube",
+                        "https://www.youtube.com/watch?v=abcdefghi01",
+                        "A video",
+                        null,
+                        601,
+                    ),
+                )
+            c.playlists.add(list, PlaylistTarget.Item(video))
             c.playlistPlayback.play(list)
             kotlin.test.assertNotNull(c.playlistPlayback.state.value)
 
@@ -123,12 +145,8 @@ class EraseServiceTest {
             assertNull(c.playlistPlayback.state.value, "nothing plays from an erased library")
             assertIs<StartupState.Ready>(c.start())
             assertEquals(emptyList(), c.playlists.list().first())
-            assertEquals(
-                0L,
-                c.connection.database.playlistQueries
-                    .countEntries()
-                    .executeAsOne(),
-            )
+            assertEquals(emptyList(), c.playlists.entries(list).entries, "its entries are gone")
+            assertEquals(emptyList(), c.exported().playlists)
         }
 
     @Test

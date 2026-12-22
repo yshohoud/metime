@@ -1,7 +1,6 @@
 package app.metime.core.feed
 
 import app.metime.core.library.model.ItemKind
-import app.metime.core.library.model.ItemState
 import app.metime.core.shows.AddResult
 import app.metime.core.shows.ShowType
 import app.metime.core.shows.ShowsTestSupport
@@ -67,10 +66,11 @@ class FeedItemShowTest {
                     .episodes(id, limit = 10)
                     .episodes
                     .map { it.id }
-            val queries = t.core.connection.database.feedEpisodeQueries
-            queries.setPlayback(ItemState.Finished.raw, 0, 0, episodes.first())
+            assertEquals(ChangeResult.Changed, t.core.shows.setEpisodeFinished(episodes.first(), finished = true))
             assertTrue(found(LibraryFilter(statuses = setOf(LibraryStatusFilter.IN_PROGRESS))))
-            episodes.forEach { queries.setPlayback(ItemState.Finished.raw, 0, 0, it) }
+            episodes.drop(1).forEach {
+                assertEquals(ChangeResult.Changed, t.core.shows.setEpisodeFinished(it, finished = true))
+            }
             assertTrue(found(LibraryFilter(statuses = setOf(LibraryStatusFilter.FINISHED))))
             assertFalse(found(LibraryFilter(statuses = setOf(LibraryStatusFilter.IN_PROGRESS))))
         }

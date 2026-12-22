@@ -2,12 +2,17 @@ package app.metime.core.feed
 
 import app.metime.core.AppCore
 import app.metime.core.StartupState
+import app.metime.core.capture.CaptureOutcome
+import app.metime.core.capture.SharePayload
 import app.metime.core.fakes.LibraryFixtures
 import app.metime.core.fakes.TestPlatformServices
+import app.metime.core.fakes.feedItems
 import app.metime.core.library.model.ContentItem
 import app.metime.core.library.model.ItemKind
-import app.metime.core.library.model.ItemState
 import app.metime.core.library.model.toRow
+import app.metime.core.lookup.LookupRequest
+import app.metime.core.lookup.ok
+import app.metime.core.open.OpenResult
 import app.metime.core.shows.ShowType
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
@@ -17,6 +22,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 /** Library filters (feature 002, FR-020): status, type and length, and paging within them. */
 class LibraryFilterTest {
@@ -31,22 +38,58 @@ class LibraryFilterTest {
         return core.libraryFeed
     }
 
+    /** Item [n] as a stored row, saved at 1,000 + [n]: for bulk performance fixtures and pure functions only. */
     private fun item(
         n: Int,
         kind: ItemKind = ItemKind.Video,
-        state: ItemState = ItemState.Unplayed,
-        seconds: Long? = null,
-        metadata: String = "{}",
     ): ContentItem =
         LibraryFixtures.item(n, longTitle = false).copy(
             title = "Item $n",
             kind = kind,
-            state = state,
-            durationSeconds = seconds,
-            metadata = metadata,
             savedAt = 1_000L + n,
         )
 
+    /** The user saves "Item [n]"; items are saved a millisecond apart, so the higher the number, the newer. */
+    private suspend fun save(
+        n: Int,
+        kind: ItemKind = ItemKind.Video,
+        seconds: Long? = null,
+    ): String {
+        platform.clock.advance(1.milliseconds)
+        return core.items.add(NewItem(kind, "web", "https://example.com/item/$n", "Item $n", null, seconds))
+    }
+
+    /** The user shares article [n]; its page says it has [words] words, which the app's lookup reads. */
+    private suspend fun saveArticle(
+        n: Int,
+        words: Long,
+    ): String {
+        platform.clock.advance(1.milliseconds)
+        val id =
+            assertIs<CaptureOutcome.Saved>(
+                core.capture.capture(SharePayload(text = "https://example.com/item/$n")),
+            ).itemId
+        val page =
+            """<html><head><meta property="og:type" content="article"><title>Item $n</title>""" +
+                """<script type="application/ld+json">{"@type":"Article","wordCount":$words}</script></head></html>"""
+        var request: LookupRequest? = core.lookups.due().single { it.itemId == id }
+        while (request != null) request = core.lookups.complete(request, ok(page, finalUrl = request.url)).next
+        return id
+    }
+
+    /** The user reads or watches [id] for ten seconds, finishes it, then marks it not finished: in progress. */
+    private suspend fun start(id: String) {
+        val session = assertIs<OpenResult.Opened>(core.opener.open(id)).session
+        session.shown()
+        platform.clock.advance(10.seconds)
+        session.close()
+        assertEquals(ChangeResult.Changed, core.items.markFinished(id))
+        assertEquals(ChangeResult.Changed, core.items.markNotFinished(id))
+    }
+
+    private suspend fun finish(id: String) = assertEquals(ChangeResult.Changed, core.items.markFinished(id))
+
+    /** Writes rows directly; only for bulk performance fixtures, too many to save one by one through the app. */
     private fun insert(items: List<ContentItem>) {
         val db = core.connection.database
         db.transaction { items.forEach { db.contentItemQueries.insert(it.toRow()) } }
@@ -64,14 +107,14 @@ class LibraryFilterTest {
     fun statusKeepsOnlyItemsInThatState() =
         runTest {
             val feed = open()
-            insert(
-                listOf(
-                    item(1, state = ItemState.Unplayed),
-                    item(2, state = ItemState.InProgress),
-                    item(3, state = ItemState.Finished),
-                    item(4, state = ItemState.Unknown("paused_by_v9")),
-                ),
-            )
+            save(1)
+            start(save(2))
+            finish(save(3))
+            val newer = save(4)
+            // A state from a newer version: today's app can't write it, so it is written directly.
+            core.connection.driver.execute(null, "UPDATE content_item SET state = 'paused_by_v9' WHERE id = ?", 1) {
+                bindString(0, newer)
+            }
             assertEquals(listOf("Item 4", "Item 1"), feed.titles(status(LibraryStatusFilter.NOT_STARTED)))
             assertEquals(listOf("Item 2"), feed.titles(status(LibraryStatusFilter.IN_PROGRESS)))
             assertEquals(listOf("Item 3"), feed.titles(status(LibraryStatusFilter.FINISHED)))
@@ -85,17 +128,29 @@ class LibraryFilterTest {
     fun typeGroupsEveryKindTheAppKnows() =
         runTest {
             val feed = open()
+            save(1, ItemKind.Video)
+            save(2, ItemKind.Playlist)
+            save(3, ItemKind.PodcastEpisode)
+            save(4, ItemKind.Article)
+            save(5, ItemKind.Link)
+            // The app has no way to save a local file yet (no API writes local_ref), so it is written directly.
+            platform.clock.advance(1.milliseconds)
+            val at = platform.clock.current.toEpochMilliseconds()
             insert(
                 listOf(
-                    item(1, ItemKind.Video),
-                    item(2, ItemKind.Playlist),
-                    item(3, ItemKind.PodcastEpisode),
-                    item(4, ItemKind.Article),
-                    item(5, ItemKind.Link),
-                    item(6, ItemKind.LocalMedia),
-                    item(7, ItemKind.Unknown("hologram")),
+                    item(6, ItemKind.LocalMedia).copy(
+                        source = "local_folder",
+                        url = null,
+                        identityKey = null,
+                        localRef = "content://x/6",
+                        savedAt = at,
+                        createdAt = at,
+                        updatedAt = at,
+                    ),
                 ),
             )
+            // A kind from a newer version, saved through the app's own add (it keeps any kind it is given).
+            save(7, ItemKind.Unknown("hologram"))
             assertEquals(listOf("Item 6", "Item 2", "Item 1"), feed.titles(type(LibraryTypeFilter.VIDEO)))
             assertEquals(listOf("Item 6", "Item 3"), feed.titles(type(LibraryTypeFilter.AUDIO)))
             assertEquals(listOf("Item 5", "Item 4"), feed.titles(type(LibraryTypeFilter.ARTICLE)))
@@ -107,7 +162,7 @@ class LibraryFilterTest {
         runTest {
             val feed = open()
             val seconds = listOf(1L, 599L, 600L, 1_799L, 1_800L, 3_599L, 3_600L, 90_000L)
-            insert(seconds.mapIndexed { n, length -> item(n + 1, seconds = length) })
+            seconds.forEachIndexed { n, length -> save(n + 1, seconds = length) }
             assertEquals(listOf("Item 2", "Item 1"), feed.titles(length(LibraryLengthFilter.UNDER_10_MIN)))
             assertEquals(listOf("Item 4", "Item 3"), feed.titles(length(LibraryLengthFilter.FROM_10_TO_30_MIN)))
             assertEquals(listOf("Item 6", "Item 5"), feed.titles(length(LibraryLengthFilter.FROM_30_TO_60_MIN)))
@@ -118,14 +173,19 @@ class LibraryFilterTest {
     fun anArticlesLengthIsItsReadingTimeAndUnknownLengthsComeLast() =
         runTest {
             val feed = open()
-            insert(
-                listOf(
-                    item(1, ItemKind.Article, metadata = """{"word_count":450}"""),
-                    item(2, ItemKind.Article, metadata = """{"word_count":2250}"""),
-                    item(3, ItemKind.Article),
-                    item(4, ItemKind.Video, seconds = null),
-                    item(5, ItemKind.Article, metadata = "not json"),
-                ),
+            saveArticle(1, words = 450)
+            saveArticle(2, words = 2250)
+            save(3, ItemKind.Article)
+            save(4, ItemKind.Video, seconds = null)
+            val damaged = save(5, ItemKind.Article)
+            // Damaged details (not JSON): today's app never writes them, so they are written directly.
+            core.connection.driver.execute(null, "UPDATE content_item SET metadata = 'not json' WHERE id = ?", 1) {
+                bindString(0, damaged)
+            }
+            assertEquals(
+                ItemKind.Article,
+                core.feedItems().first { it.title == "Item 1" }.kind,
+                "the lookup found an article",
             )
             val unknown = listOf("Item 5", "Item 4", "Item 3")
             assertEquals(listOf("Item 1") + unknown, feed.titles(length(LibraryLengthFilter.UNDER_10_MIN)))
@@ -147,14 +207,10 @@ class LibraryFilterTest {
     fun unknownLengthsStillHaveToMatchTheOtherGroups() =
         runTest {
             val feed = open()
-            insert(
-                listOf(
-                    item(1, ItemKind.Video, seconds = 60),
-                    item(2, ItemKind.Video),
-                    item(3, ItemKind.Article),
-                    item(4, ItemKind.Show),
-                ),
-            )
+            save(1, ItemKind.Video, seconds = 60)
+            save(2, ItemKind.Video)
+            save(3, ItemKind.Article)
+            save(4, ItemKind.Show)
             val short = length(LibraryLengthFilter.UNDER_10_MIN)
             assertEquals(listOf("Item 1", "Item 4", "Item 3", "Item 2"), feed.titles(short))
             assertEquals(listOf("Item 1", "Item 2"), feed.titles(short.toggling(LibraryTypeFilter.VIDEO)))
@@ -165,7 +221,7 @@ class LibraryFilterTest {
     fun pagesRunFromKnownLengthsIntoUnknownOnesWithNoGapsOrRepeats() =
         runTest {
             val feed = open()
-            insert((1..20).map { item(it, seconds = if (it % 3 == 0) 60L else null) })
+            for (n in 1..20) save(n, seconds = if (n % 3 == 0) 60L else null)
             val filter = length(LibraryLengthFilter.UNDER_10_MIN)
             val (known, unknown) = (20 downTo 1).partition { it % 3 == 0 }
             val expected = (known + unknown).map { "Item $it" }
@@ -205,14 +261,10 @@ class LibraryFilterTest {
     fun groupsNarrowEachOther() =
         runTest {
             val feed = open()
-            insert(
-                listOf(
-                    item(1, ItemKind.PodcastEpisode, ItemState.InProgress, 300),
-                    item(2, ItemKind.PodcastEpisode, ItemState.InProgress, 3_000),
-                    item(3, ItemKind.PodcastEpisode, ItemState.Finished, 300),
-                    item(4, ItemKind.Video, ItemState.InProgress, 300),
-                ),
-            )
+            start(save(1, ItemKind.PodcastEpisode, 300))
+            start(save(2, ItemKind.PodcastEpisode, 3_000))
+            finish(save(3, ItemKind.PodcastEpisode, 300))
+            start(save(4, ItemKind.Video, 300))
             val filter =
                 LibraryFilter(
                     setOf(LibraryStatusFilter.IN_PROGRESS),
@@ -227,6 +279,7 @@ class LibraryFilterTest {
     fun pagesOfAFilteredLibraryHaveNoGapsOrRepeats() =
         runTest {
             val feed = open()
+            // Performance fixture: 5,000 items are too many to save one by one through the app.
             insert((1..5_000).map { item(it, if (it % 700 == 0) ItemKind.Article else ItemKind.Video) })
             val filter = type(LibraryTypeFilter.ARTICLE)
             val expected = (7 downTo 1).map { "Item ${it * 700}" }
@@ -253,11 +306,10 @@ class LibraryFilterTest {
     fun reloadingThroughAnItemThatStoppedMatchingKeepsThePlace() =
         runTest {
             val feed = open()
-            insert((1..6).map { item(it, state = ItemState.InProgress) })
+            for (n in 1..6) start(save(n))
             val filter = status(LibraryStatusFilter.IN_PROGRESS)
             val anchor = feed.firstPage(filter = filter).items[2]
-            core.connection.database.contentItemQueries
-                .setState(ItemState.Finished.raw, 0, anchor.id)
+            finish(anchor.id)
             val page = feed.pagesThrough(anchor.cursor, 2, filter)
             assertEquals(listOf("Item 6", "Item 5", "Item 3", "Item 2"), page.items.map { it.title })
         }
@@ -266,7 +318,7 @@ class LibraryFilterTest {
     fun aFilterNothingMatchesGivesAnEmptyLastPage() =
         runTest {
             val feed = open()
-            insert((1..1_200).map { item(it) })
+            for (n in 1..1_200) save(n)
             val page = feed.firstPage(filter = status(LibraryStatusFilter.FINISHED))
             assertTrue(page.items.isEmpty())
             assertNull(page.next)

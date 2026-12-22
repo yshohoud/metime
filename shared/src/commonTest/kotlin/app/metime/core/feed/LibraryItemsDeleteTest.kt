@@ -9,10 +9,13 @@ import app.metime.core.capture.CaptureOutcome
 import app.metime.core.capture.SharePayload
 import app.metime.core.fakes.LibraryFixtures
 import app.metime.core.fakes.TestPlatformServices
+import app.metime.core.fakes.exported
+import app.metime.core.fakes.feedItemOrNull
 import app.metime.core.fakes.testDriverFactory
-import app.metime.core.library.model.LookupPurpose
-import app.metime.core.library.model.toDomain
 import app.metime.core.library.model.toRow
+import app.metime.core.lookup.LookupRequest
+import app.metime.core.lookup.LookupStep
+import app.metime.core.lookup.ok
 import app.metime.core.platform.DatabaseDriverFactory
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -72,16 +75,8 @@ class LibraryItemsDeleteTest {
         return assertIs<CaptureOutcome.Saved>(core.capture.capture(SharePayload(text = link))).itemId
     }
 
-    private fun row(id: String) =
-        core.connection.database.contentItemQueries
-            .selectById(id)
-            .executeAsOne()
-            .toDomain()
-
-    private fun lookups(id: String) =
-        core.connection.database.detailsLookupQueries
-            .forItem(id)
-            .executeAsList()
+    /** The lookups due now for [id] (handing them out, as the app's lookup runner does). */
+    private suspend fun dueLookups(id: String) = core.lookups.due().filter { it.itemId == id }
 
     private suspend fun changesDuring(action: suspend () -> Unit) =
         withContext(Dispatchers.Default) {
@@ -95,35 +90,27 @@ class LibraryItemsDeleteTest {
     fun deletingMarksTheItemCancelsItsLookupAndKeepsEverythingElse() =
         runTest {
             val id = shared("Shared text https://example.com/a")
+            // The app has no notes API yet (nothing in commonMain writes a note), so the note is written directly.
             core.connection.database.noteQueries
                 .insert(LibraryFixtures.note(1, id).toRow())
-            val before = row(id)
+            assertNotNull(core.lookups.nextDueAt(), "its lookup is waiting")
+            val before = core.exported().item(id)
             changesDuring { assertEquals(DeleteResult.Deleted, core.items.delete(id)) }
 
-            val after = row(id)
-            assertNotNull(after.deletedAt)
-            assertEquals(before.copy(deletedAt = after.deletedAt, updatedAt = after.updatedAt), after, "complete")
-            assertTrue(lookups(id).isEmpty(), "its lookup is cancelled")
-            assertEquals(
-                1,
-                core.connection.database.noteQueries
-                    .listByItem(id)
-                    .executeAsList()
-                    .size,
-            )
-            assertEquals(
-                1,
-                core.connection.database.engagementEventQueries
-                    .listByItem(id)
-                    .executeAsList()
-                    .size,
-            )
-            assertTrue(
-                core.libraryFeed
-                    .firstPage()
-                    .items
-                    .none { it.id == id },
-            )
+            assertNull(core.feedItemOrNull(id), "gone from the Library")
+            val exported = core.exported()
+            assertNull(exported.itemOrNull(id), "and from the export's items")
+            val deleted = assertNotNull(exported.deleted(id), "its history is kept")
+            assertEquals(1, deleted.events.size)
+            assertEquals(listOf(before.kind, before.source), listOf(deleted.kind, deleted.source))
+            assertNull(core.lookups.nextDueAt(), "its lookup is cancelled")
+
+            // Kept whole: Undo brings back everything, its note included.
+            assertEquals(UndoResult.Restored, core.items.undoDelete(id))
+            val after = core.exported().item(id)
+            assertEquals(before.copy(updatedAt = after.updatedAt), after, "complete")
+            assertEquals(1, after.notes.size)
+            assertEquals(1, core.exported().events(id).size)
         }
 
     @Test
@@ -134,7 +121,7 @@ class LibraryItemsDeleteTest {
             val id = shared("https://example.com/a")
             platform.clock.advance(kotlin.time.Duration.parse("1m"))
             shared("https://example.com/newer")
-            val before = row(id)
+            val before = core.exported().item(id)
             val order =
                 core.libraryFeed
                     .firstPage()
@@ -144,7 +131,8 @@ class LibraryItemsDeleteTest {
             platform.clock.advance(kotlin.time.Duration.parse("5s"))
 
             changesDuring { assertEquals(UndoResult.Restored, core.items.undoDelete(id)) }
-            assertEquals(before.copy(updatedAt = row(id).updatedAt), row(id), "back exactly")
+            val after = core.exported().item(id)
+            assertEquals(before.copy(updatedAt = after.updatedAt), after, "back exactly")
             assertEquals(
                 order,
                 core.libraryFeed
@@ -153,9 +141,8 @@ class LibraryItemsDeleteTest {
                     .map { it.id },
                 "in the same place",
             )
-            val lookup = lookups(id).single()
-            assertEquals(LookupPurpose.Details.raw, lookup.purpose)
-            assertTrue(lookup.next_attempt_at <= core.nowMillis(), "due now")
+            val lookup = dueLookups(id).single()
+            assertTrue(lookup.step != LookupStep.KEEP_PICTURE, "its details lookup, due now")
             assertTrue(older != id)
         }
 
@@ -170,7 +157,7 @@ class LibraryItemsDeleteTest {
                 ).itemId
             assertTrue(again != id, "a new item (FR-032)")
             assertEquals(UndoResult.Restored, core.items.undoDelete(id), "the old one comes back too")
-            assertNull(row(id).deletedAt)
+            assertNotNull(core.feedItemOrNull(id), "back in the Library")
         }
 
     @Test
@@ -187,8 +174,8 @@ class LibraryItemsDeleteTest {
             val id = shared("https://example.com/a")
             drivers.failures = 1
             assertIs<DeleteResult.Failed>(core.items.delete(id))
-            assertNull(row(id).deletedAt)
-            assertEquals(1, lookups(id).size, "its lookup is still there")
+            assertNotNull(core.feedItemOrNull(id), "still in the Library")
+            assertEquals(1, dueLookups(id).size, "its lookup is still there")
         }
 
     /** Batch 8 review: an identity learned from a lookup survives delete and undo (FR-011, SC-003). */
@@ -196,13 +183,21 @@ class LibraryItemsDeleteTest {
     fun undoKeepsAnIdentityTheItemLearned() =
         runTest {
             val id = shared("https://t.co/abc123")
-            core.connection.driver.execute(
-                null,
-                "UPDATE content_item SET identity_key = 'youtube:dQw4w9WgXcQ' WHERE id = ?",
-                1,
-            ) {
-                bindString(0, id)
+            // The short link's lookup follows it to the video: the item learns the video's identity.
+            var request: LookupRequest? = dueLookups(id).single()
+            while (request != null) {
+                request =
+                    core.lookups
+                        .complete(
+                            request,
+                            ok("<title>A video</title>", finalUrl = "https://www.youtube.com/watch?v=dQw4w9WgXcQ"),
+                        ).next
             }
+            assertEquals(
+                CaptureOutcome.AlreadySaved(id),
+                core.capture.capture(SharePayload(text = "https://youtu.be/dQw4w9WgXcQ")),
+                "learned",
+            )
             core.items.delete(id)
             assertEquals(UndoResult.Restored, core.items.undoDelete(id))
             assertEquals(
@@ -217,12 +212,15 @@ class LibraryItemsDeleteTest {
         runTest {
             val id = shared("https://example.com/a")
             core.items.delete(id)
+            // A row breaking a newer rule (progress past the end): today's app can't write it, so it is
+            // written directly.
             core.connection.driver.execute(
                 null,
                 "UPDATE content_item SET progress_seconds = 500, duration_seconds = 10 WHERE id = ?",
                 1,
             ) { bindString(0, id) }
             assertIs<UndoResult.Failed>(core.items.undoDelete(id))
-            assertNotNull(row(id).deletedAt, "still deleted")
+            assertNull(core.feedItemOrNull(id), "still deleted")
+            assertNotNull(core.exported().deleted(id), "still deleted")
         }
 }
