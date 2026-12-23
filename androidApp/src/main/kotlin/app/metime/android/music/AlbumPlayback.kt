@@ -61,6 +61,9 @@ class AlbumPlayback(
                 showTitle = MusicText.albumTitle(res, album.title),
                 artworkUrl = album.keptPicturePath,
                 kind = MediaKind.AUDIO,
+                // The track's own on a compilation; without any artist tag, the album's title stands in.
+                artist = track.artist ?: album.artist,
+                artworkIsPhoto = album.artistPhotoCredit != null,
             )
         player.load(uri.toString(), TrackFacts(album, tracks, index), atSeconds, display)
     }

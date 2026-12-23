@@ -20,6 +20,7 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 /** What a card says, in the user's language (research.md R8). The core decides; this only words it. */
+@Suppress("TooManyFunctions") // Every text and glyph on a card, in one owner.
 internal object CardText {
     fun kind(
         res: Resources,
@@ -47,6 +48,15 @@ internal object CardText {
 
     @DrawableRes
     fun sourceIcon(icon: SourceIcon): Int = sourceIcons.getValue(icon)
+
+    /** The glyph beside a card's title: an album's says music or other audio (FR-020a), else the source's. */
+    @DrawableRes
+    fun cardIcon(item: FeedItem): Int =
+        when (item.album?.isMusic) {
+            null -> sourceIcon(item.source.icon)
+            true -> R.drawable.icon_source_music
+            false -> R.drawable.icon_source_audio
+        }
 
     private val sourceNames =
         mapOf(
@@ -244,6 +254,7 @@ internal object CardText {
             ?: item.album?.let {
                 listOfNotNull(
                     title(res, item),
+                    res.getString(if (it.isMusic) R.string.album_kind_music else R.string.album_kind_audio),
                     albumDetails(res, it),
                     item.length?.let { l ->
                         spokenLength(res, l)

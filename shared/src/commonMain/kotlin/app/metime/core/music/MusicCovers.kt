@@ -26,6 +26,12 @@ internal class MusicCovers(
             val side: Int,
         ) : Outcome
 
+        /** The artist's photo, with the credit its licence asks for (research R15). */
+        class Photo(
+            val picture: ByteArray,
+            val credit: PictureCredit,
+        ) : Outcome
+
         data object NotFound : Outcome
 
         /**
@@ -65,6 +71,69 @@ internal class MusicCovers(
         if (entities is JsonAnswer.End) return entities.outcome
         val groups = MusicCoverSearch.releaseGroups((entities as JsonAnswer.Text).text, hits, job.title, job.artist)
         return if (groups.isEmpty()) Outcome.NotFound else cover(groups)
+    }
+
+    /** Why [finder]'s last request ended the lookup. */
+    private var ended: Outcome = Outcome.Off
+    private val finder = MusicArtistFinder(::textOrEnd)
+
+    /** Photos fetched in this run, by artist: one request each however many albums they have. */
+    private val photos = HashMap<String, Outcome>()
+
+    /**
+     * The photo of the album's artist on Wikimedia Commons, for albums without any cover (research
+     * R15): who the artist is on Wikidata, their picture, then its address, author and licence.
+     */
+    suspend fun artistPhoto(job: ArtistPhotoJob): Outcome {
+        if (!MusicCoverSearch.isSearchable(job.artist)) return Outcome.NotFound
+        return when (val artist = finder.find(job)) {
+            MusicArtistFinder.Result.Ended -> ended
+            MusicArtistFinder.Result.Unknown -> Outcome.NotFound
+            is MusicArtistFinder.Result.Found -> photos[artist.id] ?: photoOf(artist.id).also { photos[artist.id] = it }
+        }
+    }
+
+    private suspend fun photoOf(artistId: String): Outcome {
+        val claims = textOrEnd(MusicArtistSearch.photoClaimUrl(artistId)) ?: return ended
+        val file = MusicArtistSearch.photoFile(claims) ?: return Outcome.NotFound
+        val details = textOrEnd(MusicArtistSearch.photoDetailsUrl(file)) ?: return ended
+        val (url, credit) = MusicArtistSearch.photo(details) ?: return Outcome.NotFound
+        return photo(url, credit)
+    }
+
+    /** The answer's text, or null with [ended] set to what the lookup comes to without it. */
+    private suspend fun textOrEnd(url: String): String? =
+        when (val answer = json(url)) {
+            is JsonAnswer.Text -> answer.text
+            is JsonAnswer.End -> {
+                ended = answer.outcome
+                null
+            }
+        }
+
+    private suspend fun photo(
+        url: String,
+        credit: PictureCredit,
+    ): Outcome {
+        val response = get(url, picture = true) ?: return Outcome.Off
+        val body =
+            when (response) {
+                is FetchResponse.Body -> response
+                is FetchResponse.Failure ->
+                    return when (response.kind) {
+                        FetchFailure.TOO_LARGE, FetchFailure.NOT_TEXT -> Outcome.NotFound
+                        FetchFailure.TIMEOUT, FetchFailure.NETWORK, FetchFailure.BLOCKED_REDIRECT -> Outcome.Stop()
+                    }
+                is FetchResponse.SystemPreview -> return Outcome.Stop()
+            }
+        return when {
+            body.status == HTTP_OK && !body.truncated -> Outcome.Photo(body.bytes, credit)
+            body.status == HTTP_OK || body.status == HTTP_NOT_FOUND || body.status == HTTP_GONE -> Outcome.NotFound
+            // This picture's own trouble (it can't be scaled, say): the other artists are still looked up.
+            body.status == HTTP_SERVER_ERROR -> Outcome.TryAgain
+            // Busy (429, 503), or refusing the app: nothing to do with this picture.
+            else -> Outcome.Stop(body.retryAfterSeconds)
+        }
     }
 
     /** The first front cover the Cover Art Archive has for one of [groups]. */
@@ -186,6 +255,8 @@ internal class MusicCovers(
         private const val HTTP_OK = 200
         private const val HTTP_FORBIDDEN = 403
         private const val HTTP_NOT_FOUND = 404
+        private const val HTTP_GONE = 410
+        private const val HTTP_SERVER_ERROR = 500
         private val HTTP_SERVER_ERRORS = 500..599
 
         /** Whether [url] is on the Internet Archive (archive.org or a subdomain), not the Cover Art Archive. */

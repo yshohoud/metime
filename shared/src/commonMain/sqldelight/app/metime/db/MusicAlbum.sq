@@ -118,14 +118,16 @@ WHERE a.item_id = ? AND c.deleted_at IS NULL AND a.emptied_at IS NULL AND a.titl
 
 -- What Library cards show about albums (feature 007 FR-020): one query per page.
 summaries:
-SELECT item_id, title_missing, artist, artist_kind, release_date, track_count, skipped_unplayable, skipped_unreadable
+SELECT item_id, title_missing, artist, artist_kind, release_date, genre, track_count, skipped_unplayable,
+    skipped_unreadable
 FROM music_album WHERE item_id IN ?;
 
 setResume:
 UPDATE music_album SET resume_track_id = :trackId, updated_at = :updatedAt WHERE item_id = :itemId;
 
--- Listened to by an album's screen: any change to the album or its tracks.
+-- Listened to by an album's screen: any change to the album, its picture or its tracks.
 changeProbe:
 SELECT (SELECT updated_at FROM music_album WHERE item_id = :itemId),
+    (SELECT updated_at FROM content_item WHERE id = :itemId),
     (SELECT max(updated_at) FROM music_track WHERE album_id = :itemId),
     (SELECT count(*) FROM music_track WHERE album_id = :itemId);

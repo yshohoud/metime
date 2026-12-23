@@ -68,6 +68,25 @@ class PlaybackSessionTest {
     }
 
     @Test
+    fun aMusicTracksArtistAndAlbumReachTheSession() {
+        onMain {
+            player.load(
+                feeds.url("/audio/1.wav"),
+                NoFacts,
+                startAtSeconds = 0,
+                display =
+                    PlayerDisplay("track:1", "First Light", "Quiet Hours", null, MediaKind.AUDIO, "The Fixtures"),
+            )
+        }
+        val session = connect()
+        await("playing") { session.isPlaying }
+        val metadata = onMain { session.mediaMetadata }
+        assertEquals("First Light", metadata.title.toString())
+        assertEquals("The Fixtures", metadata.artist.toString())
+        assertEquals("Quiet Hours", metadata.albumTitle.toString())
+    }
+
+    @Test
     fun theEpisodesArtworkReachesTheSessionAsAPicture() {
         play(artwork = feeds.url("/art.png"))
         val session = connect()

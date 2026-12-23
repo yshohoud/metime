@@ -91,6 +91,8 @@ val LocalPictureLoader = compositionLocalOf<ImageLoader?> { null }
 fun PlayerArtwork(
     address: String?,
     size: Dp,
+    /** A person's photo: a tall one keeps its top, where the face is. */
+    isPhoto: Boolean = false,
 ) {
     Box(
         Modifier
@@ -109,6 +111,7 @@ fun PlayerArtwork(
                 imageLoader = loader,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
+                alignment = if (isPhoto) Alignment.TopCenter else Alignment.Center,
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -153,7 +156,7 @@ fun MiniPlayer(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s),
             ) {
-                PlayerArtwork(episode.artworkUrl, 40.dp)
+                PlayerArtwork(episode.artworkUrl, 40.dp, episode.artworkIsPhoto)
                 Column(Modifier.weight(1f)) {
                     Text(
                         episode.title,
@@ -217,7 +220,7 @@ fun FullPlayerSheet(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.l),
         ) {
-            PlayerArtwork(episode.artworkUrl, if (large) 160.dp else 280.dp)
+            PlayerArtwork(episode.artworkUrl, if (large) 160.dp else 280.dp, episode.artworkIsPhoto)
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(episode.title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
                 Text(

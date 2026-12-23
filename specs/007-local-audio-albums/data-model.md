@@ -24,7 +24,11 @@ a newer version writes survive (mapped to Unknown).
   `cover_attempts` (runs in a row in which the Internet Archive failed to serve the picture, 5xx;
   `"none"` after 3); `cover_found_at`
   (when the cover was found online, ms: the card's picture version, so a replaced picture is
-  loaded again). No schema change: the existing `metadata` column holds them.
+  loaded again; also set when an artist's photo is stored); `artist_photo_v` (the matching rules'
+  version the artist's photo was looked up by, research R15); `artist_photo_attempts` (runs in which
+  Wikimedia failed to serve it); `artist_photo_author`, `artist_photo_license` and
+  `artist_photo_page` (its credit, only while the kept picture is the artist's photo; all removed
+  when a cover replaces it). No schema change: the existing `metadata` column holds them.
 
 ## music_folder (new)
 

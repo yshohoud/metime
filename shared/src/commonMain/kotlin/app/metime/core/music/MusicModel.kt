@@ -193,6 +193,10 @@ data class AlbumSummary(
     /** The album had no title tag: the app shows its own "Unknown album". */
     val titleMissing: Boolean,
     val skipped: Int,
+    /** Music, rather than other audio such as a recitation or audiobook: the card's icon (FR-020a). */
+    val isMusic: Boolean,
+    /** The picture is the artist's photo, not a cover: shown whole, as cropping may cut the face (FR-014b). */
+    val hasArtistPhoto: Boolean = false,
 ) {
     override fun toString(): String = "AlbumSummary(tracks=$trackCount, kind=$artistKind)"
 }
@@ -209,6 +213,8 @@ data class AlbumDetail(
     val skippedUnplayable: Int,
     val skippedUnreadable: Int,
     val keptPicturePath: String?,
+    /** Set when the picture is the artist's photo, not the album's cover: who to credit (research R15). */
+    val artistPhotoCredit: PictureCredit?,
     val folderAccess: FolderAccess,
     /** The track to carry on from, or null to start at the first. */
     val resumeTrackId: String?,
@@ -222,6 +228,8 @@ data class AlbumTrack(
     val id: String,
     /** Null: no title tag; the app shows "Track n" or "Untitled track". */
     val title: String?,
+    /** The track's own artist tag: on a compilation, not the album's. */
+    val artist: String?,
     val discNumber: Int?,
     val trackNumber: Int?,
     val durationSeconds: Long?,

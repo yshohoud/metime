@@ -26,6 +26,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -35,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -45,13 +47,16 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import app.metime.android.R
+import app.metime.android.open.Browsers
 import app.metime.android.player.PlayerArtwork
 import app.metime.android.shell.AppSession
 import app.metime.android.theme.Tokens
 import app.metime.core.music.AlbumDetail
 import app.metime.core.music.AlbumTrack
 import app.metime.core.music.FolderAccess
+import app.metime.core.music.PictureCredit
 import kotlinx.coroutines.flow.onStart
 
 /**
@@ -165,7 +170,8 @@ private fun AlbumHeader(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.s),
     ) {
-        PlayerArtwork(album.keptPicturePath, ALBUM_COVER)
+        PlayerArtwork(album.keptPicturePath, ALBUM_COVER, isPhoto = album.artistPhotoCredit != null)
+        album.artistPhotoCredit?.let { PhotoCredit(it) }
         Text(
             MusicText.albumTitle(res, album.title),
             style = MaterialTheme.typography.headlineSmall,
@@ -200,6 +206,23 @@ private fun AlbumHeader(
                 Text(stringResource(if (album.resumeTrackId != null) R.string.album_resume else R.string.album_play))
             }
         }
+    }
+}
+
+/** Who took the artist's photo and its licence, as the licence asks; opens its page on Wikimedia Commons. */
+@Composable
+private fun PhotoCredit(credit: PictureCredit) {
+    val context = LocalContext.current
+    val by = listOfNotNull(credit.author, credit.license).joinToString(", ")
+    TextButton(
+        onClick = { Browsers.open(context, credit.page.toUri()) },
+        modifier = Modifier.widthIn(max = Tokens.Layout.readableWidth).testTag("album_photo_credit"),
+    ) {
+        Text(
+            stringResource(R.string.album_photo_credit, by),
+            style = MaterialTheme.typography.bodySmall,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 

@@ -108,6 +108,10 @@ data class PlayerDisplay(
     val showTitle: String,
     val artworkUrl: String?,
     val kind: MediaKind,
+    /** A music track's artist, for the lock screen; [showTitle] is then its album. Null for an episode. */
+    val artist: String? = null,
+    /** The artwork is the artist's photo: a tall one is cropped from its top, where the face is. */
+    val artworkIsPhoto: Boolean = false,
 )
 
 /**
@@ -356,7 +360,7 @@ class EpisodePlayer(
         val loader = pictures() ?: return
         artwork =
             scope.launch {
-                val picture = artworkPicture(loader, address) ?: return@launch
+                val picture = artworkPicture(loader, address, display.artworkIsPhoto) ?: return@launch
                 if (this@EpisodePlayer.display.value != display || player.mediaItemCount == 0) return@launch
                 // The same address, cache key and clipping: ExoPlayer updates the item in place, still
                 // playing, with the source built in load (and its sign-in). Changing any of those in
@@ -368,6 +372,7 @@ class EpisodePlayer(
     private suspend fun artworkPicture(
         loader: ImageLoader,
         address: String,
+        isPhoto: Boolean,
     ): ByteArray? {
         // A kept picture is a file path; anything else is a web address the loader checks.
         val model: Any = if (address.startsWith("/")) File(address) else address
@@ -381,8 +386,13 @@ class EpisodePlayer(
         val result = loader.execute(request) as? SuccessResult ?: return null
         return withContext(Dispatchers.Default) {
             ByteArrayOutputStream()
-                .also { result.image.toBitmap().compress(Bitmap.CompressFormat.JPEG, PLAYER_ARTWORK_QUALITY, it) }
-                .toByteArray()
+                .also {
+                    val whole = result.image.toBitmap()
+                    // The lock screen crops around the middle: a tall photo is handed over square.
+                    val tall = isPhoto && whole.height > whole.width
+                    val picture = if (tall) Bitmap.createBitmap(whole, 0, 0, whole.width, whole.width) else whole
+                    picture.compress(Bitmap.CompressFormat.JPEG, PLAYER_ARTWORK_QUALITY, it)
+                }.toByteArray()
         }
     }
 
@@ -399,7 +409,9 @@ class EpisodePlayer(
                 MediaMetadata
                     .Builder()
                     .setTitle(display.title)
-                    .setArtist(display.showTitle)
+                    // The lock screen shows the artist line: the show for an episode, the artist for music.
+                    .setArtist(display.artist ?: display.showTitle)
+                    .setAlbumTitle(display.showTitle.takeIf { display.artist != null })
                     // The picture itself, never its address: Media3 would fetch that itself, outside
                     // the picture rules (its own user agent, no size cap or public-host check; invariant 20).
                     .setArtworkData(picture, MediaMetadata.PICTURE_TYPE_FRONT_COVER)

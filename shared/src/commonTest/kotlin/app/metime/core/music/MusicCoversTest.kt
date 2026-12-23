@@ -71,12 +71,14 @@ class MusicCoversTest {
         val entities: FetchResponse? = null,
         val during: suspend (MusicCoverRequest) -> Unit = {},
     ) : MusicCoverFetcher {
+        /** What was asked about albums; the lookups of artists' photos are [MusicArtistPhotosTest]'s. */
         val requests = mutableListOf<MusicCoverRequest>()
 
         override suspend fun fetch(request: MusicCoverRequest): FetchResponse {
+            val url = request.url
+            if (ARTIST_LOOKUP.containsMatchIn(url)) return json("""{"query":{"search":[]}}""")
             requests += request
             during(request)
-            val url = request.url
             return when {
                 "list=search" in url && search != null -> search
                 "list=search" in url && searchStatus != 200 ->
@@ -657,4 +659,9 @@ class MusicCoversTest {
             )
             assertTrue(services.requests.none { "A%2F" in it.url || "1.mp3" in it.url || "content" in it.url })
         }
+
+    private companion object {
+        /** Wikidata's searches for artists and what they performed. */
+        val ARTIST_LOOKUP = Regex("haswbstatement%3AP(434|175)")
+    }
 }

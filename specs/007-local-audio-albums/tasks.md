@@ -191,6 +191,7 @@ so merged stages never show an unfinished feature.
 - [ ] T071 [P] Accessibility: album card and screen labels (title, artist, year, tracks, length; "Track 3 of 12"), Dynamic Type/font scale, RTL tag text (Arabic album from the card) on both platforms
 - [ ] T072 [P] Insights: album listening time appears under Audio; tests in `shared/src/commonTest/kotlin/app/metime/core/insights/`
 - [ ] T073 Docs: `docs/architecture.md` (local music section: who owns what, scans, scopes), `docs/store-privacy.md` (folder access, no upload), `docs/REVIEW_INVARIANTS.md` if a new invariant (no names from file names; allow-listed tags only)
+- [ ] T073a iOS, with its music screens: the artist's photo credit on the album's screen (FR-014b), the music or audio icon on the card (FR-020a; `Source-music` and `Source-audio` are in the asset catalog) and the track's artist on the lock screen
 - [ ] T074 Check `CLEANUP.md` and this feature's touched areas; fix matching items (memory: fix review findings as you go)
 - [ ] T075 Run `./gradlew :shared:allTests detekt ktlintCheck :androidApp:testDebugUnitTest :androidApp:verifyRoborazziDebug :androidApp:lintDebug`, `ANDROID_SERIAL=emulator-5554 ./gradlew :androidApp:connectedDebugAndroidTest` (also at 320×640 dp), iOS tests, `swiftlint --strict`, `scripts/check-no-secrets.sh`
 - [ ] T076 Code review with the code-reviewer agent against `docs/REVIEW_INVARIANTS.md`; fix every medium or higher finding

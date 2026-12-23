@@ -3,8 +3,10 @@ package app.metime.core.feed
 import app.cash.sqldelight.coroutines.asFlow
 import app.metime.core.library.LibraryConnection
 import app.metime.core.library.model.ItemKind
+import app.metime.core.lookup.Metadata
 import app.metime.core.music.AlbumSummary
 import app.metime.core.music.ArtistKind
+import app.metime.core.music.AudioGenres
 import app.metime.core.music.ReleaseDate
 import app.metime.core.platform.Clock
 import app.metime.core.shows.CheckOutcome
@@ -109,15 +111,16 @@ class LibraryFeed internal constructor(
     private fun List<FeedRow>.toFeed(): List<FeedItem> {
         val now = clock.now().toEpochMilliseconds()
         val shows = showSummaries(filter { it.item.kind == ItemKind.Show }.map { it.item.id })
-        val albums = albumSummaries(filter { it.item.kind == ItemKind.Album }.map { it.item.id })
+        val albums =
+            albumSummaries(filter { it.item.kind == ItemKind.Album }.associate { it.item.id to it.item.metadata })
         return map { mapper.map(it.item, it.hasNotes, now, shows[it.item.id], it.inUnknownLengths, albums[it.item.id]) }
     }
 
     /** The albums on a page (feature 007, FR-020): one query, none without albums. */
-    private fun albumSummaries(ids: List<String>): Map<String, AlbumSummary> {
-        if (ids.isEmpty()) return emptyMap()
+    private fun albumSummaries(metadata: Map<String, String>): Map<String, AlbumSummary> {
+        if (metadata.isEmpty()) return emptyMap()
         return connection.database.musicAlbumQueries
-            .summaries(ids)
+            .summaries(metadata.keys)
             .executeAsList()
             .associate {
                 val kind = ArtistKind.from(it.artist_kind)
@@ -129,6 +132,12 @@ class LibraryFeed internal constructor(
                         year = ReleaseDate.parse(it.release_date)?.year,
                         titleMissing = it.title_missing == 1L,
                         skipped = (it.skipped_unplayable + it.skipped_unreadable).toInt(),
+                        isMusic =
+                            AudioGenres.isMusic(
+                                it.genre,
+                                Metadata.isCoverFoundOnline(metadata.getValue(it.item_id)),
+                            ),
+                        hasArtistPhoto = Metadata.isArtistPhoto(metadata.getValue(it.item_id)),
                     )
             }
     }

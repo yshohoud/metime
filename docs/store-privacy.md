@@ -102,7 +102,10 @@ FR-014a, research R14):
 > **Album covers.** When an album you add from your own folders has no cover, or only a small one,
 > Me Time looks one up online: it searches Wikidata (wikidata.org) using only the album's title and
 > artist as written in its files, and downloads the cover from the Cover Art Archive
-> (coverartarchive.org, served by the Internet Archive). Nothing else is sent: no file or folder
+> (coverartarchive.org, served by the Internet Archive). If there's no cover, it looks for the
+> artist's photo on Wikidata and Wikimedia Commons (commons.wikimedia.org) using the artist's name.
+> When no artist or several artists have that name, it also uses the album's title and up to three of
+> its song titles to tell who the artist is. Nothing else is sent: no file or folder
 > names, no other albums, nothing about you or your device beyond Me Time's name and version and a
 > public Me Time contact address, which these services ask apps to include. Each album is looked up
 > once; it's looked up again only if you add its folder again, or after an update that finds covers

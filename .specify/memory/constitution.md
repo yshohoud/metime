@@ -1,5 +1,14 @@
 <!--
-Sync Impact Report (2.6.0, 2026-12-22)
+Sync Impact Report (2.7.0, 2026-12-23)
+- Changed: III. Privacy & User Data Ownership, "Album covers for local music". When no cover is
+  found, the app MAY show the artist's photo instead, found by the artist's name; when that name
+  matches no artist or several, it MAY also send up to three of the album's song titles to tell who
+  the artist is (owner's decision, 2026-12-23). The photo's author and licence MUST be shown.
+- MINOR: widens an exception with its own limits; nothing allowed before is now forbidden.
+- Affected: spec 007 (FR-014a, FR-014b), research 007 R15, data-model 007,
+  docs/REVIEW_INVARIANTS.md 7, docs/store-privacy.md, docs/roadmap.md.
+
+Previous: 2.6.0, 2026-12-22
 - Changed: III. Privacy & User Data Ownership, "Album covers for local music". A service whose
   published terms are unclear about paid apps MAY also be used once it confirms in writing that a
   paid app may use it this way (an email is enough, kept with the feature's research). Until then it
@@ -216,7 +225,8 @@ save that is slow, fiddly or lost breaks the product's core promise.
   app MAY look up a cover online when the album has none or only a low-resolution one (owner's
   decision, 2026-12-21). Such requests MUST:
   - send only the album's artist and album names as read from the files' tags (never file or
-    folder names, paths, track lists, listening history or anything else from the library), plus
+    folder names, paths, track lists, listening history or anything else from the library; song
+    titles only as "Artist's photo" below allows), plus
     the app identification the service's published rules require (the app's name, version and a
     public MeTime contact address, never anything about the user or the install);
   - go only to public music catalogue or cover-art services whose published terms allow use in a
@@ -233,6 +243,10 @@ save that is slow, fiddly or lost breaks the product's core promise.
     analytics, profiling or advertising;
   - be covered by a setting that turns them off (it MAY be on by default), be listed in the privacy
     policy and store privacy declarations, and be covered by the no-network tests.
+  - **Artist's photo:** when no cover is found, the app MAY look up the artist's photo by the
+    artist's name under these same rules, and show it with its author and licence. Only when that
+    name matches no artist, or more than one, MAY it also send the album's title and at most three of
+    its song titles, to tell who the artist is. When that doesn't settle it, no photo is shown.
   The cover found is stored with the album like any other picture; the user's own files are never
   changed.
 - Files in a user's local folders, and their names and paths, MUST NOT be uploaded. Sync carries
@@ -518,4 +532,4 @@ app an unreported failure usually means a lost item.
   against the principles. Complexity or deviations MUST be documented and justified in the
   relevant plan. Compliance is reviewed again whenever this constitution is amended.
 
-**Version**: 2.6.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-12-22
+**Version**: 2.7.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-12-23

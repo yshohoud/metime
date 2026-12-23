@@ -93,7 +93,7 @@ It never contains which features you use, your library, titles, links, notes, fi
     <string name="settings_auto_play_next">Play next automatically</string>
     <string name="settings_music">Music</string>
     <string name="settings_music_covers_online">Find album covers online</string>
-    <string name="settings_music_covers_online_summary">For albums from your folders without a sharp cover, look one up on Wikidata and the Cover Art Archive. Only the album and artist names are sent.</string>
+    <string name="settings_music_covers_online_summary">For albums from your folders without a sharp cover, look one up on Wikidata and the Cover Art Archive. If there\'s none, show the artist\'s photo from Wikimedia Commons. Only the album and artist names are sent, and up to three song names when they\'re needed to tell who the artist is.</string>
     <string name="settings_auto_play_next_summary">When something ends, play the next item in the playlist, or the next newer episode of the podcast.</string>
     <string name="settings_opening">Opening items</string>
     <string name="settings_open_in_source_app">Open items in their apps</string>
@@ -298,6 +298,9 @@ It never contains which features you use, your library, titles, links, notes, fi
     </plurals>
     <string name="album_folder_unreachable">MeTime can\'t reach the folder with this album. If it\'s on a memory card, check the card is in.</string>
     <string name="album_folder_revoked">MeTime no longer has access to this album\'s folder. Add the folder again to play it.</string>
+    <string name="album_kind_music">Music album</string>
+    <string name="album_kind_audio">Audio</string>
+    <string name="album_photo_credit">Artist photo: %1$s, Wikimedia Commons</string>
     <string name="album_gone">This album is no longer in your Library.</string>
     <string name="album_play_track">Play %1$s</string>
     <string name="add_music_folder">Add music from a folder</string>

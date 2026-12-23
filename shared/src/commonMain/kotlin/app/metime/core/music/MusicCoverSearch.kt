@@ -92,16 +92,7 @@ object MusicCoverSearch {
         album: String,
         artist: String,
     ): String {
-        val terms = StringBuilder()
-        for (word in words(searchTitle(album)) + words(artist)) {
-            val room = MUSIC_COVER_SEARCH_CHARS - terms.length - (if (terms.isEmpty()) 0 else 1)
-            if (word.length > room) {
-                if (terms.isEmpty()) terms.append(word.take(MUSIC_COVER_SEARCH_CHARS))
-                break
-            }
-            if (terms.isNotEmpty()) terms.append(' ')
-            terms.append(word)
-        }
+        val terms = searchTerms(words(searchTitle(album)) + words(artist))
         return url(
             MUSIC_COVER_SEARCH_API,
             "action" to "query",
@@ -111,6 +102,21 @@ object MusicCoverSearch {
             "srprop" to "",
             "format" to "json",
         )
+    }
+
+    /** As many of [words] as fit in the longest search text sent. */
+    internal fun searchTerms(words: List<String>): String {
+        val terms = StringBuilder()
+        for (word in words) {
+            val room = MUSIC_COVER_SEARCH_CHARS - terms.length - (if (terms.isEmpty()) 0 else 1)
+            if (word.length > room) {
+                if (terms.isEmpty()) terms.append(word.take(MUSIC_COVER_SEARCH_CHARS))
+                break
+            }
+            if (terms.isNotEmpty()) terms.append(' ')
+            terms.append(word)
+        }
+        return terms.toString()
     }
 
     /** What a Wikidata answer is (research R14). */
@@ -139,12 +145,15 @@ object MusicCoverSearch {
     }
 
     /** The items the search found, best first. */
-    fun searchHits(json: String): List<String> {
+    fun searchHits(
+        json: String,
+        limit: Int = MUSIC_COVER_HITS,
+    ): List<String> {
         val search = (parse(json)?.get("query") as? JsonObject)?.get("search") as? JsonArray ?: return emptyList()
         return search
             .mapNotNull { ((it as? JsonObject)?.get("title") as? JsonPrimitive)?.content }
             .filter { ITEM.matches(it) }
-            .take(MUSIC_COVER_HITS)
+            .take(limit)
     }
 
     /** The found items' names, descriptions and release groups, in one request. */
@@ -272,7 +281,7 @@ object MusicCoverSearch {
     }
 
     /** Letters and digits only: search syntax (quotes, "-", "*", ":") can't reach the search. */
-    private fun words(text: String): List<String> {
+    internal fun words(text: String): List<String> {
         val out = mutableListOf<String>()
         val word = StringBuilder()
         for (c in text) {
@@ -287,14 +296,14 @@ object MusicCoverSearch {
         return out
     }
 
-    private fun parse(json: String): JsonObject? =
+    internal fun parse(json: String): JsonObject? =
         try {
             Json.parseToJsonElement(json) as? JsonObject
         } catch (_: SerializationException) {
             null
         }
 
-    private fun url(
+    internal fun url(
         base: String,
         vararg params: Pair<String, String>,
     ): String = base + "?" + params.joinToString("&") { (k, v) -> "$k=${FormEncoding.encode(v)}" }

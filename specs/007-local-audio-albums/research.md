@@ -286,6 +286,44 @@ signed agreement for a paid app.
   search). It needs a MeTime-hosted file, which the constitution treats as a MeTime server (its own
   amendment).
 
+## R15 The artist's photo when there's no cover (constitution 2.7.0, owner's decision 2026-12-23)
+
+Some albums (incomplete ones, compilations made at home) have no cover in their files and none in the
+Cover Art Archive. The owner asked for the artist's photo instead.
+
+- **Decision**: after the covers, for albums with no picture whose cover lookup ended in "none":
+  (1) Wikidata's search for the tagged artist among items with a MusicBrainz artist ID
+  (`haswbstatement:P434`), so museums, statues and songs named after the artist never match;
+  (2) the hits' labels and aliases (`wbgetentities`, in the languages music tags are commonly
+  written in): at least 0.75 of the words shared, where one letter's difference counts 0.9 beside an
+  identical word; (3) the item's picture (`wbgetclaims`, P18: asked alone, because all of a famous
+  artist's claims can pass the 512 KB answer cap); (4) Wikimedia Commons' `imageinfo` for the
+  picture's address, author and licence; (5) the picture, 960 pixels wide.
+- **Several artists with the name** (checked live: "Nirvana", "Genesis"), or more hits than the 50
+  read: the album's title, then up to 3 song titles, are searched among those artists' works
+  (`haswbstatement:P175=Q…|P175=Q…`). Only works really called that count, and the first title that
+  exactly one of them performed decides (never when works were left unread).
+- **No artist with the name** (a misspelling, "… Orchestra"): the same titles are searched among all
+  works with a performer (P175). A performer is taken only if the tag may be another way to write
+  their name: every word of the shorter name is in the other (up to two letters apart), and a longer
+  tag adds only words like "Orchestra" or "Dr". Songs alone would show the original artist on a covers
+  album, so acts tagged tribute, karaoke, plays and the like aren't looked up by songs at all.
+- **Otherwise** no photo: the wrong person's is worse than the placeholder.
+- **Terms** (read 2026-12-23): Wikidata's data is CC0. Commons' files "may be freely reused subject to
+  certain restrictions" (Commons:Reusing content outside Wikimedia), without asking, when the
+  author is credited and the licence named. Only public domain, CC0, CC BY, CC BY-SA, "Copyrighted
+  free use", "No restrictions" and Attribution pictures are used; the album's screen shows the author
+  and licence and opens the picture's Commons page. Commons also warns that people have personality
+  rights apart from copyright: a point to check before release (docs/roadmap.md).
+- **Size**: 960 is one of the widths Wikimedia serves (mediawiki.org/wiki/Common_thumbnail_sizes);
+  the address comes from `imageinfo`, as other widths are refused.
+- **When**: once per album, in the same run, with the same pauses, setting, back-off and
+  development-builds-only switch as R14. `artist_photo_v` records the matching rules' version; picking
+  the folder again asks again, and raising it corrects photos an older version stored. A 500 for the
+  photo itself is tried in 3 runs; a busy or refusing server (429, 503, 403) stops the run.
+- **Rejected**: always sending song titles (the name alone settles most artists); Wikidata's query
+  service (lags, and meant for heavier queries).
+
 ## R13 Delivery
 
 - Both platforms in this feature (Constitution IV): core first, then iOS and Android in parallel,

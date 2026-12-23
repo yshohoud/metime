@@ -126,6 +126,10 @@ R14). Before release:
   > <your name>
   > MeTime, <public contact address>
 
+- Artists' photos (research R15) don't depend on MetaBrainz, but share the covers' switch. Before they
+  ship: check whether showing living artists' photos in a paid app needs more than the licence
+  (personality rights), and declare the song titles sent with the album and artist names in both
+  stores' privacy answers.
 - Replace the placeholder contact in `MUSIC_COVER_CONTACT` (`shared/.../music/MusicCoverFetcher.kt`)
   with MeTime's real public support address or page. Wikimedia's User-Agent policy requires a
   contact, and throttles clients without a working one.

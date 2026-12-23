@@ -88,7 +88,7 @@ SELECT * FROM music_track WHERE folder_id = ? AND dir_ref IN ?;
 
 -- An album's tracks in play order with where their folder is, for its screen and the player.
 forScreen:
-SELECT music_track.id, music_track.title, music_track.disc_number, music_track.track_number,
+SELECT music_track.id, music_track.title, music_track.artist, music_track.disc_number, music_track.track_number,
     music_track.duration_seconds, music_track.playable, music_track.skip_reason, music_track.state,
     music_track.progress_seconds, music_track.file_ref, music_folder.platform_ref, music_folder.access
 FROM music_track JOIN music_folder ON music_folder.id = music_track.folder_id

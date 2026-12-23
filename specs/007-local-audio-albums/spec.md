@@ -266,6 +266,14 @@ folder can be played here.
   allow it in a paid app without a separate agreement, or that have confirmed so in writing
   (constitution 2.6.0 III, "Album covers for local music"; research R14; the Cover Art Archive's
   confirmation is a release blocker). Each album is looked up once; a setting, on by default, turns it off.
+- **FR-014b**: When no cover is found either in the files or online, MeTime MAY show the artist's photo
+  instead (constitution 2.7.0 III; research R15), under FR-014a's setting and limits, with the
+  photo's author and licence on the album's screen. The artist is found by name; when the name
+  matches no artist or several, by the album's title and up to three of its songs. When that doesn't
+  settle it, the placeholder stays: never a doubtful person's photo. The
+  photo is shown whole on the card, and cropped from its top where the picture is square, so the face
+  isn't cut. A cover found later, in the
+  files or online, replaces the photo.
 - **FR-015**: Tracks MUST be ordered by disc number, then track number; tracks without a number
   MUST follow, in a stable order.
 - **FR-016**: MeTime MUST read only the tags it needs (title, artist, album, album artist, track and
@@ -280,6 +288,10 @@ folder can be played here.
 - **FR-020**: An album MUST appear in the Library as one item styled as a collection, showing its
   cover, title, artist, year, track count and total length, and announced as one entry by screen
   readers.
+- **FR-020a**: The album's card MUST show a music icon when the album is music and an audio icon when it
+  isn't, or when nothing tells: by its genre tag (spoken genres such as Speech, Audiobook or Quran are
+  audio, any other music); without a telling genre, music when its cover was found in the music
+  catalogue. Screen readers say which.
 - **FR-021**: The Library's filters (feature 002) MUST treat an album as Audio, by its total length,
   as not started until any of it is played, then in progress, and finished only when the user
   marked it finished (FR-032).
@@ -397,4 +409,5 @@ folder can be played here.
   generated files with known tags, never the owner's music, and none of its names or details are
   committed.
 - **No editing of tags** and no lyrics or online lookups of album details in this feature: names
-  and covers come only from the files (and a cover picture in the folder).
+  come only from the files; covers from the files, a cover picture in the folder, or as FR-014a and
+  FR-014b allow.

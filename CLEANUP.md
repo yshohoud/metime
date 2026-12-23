@@ -515,3 +515,7 @@ Low findings from the code review of PR #14 (2026-12-03); the medium-or-higher o
 - [ ] Bare `catch` after `Task.sleep` predates this change in `LibraryView.swift`, `UndoCapsule.swift`, `ShowChecks.swift`, `SavedNotice.swift`, `FeedCheckRunner.swift`, `AudioPlayerController.swift` and `AppModel+Sharing.swift`: catch `CancellationError` as `SplashHold` now does.
 
 - **Library repair skips feature 007's v7 additions** (`LibraryRepairer` ALBUM_COLUMNS): `music_album.emptied_at` and the `music_removed_album` table aren't copied. After a repair, an album MeTime put away won't come back with its files on its own, and an album the user deleted may be added again by a rescan. Copy both (the column is missing in v6 sources).
+
+- **A replaced album picture can show stale until the app restarts** (Android `PlayerArtwork` and `EpisodePlayer.artworkPicture`): they load the kept picture by its path, which stays the same when a cover replaces a small one or an artist's photo. Key them by the picture's version, as the Library card does.
+
+- **`PlaybackSessionTest` is flaky when run together with `NoNetworkTrafficTest`** (emulator-5554, 2026-12-23): "the session wasn't told: playing" in 2 of 5 runs on commit 7c27fea and 3 of 5 with the artist photos change; alone it passes every time (6 of 6 on both). Something left over from the other test class delays playback.

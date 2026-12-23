@@ -105,6 +105,9 @@ class Music internal constructor(
      */
     internal var coverMatcherVersion: Int = MusicCoverSearch.MUSIC_COVER_MATCHER_VERSION
 
+    /** The same for artists' photos ([MusicArtistSearch.MUSIC_ARTIST_MATCHER_VERSION]). */
+    internal var photoMatcherVersion: Int = MusicArtistSearch.MUSIC_ARTIST_MATCHER_VERSION
+
     /** Scans running, by folder; only touched on the library thread. */
     private val scans = HashMap<String, ScanState>()
 
@@ -119,7 +122,10 @@ class Music internal constructor(
 
     private fun now(): Long = platform.clock.now().toEpochMilliseconds()
 
-    private fun repository(): MusicRepository? = connection()?.let { MusicRepository(it, ::keepCover, ::dropCover) }
+    private fun repository(): MusicRepository? =
+        connection()?.let {
+            MusicRepository(it, ::keepCover, ::dropCover, photoMatcherVersion)
+        }
 
     /** Whether a track that ends is followed by the album's next one ("Play next automatically", FR-031). */
     fun playsNext(): Boolean = autoPlayNext()
@@ -263,7 +269,8 @@ class Music internal constructor(
     ) = withContext(dispatcher) { repository()?.played(trackId, atSeconds, ended, now()) }
 
     /**
-     * Looks up covers online for albums that have none or only a small one (research R14), when
+     * Looks up covers online for albums that have none or only a small one (research R14), then the
+     * artist's photo for those left without any picture (research R15), when
      * "Find album covers online" is on. Returns how many covers it found. One run at a time: asked
      * while one is going, that run makes another pass for albums added since, and this returns 0.
      * A busy or unreachable service ends the run and leaves the services alone for a while (15
@@ -321,12 +328,37 @@ class Music internal constructor(
 
     private suspend fun runCoverPass(fetcher: MusicCoverFetcher): CoverPass {
         val jobs =
-            withContext(dispatcher) { repository()?.coverJobs(coverMatcherVersion) }
+            withContext(dispatcher) { repository()?.pictures?.coverJobs(coverMatcherVersion) }
                 ?: return CoverPass(0, stopped = true)
         val covers = MusicCovers(fetcher, coversOnline)
         var found = 0
         for (job in jobs) {
             when (if (coversOnline()) lookUpAndSave(covers, job) else CoverSaved.STOPPED) {
+                CoverSaved.STORED -> found++
+                CoverSaved.RECORDED -> Unit
+                CoverSaved.STOPPED, CoverSaved.NOT_STORED, CoverSaved.CLOSED -> return CoverPass(found, stopped = true)
+            }
+        }
+        return artistPhotoPass(covers, found)
+    }
+
+    /** Then the artists' photos for the albums still without any picture (research R15). */
+    private suspend fun artistPhotoPass(
+        covers: MusicCovers,
+        coversFound: Int,
+    ): CoverPass {
+        var found = coversFound
+        val jobs =
+            withContext(dispatcher) { repository()?.pictures?.artistPhotoJobs(coverMatcherVersion) }
+                ?: return CoverPass(found, stopped = true)
+        for (job in jobs) {
+            val saved =
+                if (coversOnline()) {
+                    settle(covers.artistPhoto(job)) { savePhoto(job, it) }
+                } else {
+                    CoverSaved.STOPPED
+                }
+            when (saved) {
                 CoverSaved.STORED -> found++
                 CoverSaved.RECORDED -> Unit
                 CoverSaved.STOPPED, CoverSaved.NOT_STORED, CoverSaved.CLOSED -> return CoverPass(found, stopped = true)
@@ -338,8 +370,13 @@ class Music internal constructor(
     private suspend fun lookUpAndSave(
         covers: MusicCovers,
         job: MusicCoverJob,
+    ): CoverSaved = settle(covers.lookUp(job)) { save(job, it) }
+
+    /** Ends the run when the services or the setting say so, else keeps what was found with [save]. */
+    private suspend fun settle(
+        outcome: MusicCovers.Outcome,
+        save: (MusicCovers.Outcome) -> CoverSaved,
     ): CoverSaved {
-        val outcome = covers.lookUp(job)
         if (outcome is MusicCovers.Outcome.Stop) {
             backOff(outcome.retryAfterSeconds)
             return CoverSaved.STOPPED
@@ -349,7 +386,7 @@ class Music internal constructor(
         // Turned off while the album was looked up: what was found is dropped, nothing recorded.
         if (!coversOnline()) return CoverSaved.STOPPED
         // Stored and recorded together, even if the run is cancelled meanwhile: no picture left unrecorded.
-        return withContext(dispatcher + NonCancellable) { save(job, outcome) }
+        return withContext(dispatcher + NonCancellable) { save(outcome) }
     }
 
     /**
@@ -390,9 +427,9 @@ class Music internal constructor(
         outcome: MusicCovers.Outcome,
     ): CoverSaved {
         val repository = repository() ?: return CoverSaved.CLOSED
-        if (!repository.stillWantsCover(job.itemId, coverMatcherVersion)) return CoverSaved.RECORDED
+        if (!repository.pictures.stillWantsCover(job.itemId, coverMatcherVersion)) return CoverSaved.RECORDED
         if (outcome == MusicCovers.Outcome.TryAgain) {
-            repository.coverTryFailed(job.itemId, coverMatcherVersion, now())
+            repository.pictures.coverTryFailed(job.itemId, coverMatcherVersion, now())
             return CoverSaved.RECORDED
         }
         if (outcome is MusicCovers.Outcome.Found) {
@@ -403,13 +440,40 @@ class Music internal constructor(
                     return CoverSaved.NOT_STORED
                 }
             if (stored) {
-                repository.coverLookedUp(job.itemId, outcome.side, coverMatcherVersion, now())
+                repository.pictures.coverLookedUp(job.itemId, outcome.side, coverMatcherVersion, now())
                 return CoverSaved.STORED
             }
         }
         // Not found, or a picture that can't be decoded: not asked about again (by these matching rules).
-        repository.coverLookedUp(job.itemId, foundSide = null, matcherVersion = coverMatcherVersion, now = now())
+        repository.pictures.coverLookedUp(
+            job.itemId,
+            foundSide = null,
+            matcherVersion = coverMatcherVersion,
+            now = now(),
+        )
         return CoverSaved.RECORDED
+    }
+
+    private fun savePhoto(
+        job: ArtistPhotoJob,
+        outcome: MusicCovers.Outcome,
+    ): CoverSaved {
+        val repository = repository() ?: return CoverSaved.CLOSED
+        if (!repository.pictures.stillWantsArtistPhoto(job.itemId, coverMatcherVersion)) return CoverSaved.RECORDED
+        if (outcome == MusicCovers.Outcome.TryAgain) {
+            repository.pictures.artistPhotoTryFailed(job.itemId, now())
+            return CoverSaved.RECORDED
+        }
+        val photo = outcome as? MusicCovers.Outcome.Photo
+        val stored =
+            try {
+                photo != null && pictures.store(job.itemId, photo.picture)
+            } catch (_: IOException) {
+                return CoverSaved.NOT_STORED
+            }
+        val outdated = repository.pictures.artistPhotoLookedUp(job.itemId, photo?.credit?.takeIf { stored }, now())
+        if (outdated) dropCover(job.itemId)
+        return if (stored) CoverSaved.STORED else CoverSaved.RECORDED
     }
 
     private fun state(ticket: ScanTicket): ScanState? = scans[ticket.folderId]?.takeIf { it.ticket === ticket }
