@@ -35,6 +35,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
@@ -196,6 +197,9 @@ private fun ShowStack(primary: Color) {
 private const val STACK_BACK_ALPHA = 0.45f
 private const val STACK_FRONT_ALPHA = 0.7f
 
+private const val PHOTO_BACKDROP_ALPHA = 0.6f
+private val PHOTO_BACKDROP_BLUR = 24.dp
+
 private const val CARD_EDGE_ALPHA = 0.12f
 
 /**
@@ -210,13 +214,19 @@ private class CardPictureSource(
 
 @Composable
 private fun rememberCardPicture(item: FeedItem): CardPictureSource? =
-    remember(item.keptPicturePath, item.pictureAddress) {
+    remember(item.keptPicturePath, item.pictureAddress, item.pictureVersion) {
         // A kept file can be missing after an Android cloud restore: then the web address is used
         // and the picture is kept again.
         val kept = item.keptPicturePath?.let(::File)?.takeIf(File::exists)
         val address = item.pictureAddress
         when {
-            kept != null -> CardPictureSource(kept, address ?: kept.path, kept = true)
+            // A replaced picture (pictureVersion) gets its own colours.
+            kept != null ->
+                CardPictureSource(
+                    kept,
+                    address ?: listOfNotNull(kept.path, item.pictureVersion).joinToString("#"),
+                    kept = true,
+                )
             address != null -> CardPictureSource(address, address, kept = false)
             else -> null
         }
@@ -314,12 +324,26 @@ private fun Picture(
                 .allowHardware(!softwarePixels)
                 .build()
         }
+    val filter = if (item.availability is FeedAvailability.Unavailable) Grayscale else null
+    // A person's photo is shown whole, over a blurred copy of itself: a 16:9 crop may cut the face.
+    val whole = item.album?.hasArtistPhoto == true
+    if (whole) {
+        AsyncImage(
+            model = request,
+            imageLoader = pictures,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            colorFilter = filter,
+            alpha = PHOTO_BACKDROP_ALPHA,
+            modifier = Modifier.fillMaxSize().blur(PHOTO_BACKDROP_BLUR),
+        )
+    }
     AsyncImage(
         model = request,
         imageLoader = pictures,
         contentDescription = null,
-        contentScale = ContentScale.Crop,
-        colorFilter = if (item.availability is FeedAvailability.Unavailable) Grayscale else null,
+        contentScale = if (whole) ContentScale.Fit else ContentScale.Crop,
+        colorFilter = filter,
         modifier = Modifier.fillMaxSize(),
         onSuccess = { state ->
             onShown(true)
@@ -400,7 +424,7 @@ private fun CardDetails(
         val icon = item.source.icon
         // Brand logos fill the whole box in their own colours; MeTime's glyphs sit inside it, tinted.
         Icon(
-            painterResource(CardText.sourceIcon(icon)),
+            painterResource(CardText.cardIcon(item)),
             contentDescription = null,
             tint = if (icon.isBrandLogo) Color.Unspecified else onCard,
             modifier =
@@ -418,7 +442,7 @@ private fun CardDetails(
                 overflow = TextOverflow.Ellipsis,
             )
             val details =
-                item.show?.let { show ->
+                item.album?.let { CardText.albumDetails(res, it) } ?: item.show?.let { show ->
                     // "Podcast · 12 episodes".
                     res.getString(R.string.card_details, ShowText.kind(res, show), ShowText.count(res, show))
                 } ?: res.getString(

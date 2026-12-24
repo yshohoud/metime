@@ -60,7 +60,7 @@ class LibraryRecoveryTest {
             createLibrary(items = 300)
             val original = platform.locations.libraryDb
             val pages = (fs.metadata(original).size!! / 4096).toInt()
-            LibraryFixtures.damagePages(fs, original, fromPage = pages / 2, toPage = pages / 2 + DAMAGED_PAGES)
+            LibraryFixtures.damageDataPages(fs, original, count = DAMAGED_PAGES)
             val damagedHash = hash(original)
 
             val repaired = core()
@@ -240,7 +240,7 @@ class LibraryRecoveryTest {
             createLibrary(items = 300)
             val original = platform.locations.libraryDb
             val pages = (fs.metadata(original).size!! / 4096).toInt()
-            LibraryFixtures.damagePages(fs, original, fromPage = pages / 2, toPage = pages / 2 + DAMAGED_PAGES)
+            LibraryFixtures.damageDataPages(fs, original, count = DAMAGED_PAGES)
             // Every clock read moves time forward 1 s. Splitting the damaged ranges takes far more than
             // 30 reads, so the 30 s budget runs out part-way through.
             platform.clock.autoAdvance = 1.seconds

@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.metime.android.BuildConfig
+import app.metime.android.BuildVariantHooks
 import app.metime.android.MeTimeApplication
 import app.metime.android.R
 import app.metime.android.shell.AppSession
@@ -76,6 +77,9 @@ fun SettingsRoute(session: AppSession) {
                 build = BuildConfig.VERSION_CODE.toString(),
                 openInSourceApp = settings.openInSourceApp,
                 autoPlayNext = settings.autoPlayNext,
+                // The section holds only "Find album covers online": hidden where covers aren't looked up.
+                showMusic = core.supportsMusicFolders && BuildVariantHooks.MUSIC_COVERS_ONLINE_ALLOWED,
+                musicCoversOnline = settings.musicCoversOnline,
             ),
         actions = actions,
     )
@@ -111,6 +115,10 @@ private class CoreSettingsActions(
 
     override fun setAutoPlayNext(enabled: Boolean) {
         save { settings.setAutoPlayNext(enabled) }
+    }
+
+    override fun setMusicCoversOnline(enabled: Boolean) {
+        save { settings.setMusicCoversOnline(enabled) }
     }
 
     /** A failed save is told to the user, never only logged (FR-026, T144). */

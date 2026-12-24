@@ -165,6 +165,9 @@ class LibraryRepairer(
         private val playlistIds = HashSet<String>()
         private val showIds = HashSet<String>()
         private val episodeIds = HashSet<String>()
+        private val folderIds = HashSet<String>()
+        private val albumIds = HashSet<String>()
+        private val trackIds = HashSet<String>()
         private var processed = 0
         private val estimate: Int? =
             listOf(
@@ -176,6 +179,9 @@ class LibraryRepairer(
                 "setting",
                 "feed_show",
                 "feed_episode",
+                "music_folder",
+                "music_album",
+                "music_track",
             ).filter { reader.hasTable(it) != false }
                 .map { reader.countRows(it) }
                 .let { counts -> if (counts.all { it != null }) counts.sumOf { it!! } else null }
@@ -184,6 +190,7 @@ class LibraryRepairer(
             copyItems()
             copyShows()
             copyEpisodes()
+            copyMusic()
             copyNotes()
             copyPlaylists()
             copyEntries()
@@ -267,6 +274,50 @@ class LibraryRepairer(
             db.transaction { showIds.forEach { ShowsRepository(target).recount(it) } }
         }
 
+        /**
+         * Feature 007: picked folders, albums kept with their item, and tracks kept with their album and
+         * folder, with their places. A library from before schema v6 has none of these tables.
+         */
+        private fun copyMusic() {
+            if (reader.hasTable("music_folder") == false) return
+            val refs = HashSet<String>()
+            copy(FOLDERS, "music_folder", FOLDER_COLUMNS.map { it.name }, raw(FOLDER_COLUMNS)) { row ->
+                val id = row[0] as String
+                val ref = row[1] as String
+                (id !in folderIds && ref !in refs).also {
+                    if (it) {
+                        insertRaw("music_folder", FOLDER_COLUMNS, row)
+                        folderIds += id
+                        refs += ref
+                    }
+                }
+            }
+            val keys = HashSet<String>()
+            copy(ALBUMS, "music_album", ALBUM_COLUMNS.map { it.name }, raw(ALBUM_COLUMNS)) { row ->
+                val itemId = row[0] as String
+                val key = row[1] as String
+                (itemId in itemIds && itemId !in albumIds && key !in keys).also {
+                    if (it) {
+                        insertRaw("music_album", ALBUM_COLUMNS, row)
+                        albumIds += itemId
+                        keys += key
+                    }
+                }
+            }
+            val files = HashSet<Pair<String, String>>()
+            copy(TRACKS, "music_track", TRACK_COLUMNS.map { it.name }, raw(TRACK_COLUMNS)) { row ->
+                val id = row[0] as String
+                val file = row[2] as String to row[3] as String
+                (row[1] in albumIds && row[2] in folderIds && id !in trackIds && file !in files).also {
+                    if (it) {
+                        insertRaw("music_track", TRACK_COLUMNS, row)
+                        trackIds += id
+                        files += file
+                    }
+                }
+            }
+        }
+
         private fun insertRaw(
             table: String,
             columns: List<RawColumn>,
@@ -333,7 +384,12 @@ class LibraryRepairer(
             copy(EVENTS, "engagement_event", EVENT_COLUMNS, ::readEvent) { event ->
                 (event.itemId in itemIds && eventIds.add(event.id)).also {
                     // An event keeps its episode when the episode was copied (feature 005).
-                    val kept = event.copy(episodeId = event.episodeId?.takeIf { id -> id in episodeIds })
+                    val kept =
+                        event.copy(
+                            episodeId = event.episodeId?.takeIf { id -> id in episodeIds },
+                            // And its album track when that was copied (feature 007).
+                            trackId = event.trackId?.takeIf { id -> id in trackIds },
+                        )
                     if (it) db.engagementEventQueries.insert(kept.toRow())
                 }
             }
@@ -401,13 +457,13 @@ class LibraryRepairer(
                 ITEMS -> RecoveredKind.ITEMS
                 NOTES -> RecoveredKind.NOTES
                 PLAYLISTS, ENTRIES -> RecoveredKind.PLAYLISTS
-                EVENTS, EPISODES -> RecoveredKind.HISTORY
-                SHOWS -> RecoveredKind.ITEMS
+                EVENTS, EPISODES, TRACKS -> RecoveredKind.HISTORY
+                SHOWS, ALBUMS -> RecoveredKind.ITEMS
                 else -> null
             }
 
         val BUDGET = 30.seconds
-        const val TABLES = 8
+        const val TABLES = 11
         const val ITEMS = 0
         const val NOTES = 1
         const val PLAYLISTS = 2
@@ -416,6 +472,9 @@ class LibraryRepairer(
         const val SETTINGS = 5
         const val SHOWS = 6
         const val EPISODES = 7
+        const val FOLDERS = 8
+        const val ALBUMS = 9
+        const val TRACKS = 10
 
         val ITEM_COLUMNS =
             listOf(
@@ -471,6 +530,8 @@ class LibraryRepairer(
                 "is_estimated",
                 "created_at",
                 "episode_id",
+                // Schema v6 (feature 007); read as NULL from an older file.
+                "track_id",
             )
         val SETTING_COLUMNS = listOf("key", "value", "updated_at")
 
@@ -491,6 +552,63 @@ class LibraryRepairer(
                 val row = columns.mapIndexed { i, column -> if (column.isLong) c.getLong(i) else c.getString(i) }
                 row.takeIf { columns.indices.all { i -> !columns[i].required || row[i] != null } }
             }
+
+        val FOLDER_COLUMNS =
+            listOf(
+                RawColumn("id", required = true),
+                RawColumn("platform_ref", required = true),
+                RawColumn("display_name"),
+                RawColumn("access", required = true),
+                RawColumn("last_scan_started_at", isLong = true),
+                RawColumn("last_scan_finished_at", isLong = true),
+                RawColumn("created_at", isLong = true, required = true),
+                RawColumn("updated_at", isLong = true, required = true),
+            )
+
+        val ALBUM_COLUMNS =
+            listOf(
+                RawColumn("item_id", required = true),
+                RawColumn("album_key", required = true),
+                RawColumn("title_missing", isLong = true, required = true),
+                RawColumn("artist"),
+                RawColumn("artist_kind", required = true),
+                RawColumn("release_date"),
+                RawColumn("genre"),
+                RawColumn("track_count", isLong = true, required = true),
+                RawColumn("skipped_unplayable", isLong = true, required = true),
+                RawColumn("skipped_unreadable", isLong = true, required = true),
+                RawColumn("resume_track_id"),
+                RawColumn("created_at", isLong = true, required = true),
+                RawColumn("updated_at", isLong = true, required = true),
+            )
+
+        val TRACK_COLUMNS =
+            listOf(
+                RawColumn("id", required = true),
+                RawColumn("album_id", required = true),
+                RawColumn("folder_id", required = true),
+                RawColumn("file_ref", required = true),
+                RawColumn("sort_path", required = true),
+                RawColumn("file_size", isLong = true, required = true),
+                RawColumn("file_modified_at", isLong = true, required = true),
+                RawColumn("title"),
+                RawColumn("artist"),
+                RawColumn("album_title"),
+                RawColumn("album_artist"),
+                RawColumn("release_date"),
+                RawColumn("genre"),
+                RawColumn("dir_ref", required = true),
+                RawColumn("disc_number", isLong = true),
+                RawColumn("track_number", isLong = true),
+                RawColumn("duration_seconds", isLong = true),
+                RawColumn("playable", isLong = true, required = true),
+                RawColumn("skip_reason"),
+                RawColumn("state", required = true),
+                RawColumn("progress_seconds", isLong = true, required = true),
+                RawColumn("last_played_at", isLong = true),
+                RawColumn("created_at", isLong = true, required = true),
+                RawColumn("updated_at", isLong = true, required = true),
+            )
 
         val SHOW_COLUMNS =
             listOf(
@@ -649,6 +767,7 @@ class LibraryRepairer(
                         isEstimated = (c.getLong(5) ?: 0L) != 0L,
                         createdAt = c.getLong(6) ?: return null,
                         episodeId = c.getString(7),
+                        trackId = c.getString(8),
                     ),
                 )
             }

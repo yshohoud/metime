@@ -113,6 +113,7 @@ dependencies {
     implementation(libs.media3.session)
     implementation(libs.media3.datasource.okhttp)
     implementation(libs.media3.ui) // PlayerView for video episodes
+    implementation(libs.media3.inspector) // Feature 007: music files' tags (MetadataRetriever)
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
     testImplementation(platform(libs.compose.bom))

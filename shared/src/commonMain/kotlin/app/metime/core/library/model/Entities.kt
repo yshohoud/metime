@@ -91,4 +91,6 @@ data class EngagementEvent(
     val createdAt: Long,
     /** The show's episode the event is about (feature 005); [itemId] is then the show's item. */
     val episodeId: String? = null,
+    /** The album's track the event is about (feature 007); [itemId] is then the album's item. */
+    val trackId: String? = null,
 )

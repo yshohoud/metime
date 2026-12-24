@@ -22,10 +22,14 @@ AAPT2="$(ls -d "${ANDROID_HOME:-$HOME/Library/Android/sdk}"/build-tools/*/aapt2 
 if "$AAPT2" dump xmltree --file AndroidManifest.xml "$APK" | grep -E -q "networkSecurityConfig|usesCleartextTraffic\(.*\)=true"; then
   echo "release manifest allows cleartext or sets a network security config (debug-only)"; fail=1
 fi
-# R8 renames classes, so look for strings that only debug code contains.
+# R8 renames classes, so look for strings that only debug code contains. "coverartarchive.org":
+# album covers online stay out of release builds until MetaBrainz confirms a paid app may use the
+# Cover Art Archive (constitution 2.6.0, BuildVariantHooks.MUSIC_COVERS_ONLINE_ALLOWED); R8 drops
+# the lookup, and the address with it, when nothing in the release calls it.
 for marker in "metime-debug" "simulated_startup" "clock_offset_hours" "simulate_migration_failure" \
               "Debug menu" "SimulatedFailure" "FailingMigrationSchema" "metime-sample" "sample-pictures/" \
-              "simulate_feed_error" "Simulated read failure"; do
+              "simulate_feed_error" "Simulated read failure" \
+              "coverartarchive.org"; do
   if cat "$WORK"/classes*.dex | LC_ALL=C grep -a -q "$marker"; then
     echo "release APK contains debug-only code: \"$marker\""; fail=1
   fi

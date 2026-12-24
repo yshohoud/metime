@@ -95,8 +95,8 @@ object Validation {
     fun validate(item: ContentItem): ContentItem {
         requireId("content_item.id", item.id)
         when (item.kind) {
-            ItemKind.LocalMedia ->
-                rule("content_item.local_ref", !item.localRef.isNullOrEmpty(), "required for local_media")
+            ItemKind.LocalMedia, ItemKind.Album ->
+                rule("content_item.local_ref", !item.localRef.isNullOrEmpty(), "required for local items")
             // A kind from a newer version may point to a URL or a local file (forward compatibility).
             is ItemKind.Unknown ->
                 rule(

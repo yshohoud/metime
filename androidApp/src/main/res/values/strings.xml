@@ -91,6 +91,9 @@ It never contains which features you use, your library, titles, links, notes, fi
     <string name="disclosure_cancel">Cancel</string>
     <string name="settings_playing">Playing</string>
     <string name="settings_auto_play_next">Play next automatically</string>
+    <string name="settings_music">Music</string>
+    <string name="settings_music_covers_online">Find album covers online</string>
+    <string name="settings_music_covers_online_summary">For albums from your folders without a sharp cover, look one up on Wikidata and the Cover Art Archive. If there\'s none, show the artist\'s photo from Wikimedia Commons. Only the album and artist names are sent, and up to three song names when they\'re needed to tell who the artist is.</string>
     <string name="settings_auto_play_next_summary">When something ends, play the next item in the playlist, or the next newer episode of the podcast.</string>
     <string name="settings_opening">Opening items</string>
     <string name="settings_open_in_source_app">Open items in their apps</string>
@@ -146,6 +149,8 @@ It never contains which features you use, your library, titles, links, notes, fi
     <string name="kind_link">Link</string>
     <string name="kind_local">Your file</string>
     <string name="kind_show">Show</string>
+    <!-- Feature 007: a music album from the user's folders. -->
+    <string name="kind_album">Album</string>
     <string name="kind_youtube_playlist">YouTube Playlist</string>
     <string name="kind_unknown">Item</string>
     <string name="source_youtube">YouTube</string>
@@ -271,4 +276,37 @@ It never contains which features you use, your library, titles, links, notes, fi
     <string name="settings_youtube_terms">YouTube Terms of Service</string>
     <string name="settings_google_privacy">Google Privacy Policy</string>
     <string name="open_no_browser">There\'s no browser on this device to open the item.</string>
+    <!-- Feature 007: music albums from folders. Names come only from the files' tags. -->
+    <string name="album_unknown">Unknown album</string>
+    <string name="artist_unknown">Unknown artist</string>
+    <string name="artist_various">Various artists</string>
+    <string name="track_number">Track %1$d</string>
+    <string name="track_untitled">Untitled track</string>
+    <plurals name="album_tracks">
+        <item quantity="one">%1$d track</item>
+        <item quantity="other">%1$d tracks</item>
+    </plurals>
+    <string name="album_play">Play</string>
+    <string name="album_resume">Resume</string>
+    <plurals name="album_skipped_unplayable">
+        <item quantity="one">%1$d file can\'t play on this phone</item>
+        <item quantity="other">%1$d files can\'t play on this phone</item>
+    </plurals>
+    <plurals name="album_skipped_unreadable">
+        <item quantity="one">%1$d file couldn\'t be read</item>
+        <item quantity="other">%1$d files couldn\'t be read</item>
+    </plurals>
+    <string name="album_folder_unreachable">MeTime can\'t reach the folder with this album. If it\'s on a memory card, check the card is in.</string>
+    <string name="album_folder_revoked">MeTime no longer has access to this album\'s folder. Add the folder again to play it.</string>
+    <string name="album_kind_music">Music album</string>
+    <string name="album_kind_audio">Audio</string>
+    <string name="album_photo_credit">Artist photo: %1$s, Wikimedia Commons</string>
+    <string name="album_gone">This album is no longer in your Library.</string>
+    <string name="album_play_track">Play %1$s</string>
+    <string name="add_music_folder">Add music from a folder</string>
+    <string name="add_music_folder_help">Choose the folder with your music, such as Music on your memory card. Each album in it is added.</string>
+    <string name="music_reading">Reading your music: %1$d of %2$d</string>
+    <string name="music_folder_already_added">This folder is already in your Library. Checking it for new music.</string>
+    <string name="music_folder_not_kept">MeTime couldn\'t keep access to that folder. Try choosing it again.</string>
+    <string name="music_nothing_playable">No music this phone can play was found in that folder.</string>
 </resources>

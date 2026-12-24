@@ -7,6 +7,8 @@ Format: `- [ ] YYYY-MM-DD – where – what is wrong – why it matters`
 
 ## Open
 
+- [ ] 2026-12-22 – `androidApp/src/androidTest/.../privacy/NoNetworkTrafficTest.kt` `playlistsSendNothing` – fails on emulator-5554 (API 33), also when run alone: the playlist is created and filled, but its row (`playlist_<id>`) never shows on the Playlists screen within 10 s (line 168). Seen while working on album covers (review M3), which doesn't touch playlists – the no-network guard for playlists (feature 006 T060) isn't running there. It passes on CI's emulator setup (emulator-5556, API 36, 320x640) and failed the same way on the commit before the covers work, so it's that local AVD (isc_pixel_api33), not the code.
+
 Low findings from the five-axis review of T001–T052 (2026-11-28). Medium-or-higher findings are
 tasks T109–T130 in `specs/001-app-core-settings/tasks.md`.
 
@@ -511,3 +513,15 @@ Low findings from the code review of PR #14 (2026-12-03); the medium-or-higher o
 - [ ] Android's connected tests and the startup benchmark include the 1 second splash hold (iOS UI tests skip it with `-metime-skip-splash-hold`); add a debug switch, or subtract it in the benchmark's notes.
 - [ ] Neither app has a UI test that the splash hold ends, or that a repair's progress isn't held back; only the hold's logic is unit tested.
 - [ ] Bare `catch` after `Task.sleep` predates this change in `LibraryView.swift`, `UndoCapsule.swift`, `ShowChecks.swift`, `SavedNotice.swift`, `FeedCheckRunner.swift`, `AudioPlayerController.swift` and `AppModel+Sharing.swift`: catch `CancellationError` as `SplashHold` now does.
+
+- **Library repair skips feature 007's v7 additions** (`LibraryRepairer` ALBUM_COLUMNS): `music_album.emptied_at` and the `music_removed_album` table aren't copied. After a repair, an album MeTime put away won't come back with its files on its own, and an album the user deleted may be added again by a rescan. Copy both (the column is missing in v6 sources).
+
+- **A replaced album picture can show stale until the app restarts** (Android `PlayerArtwork` and `EpisodePlayer.artworkPicture`): they load the kept picture by its path, which stays the same when a cover replaces a small one or an artist's photo. Key them by the picture's version, as the Library card does.
+
+- **`PlaybackSessionTest` is flaky when run together with `NoNetworkTrafficTest`** (emulator-5554, 2026-12-23): "the session wasn't told: playing" in 2 of 5 runs on commit 7c27fea and 3 of 5 with the artist photos change; alone it passes every time (6 of 6 on both). Something left over from the other test class delays playback.
+
+## Next and Previous track review (2026-12-23)
+- [ ] **Medium.** `PlaybackService`'s `PlaylistForwardingPlayer` extends `ForwardingPlayer`; Media3 now recommends `ForwardingSimpleBasePlayer` (https://developer.android.com/media/media3/exoplayer/customization), which would also replace the `SessionListener` proxy. Predates the change; no wrong behaviour found. Its own task, as it carries every lock-screen control.
+- [ ] **Medium.** An album's tracks are loaded one at a time (`AlbumPlayback`), not queued in Media3 as research 007 R7 and T044 decided, so there's a short gap between tracks. T044 is still open.
+- [ ] Music plays as `AUDIO_CONTENT_TYPE_SPEECH`, as episodes do; tracks should say `AUDIO_CONTENT_TYPE_MUSIC`.
+- [ ] No screenshot test of the full player (a track, right to left, 320 dp wide).

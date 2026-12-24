@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.Instrumentation
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasTestTag
@@ -12,6 +13,7 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.intent.Intents
@@ -53,6 +55,15 @@ class YourDataTest {
         TestApp.freshInstall()
     }
 
+    /**
+     * Presses a row the way TalkBack does, through its own click action. Scrolling to it leaves it at
+     * the top of the list, under the large top app bar on a small screen (CI's 320x640 emulator), where
+     * a simulated touch would land on the bar instead.
+     */
+    private fun press(tag: String) {
+        compose.onNodeWithTag(tag).performSemanticsAction(SemanticsActions.OnClick)
+    }
+
     private fun openSettingsAt(tag: String) {
         scenario = ActivityScenario.launch(MainActivity::class.java)
         compose.waitUntil(
@@ -66,7 +77,7 @@ class YourDataTest {
     @Test
     fun exportOpensTheShareSheetWithAContentUri() {
         openSettingsAt("row_export")
-        compose.onNodeWithTag("row_export").performClick()
+        press("row_export")
         compose.waitUntil(TIMEOUT_MS) { Intents.getIntents().any { it.action == Intent.ACTION_CHOOSER } }
 
         val chooser = Intents.getIntents().first { it.action == Intent.ACTION_CHOOSER }
@@ -86,7 +97,7 @@ class YourDataTest {
     fun anExportFinishedInTheBackgroundIsSharedOnReturn() {
         TestApp.sampleLibrary()
         openSettingsAt("row_export")
-        compose.onNodeWithTag("row_export").performClick()
+        press("row_export")
         scenario!!.moveToState(Lifecycle.State.CREATED)
         val exports = java.io.File(TestApp.app.filesDir, "metime/cache/exports")
         compose.waitUntil(EXPORT_TIMEOUT_MS) { exports.listFiles().orEmpty().any { it.name.endsWith(".json") } }
@@ -112,7 +123,7 @@ class YourDataTest {
                 .setUsageDiagnostics(false, null)
         }
         openSettingsAt("row_erase")
-        compose.onNodeWithTag("row_erase").performClick()
+        press("row_erase")
         compose.onNodeWithTag("dialog_erase").assertIsDisplayed()
         compose.onNode(hasText("own folders", substring = true)).assertIsDisplayed()
         compose.onNode(hasText("playlists", substring = true)).assertIsDisplayed()

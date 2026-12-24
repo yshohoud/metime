@@ -71,6 +71,13 @@ object BuildVariantHooks {
     @Suppress("UnusedParameter") // Mirrors the release variant's API.
     fun testEmbedHtml(html: String): String? = testEmbedPage
 
+    /**
+     * Album covers online (feature 007 research R14): the Cover Art Archive may be used in
+     * development builds only until MetaBrainz confirms in writing that a paid app may use it
+     * (constitution 2.6.0; docs/roadmap.md). Flip the release value once it does.
+     */
+    const val MUSIC_COVERS_ONLINE_ALLOWED: Boolean = true
+
     /** Debug builds: lookups may reach a local test server (MockWebServer) as well. */
     const val LOOKUP_ALLOWS_LOCAL_ADDRESSES: Boolean = true
 

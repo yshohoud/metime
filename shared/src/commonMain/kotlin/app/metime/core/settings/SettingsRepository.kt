@@ -30,6 +30,11 @@ data class Settings(
      * the playlist's next item, or the show's next newer episode. On by default.
      */
     val autoPlayNext: Boolean = true,
+    /**
+     * Feature 007: find covers online for albums from the user's folders
+     * ([SettingKeys.MUSIC_COVERS_ONLINE]). On by default.
+     */
+    val musicCoversOnline: Boolean = true,
 )
 
 /** Typed access to the settings stored in the library (T029, contracts/shared-core-api.md, Settings). */
@@ -101,6 +106,10 @@ class SettingsRepository internal constructor(
     @Throws(Exception::class)
     suspend fun setAutoPlayNext(enabled: Boolean) = setEnabled(SettingKeys.AUTO_PLAY_NEXT, enabled)
 
+    /** Find covers online for albums from the user's folders (on) or never (off). */
+    @Throws(Exception::class)
+    suspend fun setMusicCoversOnline(enabled: Boolean) = setEnabled(SettingKeys.MUSIC_COVERS_ONLINE, enabled)
+
     private suspend fun setEnabled(
         key: String,
         enabled: Boolean,
@@ -153,6 +162,7 @@ class SettingsRepository internal constructor(
             youtubeNoticeAcceptedAt = accepted(SettingKeys.YOUTUBE_NOTICE),
             openInSourceApp = enabled(SettingKeys.OPEN_IN_SOURCE_APP),
             autoPlayNext = enabled(SettingKeys.AUTO_PLAY_NEXT),
+            musicCoversOnline = enabled(SettingKeys.MUSIC_COVERS_ONLINE),
         )
 
     /** The stored switch, else its default; an unreadable value counts as off. */

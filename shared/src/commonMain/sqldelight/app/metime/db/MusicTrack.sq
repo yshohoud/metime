@@ -1,0 +1,109 @@
+-- Feature 007, data-model.md music_track: an album's tracks. Never content_item rows, so no Library
+-- query can list one (research R1). file_ref is the Android document id or the iOS path relative to the
+-- folder, opaque to the core; sort_path orders untagged tracks only (research R2), and neither is ever
+-- shown, logged or exported (FR-050). state: unplayed, in_progress, finished (by the user only, FR-032);
+-- a track played to its end stays in_progress. file_modified_at -1: read again next scan (a failed read).
+-- skip_reason: cant_play_here, cant_read. album_title, album_artist, release_date and genre are the
+-- file's own tags (cleaned), kept so a folder can be regrouped without reading unchanged files again;
+-- dir_ref is the folder the file sits in, relative to the picked folder (grouping only, research R2).
+CREATE TABLE music_track (
+    id TEXT NOT NULL PRIMARY KEY,
+    album_id TEXT NOT NULL REFERENCES music_album (item_id) ON DELETE CASCADE,
+    folder_id TEXT NOT NULL REFERENCES music_folder (id) ON DELETE CASCADE,
+    file_ref TEXT NOT NULL,
+    sort_path TEXT NOT NULL,
+    file_size INTEGER NOT NULL CHECK (file_size >= 0),
+    file_modified_at INTEGER NOT NULL,
+    title TEXT CHECK (title IS NULL OR length(title) BETWEEN 1 AND 500),
+    artist TEXT,
+    album_title TEXT,
+    album_artist TEXT,
+    release_date TEXT,
+    genre TEXT,
+    dir_ref TEXT NOT NULL DEFAULT '',
+    disc_number INTEGER CHECK (disc_number IS NULL OR disc_number BETWEEN 1 AND 99),
+    track_number INTEGER CHECK (track_number IS NULL OR track_number BETWEEN 1 AND 999),
+    duration_seconds INTEGER CHECK (duration_seconds IS NULL OR duration_seconds >= 0),
+    playable INTEGER NOT NULL DEFAULT 1 CHECK (playable IN (0, 1)),
+    skip_reason TEXT,
+    state TEXT NOT NULL DEFAULT 'unplayed',
+    progress_seconds INTEGER NOT NULL DEFAULT 0 CHECK (progress_seconds >= 0),
+    last_played_at INTEGER,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+
+CREATE UNIQUE INDEX music_track_file ON music_track (folder_id, file_ref);
+CREATE INDEX music_track_order ON music_track (album_id, disc_number, track_number, sort_path);
+CREATE INDEX music_track_dir ON music_track (folder_id, dir_ref);
+
+insert:
+INSERT INTO music_track VALUES ?;
+
+-- A changed file read again: its tags and where it belongs now; its place and state are kept.
+updateFile:
+UPDATE music_track SET album_id = :albumId, sort_path = :sortPath, file_size = :fileSize,
+    file_modified_at = :fileModifiedAt, title = :title, artist = :artist, album_title = :albumTitle,
+    album_artist = :albumArtist, release_date = :releaseDate, genre = :genre, dir_ref = :dirRef,
+    disc_number = :discNumber, track_number = :trackNumber, duration_seconds = :durationSeconds,
+    playable = :playable, skip_reason = :skipReason, updated_at = :updatedAt
+WHERE id = :id;
+
+setAlbum:
+UPDATE music_track SET album_id = :albumId, updated_at = :updatedAt WHERE id = :id;
+
+deleteByIds:
+DELETE FROM music_track WHERE id IN ?;
+
+-- An album's tracks in play order (research R2): disc (missing = 1), number (missing last), path, ref.
+inAlbum:
+SELECT * FROM music_track WHERE album_id = ?
+ORDER BY coalesce(disc_number, 1), track_number IS NULL, track_number, sort_path, file_ref;
+
+-- Files already in the Library through another picked folder (the same file reached twice, FR-005).
+refsElsewhere:
+SELECT file_ref FROM music_track WHERE folder_id != :folderId AND file_ref IN :refs;
+
+-- A batch's files already known, wherever in the folder they were (a file moved between subfolders).
+byRefs:
+SELECT * FROM music_track WHERE folder_id = :folderId AND file_ref IN :refs;
+
+-- A file that couldn't be read this time: its old tags are kept and it's read again next scan.
+markReread:
+UPDATE music_track SET file_modified_at = -1, updated_at = :updatedAt WHERE id = :id;
+
+-- The album's last playable track in play order (inAlbum's order, reversed).
+lastPlayable:
+SELECT id FROM music_track WHERE album_id = ? AND playable = 1
+ORDER BY coalesce(disc_number, 1) DESC, track_number IS NULL DESC, track_number DESC, sort_path DESC, file_ref DESC
+LIMIT 1;
+
+-- What a scan compares a listing against (research R3).
+filesInFolder:
+SELECT id, file_ref, file_size, file_modified_at, album_id FROM music_track WHERE folder_id = ?;
+
+-- Every track in some of a folder's subfolders, for regrouping them (research R3).
+inDirs:
+SELECT * FROM music_track WHERE folder_id = ? AND dir_ref IN ?;
+
+-- An album's tracks in play order with where their folder is, for its screen and the player.
+forScreen:
+SELECT music_track.id, music_track.title, music_track.artist, music_track.disc_number, music_track.track_number,
+    music_track.duration_seconds, music_track.playable, music_track.skip_reason, music_track.state,
+    music_track.progress_seconds, music_track.file_ref, music_folder.platform_ref, music_folder.access
+FROM music_track JOIN music_folder ON music_folder.id = music_track.folder_id
+WHERE music_track.album_id = ?
+ORDER BY coalesce(music_track.disc_number, 1), music_track.track_number IS NULL, music_track.track_number,
+    music_track.sort_path, music_track.file_ref;
+
+byId:
+SELECT * FROM music_track WHERE id = ?;
+
+-- What the player reported: where in the track, and when (never the album's finished state, FR-030).
+setPlayed:
+UPDATE music_track SET progress_seconds = :progressSeconds, state = :state, last_played_at = :playedAt,
+    updated_at = :playedAt
+WHERE id = :id;
+
+forAlbum:
+SELECT * FROM music_track WHERE album_id = ?;

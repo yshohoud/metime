@@ -63,12 +63,14 @@
 			</array>
 		</dict>
 		<dict>
-			<!-- Sizes and dates of the app's own files (storage usage, backups, quarantine). -->
+			<!-- Sizes and dates of the app's own files (storage usage, backups, quarantine), and of music
+			     files in folders the user picked, to re-read only changed files (feature 007, research R10). -->
 			<key>NSPrivacyAccessedAPIType</key>
 			<string>NSPrivacyAccessedAPICategoryFileTimestamp</string>
 			<key>NSPrivacyAccessedAPITypeReasons</key>
 			<array>
 				<string>C617.1</string>
+				<string>3B52.1</string>
 			</array>
 		</dict>
 		<dict>

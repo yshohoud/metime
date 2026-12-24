@@ -65,6 +65,7 @@ class SettingsRepositoryTest {
                     SettingKeys.YOUTUBE_NOTICE,
                     SettingKeys.OPEN_IN_SOURCE_APP,
                     SettingKeys.AUTO_PLAY_NEXT,
+                    SettingKeys.MUSIC_COVERS_ONLINE,
                 ),
                 SettingsRegistry.keys,
             )

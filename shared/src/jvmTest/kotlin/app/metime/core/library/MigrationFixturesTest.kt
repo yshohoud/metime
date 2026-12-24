@@ -207,6 +207,25 @@ class MigrationFixturesTest {
             }
         }
 
+    /** Feature 007 T010 (data-model.md "Migration 5 → 6"): older libraries gain empty music tables. */
+    @Test
+    fun olderVersionsGainEmptyMusicTablesAndNoTrackOnTheirEvents() =
+        runTest {
+            for (version in 1..5) {
+                val name = "library-v$version.db"
+                val driver = migrated(fixtures / name).core.connection.driver
+                for (table in listOf("music_folder", "music_album", "music_track")) {
+                    assertEquals("0", driver.strings("SELECT count(*) FROM $table").single(), "$name: $table")
+                }
+                assertEquals(
+                    "0",
+                    driver.strings("SELECT count(*) FROM engagement_event WHERE track_id IS NOT NULL").single(),
+                    name,
+                )
+                assertEquals("0", driver.strings("SELECT count(*) FROM content_item WHERE kind = 'album'").single())
+            }
+        }
+
     @Test
     fun aTenThousandItemLibraryMigratesWithEveryRowIntact() =
         runTest(timeout = 5.minutes) {

@@ -39,10 +39,15 @@ sealed interface ItemKind : StoredEnum {
         override val raw = "playlist"
     }
 
+    /** A music album from the user's folders (feature 007, data-model.md content_item new kind). */
+    data object Album : ItemKind {
+        override val raw = "album"
+    }
+
     data class Unknown(override val raw: String) : ItemKind
 
     companion object {
-        private val known = listOf(Video, PodcastEpisode, Article, Link, LocalMedia, Show, Playlist)
+        private val known = listOf(Video, PodcastEpisode, Article, Link, LocalMedia, Show, Playlist, Album)
 
         fun from(raw: String): ItemKind = known.firstOrNull { it.raw == raw } ?: Unknown(raw)
     }

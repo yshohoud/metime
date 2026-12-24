@@ -58,6 +58,11 @@ sealed interface FetchResponse {
         val contentType: String?,
         val bytes: ByteArray,
         val truncated: Boolean,
+        /**
+         * How long the server asked to be left alone (its Retry-After, in seconds), when it said;
+         * only the album cover lookup reads it (feature 007 research R14).
+         */
+        val retryAfterSeconds: Long? = null,
     ) : FetchResponse
 
     data class Failure(

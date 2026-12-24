@@ -14,6 +14,7 @@ import app.metime.android.shell.AppSession
 import app.metime.core.capture.CaptureFailure
 import app.metime.core.feed.ChangeResult
 import app.metime.core.feed.FeedItem
+import app.metime.core.library.model.ItemKind
 import app.metime.core.open.NotOpenableReason
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
@@ -25,7 +26,10 @@ internal fun rememberOpen(session: AppSession): ((FeedItem) -> Unit)? {
     val activity = LocalActivity.current ?: return null
     // Coming back to MeTime means the viewer that covered it has closed (research R2).
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { opening.returned() }
-    return { item -> opening.open(activity, item.id) }
+    return { item ->
+        // Feature 007: an album opens its own screen, with its tracks.
+        if (item.kind == ItemKind.Album) session.albumRoute.value = item.id else opening.open(activity, item.id)
+    }
 }
 
 /** Feature 004 FR-040: Mark as finished / not finished from the card's menu; a failure is said. */

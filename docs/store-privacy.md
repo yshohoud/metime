@@ -94,6 +94,24 @@ Declarations: opening content goes straight from the device to the site the user
 isn't collection by MeTime; YouTube's player is a third-party service the user plays content
 through, listed in the privacy policy as above.
 
+## Privacy policy text: Album covers (feature 007)
+
+To publish with the privacy policy (Constitution III 2.5.0, "Album covers for local music"; spec 007
+FR-014a, research R14):
+
+> **Album covers.** When an album you add from your own folders has no cover, or only a small one,
+> Me Time looks one up online: it searches Wikidata (wikidata.org) using only the album's title and
+> artist as written in its files, and downloads the cover from the Cover Art Archive
+> (coverartarchive.org, served by the Internet Archive). If there's no cover, it looks for the
+> artist's photo on Wikidata and Wikimedia Commons (commons.wikimedia.org) using the artist's name.
+> When no artist or several artists have that name, it also uses the album's title and up to three of
+> its song titles to tell who the artist is. Nothing else is sent: no file or folder
+> names, no other albums, nothing about you or your device beyond Me Time's name and version and a
+> public Me Time contact address, which these services ask apps to include. Each album is looked up
+> once; it's looked up again only if you add its folder again, or after an update that finds covers
+> better. You can turn this off in Settings → Music → Find album covers online. Covers found are kept
+> on your device with the album and deleted by Erase all data.
+
 ## Privacy policy text: Podcasts and blogs (feature 005)
 
 To publish with the privacy policy (Constitution III, feature 005 research R13):
@@ -118,6 +136,19 @@ To publish with the privacy policy (Constitution III, feature 005 research R13):
 - **Data not linked to you**: Diagnostics → **Crash data**, **Performance data**, **Other
   diagnostic data**. Collected by default; the user can turn collection off in Settings.
 - Purpose for each: **App functionality**. Not used for analytics, advertising or tracking.
+- **Album covers online (feature 007): not declared today, declare before it ships on iOS.** iOS
+  doesn't run the lookup yet, so today's answers stand. Once it does, the answer is **collected**:
+  Apple's App Privacy Details page (read 2026-12-22) defines "collect" as transmitting data off the
+  device "in a way that allows you and/or your third-party partners to access it for a period
+  longer than what is necessary to service the transmitted request in real time". The album and
+  artist names go to Wikidata (Wikimedia) and the Cover Art Archive / Internet Archive, which keep
+  server request logs under their own policies, so the data outlives the request. None of the
+  optional-disclosure exceptions applies: the lookup runs automatically after each scan (part of
+  the app's functionality, not an infrequent submission the user makes each time). Declare:
+  User Content → **Other User Content** (album and artist names from the user's own files; Apple
+  has no files category), **Not linked to you** (no identifiers, nothing ties a request to a user or
+  install), **not used for tracking**, purpose **App functionality**. Add it to the privacy
+  manifest's collected data types with the same answers.
 
 Privacy manifest (`PrivacyInfo.xcprivacy`):
 
@@ -136,7 +167,8 @@ Privacy manifest (`PrivacyInfo.xcprivacy`):
 
 - **Does your app collect or share any of the required user data types?** Yes, collected (by
   default; users can turn it off in Settings).
-- **Is all of the user data collected by your app encrypted in transit?** Yes (HTTPS to Sentry).
+- **Is all of the user data collected by your app encrypted in transit?** Yes (HTTPS to Sentry,
+  Wikidata and the Cover Art Archive / Internet Archive).
 - **Do you provide a way for users to request that their data is deleted?** Yes: turning both
   options off deletes queued reports and the install ID; Erase all data removes everything on the
   device. Reports already received by Sentry expire under its retention period.
@@ -151,6 +183,23 @@ Privacy manifest (`PrivacyInfo.xcprivacy`):
   functionality: Library pictures and, since feature 003, details lookups for shared items (no
   identifiers; not collection). Nothing new is collected or shared, so the Data safety answers
   don't change. Share-to-save itself sends nothing anywhere: the share is saved on the device.
+- **Feature 007 (music albums) changes the answers** once its album cover lookup ships (release
+  builds don't run it until MetaBrainz confirms, constitution 2.6.0). Play counts any transmission
+  off the device as collection, "irrespective of whether data is transmitted to you or a
+  third-party server", and a transfer to a third party that isn't MeTime's service provider as
+  sharing (Data safety help, read 2026-12-22). The lookup sends the album's title and artist from
+  the files' tags to Wikidata's search, and asks the Cover Art Archive (served by the Internet
+  Archive) for the cover of what it found. Neither works on MeTime's behalf, and the lookup runs on
+  its own after scans, not as an action the user takes each time, so neither exemption applies.
+  Declare:
+  - Data type **Files and docs** ("information about their files or documents"): album and artist
+    names from the files' tags. **Collected** and **shared** (Wikidata; the Cover Art Archive and
+    Internet Archive).
+  - **Processed ephemerally**: yes. MeTime keeps nothing off the device; the services answer the
+    request in real time (their own server logs are theirs).
+  - **Optional**: the user can turn "Find album covers online" off in Settings.
+  - Purpose: **App functionality** (collected and shared). Not used for analytics, advertising or
+    marketing, and not linked to any identity (no identifiers are sent).
 - Feature 005 (podcasts and blogs) adds requests of the same kind: feeds, show and episode
   artwork, episode files, post pictures and Apple's public podcast lookup, each straight to the
   site, with no identifiers; feed sign-ins stay in the device's secure storage. Nothing is

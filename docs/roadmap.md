@@ -94,6 +94,58 @@ One sharing shortcut per playlist (for example "Weekend watching"), so the share
 can save into a playlist in one tap; each reports its use with `reportShortcutUsed`. Needs saving
 into a playlist from a share (feature 003 saves to the Library only).
 
+### Album covers online: TODO before release (feature 007)
+
+Covers for music albums come from Wikidata's search and the Cover Art Archive (spec 007 research
+R14). Before release:
+
+- **Release blocker:** written confirmation from MetaBrainz (which runs the Cover Art Archive) that
+  a paid app may fetch front covers for albums its users own (constitution 2.6.0). The covers are
+  hosted by the Internet Archive, whose terms say "scholarship and research purposes only". Owner
+  sends the request (draft below); keep the reply with research R14. If the answer is no, or there's
+  no answer by release, turn the lookup off in the release and remove the setting.
+
+  Draft request (send through metabrainz.org/contact):
+
+  > Subject: Cover Art Archive use in a paid music app
+  >
+  > Hello MetaBrainz team,
+  >
+  > I'm building MeTime, a save-for-later app for iOS and Android that will be sold as a paid app. Users can add music albums from their own device storage (files they own). When an album has no cover, or only a tiny one, the app looks up its front cover once:
+  >
+  > 1. It searches Wikidata for the album and artist names from the file's tags, to find the album's MusicBrainz release group ID (Wikidata's CC0 data; we don't use the MusicBrainz web service).
+  > 2. It fetches one front cover from coverartarchive.org/release-group/<id>/front-1200 (or front-500).
+  > 3. It keeps that picture on the user's device, shows it only to that user next to their own album, and never asks again for that album.
+  >
+  > Requests are one at a time with a pause between them, and they carry a User-Agent naming the app, its version and a contact address. We send nothing about the user. We don't redistribute or resell the images.
+  >
+  > The Cover Art Archive page points to the Internet Archive's Terms of Use, which say access is for "scholarship and research purposes". Could you confirm whether a paid app may use the Cover Art Archive in this way? If it needs a commercial arrangement or support, we're happy to discuss it.
+  >
+  > Thank you for running the archive.
+  >
+  > <your name>
+  > MeTime, <public contact address>
+
+- Artists' photos (research R15) don't depend on MetaBrainz, but share the covers' switch. Before they
+  ship: check whether showing living artists' photos in a paid app needs more than the licence
+  (personality rights), and declare the song titles sent with the album and artist names in both
+  stores' privacy answers.
+- Replace the placeholder contact in `MUSIC_COVER_CONTACT` (`shared/.../music/MusicCoverFetcher.kt`)
+  with MeTime's real public support address or page. Wikimedia's User-Agent policy requires a
+  contact, and throttles clients without a working one.
+- Publish the "Album covers" privacy policy text (`docs/store-privacy.md`).
+- Only if the lookup ships: update Google Play's Data safety form (Files and docs, collected and
+  shared, ephemeral, optional, app functionality) and, once iOS runs it, Apple's App Privacy answers
+  and the privacy manifest (Other User Content, not linked, app functionality), as
+  `docs/store-privacy.md` says.
+- When MetaBrainz confirms: set `BuildVariantHooks.MUSIC_COVERS_ONLINE_ALLOWED` to true in
+  `androidApp/src/release/` (it hides the setting and skips the lookup in release builds until
+  then) and drop `coverartarchive.org` from `scripts/check-release-android.sh`'s markers.
+- Consider supporting MetaBrainz (the Cover Art Archive's operator) once MeTime earns money; it isn't
+  required for the archive, but they ask commercial users to.
+- Later, an artist + album → release group index from MusicBrainz's CC0 dumps as a hosted static
+  file would find more albums with fewer requests (needs the MeTime server amendment).
+
 ### MeTime embed service: TODO carried from feature 003
 
 Richer, more reliable titles and pictures for items from apps that restrict their details

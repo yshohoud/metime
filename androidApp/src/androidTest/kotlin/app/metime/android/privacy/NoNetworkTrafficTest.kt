@@ -25,6 +25,7 @@ import app.metime.android.shell.TestApp
 import app.metime.android.support.FakeFeedServer
 import app.metime.core.capture.SharePayload
 import app.metime.core.library.model.ItemKind
+import app.metime.core.music.ScanReason
 import app.metime.core.shows.AddResult
 import app.metime.core.shows.TestFeedAddresses
 import kotlinx.coroutines.runBlocking
@@ -295,6 +296,43 @@ class NoNetworkTrafficTest {
             TestApp.app.session.value.core.testFeedAddresses = null
             feeds.close()
         }
+    }
+
+    /**
+     * Feature 007 (Constitution III 2.5.0 and 2.6.0, review M3): with every setting off, "Find album
+     * covers online" included, adding a music folder of the fixture files (T003) and the scan's
+     * cover step send nothing. SAF can't be driven from tests and T032's folder hook isn't built
+     * (research R12), so the files are read with the app's own TagReader and handed to the core the
+     * way MusicScanRunner does; the runner's own rescan then runs its after-scan cover step.
+     */
+    @Test
+    fun aMusicFolderWithEverythingOffSendsNothing() {
+        runBlocking {
+            TestApp.app.session.value.core.settings.run {
+                setCrashReports(false, null)
+                setUsageDiagnostics(false, null)
+                setMusicCoversOnline(false)
+            }
+            TestApp.app.restartCore().await()
+        }
+        val session = TestApp.app.session.value
+        val scans = session.musicScans ?: return
+        val uid = Process.myUid()
+        val before = TrafficStats.getUidTxBytes(uid)
+        runBlocking { MusicFixtures.scan(session.core) }
+        scans.rescan(ScanReason.OPENED)
+        // The lookup waits 1.5 s before its first request: give it time to try.
+        Thread.sleep(SETTLE_MS * 2)
+        val albums =
+            runBlocking {
+                session.core.libraryFeed
+                    .firstPage(limit = 50)
+                    .items
+                    .count { it.kind == ItemKind.Album }
+            }
+        assertTrue("the fixture albums are in the Library", albums >= 3)
+        assertFalse("the diagnostics SDK was asked to start", TestApp.app.diagnostics.wasStartRequested)
+        assertEquals("bytes sent by the app", 0L, TrafficStats.getUidTxBytes(uid) - before)
     }
 
     private companion object {

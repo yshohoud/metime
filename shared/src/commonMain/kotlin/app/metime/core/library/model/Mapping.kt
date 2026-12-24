@@ -94,6 +94,7 @@ fun Engagement_event.toDomain(): EngagementEvent =
         is_estimated != 0L,
         created_at,
         episode_id,
+        track_id,
     )
 
 fun EngagementEvent.toRow(): Engagement_event =
@@ -106,4 +107,5 @@ fun EngagementEvent.toRow(): Engagement_event =
         if (isEstimated) 1L else 0L,
         createdAt,
         episodeId,
+        trackId,
     )

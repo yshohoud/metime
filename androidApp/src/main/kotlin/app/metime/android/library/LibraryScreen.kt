@@ -121,6 +121,7 @@ fun LibraryScreen(session: AppSession) {
             },
         ) {
             Column(Modifier.fillMaxSize()) {
+                MusicReadingBanner(session)
                 if (partlyFailed) FeedErrorBanner(onRetry = items::retry)
                 if (nothingListed) {
                     NoFilterMatches(onClear = { state.show(LibraryFilter.NONE) })

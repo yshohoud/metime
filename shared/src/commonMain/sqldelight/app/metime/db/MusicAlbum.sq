@@ -1,0 +1,133 @@
+-- Feature 007, data-model.md music_album: an album's details, one per content_item of kind 'album'.
+-- album_key is the normalised album and album artist (research R2), unique, so a rescan finds it again.
+-- artist_kind: tag, various, unknown. release_date: ISO 8601 at its precision ('1987', '2005-01',
+-- '2005-01-25'). resume_track_id has no foreign key: the track may go before the album is played again.
+-- emptied_at: MeTime put the album away when its files went (it had history), so it comes back with them.
+-- music_removed_album: albums deleted from the Library, by key, so a rescan doesn't add them again (US3).
+CREATE TABLE music_album (
+    item_id TEXT NOT NULL PRIMARY KEY REFERENCES content_item (id) ON DELETE CASCADE,
+    album_key TEXT NOT NULL,
+    title_missing INTEGER NOT NULL DEFAULT 0 CHECK (title_missing IN (0, 1)),
+    artist TEXT,
+    artist_kind TEXT NOT NULL DEFAULT 'tag',
+    release_date TEXT,
+    genre TEXT,
+    track_count INTEGER NOT NULL DEFAULT 0 CHECK (track_count >= 0),
+    skipped_unplayable INTEGER NOT NULL DEFAULT 0 CHECK (skipped_unplayable >= 0),
+    skipped_unreadable INTEGER NOT NULL DEFAULT 0 CHECK (skipped_unreadable >= 0),
+    resume_track_id TEXT,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    emptied_at INTEGER
+);
+
+CREATE UNIQUE INDEX music_album_key ON music_album (album_key);
+
+CREATE TABLE music_removed_album (
+    album_key TEXT NOT NULL PRIMARY KEY,
+    removed_at INTEGER NOT NULL
+);
+
+CREATE TRIGGER music_album_removed AFTER DELETE ON music_album
+BEGIN
+    INSERT OR REPLACE INTO music_removed_album (album_key, removed_at)
+    VALUES (old.album_key, CAST(strftime('%s', 'now') AS INTEGER) * 1000);
+END;
+
+insert:
+INSERT INTO music_album VALUES ?;
+
+byKey:
+SELECT * FROM music_album WHERE album_key = ?;
+
+byItem:
+SELECT * FROM music_album WHERE item_id = ?;
+
+all:
+SELECT * FROM music_album ORDER BY created_at, item_id;
+
+-- What the tags say about the album, worked out again whenever its tracks change (research R2).
+setDetails:
+UPDATE music_album SET title_missing = :titleMissing, artist = :artist, artist_kind = :artistKind,
+    release_date = :releaseDate, genre = :genre, track_count = :trackCount,
+    skipped_unplayable = :skippedUnplayable, skipped_unreadable = :skippedUnreadable, updated_at = :updatedAt
+WHERE item_id = :itemId;
+
+-- The album's Library item: its title, length and whether its cover is kept.
+setItemDetails:
+UPDATE content_item SET title = :title, duration_seconds = :durationSeconds, metadata = :metadata,
+    updated_at = :updatedAt
+WHERE id = :id;
+
+itemState:
+SELECT deleted_at, metadata FROM content_item WHERE id = ?;
+
+-- An album left without tracks: removed outright unless the user has history with it (research R3).
+hasHistory:
+SELECT EXISTS (SELECT 1 FROM engagement_event WHERE item_id = :id)
+    OR EXISTS (SELECT 1 FROM note WHERE item_id = :id)
+    OR EXISTS (SELECT 1 FROM playlist_entry WHERE item_id = :id)
+    OR EXISTS (SELECT 1 FROM content_item WHERE id = :id AND state != 'unplayed')
+    OR EXISTS (SELECT 1 FROM music_album WHERE item_id = :id AND resume_track_id IS NOT NULL);
+
+setEmptied:
+UPDATE music_album SET emptied_at = :emptiedAt, updated_at = :updatedAt WHERE item_id = :itemId;
+
+isRemoved:
+SELECT EXISTS (SELECT 1 FROM music_removed_album WHERE album_key = ?);
+
+forgetRemoved:
+DELETE FROM music_removed_album WHERE album_key = ?;
+
+forgetAllRemoved:
+DELETE FROM music_removed_album;
+
+-- Albums the user deleted from the Library (only marked, so Undo works) with tracks in a folder:
+-- picking that folder again brings them back with their progress (US3, FR-042).
+restoreDeletedInFolder:
+UPDATE content_item SET deleted_at = NULL, updated_at = :updatedAt
+WHERE deleted_at IS NOT NULL AND id IN (
+    SELECT a.item_id FROM music_album a
+    WHERE a.emptied_at IS NULL
+        AND EXISTS (SELECT 1 FROM music_track t WHERE t.album_id = a.item_id AND t.folder_id = :folderId)
+);
+
+-- Albums with tracks in a folder, and their items' metadata: picking the folder again asks about
+-- covers not found online again (research R14).
+albumItemsInFolder:
+SELECT a.item_id, c.metadata
+FROM music_album a JOIN content_item c ON c.id = a.item_id
+WHERE EXISTS (SELECT 1 FROM music_track t WHERE t.album_id = a.item_id AND t.folder_id = :folderId);
+
+-- Albums whose cover may be looked up online (research R14): in the Library, with a title and one
+-- artist from their tags. The core reads their metadata to see which still need one.
+coverCandidates:
+SELECT a.item_id, c.title, a.artist, c.metadata
+FROM music_album a JOIN content_item c ON c.id = a.item_id
+WHERE c.deleted_at IS NULL AND a.emptied_at IS NULL AND a.title_missing = 0 AND a.artist_kind = 'tag'
+    AND a.artist IS NOT NULL
+ORDER BY a.created_at, a.item_id;
+
+-- One of those albums, checked again just before its found cover is stored (it may have been
+-- deleted, or given a sharp cover by a rescan, while the cover was being fetched).
+coverCandidateById:
+SELECT a.item_id, c.title, a.artist, c.metadata
+FROM music_album a JOIN content_item c ON c.id = a.item_id
+WHERE a.item_id = ? AND c.deleted_at IS NULL AND a.emptied_at IS NULL AND a.title_missing = 0
+    AND a.artist_kind = 'tag' AND a.artist IS NOT NULL;
+
+-- What Library cards show about albums (feature 007 FR-020): one query per page.
+summaries:
+SELECT item_id, title_missing, artist, artist_kind, release_date, genre, track_count, skipped_unplayable,
+    skipped_unreadable
+FROM music_album WHERE item_id IN ?;
+
+setResume:
+UPDATE music_album SET resume_track_id = :trackId, updated_at = :updatedAt WHERE item_id = :itemId;
+
+-- Listened to by an album's screen: any change to the album, its picture or its tracks.
+changeProbe:
+SELECT (SELECT updated_at FROM music_album WHERE item_id = :itemId),
+    (SELECT updated_at FROM content_item WHERE id = :itemId),
+    (SELECT max(updated_at) FROM music_track WHERE album_id = :itemId),
+    (SELECT count(*) FROM music_track WHERE album_id = :itemId);

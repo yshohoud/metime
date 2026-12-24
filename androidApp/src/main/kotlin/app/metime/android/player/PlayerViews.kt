@@ -17,11 +17,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Forward30
 import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PauseCircle
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.GraphicEq
@@ -91,6 +88,8 @@ val LocalPictureLoader = compositionLocalOf<ImageLoader?> { null }
 fun PlayerArtwork(
     address: String?,
     size: Dp,
+    /** A person's photo: a tall one keeps its top, where the face is. */
+    isPhoto: Boolean = false,
 ) {
     Box(
         Modifier
@@ -109,6 +108,7 @@ fun PlayerArtwork(
                 imageLoader = loader,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
+                alignment = if (isPhoto) Alignment.TopCenter else Alignment.Center,
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -153,7 +153,7 @@ fun MiniPlayer(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.s),
             ) {
-                PlayerArtwork(episode.artworkUrl, 40.dp)
+                PlayerArtwork(episode.artworkUrl, 40.dp, episode.artworkIsPhoto)
                 Column(Modifier.weight(1f)) {
                     Text(
                         episode.title,
@@ -176,9 +176,7 @@ fun MiniPlayer(
                     stringResource(if (playing) R.string.player_pause else R.string.player_play),
                 )
             }
-            IconButton(onClick = { player.skip(FORWARD_SECONDS) }) {
-                Icon(Icons.Filled.Forward30, stringResource(R.string.player_forward_30))
-            }
+            NextTrackOrForward(player, episode.track)
         }
     }
 }
@@ -217,7 +215,7 @@ fun FullPlayerSheet(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Tokens.Spacing.l),
         ) {
-            PlayerArtwork(episode.artworkUrl, if (large) 160.dp else 280.dp)
+            PlayerArtwork(episode.artworkUrl, if (large) 160.dp else 280.dp, episode.artworkIsPhoto)
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(episode.title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
                 Text(
@@ -226,8 +224,7 @@ fun FullPlayerSheet(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Scrubber(player)
-            Controls(player)
+            Transport(player, episode.track)
             if (episode.kind == MediaKind.VIDEO) ShowVideoButton(player, onDismiss)
             HorizontalDivider()
             Row(
@@ -271,7 +268,7 @@ private fun ShowVideoButton(
 }
 
 @Composable
-private fun Scrubber(player: EpisodePlayer) {
+internal fun Scrubber(player: EpisodePlayer) {
     val position by player.position.collectAsState()
     val duration by player.duration.collectAsState()
     // The scrubber's place while it's being dragged, so ticks don't fight the finger.
@@ -299,30 +296,6 @@ private fun Scrubber(player: EpisodePlayer) {
             Text(ShowText.clock(shown.toDouble()), style = MaterialTheme.typography.labelMedium)
             Box(Modifier.weight(1f))
             Text("-" + ShowText.clock((length - shown).toDouble()), style = MaterialTheme.typography.labelMedium)
-        }
-    }
-}
-
-@Composable
-private fun Controls(player: EpisodePlayer) {
-    val playing by player.isPlaying.collectAsState()
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(Tokens.Spacing.xl),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        IconButton(onClick = { player.skip(-BACK_SECONDS) }) {
-            SkipBackIcon(36.dp)
-        }
-        IconButton(onClick = player::togglePlay, Modifier.size(72.dp).testTag("player_play")) {
-            Icon(
-                if (playing) Icons.Filled.PauseCircle else Icons.Filled.PlayCircle,
-                stringResource(if (playing) R.string.player_pause else R.string.player_play),
-                Modifier.size(72.dp),
-                tint = MaterialTheme.colorScheme.primary,
-            )
-        }
-        IconButton(onClick = { player.skip(FORWARD_SECONDS) }) {
-            Icon(Icons.Filled.Forward30, stringResource(R.string.player_forward_30), Modifier.size(36.dp))
         }
     }
 }
@@ -411,8 +384,8 @@ fun VideoPlayer(
     }
 }
 
-private val FORWARD_SECONDS = EpisodePlayer.PLAYER_SKIP_FORWARD_SECONDS.toDouble()
-private val BACK_SECONDS = EpisodePlayer.PLAYER_SKIP_BACK_SECONDS.toDouble()
+internal val FORWARD_SECONDS = EpisodePlayer.PLAYER_SKIP_FORWARD_SECONDS.toDouble()
+internal val BACK_SECONDS = EpisodePlayer.PLAYER_SKIP_BACK_SECONDS.toDouble()
 private const val SKIP_LABEL_SCALE = 0.26f
 private const val SKIP_LABEL_DROP = 0.1f
 private const val LARGE_TEXT = 1.5f

@@ -1,5 +1,7 @@
 package app.metime.android.shell
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -42,6 +44,7 @@ import app.metime.android.R
 import app.metime.android.insights.InsightsEmptyState
 import app.metime.android.library.LibraryScreen
 import app.metime.android.lookup.LookupScheduler
+import app.metime.android.music.AlbumScreen
 import app.metime.android.player.FullPlayerSheet
 import app.metime.android.player.LocalPictureLoader
 import app.metime.android.player.MiniPlayer
@@ -57,6 +60,7 @@ import app.metime.android.shows.AddShowSheet
 import app.metime.android.shows.ShowRoute
 import app.metime.android.shows.ShowScreen
 import app.metime.core.StartupState
+import app.metime.core.music.ScanReason
 import app.metime.core.navigation.Area
 
 /**
@@ -74,6 +78,7 @@ fun MeTimeShell(
     var showRecovered by rememberSaveable { mutableStateOf(startup is StartupState.LibraryRecovered) }
     var salvaging by rememberSaveable { mutableStateOf(false) }
     RunFeedChecks(session)
+    RescanMusic(session)
 
     // The app records leaving and re-checks on return at app level (MeTimeApplication, T135), so
     // it works even after this screen is gone. The shell publishes what is on screen and applies
@@ -197,12 +202,17 @@ private fun AreaContent(
     onDismissLowStorage: () -> Unit,
 ) {
     val showRoute by session.showRoute.collectAsState()
+    val albumRoute by session.albumRoute.collectAsState()
     Column(Modifier.fillMaxSize()) {
         if (showLowStorage) LowStorageBanner(onDismiss = onDismissLowStorage)
         if (area == Area.LIBRARY && showRoute == null) SetAsideSharesNotice(session)
         Box(Modifier.weight(1f)) {
             val route = showRoute
+            val album = albumRoute
             when {
+                // Feature 007: an album over the Library; Back returns to it.
+                album != null && area == Area.LIBRARY ->
+                    AlbumScreen(session, album, onBack = { session.albumRoute.value = null })
                 // Back returns to the Library.
                 route != null && area == Area.LIBRARY ->
                     ShowScreen(session, route, onBack = {
@@ -218,6 +228,16 @@ private fun AreaContent(
         }
         PlaylistBar(session)
         ShowsPlayer(session)
+    }
+}
+
+/** Feature 007: music folders are read again when MeTime comes back, for what changed meanwhile. */
+@Composable
+private fun RescanMusic(session: AppSession) {
+    val scans = session.musicScans ?: return
+    LifecycleStartEffect(scans) {
+        scans.rescan(ScanReason.FOREGROUND)
+        onStopOrDispose { }
     }
 }
 
@@ -257,11 +277,23 @@ private fun ShowsPlayer(session: AppSession) {
 private fun ShowsOverlays(session: AppSession) {
     val adding by session.addShow.collectAsState()
     val context = LocalContext.current
+    // Feature 007: the folder with the user's music; each album in it is added (research R4).
+    val pickFolder =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+            if (uri != null) session.musicScans?.add(uri)
+        }
     val res = LocalResources.current
     adding?.let { request ->
         AddShowSheet(
             core = session.core,
             request = request,
+            onAddMusic =
+                session.musicScans?.let {
+                    {
+                        session.addShow.value = null
+                        pickFolder.launch(null)
+                    }
+                },
             done =
                 AddDone(
                     onShow = { itemId ->
@@ -289,5 +321,7 @@ private fun Notices(
 ) {
     val host = remember { androidx.compose.material3.SnackbarHostState() }
     LaunchedEffect(session) { session.notices.collect { host.showSnackbar(it) } }
+    // Collected here, not in the session: an endless collect there would hold up closing it.
+    LaunchedEffect(session) { session.musicScans?.notices?.collect { session.notices.emit(it) } }
     androidx.compose.material3.SnackbarHost(host, modifier.testTag("notices"))
 }

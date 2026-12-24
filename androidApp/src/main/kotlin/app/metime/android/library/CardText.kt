@@ -3,6 +3,7 @@ package app.metime.android.library
 import android.content.res.Resources
 import androidx.annotation.DrawableRes
 import app.metime.android.R
+import app.metime.android.music.MusicText
 import app.metime.android.shows.ShowText
 import app.metime.core.feed.BylineKind
 import app.metime.core.feed.FeedAvailability
@@ -13,11 +14,13 @@ import app.metime.core.feed.SavedAgo
 import app.metime.core.feed.SourceIcon
 import app.metime.core.feed.UnavailableReason
 import app.metime.core.library.model.ItemKind
+import app.metime.core.music.AlbumSummary
 import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
 
 /** What a card says, in the user's language (research.md R8). The core decides; this only words it. */
+@Suppress("TooManyFunctions") // Every text and glyph on a card, in one owner.
 internal object CardText {
     fun kind(
         res: Resources,
@@ -30,6 +33,7 @@ internal object CardText {
                 ItemKind.Article -> R.string.kind_article
                 ItemKind.Link -> R.string.kind_link
                 ItemKind.LocalMedia -> R.string.kind_local
+                ItemKind.Album -> R.string.kind_album
                 ItemKind.Show -> R.string.kind_show
                 // Only YouTube links are recognised as playlists today.
                 ItemKind.Playlist -> R.string.kind_youtube_playlist
@@ -44,6 +48,15 @@ internal object CardText {
 
     @DrawableRes
     fun sourceIcon(icon: SourceIcon): Int = sourceIcons.getValue(icon)
+
+    /** The glyph beside a card's title: an album's says music or other audio (FR-020a), else the source's. */
+    @DrawableRes
+    fun cardIcon(item: FeedItem): Int =
+        when (item.album?.isMusic) {
+            null -> sourceIcon(item.source.icon)
+            true -> R.drawable.icon_source_music
+            false -> R.drawable.icon_source_audio
+        }
 
     private val sourceNames =
         mapOf(
@@ -95,7 +108,7 @@ internal object CardText {
             ItemKind.Video, ItemKind.Playlist -> R.drawable.icon_source_generic_video
             ItemKind.PodcastEpisode, ItemKind.Show -> R.drawable.icon_source_generic_podcast
             ItemKind.Article, ItemKind.Link -> R.drawable.icon_source_generic_link
-            ItemKind.LocalMedia -> R.drawable.icon_source_generic_file
+            ItemKind.LocalMedia, ItemKind.Album -> R.drawable.icon_source_generic_file
             is ItemKind.Unknown -> R.drawable.icon_source_generic
         }
 
@@ -206,6 +219,17 @@ internal object CardText {
         res: Resources,
         item: FeedItem,
     ): String =
+        // An album with no title tag: never its folder's or a file's name (feature 007 FR-010, FR-014).
+        if (item.album?.titleMissing == true) {
+            res.getString(R.string.album_unknown)
+        } else {
+            bylineTitle(res, item)
+        }
+
+    private fun bylineTitle(
+        res: Resources,
+        item: FeedItem,
+    ): String =
         item.byline?.let { byline ->
             res.getString(
                 when (byline.kind) {
@@ -226,16 +250,38 @@ internal object CardText {
         item: FeedItem,
         saved: SavedAgo = item.savedAgo,
     ): String =
-        item.show?.let { ShowText.label(res, title(res, item), it, item.length) } ?: listOfNotNull(
-            title(res, item),
-            kind(res, item.kind),
-            source(res, item.source.icon),
-            item.length?.let { spokenLength(res, it) },
-            progress(res, item.kind, item.progress),
-            saved(res, saved),
-            res.getString(R.string.has_notes).takeIf { item.hasNotes },
-            res.getString(R.string.unavailable).takeIf { item.availability is FeedAvailability.Unavailable },
-        ).joinToString(", ")
+        item.show?.let { ShowText.label(res, title(res, item), it, item.length) }
+            ?: item.album?.let {
+                listOfNotNull(
+                    title(res, item),
+                    res.getString(if (it.isMusic) R.string.album_kind_music else R.string.album_kind_audio),
+                    albumDetails(res, it),
+                    item.length?.let { l ->
+                        spokenLength(res, l)
+                    },
+                ).joinToString(", ")
+            }
+            ?: listOfNotNull(
+                title(res, item),
+                kind(res, item.kind),
+                source(res, item.source.icon),
+                item.length?.let { spokenLength(res, it) },
+                progress(res, item.kind, item.progress),
+                saved(res, saved),
+                res.getString(R.string.has_notes).takeIf { item.hasNotes },
+                res.getString(R.string.unavailable).takeIf { item.availability is FeedAvailability.Unavailable },
+            ).joinToString(", ")
+
+    /** "The Fixtures · 1987 · 12 tracks" (feature 007 FR-020). */
+    fun albumDetails(
+        res: Resources,
+        album: AlbumSummary,
+    ): String =
+        listOfNotNull(
+            MusicText.artist(res, album.artist, album.artistKind),
+            album.year?.toString(),
+            res.getQuantityString(R.plurals.album_tracks, album.trackCount, album.trackCount),
+        ).joinToString(" · ")
 
     private const val SECONDS_PER_HOUR = 3_600L
     private const val SECONDS_PER_MINUTE = 60L

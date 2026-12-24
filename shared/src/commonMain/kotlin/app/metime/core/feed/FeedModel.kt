@@ -2,6 +2,7 @@ package app.metime.core.feed
 
 import app.metime.core.library.model.ItemKind
 import app.metime.core.library.model.ItemState
+import app.metime.core.music.AlbumSummary
 import app.metime.core.shows.ShowSummary
 
 /**
@@ -31,6 +32,11 @@ data class FeedItem(
      * [pictureAddress] and hands the bytes back to be kept again.
      */
     val keptPicturePath: String? = null,
+    /**
+     * Changes when the kept picture is replaced at the same path (an album's cover found online,
+     * feature 007 R14), so the card loads it again. Null for pictures that are never replaced.
+     */
+    val pictureVersion: String? = null,
     /** The stored state, so the card menu offers Mark as finished or Mark as not finished (feature 004 FR-040). */
     val state: ItemState = ItemState.Unplayed,
     /**
@@ -42,6 +48,8 @@ data class FeedItem(
     val show: ShowSummary? = null,
     /** A web link whose page announces a feed: the card offers "Follow as a blog" (feature 005 scenario 5.3). */
     val followableFeed: String? = null,
+    /** An album from the user's music folders (feature 007, FR-020); null otherwise. */
+    val album: AlbumSummary? = null,
 ) {
     /**
      * The card's identity in the list: the item and its section. An item whose length becomes known

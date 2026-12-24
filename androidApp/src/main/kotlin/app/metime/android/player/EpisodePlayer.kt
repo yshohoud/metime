@@ -17,6 +17,7 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
@@ -74,7 +75,21 @@ interface EpisodeFacts {
     fun stopped(atSeconds: Long)
 
     fun markFinished()
+
+    /** Feature 007: plays what follows itself (an album's next track); true when it did. */
+    fun next(): Boolean = false
+
+    /** Feature 007: the user's Next, whatever "Play next automatically" says; true when a track followed. */
+    fun skipToNext(): Boolean = false
+
+    /** Feature 007: the user's Previous; false when the same track should start again instead. */
+    fun skipToPrevious(atSeconds: Long): Boolean = false
 }
+
+/** A music track playing in its album: the player offers Next and Previous (feature 007, FR-030). */
+data class TrackPlace(
+    val hasNext: Boolean,
+)
 
 private class SessionFacts(
     val session: ListeningSession,
@@ -104,6 +119,12 @@ data class PlayerDisplay(
     val showTitle: String,
     val artworkUrl: String?,
     val kind: MediaKind,
+    /** A music track's artist, for the lock screen; [showTitle] is then its album. Null for an episode. */
+    val artist: String? = null,
+    /** The artwork is the artist's photo: a tall one is cropped from its top, where the face is. */
+    val artworkIsPhoto: Boolean = false,
+    /** Null for an episode. */
+    val track: TrackPlace? = null,
 )
 
 /**
@@ -319,9 +340,15 @@ class EpisodePlayer(
         this.display.value = display
         positionSeconds.value = startAtSeconds.toDouble()
         durationSeconds.value = null
-        val source =
-            DefaultMediaSourceFactory(OkHttpDataSource.Factory(MediaHttp.client(signIn, allowLocalAddresses)))
-                .createMediaSource(mediaItem(url, display, picture = null))
+        // Feature 007: a music file the user picked is read through its content provider; anything
+        // else only ever through the app's own HTTP client (invariant 23).
+        val data =
+            if (url.startsWith(CONTENT_SCHEME)) {
+                DefaultDataSource.Factory(context)
+            } else {
+                OkHttpDataSource.Factory(MediaHttp.client(signIn, allowLocalAddresses))
+            }
+        val source = DefaultMediaSourceFactory(data).createMediaSource(mediaItem(url, display, picture = null))
         player.setMediaSource(source, startAtSeconds * MILLIS)
         player.playbackParameters = player.playbackParameters.withSpeed(speed.value)
         player.prepare()
@@ -346,7 +373,7 @@ class EpisodePlayer(
         val loader = pictures() ?: return
         artwork =
             scope.launch {
-                val picture = artworkPicture(loader, address) ?: return@launch
+                val picture = artworkPicture(loader, address, display.artworkIsPhoto) ?: return@launch
                 if (this@EpisodePlayer.display.value != display || player.mediaItemCount == 0) return@launch
                 // The same address, cache key and clipping: ExoPlayer updates the item in place, still
                 // playing, with the source built in load (and its sign-in). Changing any of those in
@@ -358,6 +385,7 @@ class EpisodePlayer(
     private suspend fun artworkPicture(
         loader: ImageLoader,
         address: String,
+        isPhoto: Boolean,
     ): ByteArray? {
         // A kept picture is a file path; anything else is a web address the loader checks.
         val model: Any = if (address.startsWith("/")) File(address) else address
@@ -371,8 +399,13 @@ class EpisodePlayer(
         val result = loader.execute(request) as? SuccessResult ?: return null
         return withContext(Dispatchers.Default) {
             ByteArrayOutputStream()
-                .also { result.image.toBitmap().compress(Bitmap.CompressFormat.JPEG, PLAYER_ARTWORK_QUALITY, it) }
-                .toByteArray()
+                .also {
+                    val whole = result.image.toBitmap()
+                    // The lock screen crops around the middle: a tall photo is handed over square.
+                    val tall = isPhoto && whole.height > whole.width
+                    val picture = if (tall) Bitmap.createBitmap(whole, 0, 0, whole.width, whole.width) else whole
+                    picture.compress(Bitmap.CompressFormat.JPEG, PLAYER_ARTWORK_QUALITY, it)
+                }.toByteArray()
         }
     }
 
@@ -389,7 +422,9 @@ class EpisodePlayer(
                 MediaMetadata
                     .Builder()
                     .setTitle(display.title)
-                    .setArtist(display.showTitle)
+                    // The lock screen shows the artist line: the show for an episode, the artist for music.
+                    .setArtist(display.artist ?: display.showTitle)
+                    .setAlbumTitle(display.showTitle.takeIf { display.artist != null })
                     // The picture itself, never its address: Media3 would fetch that itself, outside
                     // the picture rules (its own user agent, no size cap or public-host check; invariant 20).
                     .setArtworkData(picture, MediaMetadata.PICTURE_TYPE_FRONT_COVER)
@@ -438,6 +473,16 @@ class EpisodePlayer(
 
     /** From where the player is now: a skip from the lock screen may not have reached [position] yet. */
     fun skip(bySeconds: Double) = seek(player.currentPosition.coerceAtLeast(0) / MILLIS.toDouble() + bySeconds)
+
+    /** The album's next track (FR-030); nothing after the last. */
+    fun nextTrack() {
+        facts?.skipToNext()
+    }
+
+    /** The album's track before, or this one from its start (FR-030). */
+    fun previousTrack() {
+        if (facts?.skipToPrevious(currentSeconds()) == false) seek(0.0)
+    }
 
     fun setRate(newRate: Float) {
         speed.value = newRate
@@ -559,9 +604,11 @@ class EpisodePlayer(
 
     private fun ended() {
         val episodeId = display.value?.episodeId
+        val endedFacts = facts
         facts?.ended()
         unload()
         releaseSession()
+        if (endedFacts?.next() == true) return
         if (episodeId == null || onEnded?.invoke(episodeId) == true) return
         playNextAfter(episodeId)
     }
@@ -614,6 +661,8 @@ class EpisodePlayer(
 
     companion object {
         val rates = listOf(0.8f, 1.0f, 1.2f, 1.5f, 1.75f, 2.0f)
+
+        private const val CONTENT_SCHEME = "content:"
 
         /** Back and forward, in the player and on the lock screen and notification. */
         const val PLAYER_SKIP_BACK_SECONDS = 15L

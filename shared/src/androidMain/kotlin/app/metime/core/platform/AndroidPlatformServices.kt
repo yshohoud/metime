@@ -26,6 +26,7 @@ fun androidPlatformServices(
     credentials: CredentialStore = UnavailableCredentialStore,
     supportsShows: Boolean = false,
     supportsPlaylists: Boolean = false,
+    supportsMusicFolders: Boolean = false,
 ): PlatformServices {
     val storageRoot = root.toOkioPath()
     return PlatformServices(
@@ -48,6 +49,7 @@ fun androidPlatformServices(
         credentials = credentials,
         supportsShows = supportsShows,
         supportsPlaylists = supportsPlaylists,
+        supportsMusicFolders = supportsMusicFolders,
     )
 }
 

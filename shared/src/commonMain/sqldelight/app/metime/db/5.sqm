@@ -1,0 +1,68 @@
+-- Library schema 5 -> 6 (feature 007, data-model.md "Migration 5 -> 6"): music albums from folders.
+-- Runs inside LibraryMigrator's transaction after a backup (invariant 2). Only adds: three new tables
+-- and one nullable column; no existing row changes.
+
+CREATE TABLE music_folder (
+    id TEXT NOT NULL PRIMARY KEY,
+    platform_ref TEXT NOT NULL,
+    display_name TEXT,
+    access TEXT NOT NULL DEFAULT 'ok',
+    last_scan_started_at INTEGER,
+    last_scan_finished_at INTEGER,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+
+CREATE UNIQUE INDEX music_folder_ref ON music_folder (platform_ref);
+
+CREATE TABLE music_album (
+    item_id TEXT NOT NULL PRIMARY KEY REFERENCES content_item (id) ON DELETE CASCADE,
+    album_key TEXT NOT NULL,
+    title_missing INTEGER NOT NULL DEFAULT 0 CHECK (title_missing IN (0, 1)),
+    artist TEXT,
+    artist_kind TEXT NOT NULL DEFAULT 'tag',
+    release_date TEXT,
+    genre TEXT,
+    track_count INTEGER NOT NULL DEFAULT 0 CHECK (track_count >= 0),
+    skipped_unplayable INTEGER NOT NULL DEFAULT 0 CHECK (skipped_unplayable >= 0),
+    skipped_unreadable INTEGER NOT NULL DEFAULT 0 CHECK (skipped_unreadable >= 0),
+    resume_track_id TEXT,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+
+CREATE UNIQUE INDEX music_album_key ON music_album (album_key);
+
+CREATE TABLE music_track (
+    id TEXT NOT NULL PRIMARY KEY,
+    album_id TEXT NOT NULL REFERENCES music_album (item_id) ON DELETE CASCADE,
+    folder_id TEXT NOT NULL REFERENCES music_folder (id) ON DELETE CASCADE,
+    file_ref TEXT NOT NULL,
+    sort_path TEXT NOT NULL,
+    file_size INTEGER NOT NULL CHECK (file_size >= 0),
+    file_modified_at INTEGER NOT NULL,
+    title TEXT CHECK (title IS NULL OR length(title) BETWEEN 1 AND 500),
+    artist TEXT,
+    album_title TEXT,
+    album_artist TEXT,
+    release_date TEXT,
+    genre TEXT,
+    dir_ref TEXT NOT NULL DEFAULT '',
+    disc_number INTEGER CHECK (disc_number IS NULL OR disc_number BETWEEN 1 AND 99),
+    track_number INTEGER CHECK (track_number IS NULL OR track_number BETWEEN 1 AND 999),
+    duration_seconds INTEGER CHECK (duration_seconds IS NULL OR duration_seconds >= 0),
+    playable INTEGER NOT NULL DEFAULT 1 CHECK (playable IN (0, 1)),
+    skip_reason TEXT,
+    state TEXT NOT NULL DEFAULT 'unplayed',
+    progress_seconds INTEGER NOT NULL DEFAULT 0 CHECK (progress_seconds >= 0),
+    last_played_at INTEGER,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+
+CREATE UNIQUE INDEX music_track_file ON music_track (folder_id, file_ref);
+CREATE INDEX music_track_order ON music_track (album_id, disc_number, track_number, sort_path);
+CREATE INDEX music_track_dir ON music_track (folder_id, dir_ref);
+
+ALTER TABLE engagement_event ADD COLUMN track_id TEXT REFERENCES music_track (id) ON DELETE SET NULL;
+CREATE INDEX engagement_event_track ON engagement_event (track_id) WHERE track_id IS NOT NULL;

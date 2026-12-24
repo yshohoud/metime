@@ -25,6 +25,7 @@ import app.metime.core.lookup.DetailsLookupService
 import app.metime.core.lookup.FacebookAccessRequeue
 import app.metime.core.lookup.FacebookTitleRequeue
 import app.metime.core.lookup.FacebookTitleTrim
+import app.metime.core.music.Music
 import app.metime.core.navigation.NavigationStateStore
 import app.metime.core.open.ItemOpener
 import app.metime.core.open.OpenContext
@@ -163,6 +164,16 @@ class AppCore(
     /** Podcasts and blogs followed through their feeds (feature 005). Usable once the library is open. */
     val shows: Shows = Shows(platform, libraryDispatcher, { library }, feedChecks, listening::closeIfLive)
 
+    /** Feature 007: music albums from folders the user picked. */
+    val music: Music =
+        Music(
+            platform,
+            libraryDispatcher,
+            { library },
+            autoPlayNext = { settingsRepository?.current?.value?.autoPlayNext == true },
+            coversOnline = { settingsRepository?.current?.value?.musicCoversOnline == true },
+        )
+
     /** "Add item": any link pasted in the app (feature 005 FR-010). Usable once the library is open. */
     val addLink: AddLink
 
@@ -192,12 +203,16 @@ class AppCore(
     /** Whether this app offers playlists yet (feature 006: Android first, plan Complexity Tracking). */
     val supportsPlaylists: Boolean get() = platform.supportsPlaylists
 
+    /** Whether this app offers music albums from local folders yet (feature 007, T001). */
+    val supportsMusicFolders: Boolean get() = platform.supportsMusicFolders
+
     private val classifier: () -> EntryClassifier? = { library?.let { EntryClassifier(it, itemOpener) } }
 
     init {
         // Something started outside the playlist stops it at its place (FR-048); its own starts pass.
         listening.beforePlay = { playlistPlayback.startingOutside(PlaylistTarget.Episode(it)) }
         shows.beforeOpen = { playlistPlayback.startingOutside(PlaylistTarget.Episode(it)) }
+        music.beforePlay = { playlistPlayback.startingOutside(PlaylistTarget.Item(it)) }
     }
 
     /** Library export, and "export what can be read" after a failed migration or a repair (T096). */
@@ -385,7 +400,11 @@ class AppCore(
         try {
             val settings = SettingsRepository(connection.database, platform.clock, libraryDispatcher)
             // A saved opt-in starts capture at launch; each change applies at once (FR-016).
-            settings.onChanged = diagnostics::apply
+            settings.onChanged = { changed ->
+                diagnostics.apply(changed)
+                // "Find album covers online" turned off stops the lookup at once, request and all.
+                if (!changed.musicCoversOnline) music.stopCovers()
+            }
             diagnostics.apply(settings.current.value)
             settingsRepository = settings
             navigationStore = NavigationStateStore(settings, platform.clock, libraryDispatcher)
@@ -514,6 +533,8 @@ class AppCore(
     }
 
     override fun close() {
+        // A cover lookup going on (minutes of requests) never holds up closing or erasing (feature 007).
+        music.stopCovers()
         // Sessions a viewer still holds must not write to a closed connection (batch 1 review).
         itemOpener?.closeAll()
         listening.abandon()

@@ -61,6 +61,7 @@ class CardColors internal constructor(
             ItemKind.Article to engine.paletteFromSeed(0xFF128C7E.toInt()),
             ItemKind.Link to engine.paletteFromSeed(0xFF1F78D1.toInt()),
             ItemKind.LocalMedia to engine.paletteFromSeed(0xFFC4621B.toInt()),
+            ItemKind.Album to engine.paletteFromSeed(0xFFC4621B.toInt()),
         )
 
     /** Colours already known for [pictureAddress] (memory, then disk), or null. Fast; any thread. */

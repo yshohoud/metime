@@ -68,6 +68,9 @@ class LibrarySchemaTest {
                     "details_lookup",
                     "feed_show",
                     "feed_episode",
+                    "music_folder",
+                    "music_album",
+                    "music_track",
                 )
             assertTrue(tables.containsAll(expected), "missing tables: ${expected - tables}")
         }
@@ -190,21 +193,6 @@ class LibrarySchemaTest {
             assertEquals(setOf("id", "playlist_id", "item_id", "episode_id", "position", "added_at"), entry.keys)
             assertEquals(1, entry.getValue("id").primaryKey)
             assertTrue(!entry.getValue("item_id").notNull && !entry.getValue("episode_id").notNull)
-            val event = driver.columns("engagement_event")
-            assertEquals(
-                setOf(
-                    "id",
-                    "item_id",
-                    "type",
-                    "occurred_at",
-                    "duration_seconds",
-                    "is_estimated",
-                    "created_at",
-                    "episode_id",
-                ),
-                event.keys,
-            )
-            assertEquals("0", event.getValue("is_estimated").default)
             assertEquals(setOf("key", "value", "updated_at"), driver.columns("setting").keys)
 
             val indexes = driver.strings("SELECT name FROM sqlite_master WHERE type = 'index'").toSet()
@@ -265,13 +253,39 @@ class LibrarySchemaTest {
                     .strings("PRAGMA foreign_key_list(engagement_event)", column = 2)
                     .zip(driver.strings("PRAGMA foreign_key_list(engagement_event)", column = 6))
                     .toMap()
-            assertEquals(mapOf("content_item" to "CASCADE", "feed_episode" to "SET NULL"), events)
+            assertEquals(
+                mapOf("content_item" to "CASCADE", "feed_episode" to "SET NULL", "music_track" to "SET NULL"),
+                events,
+            )
         }
 
     @Test
-    fun schemaVersionIsFive() =
+    fun engagementEventColumnsMatchDataModel() =
         runTest {
             val driver = driver()
-            assertEquals(5L, LibraryConnection.schemaVersion(driver))
+            val event = driver.columns("engagement_event")
+            assertEquals(
+                setOf(
+                    "id",
+                    "item_id",
+                    "type",
+                    "occurred_at",
+                    "duration_seconds",
+                    "is_estimated",
+                    "created_at",
+                    "episode_id",
+                    // Feature 007: the album track an event is about.
+                    "track_id",
+                ),
+                event.keys,
+            )
+            assertEquals("0", event.getValue("is_estimated").default)
+        }
+
+    @Test
+    fun schemaVersionIsSeven() =
+        runTest {
+            val driver = driver()
+            assertEquals(7L, LibraryConnection.schemaVersion(driver))
         }
 }

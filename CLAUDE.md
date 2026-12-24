@@ -45,6 +45,10 @@ Tools: JDK 21, Android SDK (compile SDK 37.2), Xcode 26+, `brew install gradle s
 
 - Work on a branch and merge to `main` through a pull request. Never commit to `main` directly.
 - Write tests first for core logic and see them fail (Constitution V).
+- Tests act and check through the app's own code: the core entry points the apps call (`core.items.delete`,
+  `core.music.addFolder`, …) and what the app shows (`core.libraryFeed`, `core.music.album`), never by writing or
+  reading database rows. Only schema, migration and damage tests (data the app can't produce) touch tables, with a
+  comment saying why.
 - Review changes with the code-reviewer agent before pushing; fix every medium or higher finding.
   Check every change against `docs/REVIEW_INVARIANTS.md`.
 - Bugs, security issues or stale config found outside the current task go in `CLEANUP.md`

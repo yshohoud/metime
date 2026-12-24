@@ -1,5 +1,35 @@
 <!--
-Sync Impact Report (2.4.0, 2026-12-04)
+Sync Impact Report (2.7.0, 2026-12-23)
+- Changed: III. Privacy & User Data Ownership, "Album covers for local music". When no cover is
+  found, the app MAY show the artist's photo instead, found by the artist's name; when that name
+  matches no artist or several, it MAY also send up to three of the album's song titles to tell who
+  the artist is (owner's decision, 2026-12-23). The photo's author and licence MUST be shown.
+- MINOR: widens an exception with its own limits; nothing allowed before is now forbidden.
+- Affected: spec 007 (FR-014a, FR-014b), research 007 R15, data-model 007,
+  docs/REVIEW_INVARIANTS.md 7, docs/store-privacy.md, docs/roadmap.md.
+
+Previous: 2.6.0, 2026-12-22
+- Changed: III. Privacy & User Data Ownership, "Album covers for local music". A service whose
+  published terms are unclear about paid apps MAY also be used once it confirms in writing that a
+  paid app may use it this way (an email is enough, kept with the feature's research). Until then it
+  MAY be used in development builds only, and that confirmation is a release blocker (owner's
+  decision, 2026-12-22: the Cover Art Archive, whose images the Internet Archive hosts under terms
+  that say "scholarship and research purposes only").
+- MINOR: widens an exception with its own limits; nothing allowed before is now forbidden.
+- Affected: spec 007 (FR-014a), research 007 R14, docs/roadmap.md (release blocker).
+
+Previous: 2.5.0, 2026-12-21
+- Changed: III. Privacy & User Data Ownership. New "Album covers for local music": for albums from
+  the user's own folders, the app MAY look up a cover online, sending only the album's artist and
+  album names from its tags, to public catalogue or cover-art services whose published terms allow
+  use in a paid app without a separate agreement; once per album, no identifiers, a setting to turn
+  it off (owner's decision, 2026-12-21). "Other companies' metadata services" stay excluded
+  otherwise.
+- MINOR: adds an exception with its own limits; nothing allowed before is now forbidden.
+- Affected: spec 007 (cover requirements, FR-012), docs/REVIEW_INVARIANTS.md 7,
+  docs/store-privacy.md, the no-network tests. Updated with the cover lookup change.
+
+Previous: 2.4.0, 2026-12-04
 - Changed: Platform & Data Constraints, Content model. The preference order stays MeTime's own
   order when it opens an item itself, but the user decides whether items open in their source app
   first: a setting ("Open items in their apps") does that when the source's app is installed, and
@@ -189,8 +219,36 @@ save that is slow, fiddly or lost breaks the product's core promise.
   that app: the app passes only the item's own address, only when the user opens it, and nothing
   else (no notes, library or history); what the source's app does is under its own terms.
   This exception does not cover third-party analytics, crash or experiment services, other
-  companies' preview or metadata services, or MeTime's own servers; those follow the third-party
+  companies' preview or metadata services (except album cover lookups as below), or MeTime's own servers; those follow the third-party
   service rules above, and a MeTime server needs its own amendment (Simplicity).
+- **Album covers for local music:** for a music album the user added from their own folders, the
+  app MAY look up a cover online when the album has none or only a low-resolution one (owner's
+  decision, 2026-12-21). Such requests MUST:
+  - send only the album's artist and album names as read from the files' tags (never file or
+    folder names, paths, track lists, listening history or anything else from the library; song
+    titles only as "Artist's photo" below allows), plus
+    the app identification the service's published rules require (the app's name, version and a
+    public MeTime contact address, never anything about the user or the install);
+  - go only to public music catalogue or cover-art services whose published terms allow use in a
+    paid app without a separate signed or negotiated agreement, or that have confirmed in writing
+    (an email is enough) that a paid app may use them this way; the service, its terms and the
+    sentence or confirmation that allows this are recorded in the feature's research, and the app
+    follows the service's rate limits and identification rules. A service whose terms are unclear
+    and that hasn't confirmed yet MAY be used in development builds only: its confirmation is a
+    release blocker, and without it the lookup MUST be off or removed in the release;
+  - happen once per album (when it's added, when its cover changes, or when the user asks again),
+    with the result, including "not found", kept on the device so viewing the Library never sends
+    anything;
+  - carry no identifiers (no cookies, no referrer, no account or install ID) and never be used for
+    analytics, profiling or advertising;
+  - be covered by a setting that turns them off (it MAY be on by default), be listed in the privacy
+    policy and store privacy declarations, and be covered by the no-network tests.
+  - **Artist's photo:** when no cover is found, the app MAY look up the artist's photo by the
+    artist's name under these same rules, and show it with its author and licence. Only when that
+    name matches no artist, or more than one, MAY it also send the album's title and at most three of
+    its song titles, to tell who the artist is. When that doesn't settle it, no photo is shown.
+  The cover found is stored with the album like any other picture; the user's own files are never
+  changed.
 - Files in a user's local folders, and their names and paths, MUST NOT be uploaded. Sync carries
   only references and user state (playlists, progress, notes) for local items, never the files.
 - **Moving to a new phone:** the library (items, notes, playlists, history and settings) MUST be
@@ -474,4 +532,4 @@ app an unreported failure usually means a lost item.
   against the principles. Complexity or deviations MUST be documented and justified in the
   relevant plan. Compliance is reviewed again whenever this constitution is amended.
 
-**Version**: 2.4.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-12-04
+**Version**: 2.7.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-12-23
