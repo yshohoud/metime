@@ -1,6 +1,7 @@
 package app.metime.core.playlists
 
 import app.metime.core.library.model.ItemKind
+import app.metime.core.music.MusicTestSupport
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
@@ -289,6 +290,21 @@ class PlaylistPlaybackTest {
             playback.play(list, fromEntryId = playlists.entries(list).entries[2].id)
             support.core.shows.openEpisode(post)
             assertNull(playback.state.value)
+        }
+
+    /** Review (FR-048): an album is outside every playlist; Play carries on from the same entry after it. */
+    @Test
+    fun startingAnAlbumStopsThePlaylistAtItsPlace() =
+        runTest {
+            val list = mixed()
+            val music = MusicTestSupport(support.platform, support.core)
+            music.addAndScan(MusicTestSupport.FIXTURE)
+            playback.play(list)
+            playback.next()
+            support.core.music.starting(music.album("Quiet Hours").id)
+            assertNull(playback.state.value)
+            playback.play(list)
+            assertEquals(PlayStep.Watch(video), step())
         }
 
     /** Android review (FR-040): starting the entry already current starts it again. */

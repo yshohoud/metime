@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.metime.android.R
+import app.metime.android.player.PlaybackDirection
 import app.metime.android.shell.AppSession
 import app.metime.android.theme.Tokens
 import app.metime.core.playlists.PlayStep
@@ -106,15 +107,25 @@ internal fun PlaylistBarContent(
                     )
                 }
             }
-            IconButton(onClick = onPrevious, modifier = Modifier.testTag("playlist_bar_previous")) {
-                Icon(Icons.Filled.SkipPrevious, contentDescription = stringResource(R.string.playlist_previous))
-            }
-            IconButton(onClick = onNext, modifier = Modifier.testTag("playlist_bar_next")) {
-                Icon(Icons.Filled.SkipNext, contentDescription = stringResource(R.string.playlist_next))
-            }
+            PlaylistBarSteps(onPrevious, onNext)
             IconButton(onClick = onStop, modifier = Modifier.testTag("playlist_bar_stop")) {
                 Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.playlist_stop))
             }
+        }
+    }
+}
+
+@Composable
+private fun PlaylistBarSteps(
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+) = PlaybackDirection {
+    Row {
+        IconButton(onClick = onPrevious, modifier = Modifier.testTag("playlist_bar_previous")) {
+            Icon(Icons.Filled.SkipPrevious, contentDescription = stringResource(R.string.playlist_previous))
+        }
+        IconButton(onClick = onNext, modifier = Modifier.testTag("playlist_bar_next")) {
+            Icon(Icons.Filled.SkipNext, contentDescription = stringResource(R.string.playlist_next))
         }
     }
 }

@@ -519,3 +519,9 @@ Low findings from the code review of PR #14 (2026-12-03); the medium-or-higher o
 - **A replaced album picture can show stale until the app restarts** (Android `PlayerArtwork` and `EpisodePlayer.artworkPicture`): they load the kept picture by its path, which stays the same when a cover replaces a small one or an artist's photo. Key them by the picture's version, as the Library card does.
 
 - **`PlaybackSessionTest` is flaky when run together with `NoNetworkTrafficTest`** (emulator-5554, 2026-12-23): "the session wasn't told: playing" in 2 of 5 runs on commit 7c27fea and 3 of 5 with the artist photos change; alone it passes every time (6 of 6 on both). Something left over from the other test class delays playback.
+
+## Next and Previous track review (2026-12-23)
+- [ ] **Medium.** `PlaybackService`'s `PlaylistForwardingPlayer` extends `ForwardingPlayer`; Media3 now recommends `ForwardingSimpleBasePlayer` (https://developer.android.com/media/media3/exoplayer/customization), which would also replace the `SessionListener` proxy. Predates the change; no wrong behaviour found. Its own task, as it carries every lock-screen control.
+- [ ] **Medium.** An album's tracks are loaded one at a time (`AlbumPlayback`), not queued in Media3 as research 007 R7 and T044 decided, so there's a short gap between tracks. T044 is still open.
+- [ ] Music plays as `AUDIO_CONTENT_TYPE_SPEECH`, as episodes do; tracks should say `AUDIO_CONTENT_TYPE_MUSIC`.
+- [ ] No screenshot test of the full player (a track, right to left, 320 dp wide).

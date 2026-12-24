@@ -17,8 +17,8 @@ import kotlin.test.assertNotNull
  */
 internal class MusicTestSupport(
     val platform: TestPlatformServices = TestPlatformServices(),
+    val core: AppCore = AppCore(platform.services),
 ) {
-    val core = AppCore(platform.services)
     val music: Music get() = core.music
 
     suspend fun start(): MusicTestSupport = also { assertIs<StartupState.Ready>(core.start()) }

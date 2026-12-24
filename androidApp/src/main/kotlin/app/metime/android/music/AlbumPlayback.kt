@@ -7,13 +7,17 @@ import android.util.Log
 import app.metime.android.player.EpisodeFacts
 import app.metime.android.player.EpisodePlayer
 import app.metime.android.player.PlayerDisplay
+import app.metime.android.player.TrackPlace
 import app.metime.core.AppCore
 import app.metime.core.listen.ListeningRules
 import app.metime.core.music.AlbumDetail
+import app.metime.core.music.AlbumQueue
 import app.metime.core.music.AlbumTrack
+import app.metime.core.music.Music
 import app.metime.core.shows.MediaKind
 import app.metime.core.shows.PlaybackFailure
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 
 /**
@@ -43,7 +47,20 @@ class AlbumPlayback(
             } else {
                 0
             }
+        // Only one thing plays: a playlist playing stops at its place (006 FR-048, invariant 24).
+        tell { starting(album.itemId) }
         load(album, tracks, start, at)
+    }
+
+    /** Tells the core, in the order called: each runs up to the library's own thread at once. */
+    private fun tell(fact: suspend Music.() -> Unit) {
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            try {
+                core.music.fact()
+            } catch (e: IllegalStateException) {
+                Log.w(TAG, "Music playback not kept: ${e::class.simpleName}") // The library closed meanwhile.
+            }
+        }
     }
 
     private fun load(
@@ -64,6 +81,7 @@ class AlbumPlayback(
                 // The track's own on a compilation; without any artist tag, the album's title stands in.
                 artist = track.artist ?: album.artist,
                 artworkIsPhoto = album.artistPhotoCredit != null,
+                track = TrackPlace(hasNext = AlbumQueue.next(index, tracks.size) != null),
             )
         player.load(uri.toString(), TrackFacts(album, tracks, index), atSeconds, display)
     }
@@ -76,20 +94,18 @@ class AlbumPlayback(
         private val trackId = tracks[index].id
         private var savedAt = 0L
 
+        /** Whether any of it played: a track skipped before it started keeps the place it had (FR-032). */
+        private var heard = false
+
         private fun save(
             seconds: Long,
             ended: Boolean = false,
-        ) {
-            scope.launch {
-                try {
-                    core.music.played(trackId, seconds, ended)
-                } catch (e: IllegalStateException) {
-                    Log.w(TAG, "Track place not kept: ${e::class.simpleName}") // The library closed meanwhile.
-                }
-            }
-        }
+        ) = tell { played(trackId, seconds, ended) }
 
-        override fun started(atSeconds: Long) = save(atSeconds)
+        override fun started(atSeconds: Long) {
+            heard = true
+            save(atSeconds)
+        }
 
         override fun position(
             seconds: Long,
@@ -106,15 +122,26 @@ class AlbumPlayback(
 
         override fun failed(kind: PlaybackFailure) = Unit
 
-        override fun stopped(atSeconds: Long) = save(atSeconds)
+        override fun stopped(atSeconds: Long) {
+            if (heard) save(atSeconds)
+        }
 
         // Only the user marks an album finished (FR-030); a track has no such mark.
         override fun markFinished() = Unit
 
         override fun next(): Boolean {
-            if (index + 1 >= tracks.size) return false
+            val next = AlbumQueue.next(index, tracks.size) ?: return false
             // "Play next automatically" off: the album stops after this track (FR-031).
-            if (core.music.playsNext()) load(album, tracks, index + 1, 0)
+            if (core.music.playsNext()) load(album, tracks, next, 0)
+            return true
+        }
+
+        override fun skipToNext(): Boolean = skipTo(AlbumQueue.next(index, tracks.size))
+
+        override fun skipToPrevious(atSeconds: Long): Boolean = skipTo(AlbumQueue.previous(index, atSeconds))
+
+        private fun skipTo(track: Int?): Boolean {
+            load(album, tracks, track ?: return false, 0)
             return true
         }
     }

@@ -78,7 +78,18 @@ interface EpisodeFacts {
 
     /** Feature 007: plays what follows itself (an album's next track); true when it did. */
     fun next(): Boolean = false
+
+    /** Feature 007: the user's Next, whatever "Play next automatically" says; true when a track followed. */
+    fun skipToNext(): Boolean = false
+
+    /** Feature 007: the user's Previous; false when the same track should start again instead. */
+    fun skipToPrevious(atSeconds: Long): Boolean = false
 }
+
+/** A music track playing in its album: the player offers Next and Previous (feature 007, FR-030). */
+data class TrackPlace(
+    val hasNext: Boolean,
+)
 
 private class SessionFacts(
     val session: ListeningSession,
@@ -112,6 +123,8 @@ data class PlayerDisplay(
     val artist: String? = null,
     /** The artwork is the artist's photo: a tall one is cropped from its top, where the face is. */
     val artworkIsPhoto: Boolean = false,
+    /** Null for an episode. */
+    val track: TrackPlace? = null,
 )
 
 /**
@@ -460,6 +473,16 @@ class EpisodePlayer(
 
     /** From where the player is now: a skip from the lock screen may not have reached [position] yet. */
     fun skip(bySeconds: Double) = seek(player.currentPosition.coerceAtLeast(0) / MILLIS.toDouble() + bySeconds)
+
+    /** The album's next track (FR-030); nothing after the last. */
+    fun nextTrack() {
+        facts?.skipToNext()
+    }
+
+    /** The album's track before, or this one from its start (FR-030). */
+    fun previousTrack() {
+        if (facts?.skipToPrevious(currentSeconds()) == false) seek(0.0)
+    }
 
     fun setRate(newRate: Float) {
         speed.value = newRate

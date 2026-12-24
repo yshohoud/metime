@@ -304,7 +304,8 @@ folder can be played here.
 
 - **FR-030**: Tracks MUST play in MeTime's own player (feature 005), offline, in the background and
   from the system's lock-screen and media controls, which MUST show the track, artist, album and
-  cover and offer next and previous track.
+  cover and offer next and previous track. Previous within a track's first 5 seconds plays the track
+  before; later, or on the first track, it starts the track again. There is no next on the last track.
 - **FR-031**: When a track ends, the album's next playable track MUST start, following the "Play
   next automatically" setting (feature 005); after the last track, playback stops.
 - **FR-032**: Each track's position MUST be kept. Listening MUST NEVER mark a track or an album

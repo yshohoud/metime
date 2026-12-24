@@ -85,6 +85,9 @@ class Music internal constructor(
     /** "Find album covers online" (constitution III, "Album covers for local music"). */
     private val coversOnline: () -> Boolean = { false },
 ) {
+    /** Told the album about to play, on the library thread: a playlist playing stops (006 FR-048). */
+    internal var beforePlay: (itemId: String) -> Unit = {}
+
     private val pictures = KeptPictures(platform)
     private val coverRun = AtomicBoolean(false)
 
@@ -259,6 +262,10 @@ class Music internal constructor(
             .asFlow()
             .map { }
     }
+
+    /** The user started an album (not each of its tracks): the app says so before it plays. */
+    @Throws(Exception::class)
+    suspend fun starting(itemId: String) = withContext(dispatcher) { beforePlay(itemId) }
 
     /** Where the player is in a track ([ended]: it played to its end); never finishes the album (FR-030). */
     @Throws(Exception::class)

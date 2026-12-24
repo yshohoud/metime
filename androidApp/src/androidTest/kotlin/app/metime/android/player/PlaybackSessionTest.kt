@@ -9,6 +9,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.metime.android.shell.TestApp
 import app.metime.android.support.FakeFeedServer
+import app.metime.core.music.AlbumQueue
 import app.metime.core.shows.MediaKind
 import app.metime.core.shows.PlaybackFailure
 import org.junit.After
@@ -84,6 +85,55 @@ class PlaybackSessionTest {
         assertEquals("First Light", metadata.title.toString())
         assertEquals("The Fixtures", metadata.artist.toString())
         assertEquals("Quiet Hours", metadata.albumTitle.toString())
+    }
+
+    /** Feature 007, FR-030: Next and Previous on the lock screen and headphones move through the album. */
+    @Test
+    fun nextAndPreviousMoveThroughTheAlbumsTracks() {
+        onMain { AlbumOfTwo().load(0) }
+        val session = connect()
+        await("playing") { session.isPlaying }
+        await("Next offered") { session.isCommandAvailable(Player.COMMAND_SEEK_TO_NEXT) }
+
+        onMain { session.seekToNext() }
+        await("the second track") { session.mediaMetadata.title?.toString() == "Track 2" && session.isPlaying }
+        await("no Next on the last track") { !session.isCommandAvailable(Player.COMMAND_SEEK_TO_NEXT) }
+
+        // Past its first seconds the track starts again; pressed at once, the one before plays.
+        onMain { player.seek(FORWARD_MS / 1_000.0) }
+        await("moved on") { session.currentPosition >= FORWARD_MS }
+        onMain { session.seekToPrevious() }
+        await("the start again") { session.currentPosition < BACK_MS }
+        assertEquals("Track 2", onMain { session.mediaMetadata.title.toString() })
+        onMain { player.seek(0.0) }
+        onMain { session.seekToPrevious() }
+        await("the first track") { session.mediaMetadata.title?.toString() == "Track 1" }
+    }
+
+    /** Two tracks that follow each other as an album's do, by the core's rule. */
+    private inner class AlbumOfTwo {
+        fun load(index: Int): Boolean {
+            val facts =
+                object : EpisodeFacts by NoFacts {
+                    override fun skipToNext() = AlbumQueue.next(index, 2)?.let(::load) ?: false
+
+                    override fun skipToPrevious(atSeconds: Long) =
+                        AlbumQueue.previous(index, atSeconds)?.let(::load) ?: false
+                }
+            val place = TrackPlace(hasNext = AlbumQueue.next(index, 2) != null)
+            val display =
+                PlayerDisplay(
+                    "track:$index",
+                    "Track ${index + 1}",
+                    "Quiet Hours",
+                    null,
+                    MediaKind.AUDIO,
+                    "The Fixtures",
+                    track = place,
+                )
+            player.load(feeds.url("/audio/1.wav"), facts, startAtSeconds = 0, display = display)
+            return true
+        }
     }
 
     @Test

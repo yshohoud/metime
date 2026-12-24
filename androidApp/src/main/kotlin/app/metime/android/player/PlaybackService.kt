@@ -18,8 +18,8 @@ import app.metime.core.playlists.PlayStep
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
@@ -51,28 +51,29 @@ class PlaybackService : MediaSessionService() {
             MediaSession
                 .Builder(this, forwarding)
                 .setSessionActivity(open)
-                .setMediaButtonPreferences(skips(inPlaylist = false))
+                .setMediaButtonPreferences(skips(withSteps = false))
                 .build()
         this.session = session
-        // Next and Previous come and go with the playlist (R7): the controllers are told each time.
+        // Next and Previous come and go with the playlist (R7) or the album's track (feature 007
+        // FR-030): the controllers are told each time.
+        val episodes = (application as MeTimeApplication).episodePlayer
         scope.launch {
             (application as MeTimeApplication).session.collectLatest { appSession ->
-                appSession.core.playlistPlayback.state
-                    .map { forwarding.playlistLive() }
+                combine(appSession.core.playlistPlayback.state, episodes.current) { _, _ -> forwarding.steps() }
                     .distinctUntilChanged()
-                    .collect { live ->
+                    .collect { steps ->
                         forwarding.commandsChanged()
-                        session.setMediaButtonPreferences(skips(inPlaylist = live))
+                        session.setMediaButtonPreferences(skips(withSteps = steps.isNotEmpty()))
                     }
             }
         }
     }
 
     /**
-     * Back 15 and Forward 30 beside Play, as in the player. In a playlist, Previous and Next take
-     * those places (FR-043) and the skips sit after them.
+     * Back 15 and Forward 30 beside Play, as in the player. In a playlist or an album, Previous and Next take
+     * those places (FR-043, feature 007 FR-030) and the skips sit after them.
      */
-    private fun skips(inPlaylist: Boolean): List<CommandButton> {
+    private fun skips(withSteps: Boolean): List<CommandButton> {
         fun skip(
             icon: Int,
             command: Int,
@@ -83,7 +84,7 @@ class PlaybackService : MediaSessionService() {
             .setPlayerCommand(command)
             .setDisplayName(getString(label))
             .apply {
-                if (inPlaylist) {
+                if (withSteps) {
                     setSlots(
                         CommandButton.SLOT_OVERFLOW,
                     )
@@ -126,7 +127,8 @@ class PlaybackService : MediaSessionService() {
 
 /**
  * Feature 006 (T033): the notification's, lock screen's and headphones' Next and Previous move the
- * playlist playing (FR-043), offered only while one plays. Without one, the player is as it was.
+ * playlist playing (FR-043), offered only while one plays. An album's track playing takes them instead
+ * (feature 007 FR-030). Without either, the player is as it was.
  */
 @OptIn(UnstableApi::class)
 private class PlaylistForwardingPlayer(
@@ -163,16 +165,27 @@ private class PlaylistForwardingPlayer(
         return step != PlayStep.Ended
     }
 
+    private fun track() =
+        metime.episodePlayer.current.value
+            ?.track
+
+    /** The Next and Previous commands offered now; none without a playlist or an album's track. */
+    fun steps(): Set<Int> {
+        val track = track()
+        return when {
+            track != null -> if (track.hasNext) NEXT + PREVIOUS else PREVIOUS
+            playlistLive() -> NEXT + PREVIOUS
+            else -> emptySet()
+        }
+    }
+
     override fun getAvailableCommands(): Player.Commands {
-        val own = super.getAvailableCommands()
-        if (!playlistLive()) return own
-        val builder = own.buildUpon()
-        NEXT_PREVIOUS.forEach { builder.add(it) }
+        val builder = super.getAvailableCommands().buildUpon()
+        steps().forEach { builder.add(it) }
         return builder.build()
     }
 
-    override fun isCommandAvailable(command: Int): Boolean =
-        (playlistLive() && command in NEXT_PREVIOUS) || super.isCommandAvailable(command)
+    override fun isCommandAvailable(command: Int): Boolean = command in steps() || super.isCommandAvailable(command)
 
     override fun seekToNext() = next { super.seekToNext() }
 
@@ -183,20 +196,23 @@ private class PlaylistForwardingPlayer(
     override fun seekToPreviousMediaItem() = previous { super.seekToPreviousMediaItem() }
 
     private inline fun next(alone: () -> Unit) {
-        if (playlistLive()) metime.session.value.launch { playlistPlayback.next() } else alone()
+        when {
+            track() != null -> metime.episodePlayer.nextTrack()
+            playlistLive() -> metime.session.value.launch { playlistPlayback.next() }
+            else -> alone()
+        }
     }
 
     private inline fun previous(alone: () -> Unit) {
-        if (playlistLive()) previous(metime.session.value) else alone()
+        when {
+            track() != null -> metime.episodePlayer.previousTrack()
+            playlistLive() -> previous(metime.session.value)
+            else -> alone()
+        }
     }
 
     private companion object {
-        val NEXT_PREVIOUS =
-            setOf(
-                COMMAND_SEEK_TO_NEXT,
-                COMMAND_SEEK_TO_NEXT_MEDIA_ITEM,
-                COMMAND_SEEK_TO_PREVIOUS,
-                COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM,
-            )
+        val NEXT = setOf(COMMAND_SEEK_TO_NEXT, COMMAND_SEEK_TO_NEXT_MEDIA_ITEM)
+        val PREVIOUS = setOf(COMMAND_SEEK_TO_PREVIOUS, COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM)
     }
 }
